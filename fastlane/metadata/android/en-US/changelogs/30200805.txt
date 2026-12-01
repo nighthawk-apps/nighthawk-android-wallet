@@ -1,0 +1,1 @@
+Receive address stays blank when the wallet cannot read it, and saved retired ngrok endpoints migrate to testnet.lightwalletd.com. Lockstep with iOS 3.2.05, desktop 3.2.5, Moonshine 3.2.5, and lightwalletd 0.3.17. Blackhawk stays 0.4.2.

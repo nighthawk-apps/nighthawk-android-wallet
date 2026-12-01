@@ -144,6 +144,9 @@ fun ReceiveQrCodes(
                         backGroundColor = MaterialTheme.colorScheme.primary
                     ),
                 onCopyAddress = {
+                    if (it.isBlank()) {
+                        return@QrAddressCardUi
+                    }
                     clipboardScope.launch {
                         clipboard.setPlainText(it)
                     }
@@ -195,7 +198,8 @@ fun QrAddressCardUi(
                     .sizeIn(
                         minWidth = dimensionResource(id = R.dimen.button_min_width),
                         minHeight = dimensionResource(id = R.dimen.button_height)
-                    )
+                    ),
+            enabled = qrAddressPagerItem.body.isNotBlank()
         )
     }
 }

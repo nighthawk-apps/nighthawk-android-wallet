@@ -291,18 +291,10 @@ class NativeDarkfiSynchronizer internal constructor(
             )
 
     override fun walletAddresses(): DarkfiWalletAddresses =
-        runCatching { handle.listAddresses() }
-            .map { addrs ->
-                DarkfiWalletAddresses(
-                    privateAddresses = addrs,
-                )
-            }.recoverCatching {
-                // listAddresses may fail if node is unreachable; try local-only primary address
-                val primary = handle.primaryDepositAddress()
-                DarkfiWalletAddresses(privateAddresses = listOf(primary))
-            }.getOrElse {
-                StubDarkfiSynchronizer(wallet, NoOpDarkfidRpc).displayAddresses()
-            }
+        receiveAddresses(runCatching { handle.listAddresses() }) {
+            // listAddresses may fail if the node is unreachable; the primary address is local.
+            handle.primaryDepositAddress()
+        }
 
     override fun generateNewAddress(): String = handle.generateNewAddress()
 

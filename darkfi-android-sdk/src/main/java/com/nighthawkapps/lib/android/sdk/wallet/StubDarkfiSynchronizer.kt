@@ -89,9 +89,10 @@ class StubDarkfiSynchronizer(
             "Native wallet library is unavailable. Install libblackhawk for this ABI.",
         )
 
-    override fun walletAddresses(): DarkfiWalletAddresses = displayAddresses()
+    override fun walletAddresses(): DarkfiWalletAddresses = DarkfiWalletAddresses(privateAddresses = emptyList())
 
-    override fun generateNewAddress(): String = displayAddresses().privateAddresses.first()
+    override fun generateNewAddress(): String =
+        throw IllegalStateException("Native wallet library is unavailable. Install libblackhawk for this ABI.")
 
     override suspend fun refreshNow() {
         pingDarkfidBestEffort()
@@ -108,18 +109,5 @@ class StubDarkfiSynchronizer(
                 )
             DarkfidJsonRpc.resultPayloadOrThrow(pong)
         }
-    }
-
-    fun displayAddresses(): DarkfiWalletAddresses {
-        val base =
-            wallet.seedPhrase
-                .joinToString(" ")
-                .hashCode()
-                .toULong()
-                .toString(16)
-        val primary = "drk_u_$base"
-        return DarkfiWalletAddresses(
-            privateAddresses = listOf(primary),
-        )
     }
 }

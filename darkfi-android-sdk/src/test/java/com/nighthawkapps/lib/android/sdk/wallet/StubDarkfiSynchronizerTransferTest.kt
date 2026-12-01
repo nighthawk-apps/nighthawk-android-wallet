@@ -23,6 +23,7 @@ class StubDarkfiSynchronizerTransferTest {
                 )
             val sync = StubDarkfiSynchronizer(wallet, context)
             assertTrue(!sync.supportsNativeTransfer)
+            assertTrue(sync.walletAddresses().privateAddresses.isEmpty())
             val fee = sync.estimateTransferFee("drk_addr", "1.0")
             assertTrue(fee is DarkfiTransferResult.Failure)
         }

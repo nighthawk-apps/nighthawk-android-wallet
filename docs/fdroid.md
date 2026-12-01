@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.04 (this release)
+## 3.2.05 (this release)
+
+| Field | Value |
+|-------|--------|
+| `WALLET_VERSION_NAME` | `3.2.05` |
+| `WALLET_VERSION_CODE` | `30200805` |
+| `Suggested git tag` | `v3.2.05` |
+| Fastlane changelog | `fastlane/metadata/android/en-US/changelogs/30200805.txt` |
+| Testnet LWD | `https://testnet.lightwalletd.com:443` pin `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` |
+| Blackhawk FFI pin | `0.4.2` (`third_party/blackhawk` @ `b447ce7`) |
+
+Receive address stays empty when the wallet cannot read one, and saved retired ngrok endpoints migrate to testnet.lightwalletd.com. Lockstep with iOS `3.2.05`, desktop `3.2.5`, Moonshine `3.2.5`, and lightwalletd `0.3.17`. Blackhawk stays `0.4.2`. Default testnet server stays `testnet.lightwalletd.com`.
+
+## 3.2.04
 
 | Field | Value |
 |-------|--------|

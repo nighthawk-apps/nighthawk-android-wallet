@@ -32,11 +32,14 @@ internal fun WrapReceive(
         onBack = onBack,
         onShowQrCode = onShowQrCode,
         onCopyPrivateAddress = {
-            ClipboardManagerUtil.copyToClipboard(
-                activity.applicationContext,
-                activity.getString(R.string.ns_private_address),
-                walletAddresses?.privateAddresses?.firstOrNull().orEmpty()
-            )
+            val address = walletAddresses?.privateAddresses?.firstOrNull().orEmpty()
+            if (address.isNotBlank()) {
+                ClipboardManagerUtil.copyToClipboard(
+                    activity.applicationContext,
+                    activity.getString(R.string.ns_private_address),
+                    address
+                )
+            }
         },
         onTopUpWallet = onTopUpWallet
     )

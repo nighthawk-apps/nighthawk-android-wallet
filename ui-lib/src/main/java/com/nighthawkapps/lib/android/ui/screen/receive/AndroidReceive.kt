@@ -52,7 +52,7 @@ internal fun WrapReceive(
         // Display loading indicator
     } else {
         ReceiveScreen(
-            depositUriPrimary = walletAddresses.privateAddresses.first(),
+            depositUriPrimary = walletAddresses.privateAddresses.firstOrNull().orEmpty(),
             onBack = onBack,
             onAddressDetails = onAddressDetails,
         )
