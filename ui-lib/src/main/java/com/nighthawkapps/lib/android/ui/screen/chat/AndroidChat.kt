@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -50,6 +51,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -71,7 +73,9 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
+import kotlinx.coroutines.delay
 import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.chat.ChatChannelMessage
 import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryLabel
@@ -680,6 +684,19 @@ private fun ChatScreen(
         }
 
         Spacer(modifier = Modifier.height(8.dp))
+        // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
+        val dagSyncing =
+            connectionState == DarkfiChatConnectionState.Connecting ||
+                nodeStatus == EmbeddedDarkircNodeStatus.Starting
+        var dagTicks by remember { mutableIntStateOf(0) }
+        val messageCount = messages.values.sumOf { it.size }
+        LaunchedEffect(dagSyncing) {
+            if (!dagSyncing) return@LaunchedEffect
+            while (true) {
+                delay(1000)
+                dagTicks += 1
+            }
+        }
         val listState = rememberLazyListState()
         val threadMessages = messages[activeThreadKey].orEmpty()
         val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
@@ -710,6 +727,23 @@ private fun ChatScreen(
             }
         }
 
+        if (dagSyncing && timeline.isEmpty()) {
+            FlowSyncWave(
+                scannedBlocks = (messageCount + dagTicks).toLong(),
+                unifomr = false,
+                statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
+                isActive = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            Text(
+                text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 8.dp),
+            )
+        }
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f),
@@ -1322,17 +1356,8 @@ private fun ChatMessageLine(
                         MaterialTheme.colorScheme.surfaceVariant
                     },
                 ).padding(horizontal = 8.dp, vertical = 6.dp)
-                .combinedClickable(
-                    onClick = {},
-                    onLongClick = onLongPress,
-                )
         } else {
-            Modifier
-                .fillMaxWidth()
-                .combinedClickable(
-                    onClick = {},
-                    onLongClick = onLongPress,
-                )
+            Modifier.fillMaxWidth()
         }
     Row(
         modifier = rowModifier,
@@ -1340,11 +1365,13 @@ private fun ChatMessageLine(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = annotated,
-                style = MaterialTheme.typography.bodyMedium,
-                color = bodyColor,
-            )
+            SelectionContainer {
+                Text(
+                    text = annotated,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = Color.Unspecified,
+                )
+            }
             if (ChatMessageLexer.hasFud(line.text)) {
                 ChatMessageLexer.fudUris(line.text).forEach { uri ->
                     Text(
@@ -1444,6 +1471,7 @@ private fun ChatMessageLine(
             text = time,
             style = MaterialTheme.typography.labelSmall,
             color = mutedColor,
+            modifier = Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress),
         )
     }
 }

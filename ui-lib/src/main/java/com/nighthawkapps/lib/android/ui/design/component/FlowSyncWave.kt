@@ -1,175 +1,226 @@
 package com.nighthawkapps.lib.android.ui.design.component
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.State
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
-import kotlin.math.PI
-import kotlin.math.sin
-
-private const val TWO_PI = (2.0 * PI).toFloat()
-private const val WAVE_SAMPLES = 44
+import kotlinx.coroutines.delay
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.roundToInt
 
 /**
- * Lightweight `flow`-inspired mirrored sync waveform (upper activity crest, dashed midpoint axis,
- * softer mirrored lower reflection, and active scan cursor). Stops ticking when [isActive] is false.
+ * Dotted sync stream in the style of Flow v0.3.5. Download sits above the axis
+ * in the theme primary color. Pedersen decrypt sits below in the theme secondary
+ * accent. UnifOMR, when on, takes a share of that lower half.
  */
 @Composable
 fun FlowSyncWave(
-    progress: Float,
+    scannedBlocks: Long,
+    unifomr: Boolean,
+    statusMessage: String,
     isActive: Boolean,
     modifier: Modifier = Modifier,
-    upperColor: Color = MaterialTheme.colorScheme.primary,
-    lowerColor: Color = WalletTheme.colors.secondaryTitleText,
+    downloadColor: Color = MaterialTheme.colorScheme.primary,
+    decryptColor: Color = WalletTheme.colors.reference,
+    omrColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    axisColor: Color = WalletTheme.colors.secondaryTitleText,
 ) {
-    val phaseState: State<Float>? =
-        if (isActive) {
-            val transition = rememberInfiniteTransition(label = "flowSyncWave")
-            transition.animateFloat(
-                initialValue = 0f,
-                targetValue = TWO_PI,
-                animationSpec =
-                    infiniteRepeatable(
-                        animation = tween(durationMillis = 2400, easing = LinearEasing),
-                        repeatMode = RepeatMode.Restart,
-                    ),
-                label = "flowPhase",
-            )
-        } else {
-            null
-        }
+    val sampler = remember { FlowStreamSampler() }
+    var columns by remember { mutableStateOf(sampler.snapshot()) }
+    val latestHeight by rememberUpdatedState(scannedBlocks)
+    val latestUnifomr by rememberUpdatedState(unifomr)
+    val latestMessage by rememberUpdatedState(statusMessage)
 
-    val clamped = progress.coerceIn(0f, 1f)
-    val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(5f, 5f), 0f) }
-    val upperFill = remember { Path() }
-    val upperStroke = remember { Path() }
-    val lowerFill = remember { Path() }
+    LaunchedEffect(isActive) {
+        if (!isActive) {
+            sampler.reset()
+            columns = sampler.snapshot()
+            return@LaunchedEffect
+        }
+        while (true) {
+            columns =
+                sampler.ingest(
+                    scannedHeight = latestHeight,
+                    unifomr = latestUnifomr,
+                    statusMessage = latestMessage,
+                    nowMs = System.currentTimeMillis().toDouble(),
+                )
+            delay(200)
+        }
+    }
 
     Canvas(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(34.dp),
+                .height(56.dp),
     ) {
         val w = size.width
         val h = size.height
-        if (w <= 0f || h <= 0f) return@Canvas
+        if (w <= 0f || h <= 0f || columns.isEmpty()) return@Canvas
         val midY = h * 0.5f
+        val rows = 5
+        val pitchX = w / columns.size
+        val pitchY = max(3f, (h * 0.5f - 4.dp.toPx()) / rows)
+        val radius = min(2.1.dp.toPx(), pitchX * 0.22f)
+        columns.forEachIndexed { index, column ->
+            val x = (index + 0.5f) * pitchX
+            drawCircle(color = axisColor.copy(alpha = 0.45f), radius = 1.1.dp.toPx(), center = Offset(x, midY))
+            drawHalf(x, midY, rows, pitchY, radius, upward = true, fraction = column.download, rowOffset = 0f, color = downloadColor)
+            drawHalf(x, midY, rows, pitchY, radius, upward = false, fraction = column.pedersen, rowOffset = 0f, color = decryptColor)
+            val pedersenRows = column.pedersen
+            drawHalf(
+                x,
+                midY,
+                rows,
+                pitchY,
+                radius,
+                upward = false,
+                fraction = column.unifomr,
+                rowOffset = pedersenRows,
+                color = omrColor,
+            )
+        }
+    }
+}
 
-        drawLine(
-            color = lowerColor.copy(alpha = 0.28f),
-            start = Offset(0f, midY),
-            end = Offset(w, midY),
-            strokeWidth = 1.dp.toPx(),
-            pathEffect = dashEffect,
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawHalf(
+    x: Float,
+    midY: Float,
+    rows: Int,
+    pitchY: Float,
+    radius: Float,
+    upward: Boolean,
+    fraction: Float,
+    rowOffset: Float,
+    color: Color,
+) {
+    val start = (rowOffset * rows).toInt()
+    val end = min(rows, start + (fraction * rows).roundToInt())
+    if (end <= start) return
+    for (row in start until end) {
+        val distance = (row + 1).toFloat()
+        val y = if (upward) midY - distance * pitchY else midY + distance * pitchY
+        val alpha = 0.38f + 0.62f * (distance / rows)
+        drawCircle(color = color.copy(alpha = alpha), radius = radius, center = Offset(x, y))
+    }
+}
+
+data class FlowStreamColumn(
+    val download: Float,
+    val pedersen: Float,
+    val unifomr: Float,
+)
+
+class FlowStreamSampler {
+    private val history = ArrayList<Sample>(COLUMN_COUNT)
+    private var lastHeight: Long? = null
+    private var lastMs: Double? = null
+    private var pendingHashes = 0.0
+
+    init {
+        repeat(COLUMN_COUNT) { history.add(Sample.ZERO) }
+    }
+
+    fun reset() {
+        history.clear()
+        repeat(COLUMN_COUNT) { history.add(Sample.ZERO) }
+        lastHeight = null
+        lastMs = null
+        pendingHashes = 0.0
+    }
+
+    fun snapshot(): List<FlowStreamColumn> = normalize(history)
+
+    fun ingest(
+        scannedHeight: Long,
+        unifomr: Boolean,
+        statusMessage: String,
+        nowMs: Double,
+    ): List<FlowStreamColumn> {
+        val previousHeight = lastHeight
+        val previousMs = lastMs
+        lastHeight = scannedHeight
+        lastMs = nowMs
+        if (previousHeight == null || previousMs == null) return snapshot()
+        val dt = max(0.05, (nowMs - previousMs) / 1000.0)
+        val blocks = max(0L, scannedHeight - previousHeight).toDouble()
+        val download = blocks * ESTIMATED_COMPACT_BLOCK_BYTES / dt
+        pendingHashes += blocks * PEDERSEN_HASHES_PER_BLOCK
+        val drainFrac = min(0.45, dt / 0.9)
+        val drained = pendingHashes * drainFrac
+        pendingHashes -= drained
+        val hashRate = drained / dt
+        val omrWeight = omrWeight(unifomr, statusMessage)
+        if (history.isNotEmpty()) history.removeAt(0)
+        history.add(
+            Sample(
+                download = download,
+                pedersen = hashRate * (1 - omrWeight),
+                unifomr = hashRate * omrWeight,
+            ),
         )
+        return snapshot()
+    }
 
-        if (!isActive) {
-            if (clamped > 0f) {
-                drawLine(
-                    color = upperColor.copy(alpha = 0.72f),
-                    start = Offset(0f, midY),
-                    end = Offset(w * clamped, midY),
-                    strokeWidth = 2.dp.toPx(),
-                    cap = StrokeCap.Round,
+    companion object {
+        const val COLUMN_COUNT = 42
+        const val ESTIMATED_COMPACT_BLOCK_BYTES = 768.0
+        const val PEDERSEN_HASHES_PER_BLOCK = 8.0
+
+        fun omrWeight(unifomr: Boolean, statusMessage: String): Double {
+            if (!unifomr) return 0.0
+            val message = statusMessage.lowercase()
+            return if (
+                message.contains("digest") ||
+                message.contains("pir") ||
+                message.contains("clue") ||
+                message.contains("2/2") ||
+                message.contains("det-key") ||
+                message.contains("unifomr")
+            ) {
+                0.75
+            } else {
+                0.4
+            }
+        }
+
+        fun normalize(samples: List<Sample>): List<FlowStreamColumn> {
+            val downloadPeak = max(samples.maxOfOrNull { it.download } ?: 0.0, 1e-6)
+            val lowerPeak = max(samples.maxOfOrNull { it.pedersen + it.unifomr } ?: 0.0, 1e-6)
+            return samples.map { sample ->
+                val lower = sample.pedersen + sample.unifomr
+                val height = lower / lowerPeak
+                val omrShare = if (lower > 0) sample.unifomr / lower else 0.0
+                FlowStreamColumn(
+                    download = min(1.0, sample.download / downloadPeak).toFloat(),
+                    pedersen = min(1.0, height * (1 - omrShare)).toFloat(),
+                    unifomr = min(1.0, height * omrShare).toFloat(),
                 )
             }
-            return@Canvas
         }
+    }
 
-        val phase = phaseState?.value ?: 0f
-        val maxAmp = (h * 0.42f).coerceAtLeast(4f)
-        upperFill.reset()
-        upperFill.moveTo(0f, midY)
-        upperStroke.reset()
-        lowerFill.reset()
-        lowerFill.moveTo(0f, midY)
-
-        val activeWidth = (w * clamped.coerceAtLeast(0.18f)).coerceAtMost(w)
-        for (i in 0..WAVE_SAMPLES) {
-            val u = i.toFloat() / WAVE_SAMPLES
-            val x = w * u
-            val envelope =
-                when {
-                    u <= (clamped.coerceAtLeast(0.18f)) -> 0.35f + 0.65f * sin(PI * u / clamped.coerceAtLeast(0.18f)).toFloat().coerceAtLeast(0f)
-                    else -> 0.14f
-                }
-            val rawUp =
-                0.5f +
-                    0.30f * sin(u * 10.5f - phase * 2f) +
-                    0.20f * sin(u * 21.0f + phase * 3f)
-            val rawDown =
-                0.42f +
-                    0.28f * sin(u * 8.5f + phase * 1.5f + 1.1f) +
-                    0.18f * sin(u * 17.0f - phase * 2.5f)
-            val dyUp = (rawUp.coerceIn(0.05f, 1f)) * maxAmp * envelope
-            val dyDown = (rawDown.coerceIn(0.05f, 1f)) * maxAmp * 0.72f * envelope
-            val yUp = midY - dyUp
-            val yDown = midY + dyDown
-
-            upperFill.lineTo(x, yUp)
-            lowerFill.lineTo(x, yDown)
-            if (i == 0) {
-                upperStroke.moveTo(x, yUp)
-            } else {
-                upperStroke.lineTo(x, yUp)
-            }
+    data class Sample(
+        val download: Double,
+        val pedersen: Double,
+        val unifomr: Double,
+    ) {
+        companion object {
+            val ZERO = Sample(0.0, 0.0, 0.0)
         }
-        upperFill.lineTo(w, midY)
-        upperFill.close()
-        lowerFill.lineTo(w, midY)
-        lowerFill.close()
-
-        drawPath(
-            path = upperFill,
-            brush =
-                Brush.verticalGradient(
-                    colors = listOf(upperColor.copy(alpha = 0.42f), upperColor.copy(alpha = 0.04f)),
-                    startY = midY - maxAmp,
-                    endY = midY,
-                ),
-        )
-        drawPath(
-            path = lowerFill,
-            brush =
-                Brush.verticalGradient(
-                    colors = listOf(lowerColor.copy(alpha = 0.04f), lowerColor.copy(alpha = 0.24f)),
-                    startY = midY,
-                    endY = midY + maxAmp,
-                ),
-        )
-        drawPath(
-            path = upperStroke,
-            color = upperColor.copy(alpha = 0.92f),
-            style = Stroke(width = 1.6.dp.toPx(), cap = StrokeCap.Round),
-        )
-
-        val tickX = activeWidth.coerceIn(0f, w)
-        drawLine(
-            color = upperColor,
-            start = Offset(tickX, midY - maxAmp * 0.65f),
-            end = Offset(tickX, midY + maxAmp * 0.45f),
-            strokeWidth = 2.dp.toPx(),
-            cap = StrokeCap.Round,
-        )
     }
 }

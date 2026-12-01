@@ -12,6 +12,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.spackle.model.Index
@@ -53,7 +54,13 @@ fun Chip(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSecondary,
-                modifier = Modifier.testTag(CommonTag.CHIP)
+                modifier = Modifier
+                    .weight(1f)
+                    .padding(start = 6.dp)
+                    .testTag(CommonTag.CHIP),
+                softWrap = true,
+                overflow = TextOverflow.Visible,
+                maxLines = 2,
             )
             Spacer(modifier = Modifier.padding(horizontal = 2.dp, vertical = 0.dp))
         }

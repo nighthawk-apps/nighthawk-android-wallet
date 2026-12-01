@@ -49,6 +49,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonStatus
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTokenBalance
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
@@ -337,7 +338,9 @@ fun WalletView(
                     if (shouldShowFlowSyncWave(walletSnapshot.status)) {
                         Spacer(modifier = Modifier.height(8.dp))
                         FlowSyncWave(
-                            progress = walletSnapshot.progress.decimal,
+                            scannedBlocks = walletSnapshot.processorInfo.scannedBlocks,
+                            unifomr = walletSnapshot.syncMethod == DarkfiSyncMethod.UNIF_OMR,
+                            statusMessage = walletSnapshot.syncStatusMessage,
                             isActive = true,
                             modifier = Modifier.fillMaxWidth(0.86f),
                         )

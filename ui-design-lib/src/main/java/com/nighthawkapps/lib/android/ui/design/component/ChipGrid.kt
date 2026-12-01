@@ -11,7 +11,7 @@ import com.nighthawkapps.lib.android.spackle.model.Index
 import kotlinx.collections.immutable.ImmutableList
 
 // Note: Row size should probably change for landscape layouts
-const val CHIP_GRID_ROW_SIZE = 3
+const val CHIP_GRID_ROW_SIZE = 2
 
 @Composable
 fun ChipGrid(wordList: ImmutableList<String>) {

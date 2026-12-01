@@ -466,12 +466,11 @@ private fun Status(
                 if (shouldShowFlowSyncWave(walletSnapshot.status)) {
                     Spacer(modifier = Modifier.height(6.dp))
                     com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave(
-                        progress = walletDisplayValues.progress.decimal,
+                        scannedBlocks = walletSnapshot.processorInfo.scannedBlocks,
+                        unifomr = walletSnapshot.syncMethod == com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod.UNIF_OMR,
+                        statusMessage = walletSnapshot.syncStatusMessage,
                         isActive = true,
-                        modifier =
-                            Modifier
-                                .fillMaxWidth(0.86f)
-                                .height(34.dp),
+                        modifier = Modifier.fillMaxWidth(0.86f),
                     )
                 }
 

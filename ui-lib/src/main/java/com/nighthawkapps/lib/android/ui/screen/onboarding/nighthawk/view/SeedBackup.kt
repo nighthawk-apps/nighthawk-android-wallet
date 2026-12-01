@@ -1,9 +1,11 @@
 package com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -28,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshots.SnapshotStateMap
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -132,8 +135,8 @@ fun SeedBackupContent(
             BodySmall(text = stringResource(id = R.string.ns_create_wallet_text))
             Spacer(modifier = Modifier.height(25.dp))
             val seedList = seedWords
-            for (i in seedList.indices step 3) {
-                val end = (i + 3).coerceAtMost(seedList.size)
+            for (i in seedList.indices step 2) {
+                val end = (i + 2).coerceAtMost(seedList.size)
                 SeedItemRow(startingIndex = i, seedItems = seedList.subList(i, end).toPersistentList())
             }
             Spacer(modifier = Modifier.height(20.dp))
@@ -236,13 +239,17 @@ internal fun SeedItemRow(
 ) {
     Row(
         modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         seedItems.forEachIndexed { seedIndex, seedWord ->
             SeedItem(
-                modifier = Modifier.weight(0.3f),
+                modifier = Modifier.weight(1f),
                 seedIndex = startingIndex + seedIndex + 1,
                 seedWord = seedWord,
             )
+        }
+        if (seedItems.size == 1) {
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
     Spacer(modifier = Modifier.height(8.dp))
@@ -254,12 +261,26 @@ internal fun SeedItem(
     seedIndex: Int,
     seedWord: String
 ) {
-    Row(modifier = modifier) {
-        BodyMedium(
+    Row(modifier = modifier, verticalAlignment = Alignment.Top) {
+        Text(
             text = "$seedIndex.",
+            style = MaterialTheme.typography.bodyMedium,
             color = WalletTheme.colors.secondaryTitleText,
+            modifier = Modifier.wrapContentWidth(),
+            softWrap = false,
+            maxLines = 1,
         )
-        BodyMedium(text = " $seedWord")
+        Text(
+            text = seedWord,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier
+                .weight(1f)
+                .padding(start = 4.dp),
+            softWrap = true,
+            overflow = TextOverflow.Visible,
+            maxLines = 2,
+        )
     }
 }
 
