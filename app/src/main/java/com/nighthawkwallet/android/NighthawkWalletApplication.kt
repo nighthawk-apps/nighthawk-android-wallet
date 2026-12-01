@@ -4,7 +4,9 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.global.AppDaemonCoordinator
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.TransportLifecycle
+import com.nighthawkapps.lib.android.sdk.net.TransportNative
 import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
 import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
@@ -21,8 +23,8 @@ class NighthawkWalletApplication : CoroutineApplication() {
         configureStrictMode()
 
         TransportLifecycle.install(this)
-        com.nighthawkapps.lib.android.sdk.net.TransportNative.setDirectDisabled(
-            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences(this).disableDirectConnection,
+        TransportNative.setDirectDisabled(
+            DarkfiChatPreferences(this).disableDirectConnection,
         )
         // Register coordinator without booting daemons/FGS during background WorkManager
         // or BroadcastReceiver process wakeups; daemons start on foreground ON_START.
@@ -30,8 +32,8 @@ class NighthawkWalletApplication : CoroutineApplication() {
         ProcessLifecycleOwner.get().lifecycle.addObserver(
             object : DefaultLifecycleObserver {
                 override fun onStart(owner: LifecycleOwner) {
-                    val chatPrefs = com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences(this@NighthawkWalletApplication)
-                    com.nighthawkapps.lib.android.sdk.net.TransportNative.setDirectDisabled(chatPrefs.disableDirectConnection)
+                    val chatPrefs = DarkfiChatPreferences(this@NighthawkWalletApplication)
+                    TransportNative.setDirectDisabled(chatPrefs.disableDirectConnection)
                     AppNymCoordinator.warmStartIfEnabled(this@NighthawkWalletApplication)
                     AppTorCoordinator.warmStartIfEnabled(this@NighthawkWalletApplication)
                     DarkfidDaemonBootstrap.maybeStart(this@NighthawkWalletApplication)

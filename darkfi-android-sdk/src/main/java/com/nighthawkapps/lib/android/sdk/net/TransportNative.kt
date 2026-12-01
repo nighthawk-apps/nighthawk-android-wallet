@@ -90,8 +90,7 @@ object TransportNative {
         runCatching { transportSetDirectDisabled(disabled) }
     }
 
-    fun isDirectDisabled(): Boolean =
-        runCatching { transportIsDirectDisabled() }.getOrDefault(false)
+    fun isDirectDisabled(): Boolean = runCatching { transportIsDirectDisabled() }.getOrDefault(false)
 
     fun snapshotJson(): String? = runCatching { transportSnapshotJson() }.getOrNull()
 

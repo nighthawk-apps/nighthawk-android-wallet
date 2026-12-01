@@ -101,8 +101,6 @@
     <string name="insufficient_msg">送金できる残高がありません</string>
     <string name="keep_screen_on">画面を点灯したまま</string>
     <string name="keep_screen_on_detail_msg">しばらくウォレットを開いていないと、同期に時間がかかることがあります。画面を「点灯したまま」にすると、同期中にスリープしません。</string>
-    <string name="link_to_ecc_description">統合形式のアドレスは、共有できる1つのアドレスに、複数の受取機能をまとめます。外部業者へのリンクは外しました。今のアドレス形式は、DarkFi と Nighthawk のドキュメントを見てください。</string>
-    <string name="link_to_ecc_title">詳しく見る</string>
     <string name="memo_max_length_msg">メッセージは最大の長さです</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Bluetooth で、近くの Nighthawk チャットです。このアプリは Bluetooth で位置を推定しません。</string>
@@ -163,7 +161,6 @@
     <string name="ns_address_kind_public_receive">公開受取アドレス</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">約 %s</string>
-    <string name="ns_auto_shielded_funds">入金される DRK</string>
     <string name="ns_back_up_seed_dialog_body">警告: 次の画面にウォレットのシードキーが出ます。画面を見ているのが自分だけか確認してください。</string>
     <string name="ns_back_up_seed_dialog_positive">シードを表示</string>
     <string name="ns_back_up_seed_dialog_title">シードワードを表示しますか？</string>
@@ -416,7 +413,6 @@
     <string name="ns_choose_who">送り先を選ぶ</string>
     <string name="ns_clipboard_wrong_text_paste_error">クリップボードに、有効な DRK ウォレットアドレスがありません。</string>
     <string name="ns_close">閉じる</string>
-    <string name="ns_confidential_receive_address">秘匿受取アドレス（任意）</string>
     <string name="ns_confirmations">承認数</string>
     <string name="ns_confirmed">承認済み</string>
     <string name="ns_connecting">接続中</string>
@@ -569,7 +565,6 @@
     <string name="ns_landing_footer">このアプリはフリーソフトウェアです。ライセンスは 設定 &gt; 概要 &gt; ライセンス にあります。</string>
     <string name="ns_landing_import_success_message">おめでとうございます。ウォレットを読み込みました！</string>
     <string name="ns_landing_text">Nighthawk を初めて使うときは、ウォレットを作成します。戻ってきたときは、以前のウォレットを復元できます。</string>
-    <string name="ns_older_encoding">古い形式</string>
     <string name="ns_logo_desc">Nighthawk のロゴ</string>
     <string name="ns_memo">メモ</string>
     <string name="ns_mesh_on_badge">MESH</string>
@@ -597,7 +592,6 @@
     <string name="ns_pending_confirmations">保留中 %s</string>
     <string name="ns_please_enter_password">パスワードを入力</string>
     <string name="ns_please_try_again">もう一度お試しください</string>
-    <string name="ns_pool">詳細</string>
     <string name="ns_port">ポート</string>
     <string name="ns_powered_by">DarkFi を搭載</string>
     <string name="ns_preparing_download">ダウンロードの準備中</string>
@@ -613,7 +607,6 @@
     <string name="ns_privacy_network_tor_desc">組み込みの Arti、または下で設定する外部 SOCKS プロキシです。.onion の lightwalletd には必要です。</string>
     <string name="ns_private_address">プライベートアドレス</string>
     <string name="ns_processing">処理中</string>
-    <string name="ns_public_receive_address">公開受取アドレス</string>
     <string name="ns_receive">受け取る</string>
     <string name="ns_receive_money">お金を受け取る</string>
     <string name="ns_receive_money_publicly">公開受取形式を共有</string>
@@ -685,11 +678,6 @@
     <string name="ns_share_app_row_title">Nighthawk を共有</string>
     <string name="ns_share_app_split_warning">このコピーは、アプリストアから複数の分割 APK として入っています。受け取る側には、SAI のような分割 APK のインストーラーが必要です。</string>
     <string name="ns_share_app_title">Nighthawk を共有</string>
-    <string name="ns_shield_now">今すぐシールド</string>
-    <string name="ns_shielded">秘匿</string>
-    <string name="ns_shielded_address">秘匿入金アドレス</string>
-    <string name="ns_shielded_balance">ウォレット残高</string>
-    <string name="ns_shielded_wallet">秘匿形式のウォレット</string>
     <string name="ns_show_memo">メモを表示</string>
     <string name="ns_show_qr_code">QRコードを表示</string>
     <string name="ns_show_qr_code_text">相手にスキャンしてもらうと、送金を受け取れます。</string>
@@ -748,9 +736,6 @@
     <string name="ns_transaction_type">種類</string>
     <string name="ns_transfer">送金</string>
     <string name="ns_transfer_title">DRK の送金と受取</string>
-    <string name="ns_transparent">公開受取</string>
-    <string name="ns_transparent_balance">ウォレット残高</string>
-    <string name="ns_transparent_wallet">公開形式のウォレットエンコーディング</string>
     <string name="ns_try_again">再試行</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">不明</string>
@@ -931,11 +916,9 @@
     <string name="verify_pin_code">PIN を確認</string>
     <string name="wallet_address_back_content_description">戻る</string>
     <string name="wallet_address_clipboard_tag">DRK ウォレットアドレス</string>
-    <string name="wallet_address_confidential_receive">秘匿受取（任意）</string>
     <string name="wallet_address_header_includes">含まれるもの</string>
     <string name="wallet_address_hide">アドレスを隠す</string>
     <string name="wallet_address_primary_deposit">あなたのメイン入金アドレス</string>
-    <string name="wallet_address_public_receive">公開受取</string>
     <string name="wallet_address_show">アドレスを表示</string>
     <string name="wallet_address_title">自分のウォレットアドレス</string>
     <string name="wrong_pin_code">PIN が違います</string>

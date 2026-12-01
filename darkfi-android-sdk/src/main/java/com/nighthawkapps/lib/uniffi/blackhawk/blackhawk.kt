@@ -3454,6 +3454,8 @@ sealed class DarkfiWalletNativeException(message: String): kotlin.Exception(mess
         
         class TrialDecryptFailed(message: String) : DarkfiWalletNativeException(message)
         
+        class FeatureDisabled(message: String) : DarkfiWalletNativeException(message)
+        
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<DarkfiWalletNativeException> {
         override fun lift(error_buf: RustBuffer.ByValue): DarkfiWalletNativeException = FfiConverterTypeDarkfiWalletNativeError.lift(error_buf)
@@ -3480,6 +3482,7 @@ public object FfiConverterTypeDarkfiWalletNativeError : FfiConverterRustBuffer<D
             11 -> DarkfiWalletNativeException.TransactionBuildFailed(FfiConverterString.read(buf))
             12 -> DarkfiWalletNativeException.OmrDetectionFailed(FfiConverterString.read(buf))
             13 -> DarkfiWalletNativeException.TrialDecryptFailed(FfiConverterString.read(buf))
+            14 -> DarkfiWalletNativeException.FeatureDisabled(FfiConverterString.read(buf))
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
         
@@ -3541,6 +3544,10 @@ public object FfiConverterTypeDarkfiWalletNativeError : FfiConverterRustBuffer<D
             }
             is DarkfiWalletNativeException.TrialDecryptFailed -> {
                 buf.putInt(13)
+                Unit
+            }
+            is DarkfiWalletNativeException.FeatureDisabled -> {
+                buf.putInt(14)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }

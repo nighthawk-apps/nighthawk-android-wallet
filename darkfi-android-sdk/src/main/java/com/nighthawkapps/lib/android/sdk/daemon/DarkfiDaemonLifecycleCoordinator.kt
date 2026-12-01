@@ -13,6 +13,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidConnectionProbe
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
 import com.nighthawkapps.lib.android.spackle.Twig
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -159,14 +160,11 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
     fun retryWalletConnectionIfDisconnected(force: Boolean = false): Boolean {
         val syncStatusFlow = walletCoordinatorProvider().synchronizer.value?.status
         val walletStatus = (syncStatusFlow as? StateFlow<DarkfiSyncStatus>)?.value ?: latestWalletStatus
-        if (!force && !DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(walletStatus)) {
-            return false
-        }
         val now = System.currentTimeMillis()
-        if (!force && now - lastAutoRetryAtMs < AUTO_RETRY_COOLDOWN_MS) {
-            return false
-        }
-        if (!autoRetryInFlight.compareAndSet(false, true)) {
+        val eligible =
+            (force || DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(walletStatus)) &&
+                (force || now - lastAutoRetryAtMs >= AUTO_RETRY_COOLDOWN_MS)
+        if (!eligible || !autoRetryInFlight.compareAndSet(false, true)) {
             return false
         }
         lastAutoRetryAtMs = now
@@ -179,6 +177,10 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                 ensureActiveRouteReady()
                 walletCoordinatorProvider().reloadSynchronizer()
                 walletCoordinatorProvider().rescanBlockchain()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Twig.warn(e) { "DarkFi daemon: auto-retry wallet connection failed" }
             } finally {
                 autoRetryInFlight.set(false)
             }

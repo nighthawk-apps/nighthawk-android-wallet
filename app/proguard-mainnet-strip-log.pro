@@ -1,4 +1,4 @@
-# Applied only to the darkfimainnet flavor (merged into release shrink configs).
+# Applied to darkfimainnet and release shrink configs (see app/build.gradle.kts).
 # Removes calls into android.util.Log so chat/wallet diagnostics cannot reach logcat from app or deps.
 -assumenosideeffects class android.util.Log {
     public static *** v(...);

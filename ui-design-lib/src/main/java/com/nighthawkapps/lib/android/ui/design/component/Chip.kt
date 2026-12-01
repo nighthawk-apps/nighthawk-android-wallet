@@ -54,10 +54,11 @@ fun Chip(
                 text = text,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSecondary,
-                modifier = Modifier
-                    .weight(1f)
-                    .padding(start = 6.dp)
-                    .testTag(CommonTag.CHIP),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(start = 6.dp)
+                        .testTag(CommonTag.CHIP),
                 softWrap = true,
                 overflow = TextOverflow.Visible,
                 maxLines = 2,

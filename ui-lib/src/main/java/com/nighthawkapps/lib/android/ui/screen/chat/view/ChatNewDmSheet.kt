@@ -53,9 +53,10 @@ internal fun ChatNewDmSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val hasBinary = remember { DarkircCryptoManager.hasBundledDarkirc(context.applicationContext) }
 
-    val initialCard = remember(initialPeerPublicKey) {
-        initialPeerPublicKey?.let { DarkircDmPubkeyParser.parseCard(it) }
-    }
+    val initialCard =
+        remember(initialPeerPublicKey) {
+            initialPeerPublicKey?.let { DarkircDmPubkeyParser.parseCard(it) }
+        }
     var label by remember(initialPeerPublicKey) { mutableStateOf(initialCard?.nick.orEmpty()) }
     var theirPublic by remember(initialPeerPublicKey) {
         mutableStateOf(initialCard?.publicKeyBase58 ?: initialPeerPublicKey.orEmpty())
@@ -167,11 +168,12 @@ internal fun ChatNewDmSheet(
             }
             if (myPublic.isNotBlank()) {
                 val myPublicLabel = stringResource(R.string.ns_chat_dm_my_public)
-                val myCard = DarkircDmPubkeyParser.formatContactCard(
-                    publicKeyBase58 = myPublic,
-                    nick = controller.ircNickname,
-                    ratchetCapable = true,
-                )
+                val myCard =
+                    DarkircDmPubkeyParser.formatContactCard(
+                        publicKeyBase58 = myPublic,
+                        nick = controller.ircNickname,
+                        ratchetCapable = true,
+                    )
                 Text(
                     text = myPublicLabel,
                     style = MaterialTheme.typography.labelMedium,

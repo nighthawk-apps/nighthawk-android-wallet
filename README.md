@@ -8,7 +8,7 @@
 
 Privacy-preserving wallet (work-in-progress) by [Nighthawk Apps](https://nighthawkapps.com). This tree ships as a **new Android application id** on the DarkFi network (DRK). The app integrates a native DarkFi wallet API via **UniFFI** (`../blackhawk` → generated Kotlin + `DarkfiMobileFfiApi`) for chain sync, broadcast, and chat.
 
-**3.2.02** (`WALLET_VERSION_CODE=30200802`). Standalone MIT [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) (`0.4.0`, proto `2.2.0`) FFI core, wallet-level Double Ratchet DarkIRC DMs (`NHDR1:`), persistent Disable Direct Connection setting, and lightweight `FlowSyncWave` progress. Default sync uses compact-block trial decryption (`omit_omr_clues` + `1024`-block aligned buckets); opt-in UnifOMR v2 adds `~30 MiB` seeded raw-NTT keys, `40 KiB` digests, and 2-RPC streaming Batch PIR. DarkFi pin `b87318e80`, Arti 0.48, UniFFI 0.32.2 (`blackhawk` 0.4.0), nym-smolmix `5f0dba82`. Aligns with iOS 3.2.02, Desktop 3.2.2, Moonshine 3.2.2, and lightwalletd 0.3.16 (see [docs/VERSION_LOCKSTEP.md](docs/VERSION_LOCKSTEP.md)).
+**3.2.02** (`WALLET_VERSION_CODE=30200802`). Standalone MIT [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) (`0.4.1`, proto `2.2.0`) FFI core, wallet-level Double Ratchet DarkIRC DMs (`NHDR1:`), persistent Disable Direct Connection setting, and lightweight `FlowSyncWave` progress. Default sync uses compact-block trial decryption (`omit_omr_clues` + `1024`-block aligned buckets); opt-in UnifOMR v2 adds `~30 MiB` seeded raw-NTT keys, `40 KiB` digests, and 2-RPC streaming Batch PIR. DarkFi pin `b87318e80`, Arti 0.48, UniFFI 0.32.2 (`blackhawk` 0.4.1), nym-smolmix `5f0dba82`. Aligns with iOS 3.2.02, Desktop 3.2.2, Moonshine 3.2.2, and lightwalletd 0.3.16 (see [docs/VERSION_LOCKSTEP.md](docs/VERSION_LOCKSTEP.md)).
 
 ## Executive Summary: Why Nighthawk Leads in Privacy
 
@@ -139,7 +139,7 @@ rustup target add aarch64-linux-android x86_64-linux-android
 
 ### UniFFI native libraries
 
-Produces `libdarkfi_mobile_ffi.so` per ABI, copies into `artifacts/mobile-ffi/` and `darkfi-android-sdk/src/main/jniLibs/`, and regenerates Kotlin bindings from `rust/darkfi-mobile-ffi/src/darkfi_mobile_ffi.udl`.
+Produces `libblackhawk.so` per ABI, copies into `artifacts/mobile-ffi/` and `darkfi-android-sdk/src/main/jniLibs/`, and regenerates Kotlin bindings from `third_party/blackhawk/crates/blackhawk/src/blackhawk.udl`.
 
 ```bash
 export ANDROID_NDK_HOME=/path/to/ndk   # e.g. ~/Library/Android/sdk/ndk/30.0.16248370
@@ -156,22 +156,22 @@ Re-run whenever Rust sources or the UDL change. If matching `.so` files already 
 
 ```bash
 export ANDROID_NDK_HOME
-cd rust
+cd third_party/blackhawk
 cargo ndk \
   -t arm64-v8a -t x86_64 \
-  build --release -p darkfi-mobile-ffi
+  build --release -p blackhawk --features darkirc,nym
 
-JNILIBS=../darkfi-android-sdk/src/main/jniLibs
+JNILIBS=../../darkfi-android-sdk/src/main/jniLibs
 T=target
 mkdir -p "$JNILIBS/arm64-v8a" "$JNILIBS/x86_64"
-cp "$T/aarch64-linux-android/release/libdarkfi_mobile_ffi.so"   "$JNILIBS/arm64-v8a/"
-cp "$T/x86_64-linux-android/release/libdarkfi_mobile_ffi.so"   "$JNILIBS/x86_64/"
-cd ..
+cp "$T/aarch64-linux-android/release/libblackhawk.so"   "$JNILIBS/arm64-v8a/"
+cp "$T/x86_64-linux-android/release/libblackhawk.so"   "$JNILIBS/x86_64/"
+cd ../..
 ```
 
 </details>
 
-Crate details: [`rust/darkfi-mobile-ffi/README.md`](rust/darkfi-mobile-ffi/README.md).  
+Crate details: [`third_party/blackhawk/README.md`](third_party/blackhawk/README.md).  
 Feature catalog: [`docs/app-features.md`](docs/app-features.md) · Plan: [`docs/implementation-plan.md`](docs/implementation-plan.md).
 
 ### Android app
@@ -235,18 +235,18 @@ Optional nearby BLE hop for **encrypted DarkIRC DAG** frames (Noise per GATT nei
 - **Themes:** Stealth (default dark), Light (mist), Paper (white; a light system theme with nothing stored resolves to Paper), Midnight. Light and Paper accents are graphite and grey, not teal (`APP_THEME_VARIANT`).
 - **Settings:** identity (IRC nickname / chat public ID / gated secret), Network privacy (Nym default / Tor / Direct), Share Nighthawk, DAO, chat, server, security, about.
 - **Wallet SDK:** `darkfi-android-sdk` — `PersistableDarkfiWallet`, `DarkfiMnemonic` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
-- **Balance:** single confirmed/spendable DRK tally (no transparent/shielded split).
+- **Balance:** single confirmed/spendable DRK tally plus custom DarkFi tokens.
 - **RPC presets:** `DarkfiEndpoint` defaults to `https://epidermis-sandbox-marshland.ngrok-free.dev:443` (with pinned leaf SHA-256) on testnet and `http://127.0.0.1:9067` on mainnet. Network identity is enforced via `GetLightInfo.chain_name`.
-- **Native:** 64-bit only (**arm64-v8a** and **x86_64** — aligned with Google Play 64-bit / 16 KB page alignment and F-Droid APK size limits) compiled with NDK **`30.0.16248370`** into `libdarkfi_mobile_ffi.so` under `jniLibs/<abi>/`. Mesh C ABI: `SKIP_UNIFFI_BINDGEN=1`.
+- **Native:** 64-bit only (**arm64-v8a** and **x86_64** — aligned with Google Play 64-bit / 16 KB page alignment and F-Droid APK size limits) compiled with NDK **`30.0.16248370`** into `libblackhawk.so` under `jniLibs/<abi>/`. Mesh C ABI: `SKIP_UNIFFI_BINDGEN=1`.
 
 ### UniFFI & native bridge
 
 | Piece | Role |
 |-------|------|
-| **`rust/darkfi-mobile-ffi`** | UniFFI **0.32** `cdylib` (`darkfi_mobile_ffi.udl`) + mesh C ABI — [crate README](rust/darkfi-mobile-ffi/README.md) |
+| **`third_party/blackhawk`** | UniFFI **0.32** `cdylib` (`blackhawk.udl`) + mesh C ABI — [crate README](third_party/blackhawk/README.md) |
 | **Generated Kotlin** | `com.nighthawkapps.lib.uniffi.blackhawk` (via build script) |
 | **`DarkfiMobileFfiApi`** | Stable façade so UI avoids importing generated symbols |
-| **`rust/darkfi-android-bridge`** | Legacy minimal bridge — prefer `darkfi-mobile-ffi` |
+| **`rust/darkfi-android-bridge`** | Legacy minimal bridge — prefer `blackhawk` |
 | **JNA** | UniFFI **0.32** Kotlin bindings (`net.java.dev.jna:jna` **5.19.1**) |
 | **`jniLibs/`** | Per-ABI `.so` — Gradle does **not** invoke Cargo automatically |
 
@@ -308,11 +308,11 @@ See [docs/instant-sync-strategy.md](docs/instant-sync-strategy.md) for the origi
 | 9 | **Encrypted memo (RAM)** | ✅ | Session keystream; not on disk |
 | 10 | **Log redaction** | ✅ | `redact_sync_error()` |
 
-### UnifOMR (scheme 0x05)
+### UnifOMR (`unifomr-v2`)
 
-- Requires **darkfi-lightwalletd** with `fhe-omr`
-- Crypto parity: RLWE `n=1024`, signed AHE, `CLUE_ERROR_BOUND=2`, length-prefixed SealPIR limbs
-- Flow: RegisterCluePublicKey → GetClue → SendTransaction(omr_clue) → GetUnifOmrDigest → FetchPirBatch
+- Requires **darkfi-lightwalletd** with `unifomr`
+- Crypto parity: Param2 RLWE (`n=1024`), raw-NTT seeded detection keys (`~30 MiB`), `40 KiB` digests, 2-RPC streaming Batch PIR
+- Flow: RegisterCluePublicKey → GetClue → SendTransaction(omr_clue) → GetUnifOmrDigest → FetchPirBatchStream
 - Sync fail-closed if clue PK registration fails; send uses LWD `SendTransaction` only (24h clue hint)
 - **Trial decryption is the default.** Money notes, token mints, and compact DAO calls sync without a clue. Experimental UnifOMR is off under Advanced settings. Turn it on only when both wallets are registered on the same lightwalletd. It is not maintained until DarkFi mainnet contracts are live. Forcing trial while UnifOMR strict mode is still on must clear strict mode first, or the scan cursor can idle. A `GetBlockRange` hole stores only the last contiguous height returned; rewinding a tree that already has those commitments duplicates leaves — rebuild from `GetNoteCommitments`.
 - Default local endpoint: `http://127.0.0.1:9067`
@@ -320,7 +320,7 @@ See [docs/instant-sync-strategy.md](docs/instant-sync-strategy.md) for the origi
 
 | # | Feature | Status |
 |---|---------|--------|
-| 11 | UnifOMR only (`0x05`; no PerfOMR) | ✅ |
+| 11 | UnifOMR v2 only (`unifomr-v2`) | ✅ |
 | 12 | FHE any-match client path | ✅ |
 | 13 | Multi-pubkey (cap 16) | ✅ |
 | 14 | BFV query LRU (cap 16) | ✅ |
@@ -355,7 +355,7 @@ See [docs/instant-sync-strategy.md](docs/instant-sync-strategy.md) for the origi
 | **UnifOMR (0x05)** | Opt-in experimental (server advertises `unifomr`) | Best (MVP limits) | Low–medium |
 | **Direct darkfid** | Dev feature only | Poor | Highest |
 
-Code: `rust/darkfi-mobile-ffi/src/{sync,lightwallet_client,lightwallet_sync,omr,unifomr,transactions,block_cache}.rs`  
+Code: `third_party/blackhawk/crates/blackhawk/src/{sync,lightwallet_client,transactions,block_cache}`  
 Checklist: [`docs/verification-checklist.md`](docs/verification-checklist.md).
 
 ---
@@ -369,7 +369,7 @@ Mirrors [.github/workflows/pull-request.yml](.github/workflows/pull-request.yml)
 | JVM libraries | `./gradlew :configuration-api-lib:check :preference-api-lib:check :spackle-lib:check` |
 | Wallet SDK unit tests | `./gradlew :darkfi-android-sdk:testDebugUnitTest` |
 | UI library unit tests | `./gradlew :ui-lib:testDebugUnitTest` |
-| UniFFI crate tests | `cd rust && cargo test -p darkfi-mobile-ffi --lib` |
+| UniFFI crate tests | `cd third_party/blackhawk && cargo test -p blackhawk --lib` |
 | Repo JVM tests | `./gradlew test` |
 | Mainnet debug APK | `./gradlew :app:assembleDarkfimainnetDebug` |
 | Android Lint | `ORG_GRADLE_PROJECT_IS_MINIFY_ENABLED=false ./gradlew :app:lintDarkfimainnetRelease` |
@@ -406,7 +406,7 @@ Notes:
 | Sibling directory | Role |
 |-------------------|------|
 | `../darkfi-lightwalletd` | Compact-block / UnifOMR gRPC server |
-| `../darkfi-mobile-ffi` | Optional sibling name for the UniFFI crate (`rust/darkfi-mobile-ffi`) |
+| `../blackhawk` | Standalone FFI + UnifOMR core (MIT, also vendored as `third_party/blackhawk`) |
 | `../nighthawk-ios-wallet` | iOS wallet |
 | `../nighthawk-desktop` | Desktop wallet (Tauri) |
 | `../moonshine` | CLI light wallet |

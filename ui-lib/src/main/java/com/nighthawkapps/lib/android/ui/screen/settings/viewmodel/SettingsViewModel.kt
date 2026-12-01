@@ -123,11 +123,13 @@ class SettingsViewModel(
         val app = getApplication<Application>()
         val chatPrefs = DarkfiChatPreferences(app)
         val wasDirectOrSession =
-            com.nighthawkapps.lib.android.sdk.net.SessionTransport.effective(chatPrefs) ==
+            com.nighthawkapps.lib.android.sdk.net.SessionTransport
+                .effective(chatPrefs) ==
                 com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Direct
         chatPrefs.disableDirectConnection = disabled
         setBooleanPreference(StandardPreferenceKeys.IS_DIRECT_CONNECTION_DISABLED, disabled)
-        com.nighthawkapps.lib.android.sdk.net.TransportNative.setDirectDisabled(disabled)
+        com.nighthawkapps.lib.android.sdk.net.TransportNative
+            .setDirectDisabled(disabled)
         _isDirectConnectionDisabled.value = disabled
         if (disabled && wasDirectOrSession) {
             com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator.applyPrivacyNetworkAsync(

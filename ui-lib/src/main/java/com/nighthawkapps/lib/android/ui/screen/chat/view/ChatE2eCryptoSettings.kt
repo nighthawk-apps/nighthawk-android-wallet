@@ -162,7 +162,9 @@ internal fun ChatE2eCryptoSettings(
                 scope.launch(Dispatchers.IO) {
                     val saved =
                         runCatching {
-                            val card = com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser.parseCard(theirPublic)
+                            val card =
+                                com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
+                                    .parseCard(theirPublic)
                             DarkircCryptoManager.saveContact(
                                 appContext,
                                 DarkircContactCryptoConfig(

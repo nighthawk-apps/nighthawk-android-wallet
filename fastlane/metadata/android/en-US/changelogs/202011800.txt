@@ -1,3 +1,0 @@
-- Trigger F-Droid build
-- Update F-Droid assets
-- Fix translations integration

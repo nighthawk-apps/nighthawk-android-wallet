@@ -88,8 +88,6 @@
     <string name="insufficient_msg">भेजने के लिए बैलेंस पर्याप्त नहीं है</string>
     <string name="keep_screen_on">स्क्रीन चालू रखें</string>
     <string name="keep_screen_on_detail_msg">अगर आपने वॉलेट काफी समय से नहीं खोला है, तो सिंक में समय लग सकता है। स्क्रीन मोड “चालू रखें” करने पर फ़ोन सिंक के दौरान सोएगा नहीं।</string>
-    <string name="link_to_ecc_description">यूनिफ़ाइड-शैली पते एक साझा करने योग्य पते के पीछे कई प्राप्ति क्षमताएँ समेटते हैं। बाहरी वेंडर लिंक हटा दिए गए हैं—मौजूदा पता प्रारूपों के लिए DarkFi / Nighthawk दस्तावेज़ देखें।</string>
-    <string name="link_to_ecc_title">और जानें</string>
     <string name="memo_max_length_msg">संदेश की अधिकतम लंबाई पूरी हो गई है</string>
     <string name="mesh_fg_channel_name">Nighthawk मेश</string>
     <string name="mesh_fg_notif_body">Bluetooth पर आस-पास की Nighthawk चैट। यह ऐप जगह का अनुमान लगाने के लिए Bluetooth का इस्तेमाल नहीं करता।</string>
@@ -150,7 +148,6 @@
     <string name="ns_address_kind_public_receive">सार्वजनिक प्राप्ति पता</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">लगभग %s</string>
-    <string name="ns_auto_shielded_funds">आने वाला DRK</string>
     <string name="ns_back_up_seed_dialog_body">चेतावनी: सुनिश्चित करें कि फ़ोन केवल आप देख रहे हैं, क्योंकि अगली स्क्रीन पर आपके वॉलेट की सीड कुंजी दिखेगी।</string>
     <string name="ns_back_up_seed_dialog_positive">सीड देखें</string>
     <string name="ns_back_up_seed_dialog_title">सीड शब्द देखें?</string>
@@ -403,7 +400,6 @@
     <string name="ns_choose_who">किसे भेजना है, चुनें</string>
     <string name="ns_clipboard_wrong_text_paste_error">क्लिपबोर्ड में मान्य DRK वॉलेट पता नहीं है।</string>
     <string name="ns_close">बंद करें</string>
-    <string name="ns_confidential_receive_address">गोपनीय प्राप्ति पता (वैकल्पिक)</string>
     <string name="ns_confirmations">पुष्टियाँ</string>
     <string name="ns_confirmed">पुष्टि हुई</string>
     <string name="ns_connecting">कनेक्ट हो रहा है</string>
@@ -569,7 +565,6 @@
     <string name="ns_nighthawk">Nighthawk</string>
     <string name="ns_non_private_address">गैर-निजी पता</string>
     <string name="ns_not_enough_drk">DRK कम है</string>
-    <string name="ns_older_encoding">पुरानी एन्कोडिंग</string>
     <string name="ns_onboarding_chat_anonymity">चैट और सुविधाएँ</string>
     <string name="ns_onboarding_wallet_features">वॉलेट और सुविधाएँ</string>
     <string name="ns_onboarding_welcome">Nighthawk में स्वागत है</string>
@@ -580,7 +575,6 @@
     <string name="ns_pending_confirmations">%s लंबित</string>
     <string name="ns_please_enter_password">कृपया पासवर्ड डालें</string>
     <string name="ns_please_try_again">कृपया फिर कोशिश करें</string>
-    <string name="ns_pool">विवरण</string>
     <string name="ns_port">पोर्ट</string>
     <string name="ns_powered_by">DarkFi पर आधारित</string>
     <string name="ns_preparing_download">डाउनलोड की तैयारी</string>
@@ -596,7 +590,6 @@
     <string name="ns_privacy_network_tor_desc">अंतर्निहित Arti, या नीचे कॉन्फ़िगर किया बाहरी SOCKS प्रॉक्सी। .onion lightwalletd सर्वर के लिए ज़रूरी।</string>
     <string name="ns_private_address">निजी पता</string>
     <string name="ns_processing">प्रोसेस हो रहा है</string>
-    <string name="ns_public_receive_address">सार्वजनिक प्राप्ति पता</string>
     <string name="ns_receive">प्राप्त करें</string>
     <string name="ns_receive_money">धन प्राप्त करें</string>
     <string name="ns_receive_money_publicly">सार्वजनिक प्राप्ति एन्कोडिंग साझा करें</string>
@@ -667,11 +660,6 @@
     <string name="ns_share_app_row_title">Nighthawk साझा करें</string>
     <string name="ns_share_app_split_warning">यह कॉपी ऐप स्टोर से कई स्प्लिट APK के रूप में इंस्टॉल हुई थी। प्राप्तकर्ता को इन्हें इंस्टॉल करने के लिए SAI जैसा स्प्लिट-APK इंस्टॉलर चाहिए।</string>
     <string name="ns_share_app_title">Nighthawk साझा करें</string>
-    <string name="ns_shield_now">अभी शील्ड करें</string>
-    <string name="ns_shielded">गोपनीय</string>
-    <string name="ns_shielded_address">गोपनीय जमा पता</string>
-    <string name="ns_shielded_balance">वॉलेट बैलेंस</string>
-    <string name="ns_shielded_wallet">गोपनीय-प्रारूप वॉलेट</string>
     <string name="ns_show_memo">मेमो दिखाएँ</string>
     <string name="ns_show_qr_code">QR कोड दिखाएँ</string>
     <string name="ns_show_qr_code_text">कोई आपको धन भेज सके, इसके लिए स्कैन करने दें।</string>
@@ -730,9 +718,6 @@
     <string name="ns_transaction_type">प्रकार</string>
     <string name="ns_transfer">ट्रांसफ़र</string>
     <string name="ns_transfer_title">DRK भेजें और प्राप्त करें</string>
-    <string name="ns_transparent">सार्वजनिक प्राप्ति</string>
-    <string name="ns_transparent_balance">वॉलेट बैलेंस</string>
-    <string name="ns_transparent_wallet">सार्वजनिक-शैली वॉलेट एन्कोडिंग</string>
     <string name="ns_try_again">फिर कोशिश करें</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">अज्ञात</string>
@@ -912,11 +897,9 @@
     <string name="verify_pin_code">PIN कोड सत्यापित करें</string>
     <string name="wallet_address_back_content_description">वापस</string>
     <string name="wallet_address_clipboard_tag">DRK वॉलेट पता</string>
-    <string name="wallet_address_confidential_receive">गोपनीय प्राप्ति (वैकल्पिक)</string>
     <string name="wallet_address_header_includes">जिसमें शामिल है</string>
     <string name="wallet_address_hide">पता छिपाएँ</string>
     <string name="wallet_address_primary_deposit">आपका मुख्य जमा पता</string>
-    <string name="wallet_address_public_receive">सार्वजनिक प्राप्ति</string>
     <string name="wallet_address_show">पता दिखाएँ</string>
     <string name="wallet_address_title">मेरे वॉलेट पते</string>
     <string name="wrong_pin_code">गलत PIN कोड</string>

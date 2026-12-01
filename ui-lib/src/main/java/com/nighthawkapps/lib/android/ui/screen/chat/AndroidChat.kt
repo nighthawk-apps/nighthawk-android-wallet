@@ -27,8 +27,8 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Info
@@ -73,9 +73,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
-import kotlinx.coroutines.delay
 import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.chat.ChatChannelMessage
 import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryLabel
@@ -110,6 +108,7 @@ import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
+import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
@@ -119,10 +118,12 @@ import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val CONNECTION_STATUS_MAX_LINES = 5
+private const val DAG_SYNC_TICK_INTERVAL_MS = 1000L
 
 private fun receiptPhaseLabel(phase: ChatReceiptPhase): Int =
     when (phase) {
@@ -688,18 +689,19 @@ private fun ChatScreen(
         val dagSyncing =
             connectionState == DarkfiChatConnectionState.Connecting ||
                 nodeStatus == EmbeddedDarkircNodeStatus.Starting
-        var dagTicks by remember { mutableIntStateOf(0) }
-        val messageCount = messages.values.sumOf { it.size }
-        LaunchedEffect(dagSyncing) {
-            if (!dagSyncing) return@LaunchedEffect
-            while (true) {
-                delay(1000)
-                dagTicks += 1
-            }
-        }
         val listState = rememberLazyListState()
         val threadMessages = messages[activeThreadKey].orEmpty()
         val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
+        val showDagSyncWave = dagSyncing && timeline.isEmpty()
+        var dagTicks by remember { mutableIntStateOf(0) }
+        val messageCount = messages.values.sumOf { it.size }
+        LaunchedEffect(showDagSyncWave) {
+            if (!showDagSyncWave) return@LaunchedEffect
+            while (true) {
+                delay(DAG_SYNC_TICK_INTERVAL_MS)
+                dagTicks += 1
+            }
+        }
         val shouldAutoScroll by remember(listState) {
             derivedStateOf {
                 val info = listState.layoutInfo
@@ -727,7 +729,7 @@ private fun ChatScreen(
             }
         }
 
-        if (dagSyncing && timeline.isEmpty()) {
+        if (showDagSyncWave) {
             FlowSyncWave(
                 scannedBlocks = (messageCount + dagTicks).toLong(),
                 unifomr = false,
@@ -739,9 +741,10 @@ private fun ChatScreen(
                 text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(top = 8.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 8.dp),
             )
         }
         LazyColumn(
@@ -1053,7 +1056,6 @@ private fun ChatScreen(
 
     messageMenuTarget?.let { target ->
         val detectedCard = DarkircDmPubkeyParser.parseCard(target.text)
-        val detectedKey = detectedCard?.publicKeyBase58
         AlertDialog(
             onDismissRequest = { messageMenuTarget = null },
             title = { Text(target.nick) },

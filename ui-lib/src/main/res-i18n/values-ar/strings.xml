@@ -101,8 +101,6 @@
     <string name="insufficient_msg">رصيدك غير كافٍ للإرسال</string>
     <string name="keep_screen_on">إبقاء الشاشة مضاءة</string>
     <string name="keep_screen_on_detail_msg">إذا لم تفتح محفظتك منذ مدة، فقد تستغرق المزامنة بعض الوقت. ضبط وضع الشاشة على «إبقاء مضاءة» يمنع هاتفك من الإطفاء أثناء المزامنة.</string>
-    <string name="link_to_ecc_description">تجمع العناوين ذات الأسلوب الموحّد عدة قدرات استلام خلف عنوان واحد يمكن مشاركته. أُزيلت روابط المورّدين الخارجيين—راجع وثائق DarkFi وNighthawk لتنسيقات العناوين الحالية.</string>
-    <string name="link_to_ecc_title">معرفة المزيد</string>
     <string name="memo_max_length_msg">بلغت الحد الأقصى لطول الرسالة</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">دردشة Nighthawk قريبة عبر Bluetooth. لا يستخدم هذا التطبيق Bluetooth لاستنتاج الموقع.</string>
@@ -163,7 +161,6 @@
     <string name="ns_address_kind_public_receive">عنوان الاستلام العام</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">نحو ‎%s</string>
-    <string name="ns_auto_shielded_funds">DRK وارد</string>
     <string name="ns_back_up_seed_dialog_body">تحذير: تأكد أنك وحدك من ينظر إلى هاتفك، لأن مفتاح بذور المحفظة سيظهر في الشاشة التالية.</string>
     <string name="ns_back_up_seed_dialog_positive">عرض البذور</string>
     <string name="ns_back_up_seed_dialog_title">عرض كلمات البذور؟</string>
@@ -416,7 +413,6 @@
     <string name="ns_choose_who">اختر المستلم</string>
     <string name="ns_clipboard_wrong_text_paste_error">لا تحتوي الحافظة على عنوان محفظة DRK صالح.</string>
     <string name="ns_close">إغلاق</string>
-    <string name="ns_confidential_receive_address">عنوان الاستلام السرّي (اختياري)</string>
     <string name="ns_confirmations">التأكيدات</string>
     <string name="ns_confirmed">مؤكَّدة</string>
     <string name="ns_connecting">جارٍ الاتصال</string>
@@ -569,7 +565,6 @@
     <string name="ns_landing_footer">هذا التطبيق برنامج حر. التراخيص مذكورة ضمن الإعدادات &gt; حول &gt; التراخيص.</string>
     <string name="ns_landing_import_success_message">تهانينا! تم استيراد محفظتك بنجاح!</string>
     <string name="ns_landing_text">إذا كانت هذه أول مرة تستخدم فيها Nighthawk، فستحتاج إلى إنشاء محفظة. وإذا كنت عائدًا إلى Nighthawk، فيمكنك محاولة استعادة محفظتك السابقة.</string>
-    <string name="ns_older_encoding">ترميز أقدم</string>
     <string name="ns_logo_desc">شعار Nighthawk</string>
     <string name="ns_memo">ملاحظة</string>
     <string name="ns_mesh_on_badge">MESH</string>
@@ -597,7 +592,6 @@
     <string name="ns_pending_confirmations">معلّقة ‎%s</string>
     <string name="ns_please_enter_password">يُرجى إدخال كلمة المرور</string>
     <string name="ns_please_try_again">يُرجى المحاولة مرة أخرى</string>
-    <string name="ns_pool">التفاصيل</string>
     <string name="ns_port">المنفذ</string>
     <string name="ns_powered_by">مدعوم من DarkFi</string>
     <string name="ns_preparing_download">جارٍ التحضير للتنزيل</string>
@@ -613,7 +607,6 @@
     <string name="ns_privacy_network_tor_desc">Arti المدمج، أو وكيل SOCKS الخارجي المضبوط أدناه. مطلوب لخوادم lightwalletd على ‎.onion.</string>
     <string name="ns_private_address">عنوان خاص</string>
     <string name="ns_processing">قيد المعالجة</string>
-    <string name="ns_public_receive_address">عنوان الاستلام العام</string>
     <string name="ns_receive">استلام</string>
     <string name="ns_receive_money">استلام أموال</string>
     <string name="ns_receive_money_publicly">مشاركة ترميز الاستلام العام</string>
@@ -685,11 +678,6 @@
     <string name="ns_share_app_row_title">مشاركة Nighthawk</string>
     <string name="ns_share_app_split_warning">ثُبّتت هذه النسخة من متجر تطبيقات كعدة ملفات APK مجزّأة. يحتاج المستلم إلى مثبّت APK مجزّأ مثل SAI لتثبيتها.</string>
     <string name="ns_share_app_title">مشاركة Nighthawk</string>
-    <string name="ns_shield_now">درّع الآن</string>
-    <string name="ns_shielded">سرّي</string>
-    <string name="ns_shielded_address">عنوان الإيداع السرّي</string>
-    <string name="ns_shielded_balance">رصيد المحفظة</string>
-    <string name="ns_shielded_wallet">محفظة بصيغة سرّية</string>
     <string name="ns_show_memo">إظهار الملاحظة</string>
     <string name="ns_show_qr_code">إظهار رمز QR</string>
     <string name="ns_show_qr_code_text">دع أحدًا يمسح الرمز ليرسل إليك أموالًا.</string>
@@ -748,9 +736,6 @@
     <string name="ns_transaction_type">النوع</string>
     <string name="ns_transfer">تحويل</string>
     <string name="ns_transfer_title">إرسال DRK واستلامه</string>
-    <string name="ns_transparent">استلام عام</string>
-    <string name="ns_transparent_balance">رصيد المحفظة</string>
-    <string name="ns_transparent_wallet">ترميز محفظة بأسلوب عام</string>
     <string name="ns_try_again">حاول مرة أخرى</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">غير معروف</string>
@@ -931,11 +916,9 @@
     <string name="verify_pin_code">التحقق من رمز PIN</string>
     <string name="wallet_address_back_content_description">رجوع</string>
     <string name="wallet_address_clipboard_tag">عنوان محفظة DRK</string>
-    <string name="wallet_address_confidential_receive">استلام سرّي (اختياري)</string>
     <string name="wallet_address_header_includes">والذي يتضمن</string>
     <string name="wallet_address_hide">إخفاء العنوان</string>
     <string name="wallet_address_primary_deposit">عنوان الإيداع الأساسي</string>
-    <string name="wallet_address_public_receive">استلام عام</string>
     <string name="wallet_address_show">إظهار العنوان</string>
     <string name="wallet_address_title">عناوين محفظتي</string>
     <string name="wrong_pin_code">رمز PIN غير صحيح</string>

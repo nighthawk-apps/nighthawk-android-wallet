@@ -25,12 +25,13 @@ class FlowSyncStreamTest {
         val sampler = FlowStreamSampler()
         sampler.ingest(0, unifomr = true, statusMessage = "UnifOMR 2/2", nowMs = 0.0)
         val last =
-            sampler.ingest(
-                4,
-                unifomr = true,
-                statusMessage = "UnifOMR 2/2 digest",
-                nowMs = 1000.0,
-            ).last()
+            sampler
+                .ingest(
+                    4,
+                    unifomr = true,
+                    statusMessage = "UnifOMR 2/2 digest",
+                    nowMs = 1000.0,
+                ).last()
         assertTrue(last.unifomr > last.pedersen)
         assertEquals(0.0, FlowStreamSampler.omrWeight(false, "UnifOMR"), 0.001)
     }

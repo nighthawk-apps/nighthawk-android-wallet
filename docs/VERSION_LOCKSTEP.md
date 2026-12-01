@@ -1,17 +1,17 @@
 # Nighthawk DarkFi Ecosystem Version Lockstep
 
-Local working-tree alignment across Nighthawk DarkFi clients and services (2026-11-26).
+Local working-tree alignment across Nighthawk DarkFi clients and services (2026-12-01).
 
 ## Component Versions & Pins
 
 | Component | Repository | App / Crate Version | DarkFi Pin | Arti | UniFFI | Network Default | Lightwalletd Default (Testnet) |
 |-----------|-----------|---------------------|------------|------|--------|-----------------|--------------------------------|
-| **Android** | `nighthawk-android-wallet` | `3.2.01` (`30200801`) | `b87318e80` (`nighthawk24/darkfi` `nighthawk-testnet`) | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://epidermis-sandbox-marshland.ngrok-free.dev:443` |
-| **iOS** | `nighthawk-ios-wallet` | `3.01.24` (`30100824`, pending `3.2.01`) | `b87318e80` | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
-| **Desktop** | `nighthawk-desktop` | `3.2.1` | `b87318e80` (via `blackhawk`) | `0.48.0` | `0.32.2` | **Tor** (`use_tor = true`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
-| **Moonshine CLI** | `moonshine` | `3.2.1` | `b87318e80` | `0.48.0` | n/a | **Tor** (`use_tor = true`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
-| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.15` (gRPC proto `2.1.0`) | `b87318e80` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio ngrok endpoint (`:9067` local) |
-| **blackhawk** | `nighthawk-apps/blackhawk` | `0.3.0` | `b87318e80` (`third_party/darkfi`) | `0.48.0` | `0.32.2` | Nym / Tor / Direct (`DarkircTransport`) | Mempool confirmation via `GetTransaction` before `Broadcasted` |
+| **Android** | `nighthawk-android-wallet` | `3.2.02` (`30200802`) | `b87318e80` (`nighthawk24/darkfi` `nighthawk-testnet`) | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://epidermis-sandbox-marshland.ngrok-free.dev:443` |
+| **iOS** | `nighthawk-ios-wallet` | `3.2.02` (`30200802`) | `b87318e80` | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
+| **Desktop** | `nighthawk-desktop` | `3.2.2` | `b87318e80` (via `blackhawk`) | `0.48.0` | `0.32.2` | **Tor** (`use_tor = true`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
+| **Moonshine CLI** | `moonshine` | `3.2.2` | `b87318e80` | `0.48.0` | n/a | **Tor** (`use_tor = true`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
+| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.16` (gRPC proto `2.2.0`) | `b87318e80` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio ngrok endpoint (`:9067` local) |
+| **blackhawk** | `nighthawk-apps/blackhawk` | `0.4.1` (`4ab305a`) | `b87318e80` (`third_party/darkfi`) | `0.48.0` | `0.32.2` | Wallet-only default; `darkirc` & `nym` opt-in features | Mempool confirmation via `GetTransaction` before `Broadcasted` |
 
 ## Rotated Testnet TLS Pin (Mac Studio)
 

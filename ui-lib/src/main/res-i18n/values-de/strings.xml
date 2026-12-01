@@ -88,8 +88,6 @@
     <string name="insufficient_msg">Dein Guthaben reicht zum Senden nicht aus</string>
     <string name="keep_screen_on">Bildschirm eingeschaltet lassen</string>
     <string name="keep_screen_on_detail_msg">Wenn du dein Wallet längere Zeit nicht geöffnet hast, kann die Synchronisierung dauern. Mit der Bildschirmoption „eingeschaltet lassen“ schläft das Telefon während der Synchronisierung nicht ein.</string>
-    <string name="link_to_ecc_description">Adressen im Unified-Stil bündeln mehrere Empfangsmöglichkeiten hinter einer teilbaren Adresse. Links zu externen Anbietern wurden entfernt – die aktuellen Adressformate stehen in der DarkFi-/Nighthawk-Dokumentation.</string>
-    <string name="link_to_ecc_title">Mehr erfahren</string>
     <string name="memo_max_length_msg">Du hast die maximale Länge für eine Nachricht erreicht</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Nighthawk-Chat in der Nähe über Bluetooth. Diese App nutzt Bluetooth nicht, um den Standort abzuleiten.</string>
@@ -150,7 +148,6 @@
     <string name="ns_address_kind_public_receive">Öffentliche Empfangsadresse</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">etwa %s</string>
-    <string name="ns_auto_shielded_funds">Eingehende DRK</string>
     <string name="ns_back_up_seed_dialog_body">WARNUNG: Stelle sicher, dass nur du dein Telefon ansiehst. Der Seed-Schlüssel deines Wallets wird auf dem nächsten Bildschirm angezeigt.</string>
     <string name="ns_back_up_seed_dialog_positive">Seed anzeigen</string>
     <string name="ns_back_up_seed_dialog_title">Seed-Wörter anzeigen?</string>
@@ -403,7 +400,6 @@
     <string name="ns_choose_who">Wähle den Empfänger</string>
     <string name="ns_clipboard_wrong_text_paste_error">Die Zwischenablage enthält keine gültige DRK-Wallet-Adresse.</string>
     <string name="ns_close">Schließen</string>
-    <string name="ns_confidential_receive_address">Vertrauliche Empfangsadresse (optional)</string>
     <string name="ns_confirmations">Bestätigungen</string>
     <string name="ns_confirmed">Bestätigt</string>
     <string name="ns_connecting">Wird verbunden</string>
@@ -569,7 +565,6 @@
     <string name="ns_nighthawk">Nighthawk</string>
     <string name="ns_non_private_address">Nicht private Adresse</string>
     <string name="ns_not_enough_drk">Nicht genug DRK</string>
-    <string name="ns_older_encoding">Ältere Kodierung</string>
     <string name="ns_onboarding_chat_anonymity">Chat &amp; Funktionen</string>
     <string name="ns_onboarding_wallet_features">Wallet &amp; Funktionen</string>
     <string name="ns_onboarding_welcome">Willkommen bei Nighthawk</string>
@@ -580,7 +575,6 @@
     <string name="ns_pending_confirmations">Ausstehend %s</string>
     <string name="ns_please_enter_password">Bitte Passwort eingeben</string>
     <string name="ns_please_try_again">Bitte versuche es erneut</string>
-    <string name="ns_pool">Details</string>
     <string name="ns_port">Port</string>
     <string name="ns_powered_by">Betrieben mit DarkFi</string>
     <string name="ns_preparing_download">Download wird vorbereitet</string>
@@ -596,7 +590,6 @@
     <string name="ns_privacy_network_tor_desc">Eingebautes Arti oder der unten konfigurierte externe SOCKS-Proxy. Erforderlich für .onion-lightwalletd-Server.</string>
     <string name="ns_private_address">Private Adresse</string>
     <string name="ns_processing">Wird verarbeitet</string>
-    <string name="ns_public_receive_address">Öffentliche Empfangsadresse</string>
     <string name="ns_receive">Empfangen</string>
     <string name="ns_receive_money">Geld empfangen</string>
     <string name="ns_receive_money_publicly">Öffentliche Empfangskodierung teilen</string>
@@ -667,11 +660,6 @@
     <string name="ns_share_app_row_title">Nighthawk teilen</string>
     <string name="ns_share_app_split_warning">Diese Kopie wurde aus einem App-Store als mehrere Split-APKs installiert. Der Empfänger braucht einen Split-APK-Installer wie SAI.</string>
     <string name="ns_share_app_title">Nighthawk teilen</string>
-    <string name="ns_shield_now">Jetzt schützen</string>
-    <string name="ns_shielded">Vertraulich</string>
-    <string name="ns_shielded_address">Vertrauliche Einzahlungsadresse</string>
-    <string name="ns_shielded_balance">Wallet-Guthaben</string>
-    <string name="ns_shielded_wallet">Wallet im vertraulichen Format</string>
     <string name="ns_show_memo">Memo anzeigen</string>
     <string name="ns_show_qr_code">QR-Code anzeigen</string>
     <string name="ns_show_qr_code_text">Jemand kann scannen, um dir Geld zu senden.</string>
@@ -730,9 +718,6 @@
     <string name="ns_transaction_type">Typ</string>
     <string name="ns_transfer">Überweisung</string>
     <string name="ns_transfer_title">DRK senden und empfangen</string>
-    <string name="ns_transparent">Öffentlicher Empfang</string>
-    <string name="ns_transparent_balance">Wallet-Guthaben</string>
-    <string name="ns_transparent_wallet">Öffentlich wirkende Wallet-Kodierung</string>
     <string name="ns_try_again">Erneut versuchen</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">Unbekannt</string>
@@ -912,11 +897,9 @@
     <string name="verify_pin_code">PIN-Code bestätigen</string>
     <string name="wallet_address_back_content_description">Zurück</string>
     <string name="wallet_address_clipboard_tag">DRK-Wallet-Adresse</string>
-    <string name="wallet_address_confidential_receive">Vertraulicher Empfang (optional)</string>
     <string name="wallet_address_header_includes">darin enthalten</string>
     <string name="wallet_address_hide">Adresse ausblenden</string>
     <string name="wallet_address_primary_deposit">Deine primäre Einzahlungsadresse</string>
-    <string name="wallet_address_public_receive">Öffentlicher Empfang</string>
     <string name="wallet_address_show">Adresse anzeigen</string>
     <string name="wallet_address_title">Meine Wallet-Adressen</string>
     <string name="wrong_pin_code">Falscher PIN-Code</string>

@@ -88,8 +88,6 @@
     <string name="insufficient_msg">Недостаточно средств для отправки</string>
     <string name="keep_screen_on">Не гасить экран</string>
     <string name="keep_screen_on_detail_msg">Если вы давно не открывали кошелёк, синхронизация может занять время. Режим «Не гасить» не даст телефону уснуть во время синхронизации.</string>
-    <string name="link_to_ecc_description">Адреса в унифицированном стиле собирают несколько способов получения за одним адресом, которым можно поделиться. Ссылки на сторонних поставщиков убраны — актуальные форматы адресов смотрите в документации DarkFi и Nighthawk.</string>
-    <string name="link_to_ecc_title">Подробнее</string>
     <string name="memo_max_length_msg">Достигнута максимальная длина сообщения</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Ближний чат Nighthawk по Bluetooth. Это приложение не использует Bluetooth, чтобы определять местоположение.</string>
@@ -150,7 +148,6 @@
     <string name="ns_address_kind_public_receive">Публичный адрес получения</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">около %s</string>
-    <string name="ns_auto_shielded_funds">Входящие DRK</string>
     <string name="ns_back_up_seed_dialog_body">ПРЕДУПРЕЖДЕНИЕ. Убедитесь, что на экран смотрите только вы: на следующем экране будет показан сид-ключ кошелька.</string>
     <string name="ns_back_up_seed_dialog_positive">Показать сид</string>
     <string name="ns_back_up_seed_dialog_title">Показать слова сид-фразы?</string>
@@ -403,7 +400,6 @@
     <string name="ns_choose_who">Выберите, кому отправить</string>
     <string name="ns_clipboard_wrong_text_paste_error">В буфере обмена нет верного адреса кошелька DRK.</string>
     <string name="ns_close">Закрыть</string>
-    <string name="ns_confidential_receive_address">Конфиденциальный адрес получения (необязательно)</string>
     <string name="ns_confirmations">Подтверждения</string>
     <string name="ns_confirmed">Подтверждено</string>
     <string name="ns_connecting">Подключение</string>
@@ -569,7 +565,6 @@
     <string name="ns_nighthawk">Nighthawk</string>
     <string name="ns_non_private_address">Неприватный адрес</string>
     <string name="ns_not_enough_drk">Недостаточно DRK</string>
-    <string name="ns_older_encoding">Старый формат</string>
     <string name="ns_onboarding_chat_anonymity">Чат и функции</string>
     <string name="ns_onboarding_wallet_features">Кошелёк и функции</string>
     <string name="ns_onboarding_welcome">Добро пожаловать в Nighthawk</string>
@@ -580,7 +575,6 @@
     <string name="ns_pending_confirmations">В ожидании %s</string>
     <string name="ns_please_enter_password">Введите пароль</string>
     <string name="ns_please_try_again">Повторите попытку</string>
-    <string name="ns_pool">Подробности</string>
     <string name="ns_port">Порт</string>
     <string name="ns_powered_by">На базе DarkFi</string>
     <string name="ns_preparing_download">Подготовка к загрузке</string>
@@ -596,7 +590,6 @@
     <string name="ns_privacy_network_tor_desc">Встроенный Arti или внешний SOCKS-прокси ниже. Нужен для серверов lightwalletd на .onion.</string>
     <string name="ns_private_address">Приватный адрес</string>
     <string name="ns_processing">Обработка</string>
-    <string name="ns_public_receive_address">Публичный адрес получения</string>
     <string name="ns_receive">Получить</string>
     <string name="ns_receive_money">Получить деньги</string>
     <string name="ns_receive_money_publicly">Поделиться публичным кодом получения</string>
@@ -667,11 +660,6 @@
     <string name="ns_share_app_row_title">Поделиться Nighthawk</string>
     <string name="ns_share_app_split_warning">Эта копия установлена из магазина приложений как несколько разделённых APK. Получателю нужен установщик split-APK, например SAI.</string>
     <string name="ns_share_app_title">Поделиться Nighthawk</string>
-    <string name="ns_shield_now">Экранировать сейчас</string>
-    <string name="ns_shielded">Конфиденциально</string>
-    <string name="ns_shielded_address">Конфиденциальный адрес депозита</string>
-    <string name="ns_shielded_balance">Баланс кошелька</string>
-    <string name="ns_shielded_wallet">кошелёк конфиденциального формата</string>
     <string name="ns_show_memo">Показать заметку</string>
     <string name="ns_show_qr_code">Показать QR-код</string>
     <string name="ns_show_qr_code_text">Пусть кто-нибудь отсканирует код и отправит вам деньги.</string>
@@ -730,9 +718,6 @@
     <string name="ns_transaction_type">Тип</string>
     <string name="ns_transfer">Перевод</string>
     <string name="ns_transfer_title">Отправка и получение DRK</string>
-    <string name="ns_transparent">Публичное получение</string>
-    <string name="ns_transparent_balance">Баланс кошелька</string>
-    <string name="ns_transparent_wallet">кодировка в публичном стиле</string>
     <string name="ns_try_again">Повторить</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">Неизвестно</string>
@@ -912,11 +897,9 @@
     <string name="verify_pin_code">Подтвердите PIN-код</string>
     <string name="wallet_address_back_content_description">Назад</string>
     <string name="wallet_address_clipboard_tag">Адрес кошелька DRK</string>
-    <string name="wallet_address_confidential_receive">Конфиденциальное получение (необязательно)</string>
     <string name="wallet_address_header_includes">который включает</string>
     <string name="wallet_address_hide">Скрыть адрес</string>
     <string name="wallet_address_primary_deposit">Ваш основной адрес депозита</string>
-    <string name="wallet_address_public_receive">Публичное получение</string>
     <string name="wallet_address_show">Показать адрес</string>
     <string name="wallet_address_title">Адреса моего кошелька</string>
     <string name="wrong_pin_code">Неверный PIN-код</string>

@@ -40,7 +40,7 @@ Canonical list of **Android** capabilities for the DarkFi wallet APK (`com.night
 | Feature | Android | Notes for iOS |
 |---------|---------|---------------|
 | Confirmed balance (DRK) | ✅ | `confirmedBalanceAtomic` via native `drk` when `.so` loaded |
-| Transparent vs shielded split | | **N/A** — DarkFi transfers are private; show single balance |
+| Single private balance | ✅ | DarkFi transfers are private by default; show single DRK balance + custom tokens |
 | Fiat conversion display | 🟡 | Fiat currency setting exists; rate source project-specific |
 | Sync progress (% / blocks) | ✅ | `syncSnapshot()` from the sync engine. A stale served tip says lightwalletd has not reached darkfid recently |
 | Pull-to-refresh / rescan | ✅ | Settings → rescan; `refreshNow()` |
@@ -142,34 +142,34 @@ Canonical list of **Android** capabilities for the DarkFi wallet APK (`com.night
 
 ---
 
-## 9. Zcash → DarkFi mapping (quick reference)
+## 9. DarkFi stack reference
 
-| Zcash (Nighthawk legacy) | DarkFi (this app) |
-|--------------------------|-------------------|
-| ZEC transparent + shielded pools | Single private DRK balance |
-| Unified address / uview | `drk` deposit address |
-| Memo field (512 bytes) | Payment memo, max **255 UTF-8 bytes**. Default send leaves the on-chain note memo empty |
-| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067**. Default sync is trial decryption. UnifOMR is an `fhe-omr` server build and an opt-in client setting |
-| Embedded Tor | In-process Arti. The app default network is Nym, not Tor |
-| `drk:` payment URI | `drk:address?amount=&memo=` with memo as standard base64 |
-| Orchard / Sapling | Money contract `TransferV1` |
-| — | DarkIRC chat, in-process on Android and iOS |
-| — | DAO hub (read-only) and custom-token send |
+| Capability | DarkFi (this app) |
+|------------|-------------------|
+| Balances & assets | Single private DRK balance + custom DarkFi tokens |
+| Receive address | `drk` deposit address |
+| Payment memo | Up to **255 UTF-8 bytes**. Default send leaves the on-chain note memo empty |
+| Lightwalletd | `darkfi-lightwalletd` gRPC **:9067** (proto `2.2.0`). Default sync is trial decryption; opt-in UnifOMR requires the `unifomr` server feature |
+| Privacy transport | In-process Nym mixnet by default, or embedded Arti (Tor) |
+| Payment URI | `drk:address?amount=&memo=` with memo as standard base64 |
+| Private transfers | Money contract `TransferV1` (Halo2 zero-knowledge proofs) |
+| Encrypted chat | DarkIRC in-process on Android, iOS, and Desktop (`NHDR1:` Double Ratchet for Nighthawk contacts) |
+| Community governance | DAO hub and custom-token transfers |
 
 ---
 
-## 10. Verification checklist (iOS port)
+## 10. Verification checklist (iOS parity)
 
-When implementing each iOS screen, tick against this list:
+When implementing or updating each iOS screen, verify against this list:
 
 1. Same **network** semantics (mainnet vs testnet build/config).
 2. Same **endpoint ports** and mismatch guard.
 3. **Memo** send + tx detail parity.
-4. **Tor** toggle behavior (wallet HTTP + IRC).
+4. **Privacy transport** toggle behavior (Nym / Tor / Direct + Disable Direct Connection).
 5. **Chat** in-process UniFFI on both platforms; optional Android `darkirc_exec` is legacy.
 6. **Nighthawk Mesh** is EventGraph-only (no share-internet).
 7. **Native library** load failure messaging (no silent wrong balances).
-8. Document any intentional **omission** (e.g. no transparent pool).
+8. Document any platform-specific differences clearly.
 
 ---
 

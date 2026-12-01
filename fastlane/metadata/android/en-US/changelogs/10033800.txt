@@ -1,2 +1,0 @@
-- Remove affiliate links.
-- Update checkpoints & dependencies.

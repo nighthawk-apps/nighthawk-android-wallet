@@ -101,8 +101,6 @@
     <string name="insufficient_msg">보내기에 잔액이 부족합니다</string>
     <string name="keep_screen_on">화면 켜 두기</string>
     <string name="keep_screen_on_detail_msg">지갑을 한동안 열지 않았다면 동기화에 시간이 걸릴 수 있습니다. 화면 모드를 「켜짐 유지」로 두면 동기화 중에 휴대폰이 잠들지 않습니다.</string>
-    <string name="link_to_ecc_description">통합형 주소는 여러 수신 기능을 하나의 공유 주소로 묶습니다. 외부 업체 링크는 제거되었습니다. 현재 주소 형식은 DarkFi / Nighthawk 문서를 보세요.</string>
-    <string name="link_to_ecc_title">자세히 알아보기</string>
     <string name="memo_max_length_msg">메시지 최대 길이에 도달했습니다</string>
     <string name="mesh_fg_channel_name">Nighthawk 메시</string>
     <string name="mesh_fg_notif_body">Bluetooth로 근처 Nighthawk 채팅. 이 앱은 Bluetooth로 위치를 추정하지 않습니다.</string>
@@ -163,7 +161,6 @@
     <string name="ns_address_kind_public_receive">공개 수신 주소</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">약 %s</string>
-    <string name="ns_auto_shielded_funds">들어오는 DRK</string>
     <string name="ns_back_up_seed_dialog_body">경고: 다음 화면에 지갑 시드 키가 표시됩니다. 휴대폰을 혼자 보고 있는지 확인하세요.</string>
     <string name="ns_back_up_seed_dialog_positive">시드 보기</string>
     <string name="ns_back_up_seed_dialog_title">시드 단어를 볼까요?</string>
@@ -416,7 +413,6 @@
     <string name="ns_choose_who">받는 사람을 고르세요</string>
     <string name="ns_clipboard_wrong_text_paste_error">클립보드에 올바른 DRK 지갑 주소가 없습니다.</string>
     <string name="ns_close">닫기</string>
-    <string name="ns_confidential_receive_address">기밀 수신 주소(선택)</string>
     <string name="ns_confirmations">확인 수</string>
     <string name="ns_confirmed">확인됨</string>
     <string name="ns_connecting">연결 중</string>
@@ -569,7 +565,6 @@
     <string name="ns_landing_footer">이 앱은 자유 소프트웨어입니다. 라이선스는 설정 &gt; 정보 &gt; 라이선스에 있습니다.</string>
     <string name="ns_landing_import_success_message">축하합니다! 지갑을 가져왔습니다!</string>
     <string name="ns_landing_text">Nighthawk를 처음 쓰신다면 지갑을 만들어야 합니다. 다시 오셨다면 이전 지갑 복원을 시도해 보세요.</string>
-    <string name="ns_older_encoding">이전 인코딩</string>
     <string name="ns_logo_desc">Nighthawk 로고</string>
     <string name="ns_memo">메모</string>
     <string name="ns_mesh_on_badge">메시</string>
@@ -597,7 +592,6 @@
     <string name="ns_pending_confirmations">대기 중 %s</string>
     <string name="ns_please_enter_password">비밀번호를 입력하세요</string>
     <string name="ns_please_try_again">다시 시도해 주세요</string>
-    <string name="ns_pool">세부 정보</string>
     <string name="ns_port">포트</string>
     <string name="ns_powered_by">DarkFi 기반</string>
     <string name="ns_preparing_download">다운로드 준비 중</string>
@@ -613,7 +607,6 @@
     <string name="ns_privacy_network_tor_desc">내장 Arti, 또는 아래에서 설정한 외부 SOCKS 프록시입니다. .onion lightwalletd 서버에는 이것이 필요합니다.</string>
     <string name="ns_private_address">비공개 주소</string>
     <string name="ns_processing">처리 중</string>
-    <string name="ns_public_receive_address">공개 수신 주소</string>
     <string name="ns_receive">받기</string>
     <string name="ns_receive_money">돈 받기</string>
     <string name="ns_receive_money_publicly">공개 수신 인코딩 공유</string>
@@ -685,11 +678,6 @@
     <string name="ns_share_app_row_title">Nighthawk 공유</string>
     <string name="ns_share_app_split_warning">이 사본은 앱 스토어에서 여러 분할 APK로 설치되었습니다. 받는 쪽은 SAI 같은 분할 APK 설치 도구가 필요합니다.</string>
     <string name="ns_share_app_title">Nighthawk 공유</string>
-    <string name="ns_shield_now">지금 실드</string>
-    <string name="ns_shielded">기밀</string>
-    <string name="ns_shielded_address">기밀 입금 주소</string>
-    <string name="ns_shielded_balance">지갑 잔액</string>
-    <string name="ns_shielded_wallet">기밀형 지갑</string>
     <string name="ns_show_memo">메모 보기</string>
     <string name="ns_show_qr_code">QR 코드 표시</string>
     <string name="ns_show_qr_code_text">상대가 스캔하면 돈을 보낼 수 있습니다.</string>
@@ -748,9 +736,6 @@
     <string name="ns_transaction_type">유형</string>
     <string name="ns_transfer">전송</string>
     <string name="ns_transfer_title">DRK 보내기 및 받기</string>
-    <string name="ns_transparent">공개 수신</string>
-    <string name="ns_transparent_balance">지갑 잔액</string>
-    <string name="ns_transparent_wallet">공개형 지갑 인코딩</string>
     <string name="ns_try_again">다시 시도</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">알 수 없음</string>
@@ -931,11 +916,9 @@
     <string name="verify_pin_code">PIN 확인</string>
     <string name="wallet_address_back_content_description">뒤로</string>
     <string name="wallet_address_clipboard_tag">DRK 지갑 주소</string>
-    <string name="wallet_address_confidential_receive">기밀 수신(선택)</string>
     <string name="wallet_address_header_includes">포함 항목</string>
     <string name="wallet_address_hide">주소 숨기기</string>
     <string name="wallet_address_primary_deposit">기본 입금 주소</string>
-    <string name="wallet_address_public_receive">공개 수신</string>
     <string name="wallet_address_show">주소 표시</string>
     <string name="wallet_address_title">내 지갑 주소</string>
     <string name="wrong_pin_code">PIN이 올바르지 않습니다</string>

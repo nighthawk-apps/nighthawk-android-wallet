@@ -2,14 +2,14 @@
 
 ## Package identity
 
-| | Legacy Zcash listing | DarkFi **testnet** edition (this MR) |
-|--|----------------------|--------------------------------------|
-| Application id | `com.nighthawkapps.wallet.android` | **`com.nighthawkwallet.android.testnet`** |
-| Gradle flavor | `zcashmainnet` | **`darkfitestnet`** |
-| Version props | `ZCASH_VERSION_*` | **`WALLET_VERSION_*`** |
-| F-Droid metadata | existing `fdroiddata` recipe | **`metadata/com.nighthawkwallet.android.testnet.yml`** |
-| Native ABIs | 32+64 bit | **64-bit only (`arm64-v8a`, `x86_64`), NDK `30.0.16248370`** (Play 64-bit / 16 KB alignment & F-Droid APK size) |
-| Default LWD | (Zcash) | Mac Studio ngrok TLS (`https://epidermis-sandbox-marshland.ngrok-free.dev:443`) with pinned leaf cert (`d8163009...`). Loopback `127.0.0.1:9067` / custom server presets remain selectable in Settings. |
+| Field | DarkFi **testnet** edition |
+|-------|----------------------------|
+| Application id | **`com.nighthawkwallet.android.testnet`** |
+| Gradle flavor | **`darkfitestnet`** |
+| Version props | **`WALLET_VERSION_*`** |
+| F-Droid metadata | **`metadata/com.nighthawkwallet.android.testnet.yml`** |
+| Native ABIs | **64-bit only (`arm64-v8a`, `x86_64`), NDK `30.0.16248370`** (Play 64-bit / 16 KB alignment & F-Droid APK size) |
+| Default LWD | Mac Studio ngrok TLS (`https://epidermis-sandbox-marshland.ngrok-free.dev:443`) with pinned leaf cert (`d8163009...`). Loopback `127.0.0.1:9067` / custom server presets remain selectable in Settings. |
 
 This is a **testnet** listing for alpha / Studio ngrok lightwalletd — not mainnet. Zero Firebase/Crashlytics or proprietary analytics SDKs are included in any build.
 A future mainnet F-Droid app would use `com.nighthawkwallet.android` / `darkfimainnet`.
@@ -45,12 +45,12 @@ Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is b
 | `WALLET_VERSION_CODE` | `30200802` |
 | `Suggested git tag` | `v3.2.02` |
 | Fastlane changelog | `fastlane/metadata/android/en-US/changelogs/30200802.txt` |
-| Blackhawk FFI pin | `0.4.0` (`third_party/blackhawk` @ `d69699ef` + nested `third_party/darkfi`) |
+| Blackhawk FFI pin | `0.4.1` (`third_party/blackhawk` @ `4ab305ac` + nested `third_party/darkfi`) |
 | DarkFi pin | `b87318e80968ea071fbd3a56eb1ea17110252753` |
 | nym-smolmix | `5f0dba82` |
 | F-Droid NDK | `30.0.16248370` (`ANDROID_NDK_VERSION`) |
 
-Upgrades opt-in UnifOMR to `unifomr-v2` (Param2 RLWE + raw-NTT detection key) with 2-RPC streaming Batch PIR while keeping padded compact-block trial decryption (`strict_omr_only = false`) default, optimizes compact-block sync by setting `omit_omr_clues = true` and aligning 1024-block trial windows, blocks `FetchPirBatchStream` over BLE mesh, dynamically displays active sync mode in Review & Send, and tracks `Cargo.lock` in `blackhawk` `0.4.0` for F-Droid. Lockstep with desktop `3.2.2`, Moonshine `3.2.2`, iOS `3.2.02`, and lightwalletd `0.3.16`.
+Upgrades opt-in UnifOMR to `unifomr-v2` (Param2 RLWE + raw-NTT detection key) with 2-RPC streaming Batch PIR while keeping padded compact-block trial decryption (`strict_omr_only = false`) default, optimizes compact-block sync by setting `omit_omr_clues = true` and aligning 1024-block trial windows, blocks `FetchPirBatchStream` over BLE mesh, dynamically displays active sync mode in Review & Send, and pins `blackhawk` `0.4.1` (wallet-only default feature with `darkirc` and `nym` enabled explicitly for Android). Lockstep with desktop `3.2.2`, Moonshine `3.2.2`, iOS `3.2.02`, and lightwalletd `0.3.16`.
 
 ## 3.2.01
 

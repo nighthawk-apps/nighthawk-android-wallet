@@ -151,7 +151,12 @@ object AppNymCoordinator {
     ) {
         val app = context.applicationContext
         val prefs = DarkfiChatPreferences(app)
-        val targetNetwork = if (prefs.disableDirectConnection && network == PrivacyNetwork.Direct) PrivacyNetwork.Nym else network
+        val targetNetwork =
+            if (prefs.disableDirectConnection && network == PrivacyNetwork.Direct) {
+                PrivacyNetwork.Nym
+            } else {
+                network
+            }
         SessionTransport.clear()
         prefs.privacyNetwork = targetNetwork
         TransportNative.setDirectDisabled(prefs.disableDirectConnection)

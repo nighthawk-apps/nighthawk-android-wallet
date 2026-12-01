@@ -88,8 +88,6 @@
     <string name="insufficient_msg">Je saldo is niet genoeg om te verzenden</string>
     <string name="keep_screen_on">Scherm aan laten</string>
     <string name="keep_screen_on_detail_msg">Als je je wallet een tijd niet hebt geopend, kan synchroniseren even duren. Zet het scherm op “Aan laten”, dan valt je telefoon niet in slaap tijdens het synchroniseren.</string>
-    <string name="link_to_ecc_description">Adressen in unified-stijl bundelen meerdere ontvangstmogelijkheden achter één deelbaar adres. Links naar externe leveranciers zijn verwijderd — raadpleeg de documentatie van DarkFi en Nighthawk voor de huidige adresformaten.</string>
-    <string name="link_to_ecc_title">Meer informatie</string>
     <string name="memo_max_length_msg">Je hebt de maximale lengte voor een bericht bereikt</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Nighthawk-chat in de buurt via Bluetooth. Deze app gebruikt Bluetooth niet om je locatie af te leiden.</string>
@@ -150,7 +148,6 @@
     <string name="ns_address_kind_public_receive">Openbaar ontvangstadres</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">ongeveer %s</string>
-    <string name="ns_auto_shielded_funds">Binnenkomende DRK</string>
     <string name="ns_back_up_seed_dialog_body">WAARSCHUWING: zorg dat alleen jij je telefoon kunt zien. De seed van je wallet verschijnt op het volgende scherm.</string>
     <string name="ns_back_up_seed_dialog_positive">Seed bekijken</string>
     <string name="ns_back_up_seed_dialog_title">Seedwoorden bekijken?</string>
@@ -403,7 +400,6 @@
     <string name="ns_choose_who">Kies naar wie je het stuurt</string>
     <string name="ns_clipboard_wrong_text_paste_error">Het klembord bevat geen geldig DRK-walletadres.</string>
     <string name="ns_close">Sluiten</string>
-    <string name="ns_confidential_receive_address">Vertrouwelijk ontvangstadres (optioneel)</string>
     <string name="ns_confirmations">Bevestigingen</string>
     <string name="ns_confirmed">Bevestigd</string>
     <string name="ns_connecting">Verbinden</string>
@@ -569,7 +565,6 @@
     <string name="ns_nighthawk">Nighthawk</string>
     <string name="ns_non_private_address">Niet-privéadres</string>
     <string name="ns_not_enough_drk">Niet genoeg DRK</string>
-    <string name="ns_older_encoding">Oudere codering</string>
     <string name="ns_onboarding_chat_anonymity">Chat en functies</string>
     <string name="ns_onboarding_wallet_features">Wallet en functies</string>
     <string name="ns_onboarding_welcome">Welkom bij Nighthawk</string>
@@ -580,7 +575,6 @@
     <string name="ns_pending_confirmations">In behandeling %s</string>
     <string name="ns_please_enter_password">Voer een wachtwoord in</string>
     <string name="ns_please_try_again">Probeer het opnieuw</string>
-    <string name="ns_pool">Details</string>
     <string name="ns_port">Poort</string>
     <string name="ns_powered_by">Mogelijk gemaakt door DarkFi</string>
     <string name="ns_preparing_download">Downloaden voorbereiden</string>
@@ -596,7 +590,6 @@
     <string name="ns_privacy_network_tor_desc">Ingebouwde Arti, of de externe SOCKS-proxy die hieronder is ingesteld. Nodig voor .onion-lightwalletd-servers.</string>
     <string name="ns_private_address">Privéadres</string>
     <string name="ns_processing">Verwerken</string>
-    <string name="ns_public_receive_address">Openbaar ontvangstadres</string>
     <string name="ns_receive">Ontvangen</string>
     <string name="ns_receive_money">Geld ontvangen</string>
     <string name="ns_receive_money_publicly">Openbare ontvangstcodering delen</string>
@@ -667,11 +660,6 @@
     <string name="ns_share_app_row_title">Nighthawk delen</string>
     <string name="ns_share_app_split_warning">Deze kopie is vanuit een app-winkel geïnstalleerd als meerdere split-APK-bestanden. De ontvanger heeft een installer voor split-APK-bestanden nodig, zoals SAI.</string>
     <string name="ns_share_app_title">Nighthawk delen</string>
-    <string name="ns_shield_now">Nu afschermen</string>
-    <string name="ns_shielded">Vertrouwelijk</string>
-    <string name="ns_shielded_address">Vertrouwelijk stortingsadres</string>
-    <string name="ns_shielded_balance">Walletsaldo</string>
-    <string name="ns_shielded_wallet">wallet in vertrouwelijk formaat</string>
     <string name="ns_show_memo">Memo tonen</string>
     <string name="ns_show_qr_code">QR-code tonen</string>
     <string name="ns_show_qr_code_text">Laat iemand scannen om je geld te sturen.</string>
@@ -730,9 +718,6 @@
     <string name="ns_transaction_type">Type</string>
     <string name="ns_transfer">Overboeking</string>
     <string name="ns_transfer_title">DRK verzenden en ontvangen</string>
-    <string name="ns_transparent">Openbaar ontvangen</string>
-    <string name="ns_transparent_balance">Walletsaldo</string>
-    <string name="ns_transparent_wallet">walletcodering in openbare stijl</string>
     <string name="ns_try_again">Opnieuw proberen</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">Onbekend</string>
@@ -912,11 +897,9 @@
     <string name="verify_pin_code">PIN-code bevestigen</string>
     <string name="wallet_address_back_content_description">Terug</string>
     <string name="wallet_address_clipboard_tag">DRK-walletadres</string>
-    <string name="wallet_address_confidential_receive">Vertrouwelijk ontvangen (optioneel)</string>
     <string name="wallet_address_header_includes">inclusief</string>
     <string name="wallet_address_hide">Adres verbergen</string>
     <string name="wallet_address_primary_deposit">Je primaire stortingsadres</string>
-    <string name="wallet_address_public_receive">Openbaar ontvangen</string>
     <string name="wallet_address_show">Adres tonen</string>
     <string name="wallet_address_title">Mijn walletadressen</string>
     <string name="wrong_pin_code">Verkeerde PIN-code</string>

@@ -342,7 +342,7 @@ fun WalletView(
                             unifomr = walletSnapshot.syncMethod == DarkfiSyncMethod.UNIF_OMR,
                             statusMessage = walletSnapshot.syncStatusMessage,
                             isActive = true,
-                            modifier = Modifier.fillMaxWidth(0.86f),
+                            modifier = Modifier.fillMaxWidth(WALLET_FLOW_WAVE_WIDTH_FRACTION),
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
@@ -610,6 +610,8 @@ fun BalanceAmountRow(
         }
     }
 }
+
+private const val WALLET_FLOW_WAVE_WIDTH_FRACTION = 0.86f
 
 fun isSyncing(status: DarkfiSyncStatus): Boolean = status == DarkfiSyncStatus.SYNCING || status == DarkfiSyncStatus.SCANNING
 

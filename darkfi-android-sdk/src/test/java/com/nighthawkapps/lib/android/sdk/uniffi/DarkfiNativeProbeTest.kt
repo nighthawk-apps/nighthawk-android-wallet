@@ -50,9 +50,10 @@ class DarkfiMobileFfiBootstrapConfigTest {
     fun setUp() {
         DrkWalletPaths.walletDb(context).delete()
         val testFile = java.io.File(context.filesDir, "test_pass.preferences_pb")
-        val prefs = androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
-            produceFile = { testFile }
-        )
+        val prefs =
+            androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
+                produceFile = { testFile }
+            )
         val field = com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPassStore::class.java.getDeclaredField("dataStoreInstance")
         field.isAccessible = true
         field.set(null, prefs)

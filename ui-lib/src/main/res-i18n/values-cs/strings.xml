@@ -88,8 +88,6 @@
     <string name="insufficient_msg">Na odeslání nemáte dostatečný zůstatek</string>
     <string name="keep_screen_on">Nechat obrazovku zapnutou</string>
     <string name="keep_screen_on_detail_msg">Pokud jste peněženku delší dobu neotevřeli, synchronizace může chvíli trvat. Režim „Nechat zapnutou“ zajistí, že telefon při synchronizaci neusne.</string>
-    <string name="link_to_ecc_description">Adresy ve sjednoceném stylu schovávají několik způsobů přijetí za jednu adresu, kterou lze sdílet. Odkazy na externí dodavatele byly odebrány — aktuální formáty adres najdete v dokumentaci DarkFi a Nighthawk.</string>
-    <string name="link_to_ecc_title">Zjistit více</string>
     <string name="memo_max_length_msg">Dosáhli jste maximální délky zprávy</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Chat Nighthawk v okolí přes Bluetooth. Tato aplikace Bluetooth ke zjištění polohy nepoužívá.</string>
@@ -150,7 +148,6 @@
     <string name="ns_address_kind_public_receive">Veřejná přijímací adresa</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">asi %s</string>
-    <string name="ns_auto_shielded_funds">Příchozí DRK</string>
     <string name="ns_back_up_seed_dialog_body">POZOR: Ujistěte se, že na telefon koukáte jen vy. Na další obrazovce se zobrazí seed peněženky.</string>
     <string name="ns_back_up_seed_dialog_positive">Zobrazit zálohu</string>
     <string name="ns_back_up_seed_dialog_title">Zobrazit slova zálohy?</string>
@@ -403,7 +400,6 @@
     <string name="ns_choose_who">Zvolte, komu to poslat</string>
     <string name="ns_clipboard_wrong_text_paste_error">Schránka neobsahuje platnou adresu peněženky DRK.</string>
     <string name="ns_close">Zavřít</string>
-    <string name="ns_confidential_receive_address">Důvěrná přijímací adresa (volitelné)</string>
     <string name="ns_confirmations">Potvrzení</string>
     <string name="ns_confirmed">Potvrzeno</string>
     <string name="ns_connecting">Připojování</string>
@@ -569,7 +565,6 @@
     <string name="ns_nighthawk">Nighthawk</string>
     <string name="ns_non_private_address">Adresa, která není soukromá</string>
     <string name="ns_not_enough_drk">Nedostatek DRK</string>
-    <string name="ns_older_encoding">Starší kódování</string>
     <string name="ns_onboarding_chat_anonymity">Chat a funkce</string>
     <string name="ns_onboarding_wallet_features">Peněženka a funkce</string>
     <string name="ns_onboarding_welcome">Vítejte v Nighthawk</string>
@@ -580,7 +575,6 @@
     <string name="ns_pending_confirmations">Čeká %s</string>
     <string name="ns_please_enter_password">Zadejte heslo</string>
     <string name="ns_please_try_again">Zkuste to prosím znovu</string>
-    <string name="ns_pool">Podrobnosti</string>
     <string name="ns_port">Port</string>
     <string name="ns_powered_by">Poháněno DarkFi</string>
     <string name="ns_preparing_download">Příprava stahování</string>
@@ -596,7 +590,6 @@
     <string name="ns_privacy_network_tor_desc">Vestavěné Arti, nebo externí proxy SOCKS nastavené níže. Nutné pro servery lightwalletd na .onion.</string>
     <string name="ns_private_address">Soukromá adresa</string>
     <string name="ns_processing">Zpracování</string>
-    <string name="ns_public_receive_address">Veřejná přijímací adresa</string>
     <string name="ns_receive">Přijmout</string>
     <string name="ns_receive_money">Přijmout peníze</string>
     <string name="ns_receive_money_publicly">Sdílet veřejné kódování příjmu</string>
@@ -667,11 +660,6 @@
     <string name="ns_share_app_row_title">Sdílet Nighthawk</string>
     <string name="ns_share_app_split_warning">Tato kopie byla nainstalována z obchodu s aplikacemi jako několik rozdělených APK. Příjemce k jejich instalaci potřebuje instalátor rozdělených APK, například SAI.</string>
     <string name="ns_share_app_title">Sdílet Nighthawk</string>
-    <string name="ns_shield_now">Převést na důvěrné</string>
-    <string name="ns_shielded">Důvěrné</string>
-    <string name="ns_shielded_address">Důvěrná adresa pro vklad</string>
-    <string name="ns_shielded_balance">Zůstatek peněženky</string>
-    <string name="ns_shielded_wallet">peněženka v důvěrném formátu</string>
     <string name="ns_show_memo">Zobrazit memo</string>
     <string name="ns_show_qr_code">Zobrazit QR kód</string>
     <string name="ns_show_qr_code_text">Ať vám někdo kód naskenuje a pošle peníze.</string>
@@ -730,9 +718,6 @@
     <string name="ns_transaction_type">Typ</string>
     <string name="ns_transfer">Převod</string>
     <string name="ns_transfer_title">Odesílat a přijímat DRK</string>
-    <string name="ns_transparent">Veřejný příjem</string>
-    <string name="ns_transparent_balance">Zůstatek peněženky</string>
-    <string name="ns_transparent_wallet">kódování peněženky ve veřejném stylu</string>
     <string name="ns_try_again">Zkusit znovu</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">Neznámé</string>
@@ -912,11 +897,9 @@
     <string name="verify_pin_code">Ověřte PIN</string>
     <string name="wallet_address_back_content_description">Zpět</string>
     <string name="wallet_address_clipboard_tag">Adresa peněženky DRK</string>
-    <string name="wallet_address_confidential_receive">Důvěrný příjem (volitelné)</string>
     <string name="wallet_address_header_includes">což zahrnuje</string>
     <string name="wallet_address_hide">Skrýt adresu</string>
     <string name="wallet_address_primary_deposit">Vaše primární adresa pro vklad</string>
-    <string name="wallet_address_public_receive">Veřejný příjem</string>
     <string name="wallet_address_show">Zobrazit adresu</string>
     <string name="wallet_address_title">Moje adresy peněženky</string>
     <string name="wrong_pin_code">Nesprávný PIN</string>

@@ -21,8 +21,8 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 /**
  * JNI round-trip for `libdarkfi_mobile_ffi` on device/emulator (requires jniLibs ABI match).
@@ -62,23 +62,24 @@ class DarkfiMobileFfiInstrumentedTest {
         val dbDir = File(context.cacheDir, "test_darkirc_db_${System.currentTimeMillis()}")
         dbDir.mkdirs()
 
-        val callback = object : DarkircEventCallback {
-            override fun onMessage(
-                eventId: String,
-                channel: String,
-                nick: String,
-                message: String,
-                timestamp: ULong,
-                isOutgoing: Boolean,
-            ) {
-                // Ignore
+        val callback =
+            object : DarkircEventCallback {
+                override fun onMessage(
+                    eventId: String,
+                    channel: String,
+                    nick: String,
+                    message: String,
+                    timestamp: ULong,
+                    isOutgoing: Boolean,
+                ) {
+                    // Ignore
+                }
             }
-        }
 
         // Start daemon
         val zeroUShort: UShort = 0u
         startDarkirc(dbDir.absolutePath, DarkircTransport.DIRECT, zeroUShort, callback)
-        
+
         val status = darkircStatus()
         assertTrue(status == "starting" || status == "running")
 
@@ -104,17 +105,18 @@ class DarkfiMobileFfiInstrumentedTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dbDir = File(context.cacheDir, "test_darkirc_restart_${System.currentTimeMillis()}")
         dbDir.mkdirs()
-        val callback = object : DarkircEventCallback {
-            override fun onMessage(
-                eventId: String,
-                channel: String,
-                nick: String,
-                message: String,
-                timestamp: ULong,
-                isOutgoing: Boolean,
-            ) {
+        val callback =
+            object : DarkircEventCallback {
+                override fun onMessage(
+                    eventId: String,
+                    channel: String,
+                    nick: String,
+                    message: String,
+                    timestamp: ULong,
+                    isOutgoing: Boolean,
+                ) {
+                }
             }
-        }
         val port: UShort = 0u
         startDarkirc(dbDir.absolutePath, DarkircTransport.DIRECT, port, callback)
         assertTrue(awaitNotFailed(15_000), "first start failed: ${darkircStatus()} ${darkircConnectionPhase()}")
@@ -154,21 +156,22 @@ class DarkfiMobileFfiInstrumentedTest {
         val received = AtomicReference<Triple<String, String, String>?>(null)
         val latch = CountDownLatch(1)
 
-        val callback = object : DarkircEventCallback {
-            override fun onMessage(
-                eventId: String,
-                channel: String,
-                nick: String,
-                message: String,
-                timestamp: ULong,
-                isOutgoing: Boolean,
-            ) {
-                if (message.contains(token)) {
-                    received.set(Triple(channel, nick, message))
-                    latch.countDown()
+        val callback =
+            object : DarkircEventCallback {
+                override fun onMessage(
+                    eventId: String,
+                    channel: String,
+                    nick: String,
+                    message: String,
+                    timestamp: ULong,
+                    isOutgoing: Boolean,
+                ) {
+                    if (message.contains(token)) {
+                        received.set(Triple(channel, nick, message))
+                        latch.countDown()
+                    }
                 }
             }
-        }
 
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val dbDir = File(context.cacheDir, "loopback_darkirc_db_${System.currentTimeMillis()}")
@@ -202,7 +205,10 @@ class DarkfiMobileFfiInstrumentedTest {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             when (darkircStatus()) {
-                "running" -> return true
+                "running" -> {
+                    return true
+                }
+
                 "failed", "not_running" -> { /* keep waiting briefly in case of late transition */ }
             }
             Thread.sleep(250)
@@ -230,7 +236,10 @@ class DarkfiMobileFfiInstrumentedTest {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             when (darkircStatus()) {
-                "failed" -> return false
+                "failed" -> {
+                    return false
+                }
+
                 "starting", "running" -> {
                     if (darkircConnectionPhase() == "failed") return false
                     return true

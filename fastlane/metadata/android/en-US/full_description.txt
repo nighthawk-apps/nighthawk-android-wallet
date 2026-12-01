@@ -24,7 +24,7 @@ Privacy
 License
 MIT. Use is covered only by that license. There are no additional terms of service.
 
-This is package com.nighthawkwallet.android.testnet, flavor darkfitestnet. It is not the legacy Zcash listing and not a mainnet release. The app is provided "as is", without warranty.
+This is package com.nighthawkwallet.android.testnet, flavor darkfitestnet. It is a DarkFi testnet build and not a mainnet release. The app is provided "as is", without warranty.
 
 Source code: https://github.com/nighthawk-apps/nighthawk-android-wallet
 Support: nighthawkwallet@protonmail.com

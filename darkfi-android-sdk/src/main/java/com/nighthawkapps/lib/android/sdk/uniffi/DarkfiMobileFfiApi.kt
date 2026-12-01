@@ -92,7 +92,6 @@ object DarkfiMobileFfiApi {
             walletPass = DrkWalletPassStore.resolve(context, wallet.seedPhrase),
             lightwalletServerUrl = TorDarkfidEndpoint.displayUrlForWallet(context, wallet.endpoint),
             birthdayHeight = wallet.birthdayHeight ?: -1L, // null → full history; 0 → tip seed
-
             lightwalletTlsPinSha256 = LightwalletTlsPin.pinBytesOrNull(context),
             useTor = network == PrivacyNetwork.Tor,
             torSocksPort = prefs.socksPort.toUShort(),

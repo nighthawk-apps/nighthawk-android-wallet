@@ -101,8 +101,6 @@
     <string name="insufficient_msg">余额不足以发送</string>
     <string name="keep_screen_on">保持屏幕常亮</string>
     <string name="keep_screen_on_detail_msg">如果很久没有打开钱包，同步可能需要一些时间。将屏幕模式设为 \\"保持常亮\\"，可避免手机在同步时休眠。</string>
-    <string name="link_to_ecc_description">统一样式地址把多种收款能力合在一个可分享的地址后面。外部服务商链接已移除——当前地址格式请查阅 DarkFi / Nighthawk 文档。</string>
-    <string name="link_to_ecc_title">了解更多</string>
     <string name="memo_max_length_msg">留言已达到最大长度</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">通过蓝牙进行附近的 Nighthawk 聊天。此应用不会用蓝牙推断位置。</string>
@@ -163,7 +161,6 @@
     <string name="ns_address_kind_public_receive">公开收款地址</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">约 %s</string>
-    <string name="ns_auto_shielded_funds">入账 DRK</string>
     <string name="ns_back_up_seed_dialog_body">警告：下一屏将显示钱包助记词，请确保只有你在看这部手机。</string>
     <string name="ns_back_up_seed_dialog_positive">查看助记词</string>
     <string name="ns_back_up_seed_dialog_title">查看助记词？</string>
@@ -416,7 +413,6 @@
     <string name="ns_choose_who">选择收款方</string>
     <string name="ns_clipboard_wrong_text_paste_error">剪贴板中没有有效的 DRK 钱包地址。</string>
     <string name="ns_close">关闭</string>
-    <string name="ns_confidential_receive_address">机密收款地址（可选）</string>
     <string name="ns_confirmations">确认数</string>
     <string name="ns_confirmed">已确认</string>
     <string name="ns_connecting">正在连接</string>
@@ -569,7 +565,6 @@
     <string name="ns_landing_footer">本应用是自由软件。许可列在「设置 &gt; 关于 &gt; 许可」中。</string>
     <string name="ns_landing_import_success_message">恭喜！钱包已成功导入！</string>
     <string name="ns_landing_text">如果这是你第一次使用 Nighthawk，需要创建一个钱包。如果是再次使用，可以尝试恢复之前的钱包。</string>
-    <string name="ns_older_encoding">旧版编码</string>
     <string name="ns_logo_desc">Nighthawk 标志</string>
     <string name="ns_memo">备注</string>
     <string name="ns_mesh_on_badge">MESH</string>
@@ -597,7 +592,6 @@
     <string name="ns_pending_confirmations">待确认 %s</string>
     <string name="ns_please_enter_password">请输入密码</string>
     <string name="ns_please_try_again">请重试</string>
-    <string name="ns_pool">详情</string>
     <string name="ns_port">端口</string>
     <string name="ns_powered_by">由 DarkFi 驱动</string>
     <string name="ns_preparing_download">准备下载</string>
@@ -613,7 +607,6 @@
     <string name="ns_privacy_network_tor_desc">内置 Arti，或下方配置的外部 SOCKS 代理。访问 .onion 的 lightwalletd 服务器时需要。</string>
     <string name="ns_private_address">隐私地址</string>
     <string name="ns_processing">处理中</string>
-    <string name="ns_public_receive_address">公开收款地址</string>
     <string name="ns_receive">接收</string>
     <string name="ns_receive_money">收钱</string>
     <string name="ns_receive_money_publicly">分享公开收款编码</string>
@@ -685,11 +678,6 @@
     <string name="ns_share_app_row_title">分享 Nighthawk</string>
     <string name="ns_share_app_split_warning">此副本由应用商店以多个拆分 APK 安装。接收方需要 SAI 等拆分 APK 安装器才能安装。</string>
     <string name="ns_share_app_title">分享 Nighthawk</string>
-    <string name="ns_shield_now">立即屏蔽</string>
-    <string name="ns_shielded">机密</string>
-    <string name="ns_shielded_address">机密存款地址</string>
-    <string name="ns_shielded_balance">钱包余额</string>
-    <string name="ns_shielded_wallet">机密格式钱包</string>
     <string name="ns_show_memo">显示备注</string>
     <string name="ns_show_qr_code">显示二维码</string>
     <string name="ns_show_qr_code_text">让对方扫一扫，把钱发给你。</string>
@@ -748,9 +736,6 @@
     <string name="ns_transaction_type">类型</string>
     <string name="ns_transfer">转账</string>
     <string name="ns_transfer_title">收发 DRK</string>
-    <string name="ns_transparent">公开收款</string>
-    <string name="ns_transparent_balance">钱包余额</string>
-    <string name="ns_transparent_wallet">公开样式的钱包编码</string>
     <string name="ns_try_again">重试</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">未知</string>
@@ -931,11 +916,9 @@
     <string name="verify_pin_code">验证 PIN 码</string>
     <string name="wallet_address_back_content_description">返回</string>
     <string name="wallet_address_clipboard_tag">DRK 钱包地址</string>
-    <string name="wallet_address_confidential_receive">机密收款（可选）</string>
     <string name="wallet_address_header_includes">其中包括</string>
     <string name="wallet_address_hide">隐藏地址</string>
     <string name="wallet_address_primary_deposit">你的主存款地址</string>
-    <string name="wallet_address_public_receive">公开收款</string>
     <string name="wallet_address_show">显示地址</string>
     <string name="wallet_address_title">我的钱包地址</string>
     <string name="wrong_pin_code">PIN 码错误</string>

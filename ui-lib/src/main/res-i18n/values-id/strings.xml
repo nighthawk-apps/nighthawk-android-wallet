@@ -101,8 +101,6 @@
     <string name="insufficient_msg">Saldo tidak cukup untuk mengirim</string>
     <string name="keep_screen_on">Layar Tetap Nyala</string>
     <string name="keep_screen_on_detail_msg">Jika Anda sudah lama tidak membuka dompet, sinkronisasi bisa memakan waktu. Mengatur mode layar ke \"Tetap nyala\" membuat ponsel tidak tidur saat sinkronisasi.</string>
-    <string name="link_to_ecc_description">Alamat gaya unified menggabungkan beberapa kemampuan penerimaan di satu alamat yang dapat dibagikan. Tautan vendor eksternal telah dihapus—lihat dokumentasi DarkFi / Nighthawk untuk format alamat saat ini.</string>
-    <string name="link_to_ecc_title">Pelajari lebih lanjut</string>
     <string name="memo_max_length_msg">Anda sudah mencapai panjang maksimum pesan</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Obrolan Nighthawk di sekitar lewat Bluetooth. Aplikasi ini tidak memakai Bluetooth untuk memperkirakan lokasi.</string>
@@ -163,7 +161,6 @@
     <string name="ns_address_kind_public_receive">Alamat terima publik</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">sekitar %s</string>
-    <string name="ns_auto_shielded_funds">DRK masuk</string>
     <string name="ns_back_up_seed_dialog_body">PERINGATAN: Pastikan hanya Anda yang melihat ponsel ini karena kunci seed dompet akan ditampilkan di layar berikutnya.</string>
     <string name="ns_back_up_seed_dialog_positive">Lihat Seed</string>
     <string name="ns_back_up_seed_dialog_title">Lihat Kata Seed?</string>
@@ -416,7 +413,6 @@
     <string name="ns_choose_who">Pilih penerimanya</string>
     <string name="ns_clipboard_wrong_text_paste_error">Papan klip tidak berisi alamat dompet DRK yang valid.</string>
     <string name="ns_close">Tutup</string>
-    <string name="ns_confidential_receive_address">Alamat terima konfidensial (opsional)</string>
     <string name="ns_confirmations">Konfirmasi</string>
     <string name="ns_confirmed">Terkonfirmasi</string>
     <string name="ns_connecting">Menyambungkan</string>
@@ -569,7 +565,6 @@
     <string name="ns_landing_footer">Aplikasi ini perangkat lunak bebas. Lisensi tercantum di Pengaturan &gt; Tentang &gt; Lisensi.</string>
     <string name="ns_landing_import_success_message">Selamat! Dompet Anda berhasil diimpor!</string>
     <string name="ns_landing_text">Jika baru pertama kali memakai Nighthawk, Anda perlu membuat dompet. Jika kembali ke Nighthawk, Anda dapat mencoba memulihkan dompet sebelumnya.</string>
-    <string name="ns_older_encoding">Pengodean lama</string>
     <string name="ns_logo_desc">Logo Nighthawk</string>
     <string name="ns_memo">Memo</string>
     <string name="ns_mesh_on_badge">MESH</string>
@@ -597,7 +592,6 @@
     <string name="ns_pending_confirmations">Tertunda %s</string>
     <string name="ns_please_enter_password">Masukkan Kata Sandi</string>
     <string name="ns_please_try_again">Silakan coba lagi</string>
-    <string name="ns_pool">Detail</string>
     <string name="ns_port">Port</string>
     <string name="ns_powered_by">Didukung oleh DarkFi</string>
     <string name="ns_preparing_download">Bersiap mengunduh</string>
@@ -613,7 +607,6 @@
     <string name="ns_privacy_network_tor_desc">Arti bawaan, atau proksi SOCKS eksternal yang diatur di bawah. Diperlukan untuk server lightwalletd .onion.</string>
     <string name="ns_private_address">Alamat Privat</string>
     <string name="ns_processing">Memproses</string>
-    <string name="ns_public_receive_address">Alamat terima publik</string>
     <string name="ns_receive">Terima</string>
     <string name="ns_receive_money">Terima uang</string>
     <string name="ns_receive_money_publicly">Bagikan pengodean terima publik</string>
@@ -685,11 +678,6 @@
     <string name="ns_share_app_row_title">Bagikan Nighthawk</string>
     <string name="ns_share_app_split_warning">Salinan ini dipasang dari toko aplikasi sebagai beberapa APK terpisah. Penerima perlu pemasang APK terpisah seperti SAI untuk memasangnya.</string>
     <string name="ns_share_app_title">Bagikan Nighthawk</string>
-    <string name="ns_shield_now">Lindungi sekarang</string>
-    <string name="ns_shielded">Konfidensial</string>
-    <string name="ns_shielded_address">Alamat setoran konfidensial</string>
-    <string name="ns_shielded_balance">Saldo dompet</string>
-    <string name="ns_shielded_wallet">dompet format konfidensial</string>
     <string name="ns_show_memo">Tampilkan memo</string>
     <string name="ns_show_qr_code">Tampilkan Kode QR</string>
     <string name="ns_show_qr_code_text">Biarkan orang lain memindai untuk mengirim uang kepada Anda.</string>
@@ -748,9 +736,6 @@
     <string name="ns_transaction_type">Jenis</string>
     <string name="ns_transfer">Transfer</string>
     <string name="ns_transfer_title">Kirim dan terima DRK</string>
-    <string name="ns_transparent">Terima publik</string>
-    <string name="ns_transparent_balance">Saldo dompet</string>
-    <string name="ns_transparent_wallet">pengodean dompet gaya publik</string>
     <string name="ns_try_again">Coba Lagi</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">Tidak diketahui</string>
@@ -931,11 +916,9 @@
     <string name="verify_pin_code">Verifikasi kode PIN</string>
     <string name="wallet_address_back_content_description">Kembali</string>
     <string name="wallet_address_clipboard_tag">Alamat dompet DRK</string>
-    <string name="wallet_address_confidential_receive">Terima konfidensial (opsional)</string>
     <string name="wallet_address_header_includes">yang mencakup</string>
     <string name="wallet_address_hide">Sembunyikan alamat</string>
     <string name="wallet_address_primary_deposit">Alamat setoran utama Anda</string>
-    <string name="wallet_address_public_receive">Terima publik</string>
     <string name="wallet_address_show">Tampilkan alamat</string>
     <string name="wallet_address_title">Alamat dompet saya</string>
     <string name="wrong_pin_code">Kode PIN salah</string>

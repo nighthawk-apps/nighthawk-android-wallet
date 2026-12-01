@@ -359,7 +359,8 @@ private fun NighthawkSendFlow(
                     val isStrictOmr =
                         walletSnapshot?.syncMethod ==
                             com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod.UNIF_OMR ||
-                            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences(activity)
+                            com.nighthawkapps.lib.android.sdk.chat
+                                .DarkfiChatPreferences(activity)
                                 .strictOmrOnly
                     val syncMethodLabel =
                         if (isStrictOmr) {
@@ -414,15 +415,17 @@ private fun NighthawkSendFlow(
                                         paymentMemo = memoText.ifBlank { null },
                                         tokenBalances = tokenBalances,
                                     ) { txId ->
-                                        homeViewModel.pendingChatReceiptId?.takeIf { it.isNotBlank() }?.let { receiptId ->
-                                            ChatReceiptStore.mark(
-                                                activity,
-                                                receiptId,
-                                                ChatReceiptPhase.Broadcasted,
-                                                txId,
-                                            )
-                                            homeViewModel.pendingChatReceiptId = null
-                                        }
+                                        homeViewModel.pendingChatReceiptId
+                                            ?.takeIf { it.isNotBlank() }
+                                            ?.let { receiptId ->
+                                                ChatReceiptStore.mark(
+                                                    activity,
+                                                    receiptId,
+                                                    ChatReceiptPhase.Broadcasted,
+                                                    txId,
+                                                )
+                                                homeViewModel.pendingChatReceiptId = null
+                                            }
                                         sendViewModel.setStage(SendStage.Success)
                                     }
                                 }

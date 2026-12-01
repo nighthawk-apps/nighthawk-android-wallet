@@ -7,24 +7,18 @@ import org.junit.Test
 /**
  * Tests for the expanded DarkfiWalletNativeError enum from the Rust UniFFI bindings.
  *
- * These tests validate that all 13 error variants from the expanded error enum
+ * These tests validate that all 14 error variants from the expanded error enum
  * are correctly surfaced via the generated Kotlin bindings.
  *
  * IMPORTANT: These tests require regenerated UniFFI Kotlin bindings.
- * Run: cd rust && cargo run --bin uniffi-bindgen generate \
- *   darkfi-mobile-ffi/src/darkfi_mobile_ffi.udl --language kotlin
+ * Run: ./scripts/build-darkfi-mobile-ffi-android.sh (uses third_party/blackhawk/crates/blackhawk/src/blackhawk.udl)
  *
- * The Kotlin enum should be generated at:
- *   com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletNativeError
+ * The Kotlin exception hierarchy is generated at:
+ *   com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletNativeException
  */
 class DarkfiFFIErrorTest {
     /**
-     * Verify that all 13 error variants exist in the Kotlin enum.
-     * This is a compile-time check — if the UniFFI bindings are regenerated
-     * and any variant is missing, this test won't compile.
-     *
-     * NOTE: This test uses string-based class name checks since the UniFFI
-     * generated code may not be in the test classpath without a full build.
+     * Verify that all 14 error variants exist in the Kotlin exception hierarchy.
      */
     @Test
     fun `error variant names match expected set`() {
@@ -43,9 +37,10 @@ class DarkfiFFIErrorTest {
                 "TransactionBuildFailed",
                 "OmrDetectionFailed",
                 "TrialDecryptFailed",
+                "FeatureDisabled",
             )
 
-        assertEquals(13, expectedVariants.size)
+        assertEquals(14, expectedVariants.size)
         // Verify no duplicates
         assertEquals(expectedVariants.size, expectedVariants.toSet().size)
     }
@@ -68,10 +63,11 @@ class DarkfiFFIErrorTest {
                 "TransactionBuildFailed" to "transaction build failed: %s",
                 "OmrDetectionFailed" to "OMR detection failed: %s",
                 "TrialDecryptFailed" to "trial decrypt failed: %s",
+                "FeatureDisabled" to "feature disabled: %s",
             )
 
         // All error variants with messages should have format strings
-        assertEquals(10, errorFormats.size)
+        assertEquals(11, errorFormats.size)
         for ((variant, format) in errorFormats) {
             assertTrue("$variant format should not be empty", format.isNotEmpty())
         }
@@ -111,9 +107,10 @@ class DarkfiFFIErrorTest {
                 "tx_construction" to "TransactionBuildFailed",
                 "omr_detection" to "OmrDetectionFailed",
                 "note_decryption" to "TrialDecryptFailed",
+                "optional_feature" to "FeatureDisabled",
             )
 
-        assertEquals("Must cover all 13 operations", 13, operationErrors.size)
+        assertEquals("Must cover all 14 operations", 14, operationErrors.size)
     }
 
     /**

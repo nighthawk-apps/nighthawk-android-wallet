@@ -63,6 +63,7 @@ import com.nighthawkapps.lib.android.ui.common.closeDrawerMenu
 import com.nighthawkapps.lib.android.ui.common.openDrawerMenu
 import com.nighthawkapps.lib.android.ui.design.component.Body
 import com.nighthawkapps.lib.android.ui.design.component.BodyWithFiatCurrencySymbol
+import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
 import com.nighthawkapps.lib.android.ui.design.component.GradientSurface
 import com.nighthawkapps.lib.android.ui.design.component.HeaderWithDrkIcon
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
@@ -75,6 +76,8 @@ import com.nighthawkapps.lib.android.ui.screen.home.model.WalletDisplayValues
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.screen.wallet.view.shouldShowFlowSyncWave
 import kotlinx.coroutines.CoroutineScope
+
+private const val HOME_FLOW_WAVE_WIDTH_FRACTION = 0.86f
 
 @Preview("Home")
 @Composable
@@ -465,12 +468,12 @@ private fun Status(
 
                 if (shouldShowFlowSyncWave(walletSnapshot.status)) {
                     Spacer(modifier = Modifier.height(6.dp))
-                    com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave(
+                    FlowSyncWave(
                         scannedBlocks = walletSnapshot.processorInfo.scannedBlocks,
-                        unifomr = walletSnapshot.syncMethod == com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod.UNIF_OMR,
+                        unifomr = walletSnapshot.syncMethod == DarkfiSyncMethod.UNIF_OMR,
                         statusMessage = walletSnapshot.syncStatusMessage,
                         isActive = true,
-                        modifier = Modifier.fillMaxWidth(0.86f),
+                        modifier = Modifier.fillMaxWidth(HOME_FLOW_WAVE_WIDTH_FRACTION),
                     )
                 }
 

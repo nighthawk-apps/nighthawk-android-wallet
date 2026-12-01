@@ -1,6 +1,6 @@
 # DarkFi Android — implementation plan (P0–P4)
 
-Master task list for closing gaps after the Zcash → DarkFi port. Each phase is ordered; complete **P0** before shipping mainnet builds. Track status in [`pending-features.md`](pending-features.md) and iOS parity in [`app-features.md`](app-features.md).
+Master task list for the Nighthawk DarkFi Android wallet, chat, trade, and DAO toolkit. Each phase is ordered; complete **P0** before shipping mainnet builds. Track status in [`pending-features.md`](pending-features.md) and iOS parity in [`app-features.md`](app-features.md).
 
 ## How to use this doc
 
@@ -86,7 +86,7 @@ Update status when a task lands; iOS column notes what the Swift app must mirror
 1. **P0-1 → P0-2** — Native build + UniFFI regen (unblocks memo on device).
 2. **P4-3** — Mainnet operator doc (low code, high ops value).
 3. **P1-5 → P1-6** — Real sync + history amounts (wallet credibility).
-4. **P1-1 → P1-2** — Multi-token (DarkFi differentiator vs Zcash single-asset UX).
+4. **P1-1 → P1-2** — Multi-token transfers and asset balances.
 5. **P1-3 → P1-4** — Tx details + recipients.
 6. **P3-3** — Embedded darkfid binary (optional node parity with desktop).
 7. **P2-*** — Contract-specific features as product prioritizes.
@@ -104,13 +104,13 @@ export ANDROID_NDK_HOME="$HOME/Library/Android/sdk/ndk/30.0.16248370"
 ./gradlew :app:assembleDarkfimainnetDebug
 ```
 
-Optional UniFFI regen after a host `cargo build --release -p darkfi-mobile-ffi`:
+Optional UniFFI regen from the `blackhawk` submodule:
 
 ```bash
-cd rust
-cargo run --bin uniffi-bindgen generate target/release/libdarkfi_mobile_ffi.dylib \
-  --language kotlin --crate darkfi_mobile_ffi --metadata-no-deps \
-  --out-dir ../darkfi-android-sdk/src/main/java --no-format
+cd third_party/blackhawk
+cargo run -p blackhawk --bin uniffi-bindgen -- generate crates/blackhawk/src/blackhawk.udl \
+  --language kotlin --crate blackhawk --config crates/blackhawk/uniffi.toml --metadata-no-deps \
+  --out-dir ../../darkfi-android-sdk/src/main/java --no-format
 ```
 
 ---

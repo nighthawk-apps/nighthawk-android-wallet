@@ -31,12 +31,12 @@ fun ReviewSend(
     recipient: String,
     memo: String?,
     feeLabel: String?,
-    syncMethodLabel: String? = null,
-    isUnifOmrActive: Boolean = false,
     isEstimatingFee: Boolean,
     isSendEnabled: Boolean,
     errorMessage: String?,
     onBack: () -> Unit,
+    syncMethodLabel: String? = null,
+    isUnifOmrActive: Boolean = false,
     onSend: () -> Unit,
 ) {
     Column(

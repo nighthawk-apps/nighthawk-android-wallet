@@ -88,8 +88,6 @@
     <string name="insufficient_msg">Votre solde est insuffisant pour envoyer</string>
     <string name="keep_screen_on">Garder l\'écran allumé</string>
     <string name="keep_screen_on_detail_msg">Si vous n\'avez pas ouvert votre portefeuille depuis un moment, la synchronisation peut prendre du temps. Le mode « Garder allumé » empêche le téléphone de se mettre en veille pendant la synchronisation.</string>
-    <string name="link_to_ecc_description">Les adresses de style unifié regroupent plusieurs modes de réception derrière une seule adresse à partager. Les liens vers des prestataires externes ont été retirés : consultez la documentation DarkFi / Nighthawk pour les formats d\'adresse actuels.</string>
-    <string name="link_to_ecc_title">En savoir plus</string>
     <string name="memo_max_length_msg">Vous avez atteint la longueur maximale pour envoyer un message</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_body">Discussion Nighthawk à proximité via Bluetooth. Cette application n\'utilise pas le Bluetooth pour déduire votre position.</string>
@@ -150,7 +148,6 @@
     <string name="ns_address_kind_public_receive">Adresse de réception publique</string>
     <string name="ns_amount_with_unit">%1$s %2$s</string>
     <string name="ns_around">environ %s</string>
-    <string name="ns_auto_shielded_funds">DRK entrants</string>
     <string name="ns_back_up_seed_dialog_body">AVERTISSEMENT : assurez-vous d\'être seul à regarder votre téléphone. La phrase secrète du portefeuille s\'affichera à l\'écran suivant.</string>
     <string name="ns_back_up_seed_dialog_positive">Voir la phrase</string>
     <string name="ns_back_up_seed_dialog_title">Afficher les mots de la phrase ?</string>
@@ -403,7 +400,6 @@
     <string name="ns_choose_who">Choisissez le destinataire</string>
     <string name="ns_clipboard_wrong_text_paste_error">Le presse-papiers ne contient pas d\'adresse de portefeuille DRK valide.</string>
     <string name="ns_close">Fermer</string>
-    <string name="ns_confidential_receive_address">Adresse de réception confidentielle (facultatif)</string>
     <string name="ns_confirmations">Confirmations</string>
     <string name="ns_confirmed">Confirmé</string>
     <string name="ns_connecting">Connexion</string>
@@ -569,7 +565,6 @@
     <string name="ns_nighthawk">Nighthawk</string>
     <string name="ns_non_private_address">Adresse non privée</string>
     <string name="ns_not_enough_drk">Pas assez de DRK</string>
-    <string name="ns_older_encoding">Ancien encodage</string>
     <string name="ns_onboarding_chat_anonymity">Discussion et fonctionnalités</string>
     <string name="ns_onboarding_wallet_features">Portefeuille et fonctionnalités</string>
     <string name="ns_onboarding_welcome">Bienvenue dans Nighthawk</string>
@@ -580,7 +575,6 @@
     <string name="ns_pending_confirmations">En attente %s</string>
     <string name="ns_please_enter_password">Veuillez saisir le mot de passe</string>
     <string name="ns_please_try_again">Veuillez réessayer</string>
-    <string name="ns_pool">Détails</string>
     <string name="ns_port">Port</string>
     <string name="ns_powered_by">Propulsé par DarkFi</string>
     <string name="ns_preparing_download">Préparation du téléchargement</string>
@@ -596,7 +590,6 @@
     <string name="ns_privacy_network_tor_desc">Arti intégré, ou le proxy SOCKS externe configuré ci-dessous. Requis pour les serveurs lightwalletd .onion.</string>
     <string name="ns_private_address">Adresse privée</string>
     <string name="ns_processing">Traitement</string>
-    <string name="ns_public_receive_address">Adresse de réception publique</string>
     <string name="ns_receive">Recevoir</string>
     <string name="ns_receive_money">Recevoir de l\'argent</string>
     <string name="ns_receive_money_publicly">Partager l\'encodage de réception publique</string>
@@ -667,11 +660,6 @@
     <string name="ns_share_app_row_title">Partager Nighthawk</string>
     <string name="ns_share_app_split_warning">Cette copie a été installée depuis une boutique sous forme de plusieurs APK scindés. Le destinataire a besoin d\'un installateur d\'APK scindés, comme SAI, pour les installer.</string>
     <string name="ns_share_app_title">Partager Nighthawk</string>
-    <string name="ns_shield_now">Protéger maintenant</string>
-    <string name="ns_shielded">Confidentiel</string>
-    <string name="ns_shielded_address">Adresse de dépôt confidentielle</string>
-    <string name="ns_shielded_balance">Solde du portefeuille</string>
-    <string name="ns_shielded_wallet">portefeuille au format confidentiel</string>
     <string name="ns_show_memo">Afficher le mémo</string>
     <string name="ns_show_qr_code">Afficher le code QR</string>
     <string name="ns_show_qr_code_text">Laissez quelqu\'un scanner pour vous envoyer de l\'argent.</string>
@@ -730,9 +718,6 @@
     <string name="ns_transaction_type">Type</string>
     <string name="ns_transfer">Transfert</string>
     <string name="ns_transfer_title">Envoyer et recevoir des DRK</string>
-    <string name="ns_transparent">Réception publique</string>
-    <string name="ns_transparent_balance">Solde du portefeuille</string>
-    <string name="ns_transparent_wallet">encodage de portefeuille de style public</string>
     <string name="ns_try_again">Réessayer</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
     <string name="ns_unknown">Inconnu</string>
@@ -912,11 +897,9 @@
     <string name="verify_pin_code">Vérifier le code PIN</string>
     <string name="wallet_address_back_content_description">Retour</string>
     <string name="wallet_address_clipboard_tag">Adresse de portefeuille DRK</string>
-    <string name="wallet_address_confidential_receive">Réception confidentielle (facultatif)</string>
     <string name="wallet_address_header_includes">qui comprend</string>
     <string name="wallet_address_hide">Masquer l\'adresse</string>
     <string name="wallet_address_primary_deposit">Votre adresse de dépôt principale</string>
-    <string name="wallet_address_public_receive">Réception publique</string>
     <string name="wallet_address_show">Afficher l\'adresse</string>
     <string name="wallet_address_title">Mes adresses de portefeuille</string>
     <string name="wrong_pin_code">Code PIN incorrect</string>

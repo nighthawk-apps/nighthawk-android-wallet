@@ -11,9 +11,9 @@
       <option name="taskNames">
         <list>
           <option value="testDebugWithEmulatorWtf" />
-          <option value=":app:testZcashmainnetDebugWithEmulatorWtf" />
-          <option value=":ui-integration-test:testZcashmainnetDebugWithEmulatorWtf" />
-          <option value=":ui-screenshot-test:testZcashmainnetDebugWithEmulatorWtf" />
+          <option value=":app:testDarkfitestnetDebugWithEmulatorWtf" />
+          <option value=":ui-integration-test:testDarkfitestnetDebugWithEmulatorWtf" />
+          <option value=":ui-screenshot-test:testDarkfitestnetDebugWithEmulatorWtf" />
         </list>
       </option>
       <option name="vmOptions" />

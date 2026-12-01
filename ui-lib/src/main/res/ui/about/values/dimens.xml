@@ -4,7 +4,6 @@
     <dimen name="button_height">48dp</dimen>
     <dimen name="button_min_width">152dp</dimen>
     <dimen name="restore_button_min_width">210dp</dimen>
-    <dimen name="auto_shielding_btn_height">48dp</dimen>
     <dimen name="top_margin_back_btn">25dp</dimen>
     <dimen name="home_view_pager_min_height">135dp</dimen>
     <dimen name="pageMargin">20dp</dimen>
