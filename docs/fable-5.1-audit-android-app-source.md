@@ -22,7 +22,7 @@ Fix: `opt-level = 3, lto = "thin", strip = "symbols", codegen-units = 1` (keep `
 Fix: add a dedicated `MutableStateFlow<ReorgEvent?>` (or set `_status = REORG_DETECTED` with a sticky TTL) and don't let the poller clobber it.
 
 **1.5 Default testnet endpoint is a dev ngrok tunnel with a 60-day rotating pin**
-`DarkfiEndpoint.kt:39-47` (`epidermis-sandbox-marshland.ngrok-free.dev:443`), `gradle.properties:181` (comment: "refresh when leaf cert rotates (~60d)"), `app/build.gradle.kts:27-36` (release fails closed without a pin; `PREVIOUS_META_DATA_KEY` is never populated by Gradle). Every shipped APK hard-fails sync when the leaf rotates, and F-Droid reproducible builds bake the stale pin.
+`DarkfiEndpoint.kt:39-47` (`testnet.lightwalletd.com:443`), `gradle.properties:181` (comment: "refresh when leaf cert rotates (~60d)"), `app/build.gradle.kts:27-36` (release fails closed without a pin; `PREVIOUS_META_DATA_KEY` is never populated by Gradle). Every shipped APK hard-fails sync when the leaf rotates, and F-Droid reproducible builds bake the stale pin.
 Fix: point default at a Nighthawk-controlled LWD host with a stable cert (or pin the CA/intermediate), and wire `LIGHTWALLET_TLS_PIN_SHA256_PREVIOUS` into the manifest for rotation overlap.
 
 **1.6 APK declares 32-bit ABIs without a matching FFI library**

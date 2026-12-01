@@ -34,12 +34,12 @@ data class DarkfiEndpoint(
         /** `darkfid_config.toml` → `[network_config."localnet"].management_rpc`. */
         const val DARKFID_MANAGEMENT_RPC_PORT_LOCALNET: Int = 28346
 
-        /**
-         * Optional Change-server preset. Free ngrok hostnames rotate and go offline.
-         * Not the default: a fresh install must not probe this host.
-         * No stable public Nighthawk LWD URL exists; do not replace this with an invented host.
-         */
-        const val STUDIO_TESTNET_LWD_HOST: String = "epidermis-sandbox-marshland.ngrok-free.dev"
+        /** Public Nighthawk testnet lightwalletd (Cloudflare Tunnel → Mac Studio). */
+        const val PUBLIC_TESTNET_LWD_HOST: String = "testnet.lightwalletd.com"
+
+        /** @deprecated Use [PUBLIC_TESTNET_LWD_HOST]. */
+        @Deprecated("Renamed to PUBLIC_TESTNET_LWD_HOST", ReplaceWith("PUBLIC_TESTNET_LWD_HOST"))
+        const val STUDIO_TESTNET_LWD_HOST: String = PUBLIC_TESTNET_LWD_HOST
 
         /**
          * Testnet defaults to the Mac Studio lightwalletd over TLS (with pinned cert).

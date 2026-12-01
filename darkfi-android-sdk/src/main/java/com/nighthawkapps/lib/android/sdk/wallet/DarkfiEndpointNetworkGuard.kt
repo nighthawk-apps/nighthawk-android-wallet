@@ -2,7 +2,7 @@ package com.nighthawkapps.lib.android.sdk.wallet
 
 /**
  * Ensures the wallet sync endpoint is standalone lightwalletd
- * (:9067 cleartext / :9068 alt / :443 TLS terminator e.g. ngrok).
+ * (:9067 cleartext / :9068 alt / :443 TLS terminator e.g. Cloudflare Tunnel).
  * Network (testnet vs mainnet) is validated at sync via `GetLightInfo.chain_name`.
  */
 object DarkfiEndpointNetworkGuard {

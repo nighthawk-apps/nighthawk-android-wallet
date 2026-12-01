@@ -85,7 +85,7 @@ export PATH="$PATH:$ANDROID_HOME/platform-tools"
 ./gradlew checkProperties :darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest
 ```
 
-**Lightwalletd:** Testnet defaults to the Mac Studio ngrok TLS server (`https://epidermis-sandbox-marshland.ngrok-free.dev:443`) with pinned leaf certificate (`d8163009e3bb0bac39adbbfeb227827a91a590b96ec33f72576278c492be628e`). Mainnet defaults to local `127.0.0.1:9067`; you can also run sibling [`darkfi-lightwalletd`](../darkfi-lightwalletd) locally or pick presets in Settings — see [Privacy & security](#privacy--security) and [`../darkfi-lightwalletd/docs/TLS_PINNING.md`](../darkfi-lightwalletd/docs/TLS_PINNING.md).
+**Lightwalletd:** Testnet defaults to the Nighthawk testnet TLS (testnet.lightwalletd.com) server (`https://testnet.lightwalletd.com:443`) with pinned leaf certificate (`929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`). Mainnet defaults to local `127.0.0.1:9067`; you can also run sibling [`darkfi-lightwalletd`](../darkfi-lightwalletd) locally or pick presets in Settings — see [Privacy & security](#privacy--security) and [`../darkfi-lightwalletd/docs/TLS_PINNING.md`](../darkfi-lightwalletd/docs/TLS_PINNING.md).
 
 **Chat:** open the **Chat** tab (the app opens on **Chat**) — DarkIRC runs **in-process** via UniFFI (`start_darkirc`), not a desktop IRC server. First launch: splash (**Nym** mixnet default) → Create/Restore → seed backup with 3-word confirmation → educational carousel → Home (Chat). Switch between **Nym**, **Tor** (Arti), and **Direct** in Settings → Network privacy. Watch `adb logcat -s darkfi-mobile-ffi darkfi-net`.
 
@@ -236,7 +236,7 @@ Optional nearby BLE hop for **encrypted DarkIRC DAG** frames (Noise per GATT nei
 - **Settings:** identity (IRC nickname / chat public ID / gated secret), Network privacy (Nym default / Tor / Direct), Share Nighthawk, DAO, chat, server, security, about.
 - **Wallet SDK:** `darkfi-android-sdk` — `PersistableDarkfiWallet`, `DarkfiMnemonic` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
 - **Balance:** single confirmed/spendable DRK tally plus custom DarkFi tokens.
-- **RPC presets:** `DarkfiEndpoint` defaults to `https://epidermis-sandbox-marshland.ngrok-free.dev:443` (with pinned leaf SHA-256) on testnet and `http://127.0.0.1:9067` on mainnet. Network identity is enforced via `GetLightInfo.chain_name`.
+- **RPC presets:** `DarkfiEndpoint` defaults to `https://testnet.lightwalletd.com:443` (with pinned leaf SHA-256) on testnet and `http://127.0.0.1:9067` on mainnet. Network identity is enforced via `GetLightInfo.chain_name`.
 - **Native:** 64-bit only (**arm64-v8a** and **x86_64** — aligned with Google Play 64-bit / 16 KB page alignment and F-Droid APK size limits) compiled with NDK **`30.0.16248370`** into `libblackhawk.so` under `jniLibs/<abi>/`. Mesh C ABI: `SKIP_UNIFFI_BINDGEN=1`.
 
 ### UniFFI & native bridge

@@ -69,14 +69,14 @@ class TorDarkfidEndpointTest {
     fun tls_endpoint_passthrough_when_nym_or_tor() {
         val endpoint =
             DarkfiEndpoint(
-                host = "epidermis-sandbox-marshland.ngrok-free.dev",
+                host = "testnet.lightwalletd.com",
                 port = 443,
                 isTls = true,
             )
         for (network in listOf(PrivacyNetwork.Nym, PrivacyNetwork.Tor)) {
             DarkfiChatPreferences(application).privacyNetwork = network
             assertEquals(
-                "tcp+tls://epidermis-sandbox-marshland.ngrok-free.dev:443",
+                "tcp+tls://testnet.lightwalletd.com:443",
                 TorDarkfidEndpoint.displayUrlForWallet(application, endpoint),
             )
         }

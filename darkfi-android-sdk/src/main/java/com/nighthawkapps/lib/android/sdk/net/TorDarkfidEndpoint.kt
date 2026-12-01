@@ -12,7 +12,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
  *
  * ## Lightwallet / gRPC notes
  *
- * TLS endpoints (`tcp+tls://…`, e.g. Studio ngrok on :443) are **not** rewritten.
+ * TLS endpoints (`tcp+tls://…`, e.g. testnet.lightwalletd.com on :443) are **not** rewritten.
  * Rust already installs a process-wide SOCKS5 proxy when `useNym` or `useTor` is set on
  * bootstrap, and must keep `https://` so certificate pinning can run. Wrapping
  * TLS URLs as `socks5://…` used to force cleartext `http://` and trip

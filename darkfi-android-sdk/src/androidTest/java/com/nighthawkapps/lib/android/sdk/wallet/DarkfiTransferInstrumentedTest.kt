@@ -42,12 +42,12 @@ class DarkfiTransferInstrumentedTest {
         val amount = args.getString("e2e_amount") ?: "0.05"
         val lwd =
             args.getString("e2e_lwd_url")
-                ?: "https://epidermis-sandbox-marshland.ngrok-free.dev"
+                ?: "https://testnet.lightwalletd.com"
         val darkfid = args.getString("e2e_darkfid_rpc") ?: "tcp://127.0.0.1:18345"
         val birthday = args.getString("e2e_birthday")?.toLongOrNull() ?: 53200L
         val tlsPinHex =
             args.getString("e2e_tls_pin")
-                ?: "d8163009e3bb0bac39adbbfeb227827a91a590b96ec33f72576278c492be628e"
+                ?: "929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2"
 
         // AndroidJUnit4 runs on the main thread; UnifOMR + sleeps would ANR/kill
         // the instrumentation process after ~60s. ZK proof gen also overflows

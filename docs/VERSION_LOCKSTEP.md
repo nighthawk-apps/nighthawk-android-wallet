@@ -6,17 +6,17 @@ Local working-tree alignment across Nighthawk DarkFi clients and services (2026-
 
 | Component | Repository | App / Crate Version | DarkFi Pin | Arti | UniFFI | Network Default | Lightwalletd Default (Testnet) |
 |-----------|-----------|---------------------|------------|------|--------|-----------------|--------------------------------|
-| **Android** | `nighthawk-android-wallet` | `3.2.02` (`30200802`) | `b87318e80` (`nighthawk24/darkfi` `nighthawk-testnet`) | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://epidermis-sandbox-marshland.ngrok-free.dev:443` |
-| **iOS** | `nighthawk-ios-wallet` | `3.2.02` (`30200802`) | `b87318e80` | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
-| **Desktop** | `nighthawk-desktop` | `3.2.2` | `b87318e80` (via `blackhawk`) | `0.48.0` | `0.32.2` | **Tor** (`use_tor = true`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
-| **Moonshine CLI** | `moonshine` | `3.2.2` | `b87318e80` | `0.48.0` | n/a | **Tor** (`use_tor = true`) | `https://epidermis-sandbox-marshland.ngrok-free.dev` |
-| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.16` (gRPC proto `2.2.0`) | `b87318e80` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio ngrok endpoint (`:9067` local) |
+| **Android** | `nighthawk-android-wallet` | `3.2.02` (`30200802`) | `b87318e80` (`nighthawk24/darkfi` `nighthawk-testnet`) | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://testnet.lightwalletd.com:443` |
+| **iOS** | `nighthawk-ios-wallet` | `3.2.02` (`30200802`) | `b87318e80` | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://testnet.lightwalletd.com` |
+| **Desktop** | `nighthawk-desktop` | `3.2.2` | `b87318e80` (via `blackhawk`) | `0.48.0` | `0.32.2` | **Tor** (`use_tor = true`) | `https://testnet.lightwalletd.com` |
+| **Moonshine CLI** | `moonshine` | `3.2.2` | `b87318e80` | `0.48.0` | n/a | **Tor** (`use_tor = true`) | `https://testnet.lightwalletd.com` |
+| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.16` (gRPC proto `2.2.0`) | `b87318e80` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio Cloudflare Tunnel endpoint (`:9067` local) |
 | **blackhawk** | `nighthawk-apps/blackhawk` | `0.4.1` (`4ab305a`) | `b87318e80` (`third_party/darkfi`) | `0.48.0` | `0.32.2` | Wallet-only default; `darkirc` & `nym` opt-in features | Mempool confirmation via `GetTransaction` before `Broadcasted` |
 
 ## Rotated Testnet TLS Pin (Mac Studio)
 
-- **Endpoint**: `https://epidermis-sandbox-marshland.ngrok-free.dev` (`:443` on Android)
-- **Leaf TLS SHA-256 Pin**: `d8163009e3bb0bac39adbbfeb227827a91a590b96ec33f72576278c492be628e` (valid 2026-11-24 to 2027-02-22; rotated from `c02faee24a8cf271aa91c28b942949ba10ec4413c6d427a598b15a5467978824`)
+- **Endpoint**: `https://testnet.lightwalletd.com` (`:443` on Android)
+- **Leaf TLS SHA-256 Pin**: `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` (Cloudflare edge; previous ngrok pin `d8163009…` retained for overlap)
 
 ## Ecosystem Alignment Decisions
 

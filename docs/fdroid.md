@@ -9,9 +9,9 @@
 | Version props | **`WALLET_VERSION_*`** |
 | F-Droid metadata | **`metadata/com.nighthawkwallet.android.testnet.yml`** |
 | Native ABIs | **64-bit only (`arm64-v8a`, `x86_64`), NDK `30.0.16248370`** (Play 64-bit / 16 KB alignment & F-Droid APK size) |
-| Default LWD | Mac Studio ngrok TLS (`https://epidermis-sandbox-marshland.ngrok-free.dev:443`) with pinned leaf cert (`d8163009...`). Loopback `127.0.0.1:9067` / custom server presets remain selectable in Settings. |
+| Default LWD | Nighthawk testnet TLS (testnet.lightwalletd.com) (`https://testnet.lightwalletd.com:443`) with pinned leaf cert (`929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`). Loopback `127.0.0.1:9067` / custom server presets remain selectable in Settings. |
 
-This is a **testnet** listing for alpha / Studio ngrok lightwalletd — not mainnet. Zero Firebase/Crashlytics or proprietary analytics SDKs are included in any build.
+This is a **testnet** listing for alpha / Studio Cloudflare Tunnel lightwalletd — not mainnet. Zero Firebase/Crashlytics or proprietary analytics SDKs are included in any build.
 A future mainnet F-Droid app would use `com.nighthawkwallet.android` / `darkfimainnet`.
 
 ## Local unsigned APK (same task F-Droid runs)
@@ -413,7 +413,7 @@ What's new for testers:
 - Wallet open no longer fails on Android when Rust's `File::try_lock` is unsupported (F-Droid's Rust 1.91). The vendored fjall falls back to `flock`.
 - Welcome and about copy follow the MIT license only.
 - Seed, restore, and backup screens set `FLAG_SECURE`.
-- A fresh install syncs to local lightwalletd. The Studio ngrok host is optional because that hostname changes.
+- A fresh install syncs to local lightwalletd. The Studio Cloudflare Tunnel host is optional because that hostname changes.
 - The store listing describes optional Bluetooth and nearby Wi-Fi mesh permissions.
 
 ## 3.00.016
