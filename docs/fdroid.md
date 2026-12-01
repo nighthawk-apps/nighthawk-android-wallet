@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.02 (this release)
+## 3.2.03 (this release)
+
+| Field | Value |
+|-------|--------|
+| `WALLET_VERSION_NAME` | `3.2.03` |
+| `WALLET_VERSION_CODE` | `30200803` |
+| `Suggested git tag` | `v3.2.03` |
+| Fastlane changelog | `fastlane/metadata/android/en-US/changelogs/30200803.txt` |
+| Testnet LWD | `https://testnet.lightwalletd.com:443` pin `929013608829…` (previous ngrok pin for overlap) |
+| Blackhawk FFI pin | `0.4.1` (`third_party/blackhawk` @ `6ed028b` + nested `third_party/darkfi`) |
+
+Default testnet sync now uses **testnet.lightwalletd.com** (Mac Studio behind Cloudflare Tunnel). Update F-Droid `AntiFeatures` / recipe commit when tagging.
+
+## 3.2.02
 
 | Field | Value |
 |-------|--------|
@@ -413,7 +426,7 @@ What's new for testers:
 - Wallet open no longer fails on Android when Rust's `File::try_lock` is unsupported (F-Droid's Rust 1.91). The vendored fjall falls back to `flock`.
 - Welcome and about copy follow the MIT license only.
 - Seed, restore, and backup screens set `FLAG_SECURE`.
-- A fresh install syncs to local lightwalletd. The Studio Cloudflare Tunnel host is optional because that hostname changes.
+- Default testnet sync uses testnet.lightwalletd.com; loopback and custom servers stay available in Settings.
 - The store listing describes optional Bluetooth and nearby Wi-Fi mesh permissions.
 
 ## 3.00.016

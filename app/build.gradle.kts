@@ -26,7 +26,10 @@ android {
         // S8: SHA-256 of lightwalletd leaf cert DER (64 hex). Empty = loopback-only / unset.
         // Override: -PLIGHTWALLET_TLS_PIN_SHA256=<hex> or gradle.properties.
         val tlsPin = (project.findProperty("LIGHTWALLET_TLS_PIN_SHA256") as? String)?.trim().orEmpty()
+        val tlsPinPrevious =
+            (project.findProperty("LIGHTWALLET_TLS_PIN_PREVIOUS_SHA256") as? String)?.trim().orEmpty()
         manifestPlaceholders["LIGHTWALLET_TLS_PIN_SHA256"] = tlsPin
+        manifestPlaceholders["LIGHTWALLET_TLS_PIN_PREVIOUS_SHA256"] = tlsPinPrevious
         // Release builds must ship a pin (fail closed at configure time).
         val isReleaseTask = gradle.startParameter.taskNames.any {
             it.contains("Release", ignoreCase = true) && !it.contains("UnitTest", ignoreCase = true)

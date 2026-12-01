@@ -22,7 +22,7 @@ Full auditor transcripts:
 | A1.2 | `refreshNow` on Main / destroyed handle | **FIXED** | `NativeDarkfiSynchronizer` uses `Dispatchers.IO` |
 | A1.3 | Release `opt-level=0` | **FIXED** | `rust/Cargo.toml` `opt-level=3`, `lto=thin`, strip |
 | A1.4 | Reorg banner clobbered by snapshot | **FIXED** | Sticky `_lastReorg` until `refreshNow` |
-| A1.5 | Default ngrok LWD + rotating pin | **DEFERRED** | Testnet Studio endpoint retained intentionally; pin rotation ops |
+| A1.5 | Testnet LWD TLS pin rotation | **MITIGATED** | testnet.lightwalletd.com + primary/previous pins; ops runbook in darkfi-lightwalletd |
 | A1.6 | abiFilters include empty v7a/x86 | **FIXED** | `arm64-v8a`, `x86_64` only |
 
 ## FFI UnifOMR sync MUST-FIX

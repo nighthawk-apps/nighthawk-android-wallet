@@ -1,0 +1,2 @@
+- Default testnet lightwalletd is https://testnet.lightwalletd.com (Cloudflare Tunnel) with updated TLS pin
+- Retires the legacy ngrok Studio preset; loopback and custom servers remain in Settings

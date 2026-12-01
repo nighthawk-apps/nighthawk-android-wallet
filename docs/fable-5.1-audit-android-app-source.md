@@ -21,9 +21,8 @@ Fix: `opt-level = 3, lto = "thin", strip = "symbols", codegen-units = 1` (keep `
 `NativeDarkfiSynchronizer.kt:62-73` sets `_fallbackReason/_fallbackUserMessage/_syncStatusMessage` then immediately calls `applySyncSnapshotBestEffort()` (line 70), which overwrites all three from `lightSyncSnapshot()` (388-395). `_status` is never set to `REORG_DETECTED`, so `DarkfiDaemonStatusMapping.kt:40` → `WalletView.kt:179` banner is unreachable for native reorgs.
 Fix: add a dedicated `MutableStateFlow<ReorgEvent?>` (or set `_status = REORG_DETECTED` with a sticky TTL) and don't let the poller clobber it.
 
-**1.5 Default testnet endpoint is a dev ngrok tunnel with a 60-day rotating pin**
-`DarkfiEndpoint.kt:39-47` (`testnet.lightwalletd.com:443`), `gradle.properties:181` (comment: "refresh when leaf cert rotates (~60d)"), `app/build.gradle.kts:27-36` (release fails closed without a pin; `PREVIOUS_META_DATA_KEY` is never populated by Gradle). Every shipped APK hard-fails sync when the leaf rotates, and F-Droid reproducible builds bake the stale pin.
-Fix: point default at a Nighthawk-controlled LWD host with a stable cert (or pin the CA/intermediate), and wire `LIGHTWALLET_TLS_PIN_SHA256_PREVIOUS` into the manifest for rotation overlap.
+**1.5 Default testnet endpoint TLS pin rotation**
+`DarkfiEndpoint.kt` defaults to `testnet.lightwalletd.com:443` with pins in `gradle.properties` and manifest meta-data (primary + previous for Cloudflare edge rotation). F-Droid reproducible builds still require bumping pins when the edge cert changes.
 
 **1.6 APK declares 32-bit ABIs without a matching FFI library**
 `app/build.gradle.kts:50` — `abiFilters` includes `armeabi-v7a`, `x86`; `darkfi-android-sdk/src/main/jniLibs/{armeabi-v7a,x86}/` are empty. JNA's AAR contributes `libjnidispatch.so` for those ABIs, so 32-bit devices install fine, then `DarkfiNativeProbe` → `MissingLibrary` → stub wallet (no sync/send). Also triggers F-Droid `check-apk` "different libs in different ABI" — the exact thing the comment says it avoids. The two present `.so`s are from different dates (arm64 Sep 18, x86_64 Sep 11) → not built from the same source.

@@ -22,6 +22,9 @@
         <meta-data
             android:name="com.nighthawkapps.lightwallet_tls_pin_sha256"
             android:value="${LIGHTWALLET_TLS_PIN_SHA256}" />
+        <meta-data
+            android:name="com.nighthawkapps.lightwallet_tls_pin_sha256_previous"
+            android:value="${LIGHTWALLET_TLS_PIN_PREVIOUS_SHA256}" />
 
         <!-- Alias acts as the entrypoint to the application.
              Using an alias ensures we can refactor the actual Activity without breaking

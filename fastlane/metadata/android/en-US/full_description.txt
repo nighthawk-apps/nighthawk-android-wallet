@@ -8,7 +8,7 @@ Features
 - Native DarkFi wallet sync through lightwalletd. Experimental UnifOMR stays off unless you turn it on
 - Send and receive testnet DRK; transfers show Broadcasted only after lightwalletd mempool confirmation
 - Embedded Nym mixnet on by default; optional Tor (Arti) or Direct transport in Settings
-- Configurable lightwalletd server (defaults to Nighthawk testnet TLS (testnet.lightwalletd.com) with pinned leaf certificate; custom server options available in Settings)
+- Configurable lightwalletd server (defaults to https://testnet.lightwalletd.com with pinned TLS; loopback and custom servers in Settings)
 - Default sync is padded trial decryption. Experimental UnifOMR is optional in Advanced settings
 - DAO governance hub
 
