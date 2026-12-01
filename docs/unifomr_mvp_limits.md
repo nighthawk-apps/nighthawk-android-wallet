@@ -1,6 +1,6 @@
 # UnifOMR limits (darkfi-lightwalletd)
 
-**Current product (Android 3.2.02, desktop 3.2.2, Moonshine 3.2.2, lightwalletd 0.3.16, iOS 3.2.02):** wallet sync is padded trial decryption. This document describes the experimental `fhe-omr` server build (`unifomr-v2` + streaming Batch PIR) and the opt-in client flag (`strict_omr_only = false` default). The default lightwalletd binary does not advertise UnifOMR. Android and iOS network privacy defaults to Nym. Moonshine and desktop Tor prefs default on. DarkFi pin `b87318e80` (via `blackhawk` `0.4.0`), Arti 0.48.
+**Current product (Android 3.2.04, iOS 3.2.04, desktop 3.2.4, Moonshine 3.2.4, lightwalletd 0.3.16, blackhawk 0.4.2):** wallet sync is padded trial decryption. This document describes the experimental `unifomr` server build (`unifomr-v2`, proto `2.2.0`) and the opt-in client flag (`strict_omr_only = false` default). The default lightwalletd binary does not advertise UnifOMR. Android and iOS network privacy defaults to Nym. Moonshine and desktop Tor prefs default on. DarkFi pin `b87318e80` (via `blackhawk` `0.4.2`), Arti 0.48.
 
 **Active crypto profile:** paper Table-1 **Param2** (ePrint 2026/910), fully wired:
 discrete Gaussian σ=0.5 errors, digest modulus-switch, all ℓ=2 plaintext bits

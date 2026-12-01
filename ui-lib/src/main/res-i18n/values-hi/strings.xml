@@ -832,7 +832,7 @@
     <string name="send_insufficient_balance" formatted="true">बैलेंस कम है। इस ट्रांसफ़र के लिए लगभग %1$s DRK चाहिए (राशि + शुल्क), लेकिन आपके पास केवल %2$s DRK उपलब्ध है। जारी रखने के लिए और धन जोड़ें।</string>
     <string name="send_max">अधिकतम</string>
     <string name="send_memo">मेमो (वैकल्पिक)</string>
-    <string name="send_omr_default_hint">जब उन्नत सेटिंग्स में प्रायोगिक UnifOMR चालू हो, तो यह ट्रांसफ़र एक UnifOMR पहचान-संकेत जोड़ता है ताकि प्राप्तकर्ता fhe-omr lightwalletd से सिंक कर सके। डिफ़ॉल्ट रूप से बंद — ट्रायल डिक्रिप्शन ही उत्पादन मार्ग है।</string>
+    <string name="send_omr_default_hint">जब उन्नत सेटिंग्स में प्रायोगिक UnifOMR चालू हो, तो यह ट्रांसफ़र एक UnifOMR पहचान-संकेत जोड़ता है ताकि प्राप्तकर्ता unifomr lightwalletd से सिंक कर सके। डिफ़ॉल्ट रूप से बंद — ट्रायल डिक्रिप्शन ही उत्पादन मार्ग है।</string>
     <string name="send_omr_scheme_label">UnifOMR (प्रायोगिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ता का पता</string>
     <string name="send_scan_qr">QR कोड स्कैन करें</string>

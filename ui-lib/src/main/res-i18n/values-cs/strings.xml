@@ -832,7 +832,7 @@
     <string name="send_insufficient_balance" formatted="true">Nedostatečný zůstatek. Tento převod potřebuje asi %1$s DRK (částka + poplatek), ale k dispozici máte jen %2$s DRK. Doplňte prostředky a pokračujte.</string>
     <string name="send_max">MAX</string>
     <string name="send_memo">Memo (volitelné)</string>
-    <string name="send_omr_default_hint">Když je v Pokročilých nastaveních zapnuté experimentální UnifOMR, tento převod vloží detekční stopu UnifOMR, aby příjemce mohl synchronizovat přes lightwalletd s fhe-omr. Ve výchozím stavu je vypnuté — provozní cestou zůstává zkušební dešifrování.</string>
+    <string name="send_omr_default_hint">Když je v Pokročilých nastaveních zapnuté experimentální UnifOMR, tento převod vloží detekční stopu UnifOMR, aby příjemce mohl synchronizovat přes lightwalletd s unifomr. Ve výchozím stavu je vypnuté — provozní cestou zůstává zkušební dešifrování.</string>
     <string name="send_omr_scheme_label">UnifOMR (experimentální)</string>
     <string name="send_recipient_label">Adresa příjemce</string>
     <string name="send_scan_qr">Naskenovat QR kód</string>

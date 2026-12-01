@@ -832,7 +832,7 @@
     <string name="send_insufficient_balance" formatted="true">Guthaben reicht nicht aus. Diese Überweisung braucht etwa %1$s DRK (Betrag + Gebühr), verfügbar sind nur %2$s DRK. Füge weiteres Guthaben hinzu, um fortzufahren.</string>
     <string name="send_max">MAX</string>
     <string name="send_memo">Memo (optional)</string>
-    <string name="send_omr_default_hint">Wenn experimentelles UnifOMR in den erweiterten Einstellungen aktiv ist, bettet diese Überweisung einen UnifOMR-Erkennungshinweis ein, damit der Empfänger über ein fhe-omr-lightwalletd synchronisieren kann. Standardmäßig aus – die Trial-Entschlüsselung bleibt der produktive Weg.</string>
+    <string name="send_omr_default_hint">Wenn experimentelles UnifOMR in den erweiterten Einstellungen aktiv ist, bettet diese Überweisung einen UnifOMR-Erkennungshinweis ein, damit der Empfänger über ein unifomr-lightwalletd synchronisieren kann. Standardmäßig aus – die Trial-Entschlüsselung bleibt der produktive Weg.</string>
     <string name="send_omr_scheme_label">UnifOMR (experimentell)</string>
     <string name="send_recipient_label">Empfängeradresse</string>
     <string name="send_scan_qr">QR-Code scannen</string>

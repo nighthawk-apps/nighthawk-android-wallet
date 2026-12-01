@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.03 (this release)
+## 3.2.04 (this release)
+
+| Field | Value |
+|-------|--------|
+| `WALLET_VERSION_NAME` | `3.2.04` |
+| `WALLET_VERSION_CODE` | `30200804` |
+| `Suggested git tag` | `v3.2.04` |
+| Fastlane changelog | `fastlane/metadata/android/en-US/changelogs/30200804.txt` |
+| Testnet LWD | `https://testnet.lightwalletd.com:443` pin `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` |
+| Blackhawk FFI pin | `0.4.2` (`third_party/blackhawk` @ `b447ce7`) |
+
+Lockstep with iOS `3.2.04`, desktop `3.2.4`, Moonshine `3.2.4`, lightwalletd `0.3.16`, and `blackhawk` `0.4.2`. Default testnet server stays `testnet.lightwalletd.com`.
+
+## 3.2.03
 
 | Field | Value |
 |-------|--------|

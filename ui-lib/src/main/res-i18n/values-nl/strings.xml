@@ -832,7 +832,7 @@
     <string name="send_insufficient_balance" formatted="true">Ontoereikend saldo. Deze overboeking heeft ongeveer %1$s DRK nodig (bedrag + kosten), maar je hebt maar %2$s DRK beschikbaar. Voeg tegoed toe om door te gaan.</string>
     <string name="send_max">MAX</string>
     <string name="send_memo">Memo (optioneel)</string>
-    <string name="send_omr_default_hint">Als experimentele UnifOMR aanstaat bij Geavanceerd, neemt deze overboeking een UnifOMR-detectieaanwijzing op zodat de ontvanger kan synchroniseren via een fhe-omr-lightwalletd. Standaard uit — proefontsleuteling blijft het productietraject.</string>
+    <string name="send_omr_default_hint">Als experimentele UnifOMR aanstaat bij Geavanceerd, neemt deze overboeking een UnifOMR-detectieaanwijzing op zodat de ontvanger kan synchroniseren via een unifomr-lightwalletd. Standaard uit — proefontsleuteling blijft het productietraject.</string>
     <string name="send_omr_scheme_label">UnifOMR (experimenteel)</string>
     <string name="send_recipient_label">Adres van ontvanger</string>
     <string name="send_scan_qr">QR-code scannen</string>

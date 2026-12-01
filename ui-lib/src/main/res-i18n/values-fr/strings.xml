@@ -832,7 +832,7 @@
     <string name="send_insufficient_balance" formatted="true">Solde insuffisant. Ce transfert nécessite environ %1$s DRK (montant + frais), mais vous n\'avez que %2$s DRK disponibles. Ajoutez des fonds pour continuer.</string>
     <string name="send_max">MAX</string>
     <string name="send_memo">Mémo (facultatif)</string>
-    <string name="send_omr_default_hint">Lorsque UnifOMR expérimental est activé dans les paramètres avancés, ce transfert intègre un indice de détection UnifOMR pour que le destinataire puisse se synchroniser via un lightwalletd fhe-omr. Désactivé par défaut : le déchiffrement d\'essai reste la voie de production.</string>
+    <string name="send_omr_default_hint">Lorsque UnifOMR expérimental est activé dans les paramètres avancés, ce transfert intègre un indice de détection UnifOMR pour que le destinataire puisse se synchroniser via un lightwalletd unifomr. Désactivé par défaut : le déchiffrement d\'essai reste la voie de production.</string>
     <string name="send_omr_scheme_label">UnifOMR (expérimental)</string>
     <string name="send_recipient_label">Adresse du destinataire</string>
     <string name="send_scan_qr">Scanner un code QR</string>

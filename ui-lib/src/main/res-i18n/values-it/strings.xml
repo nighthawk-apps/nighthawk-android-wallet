@@ -852,7 +852,7 @@
     <string name="send_success_message" formatted="true">Confermato nella mempool di lightwalletd. In attesa della conferma nel blocco.\nId transazione:\n%1$s</string>
     <string name="send_success_ok">Fatto</string>
     <string name="send_omr_scheme_label">UnifOMR (sperimentale)</string>
-    <string name="send_omr_default_hint">Se UnifOMR sperimentale è attivo nelle impostazioni Avanzate, questo trasferimento incorpora un indizio di rilevamento UnifOMR, così il destinatario può sincronizzarsi tramite un lightwalletd fhe-omr. Disattivato per impostazione predefinita: la decifrazione di prova resta il metodo usato in produzione.</string>
+    <string name="send_omr_default_hint">Se UnifOMR sperimentale è attivo nelle impostazioni Avanzate, questo trasferimento incorpora un indizio di rilevamento UnifOMR, così il destinatario può sincronizzarsi tramite un lightwalletd unifomr. Disattivato per impostazione predefinita: la decifrazione di prova resta il metodo usato in produzione.</string>
     <string name="send_tx_id_format">Id transazione: %1$s</string>
     <string name="settings_header">Impostazioni</string>
     <string name="settings_back_content_description">Indietro</string>

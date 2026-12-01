@@ -832,7 +832,7 @@
     <string name="send_insufficient_balance" formatted="true">Недостатньо балансу. Для цього переказу потрібно близько %1$s DRK (сума + комісія), а доступно лише %2$s DRK. Додайте кошти, щоб продовжити.</string>
     <string name="send_max">MAX</string>
     <string name="send_memo">Примітка (необов’язково)</string>
-    <string name="send_omr_default_hint">Коли в розширених налаштуваннях увімкнено експериментальний UnifOMR, цей переказ вбудовує ознаку виявлення UnifOMR, щоб отримувач міг синхронізуватися через lightwalletd з fhe-omr. Типово вимкнено — робочим шляхом лишається пробне розшифрування.</string>
+    <string name="send_omr_default_hint">Коли в розширених налаштуваннях увімкнено експериментальний UnifOMR, цей переказ вбудовує ознаку виявлення UnifOMR, щоб отримувач міг синхронізуватися через lightwalletd з unifomr. Типово вимкнено — робочим шляхом лишається пробне розшифрування.</string>
     <string name="send_omr_scheme_label">UnifOMR (експериментальний)</string>
     <string name="send_recipient_label">Адреса отримувача</string>
     <string name="send_scan_qr">Сканувати QR-код</string>

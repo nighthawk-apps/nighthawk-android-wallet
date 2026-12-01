@@ -1,0 +1,1 @@
+Default testnet server stays https://testnet.lightwalletd.com with the Cloudflare leaf pin. Opt-in UnifOMR text names the unifomr lightwalletd build. Lockstep with iOS 3.2.04, desktop 3.2.4, and Moonshine 3.2.4.

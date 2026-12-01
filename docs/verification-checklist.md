@@ -1,6 +1,6 @@
 # Verification checklist (UnifOMR / Nighthawk)
 
-Use against **standalone** `darkfi-lightwalletd` with `fhe-omr`. Tick when proven.
+Use against **standalone** `darkfi-lightwalletd` with `unifomr`. Tick when proven.
 
 ## Protocol / sync
 
