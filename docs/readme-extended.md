@@ -1,0 +1,130 @@
+# Nighthawk Android — Extended Documentation
+
+Detailed privacy architecture, prerequisites, native build options, Chat & Mesh tables, TLS pinning, sync/OMR matrices, verification commands, known issues, and disclaimers moved out of [`README.md`](../README.md).
+
+## Privacy architecture
+
+- **Shielded-only ZK base layer (DarkFi Halo2):** Every transfer, custom token mint/send, and DAO governance action is shielded inside Halo2 zero-knowledge proofs against the global Merkle tree. Unlike Zcash, there are no transparent `t-addr` pools, no multi-pool value splits, and no TEX-style forced deshielding; unlike Monero (pre-FCMP++), anonymity sets are not limited to finite decoy ring signatures; unlike Namada/Penumbra/Pirate Chain, full-stack privacy extends seamlessly from shielded assets and DAOs into native P2P chat.
+- **Network privacy on by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over the **Nym mixnet** by default, with atomic switching to embedded **Arti (Tor)** and a persistent **Settings → Advanced → Disable Direct Connection** lock. Direct clearnet fallback is blocked for fiat quotes; zero telemetry SDKs exist in any build.
+- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v2 (Param2, ePrint 2026/910) + streaming Batch PIR** uses power-of-2 padded windows, decoy clue directories with ≥250 ms timing padding, and fail-closed full-window streaming on PIR errors.
+- **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
+
+## Repository layout & prerequisites
+
+```text
+parent/
+  blackhawk/                 # optional sibling checkout (also pinned at third_party/blackhawk)
+  darkfi-lightwalletd/       # gRPC lightwalletd
+  nighthawk-android-wallet/  # this repo (submodules: third_party/{darkfi,RandomX,blackhawk})
+  nighthawk-ios-wallet/
+  nighthawk-desktop/
+  moonshine/
+```
+
+| Requirement | Notes |
+|---|---|
+| **JDK 17+** | e.g. Homebrew OpenJDK 17 (`export JAVA_HOME=...`) |
+| **Android SDK & NDK** | NDK **`30.0.16248370`** (`ANDROID_NDK_VERSION` in `gradle.properties`) |
+| **Rust + targets** | `rustup target add aarch64-linux-android x86_64-linux-android` |
+| **`cargo-ndk`** | Pin `4.1.2` (F-Droid); searched in both `$CARGO_HOME/bin` and `~/.cargo/bin` |
+| **Submodules** | `git clone --recurse-submodules` or `./scripts/vendor-darkfi.sh` |
+
+## Native & APK build details
+
+`./scripts/build-darkfi-mobile-ffi-android.sh` prefers the `third_party/blackhawk` submodule (falling back to sibling `../blackhawk`), compiles `libblackhawk.so` for 64-bit ABIs (`arm64-v8a`, `x86_64`), copies `.so` files to `artifacts/mobile-ffi/`, and regenerates Kotlin bindings (`com.nighthawkapps.lib.uniffi.blackhawk`).
+
+Useful build flags:
+- `SKIP_UNIFFI_BINDGEN=1 MOBILE_FFI_ABIS=arm64-v8a ./scripts/build-darkfi-mobile-ffi-android.sh` — fast mesh C-ABI or single-ABI rebuild.
+- After editing `blackhawk.udl`, run without `SKIP_UNIFFI_BINDGEN=1` so `blackhawk.kt` stays in sync.
+- Disk hygiene: delete finished NDK target dirs under `third_party/blackhawk/target/` after copying `.so` files; do not wipe compiled `.zk.bin` proofs under `third_party/darkfi`.
+
+Manual `cargo-ndk` equivalent:
+
+```bash
+cd third_party/blackhawk
+cargo ndk -t arm64-v8a -t x86_64 build --release -p blackhawk --lib --features nym-android,darkirc
+```
+
+Gradle targets:
+
+```bash
+./gradlew :app:assembleDarkfimainnetDebug
+./gradlew :app:assembleDarkfitestnetDebug
+./gradlew :app:assembleDarkfimainnetRelease -PLIGHTWALLET_TLS_PIN_SHA256=<64hex>
+```
+
+Optional legacy binaries: `./scripts/build-darkirc-android.sh`, `./scripts/build-darkfid-android.sh`.
+
+## Chat (DarkIRC) & Nighthawk Mesh
+
+| Capability | Behavior |
+|---|---|
+| Transport | Follows app network: **Nym** (default, clearnet `tcp+tls` seeds via mixnet), **Tor** (onion seeds via Arti), or **Direct** |
+| Nearby hop | Optional BLE **Nighthawk Mesh** — encrypted EventGraph frames (Noise per GATT neighbor); share-internet is **off** ([`docs/nighthawk-mesh.md`](nighthawk-mesh.md)) |
+| Public channels | `#nighthawk` (default), `#dev` … `#lunardao` (labeled plaintext DAG channels) |
+| E2E DMs | `ChaChaBox` (`chacha_encrypt_dm` / `chacha_decrypt_dm`) + optional **Double Ratchet (`NHDR1:`)**; DM secrets stored in Tink AEAD DataStore and registered in-memory via UniFFI |
+| Chat + Wallet | Inline `drk:` invoice cards, composer Send/Request/Tip sheet with receipt cards, encrypted memos, `NighthawkContactStore` (`nighthawk://contact` QR + safety numbers), encrypted chat history (`chat_history_v1.enc`) & offline outbox, diagnostics HUD, clearnet link guard |
+
+## Architecture & UniFFI bridge
+
+- **UI (`ui-lib` Compose):** Bottom nav **Chat · Wallet · DEX · DAO · Settings** (opens on Chat); Wallet actions **Request · Receive · Send**; themes Stealth (default dark), Light, Paper, Midnight, Cyberpunk.
+- **SDK (`darkfi-android-sdk`):** `PersistableDarkfiWallet`, `DarkfiMnemonic` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
+- **RPC defaults:** Testnet defaults to `https://testnet.lightwalletd.com:443` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`); mainnet defaults to `http://127.0.0.1:9067`. Network identity is enforced via `GetLightInfo.chain_name`.
+
+| Piece | Role |
+|---|---|
+| `third_party/blackhawk` | UniFFI `0.32.2` `cdylib` (`blackhawk.udl`) + mesh/transport C ABI |
+| Generated Kotlin | `com.nighthawkapps.lib.uniffi.blackhawk` |
+| `DarkfiMobileFfiApi` | Stable Kotlin façade isolating UI from generated symbols |
+| JNA (`5.19.1`) & `jniLibs/` | Loads `libblackhawk.so` (`arm64-v8a`, `x86_64`) |
+
+## Privacy, TLS pinning & UnifOMR
+
+Compute a server's leaf certificate SHA-256 pin:
+
+```bash
+openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
+```
+
+- Build-time pin: `-PLIGHTWALLET_TLS_PIN_SHA256=<64hex>` or `gradle.properties` (`com.nighthawkapps.lightwallet_tls_pin_sha256` manifest meta).
+- Runtime override: SharedPreferences `darkfi_lightwallet_security` / `lightwallet_tls_pin_sha256`.
+- Loopback `http://127.0.0.1:9067` may omit a pin; remote `https://` / `tcp+tls://` fail closed without one.
+- Nym's Android TLS verifier initializes with app context before directory fetches (`network_security_config.xml` allowlists CRL HTTP hosts from `rustls-platform-verifier 0.7.1`). Release builds log native transport diagnostics under tag `darkfi-net`.
+
+### Security & sync invariants
+
+| Area | Status | Notes |
+|---|---|---|
+| No direct `darkfid` | ✅ | Wallet talks only to `darkfi-lightwalletd` |
+| Range padding & jitter | ✅ | Power-of-2 buckets (min 1024), ±30% polling jitter |
+| TLS pin & cleartext guard | ✅ | Leaf SHA-256; non-loopback `http://` refused |
+| Instant sync & birthday clamp | ✅ | Authenticated `CheckpointSnapshot`; never scans below birthday |
+| Reorg & tip regression | ✅ | `rewind_to_height()`, reorg callback, server-switch reset |
+| Proto lockstep | ✅ | Semver major-version check (`2.2.0`) |
+| Data at rest & redaction | ✅ | Encrypted DataStore (`DrkWalletPassStore`), RAM-only session memo keystream, `redact_sync_error()` |
+| Opt-in UnifOMR (`unifomr-v2`) | optional | Requires `darkfi-lightwalletd --features unifomr`; `~30 MiB` raw-NTT det-keys, `40 KiB` digests, `FetchPirBatchStream` (blocked over BLE mesh) |
+
+| Sync mode | Server learns | Server does not learn |
+|---|---|---|
+| **Trial decrypt (default)** | Padded / gap ranges | Which notes decrypt, spend keys |
+| **UnifOMR v2 (opt-in)** | Encrypted digest + PIR window; decoy-padded clue-PK lookups | Which notes decrypt, spend keys |
+
+## Verification
+
+| Check | Command |
+|---|---|
+| JVM libraries | `./gradlew :configuration-api-lib:check :preference-api-lib:check :spackle-lib:check` |
+| SDK & UI unit tests | `./gradlew checkProperties :darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest` |
+| Blackhawk unit tests | `cd third_party/blackhawk && cargo test -p blackhawk --lib --features darkirc,nym` |
+| Mainnet debug APK | `./gradlew :app:assembleDarkfimainnetDebug` |
+| Android Lint | `ORG_GRADLE_PROJECT_IS_MINIFY_ENABLED=false ./gradlew :app:lintDarkfimainnetRelease` |
+| ktlint / detekt | `./gradlew ktlint` / `./gradlew ktlintFormat` / `./gradlew detektAll` |
+
+## Known issues & disclaimers
+
+- DarkIRC over Nym dials public clearnet seeds through the mixnet; if chat stalls on "waiting for peers", switch to Tor or use **Continue without Nym**.
+- 64-bit ABIs only (`arm64-v8a`, `x86_64`); 32-bit `armeabi-v7a` and `x86` are no longer built.
+- Experimental strict UnifOMR does not trial-decrypt own change or clue-less `--no-omr` payments — leave default trial decryption enabled for full compatibility.
+- `git.dark.fi` returns HTTP 504; `kvdb-overlay`, RandomX, and `rust-url` are fetched from GitLab, Codeberg, and GitHub.
+- `shortcuts.xml` hard-codes `com.nighthawkwallet.android`; this tree does not migrate data from older package IDs (restore from seed).
+- Funding/on-ramp and third-party exchange shortcuts were removed; fiat hints depend on public APIs (`COIN_GECKO_ASSET_ID`) and may be unavailable.
