@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.05 (this release)
+## 3.2.06 (this release)
+
+| Field | Value |
+|-------|--------|
+| `WALLET_VERSION_NAME` | `3.2.06` |
+| `WALLET_VERSION_CODE` | `30200806` |
+| `Suggested git tag` | `v3.2.06` |
+| Fastlane changelog | `fastlane/metadata/android/en-US/changelogs/30200806.txt` |
+| Testnet LWD | `https://testnet.lightwalletd.com:443` pin `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` |
+| Blackhawk FFI pin | `0.4.2` (`third_party/blackhawk` @ `f719a03`) |
+
+Wide layouts use a left rail, chat text is IBM Plex, and Kenney sounds play for chat, connect, send, and receive. New recovery phrases use 22 distinct words. Lockstep with iOS `3.2.06`, desktop `3.2.6`, Moonshine `3.2.6`, and lightwalletd `0.3.18`. Blackhawk stays `0.4.2`. The F-Droid recipe installs NDK `30.0.16248370` with `ndk:`.
+
+## 3.2.05
 
 | Field | Value |
 |-------|--------|

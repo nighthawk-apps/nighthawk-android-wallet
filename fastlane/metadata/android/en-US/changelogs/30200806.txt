@@ -1,0 +1,1 @@
+Wide layouts use a left rail, and chat uses IBM Plex with Kenney sounds for chat, connect, send, and receive. New recovery phrases use 22 distinct words. Testnet sync uses the TLS host and a gRPC content type Cloudflare will proxy. Lockstep with iOS 3.2.06, desktop 3.2.6, Moonshine 3.2.6, and lightwalletd 0.3.18. Blackhawk stays 0.4.2.
