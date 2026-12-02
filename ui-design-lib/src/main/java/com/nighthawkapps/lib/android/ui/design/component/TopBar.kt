@@ -32,7 +32,7 @@ enum class NighthawkTopBarLeading {
 
 /**
  * Shared top chrome for stacked Nighthawk screens (Phase 1–2 audit).
- * 44dp minimum hit target; optional title aligned with iOS NighthawkTopBar.
+ * 44dp minimum hit target, with an optional title.
  */
 @Composable
 fun NighthawkTopBar(

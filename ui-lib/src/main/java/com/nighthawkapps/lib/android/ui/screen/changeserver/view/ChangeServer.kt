@@ -62,8 +62,8 @@ fun ChangeServerPreview() {
         Surface {
             ChangeServer(
                 onBack = {},
-                presetOptionList = DarkfiEndpointCatalog.presets(DarkfiNetwork.Mainnet),
-                selectedPreset = DarkfiEndpointCatalog.presets(DarkfiNetwork.Mainnet)[0],
+                presetOptionList = DarkfiEndpointCatalog.presets(DarkfiNetwork.Testnet),
+                selectedPreset = DarkfiEndpointCatalog.defaultPreset(DarkfiNetwork.Testnet),
                 onPresetSelected = {},
             )
         }

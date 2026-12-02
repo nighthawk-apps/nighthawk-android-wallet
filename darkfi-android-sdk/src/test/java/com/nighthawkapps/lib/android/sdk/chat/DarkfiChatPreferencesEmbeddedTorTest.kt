@@ -28,7 +28,7 @@ class DarkfiChatPreferencesEmbeddedTorTest {
     fun useEmbeddedTor_defaultsToTrue() {
         val app = RuntimeEnvironment.getApplication() as Application
         val prefs = DarkfiChatPreferences(app)
-        // Matches iOS embedded Tor default (parity for wallet/chat transport).
+        // Embedded Tor stays on until the user changes it.
         assertTrue(prefs.useEmbeddedTor)
     }
 

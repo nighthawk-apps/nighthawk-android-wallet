@@ -46,7 +46,7 @@ class WalletImportTest {
                 android.util.Log.e("TEST_WALLET", "Sync Status: $status | Balance: $balance")
                 if (balance > 0) {
                     android.util.Log.e("TEST_WALLET", "FUNDS_RECEIVED_AFTER_IMPORT!")
-                    // Let's send to the requested iOS address from the prompt
+                    // Send to the address supplied for this test.
                     val result =
                         synchronizer.submitTransfer(
                             recipientAddress = "fYW7HBC3m1vXyT6VCuHR8tua1sV4TZVzLQLz56wfyw7L6zLxu3UvH3aT",

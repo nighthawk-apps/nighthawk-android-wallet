@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -61,6 +62,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -117,6 +119,7 @@ import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
+import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -370,243 +373,21 @@ private fun ChatScreen(
             FilterChipDefaults.filterChipColors()
         }
 
-    Column(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .padding(
-                    start = 12.dp,
-                    end = 12.dp,
-                    top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
-                    bottom = 4.dp,
-                ).imePadding(),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            FilterChip(
-                selected = inboxMode == ChatInboxMode.Channels,
-                onClick = { openRoom { inboxMode = ChatInboxMode.Channels } },
-                label = { Text(stringResource(R.string.ns_chat_mode_channels)) },
-                colors = chatSelectionColors,
-            )
-            FilterChip(
-                selected = inboxMode == ChatInboxMode.Direct,
-                onClick = {
-                    openRoom {
-                        inboxMode = ChatInboxMode.Direct
-                        if (selectedDmLabel == null) {
-                            selectedDmLabel = dmLabels.firstOrNull()
-                        }
-                    }
-                },
-                label = { Text(stringResource(R.string.ns_chat_mode_direct)) },
-                colors = chatSelectionColors,
-            )
-        }
-        // Own row so five IconButtons are not squeezed beside the chips on a phone.
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.End,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            IconButton(onClick = {
-                newDmInitialPubkey = null
-                showNewDm = true
-            }) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ns_chat_new_dm))
-            }
-            IconButton(
-                onClick = {
-                    val uri = DeepLinkUtil.buildPaymentRequestUri(receiveAddress) ?: return@IconButton
-                    if (inboxMode == ChatInboxMode.Channels && activeThreadKey.startsWith("#")) {
-                        pendingPublicInvoice = uri
-                    } else if (activeThreadKey.isNotBlank()) {
-                        controller.sendToChannel(activeThreadKey, uri)
-                    }
-                },
-                enabled = receiveAddress.isNotBlank() && activeThreadKey.isNotBlank(),
+    val wideChat = LocalConfiguration.current.screenWidthDp >= NighthawkChatColumnsWidth.value.toInt()
+    Row(modifier = Modifier.fillMaxSize()) {
+        if (wideChat) {
+            LazyColumn(
+                modifier =
+                    Modifier
+                        .width(280.dp)
+                        .fillMaxHeight()
+                        .padding(
+                            start = 12.dp,
+                            top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
+                        ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Icon(
-                    Icons.Filled.RequestQuote,
-                    contentDescription = stringResource(R.string.ns_chat_attach_request),
-                )
-            }
-            IconButton(
-                onClick = {
-                    val fromDraft = draft.trim().takeIf { it.startsWith("drk:") }
-                    val fromHistory =
-                        messages[activeThreadKey]
-                            .orEmpty()
-                            .asReversed()
-                            .firstOrNull { it.text.startsWith("drk:") }
-                            ?.text
-                    val uri = fromDraft ?: fromHistory
-                    if (uri != null && DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri)) != null) {
-                        onPayInvoice(uri)
-                    }
-                },
-                enabled = activeThreadKey.isNotBlank(),
-            ) {
-                Icon(
-                    Icons.Filled.Payment,
-                    contentDescription = stringResource(R.string.ns_chat_pay_invoice),
-                )
-            }
-            IconButton(onClick = { showNetworkHud = true }) {
-                Icon(
-                    Icons.Default.Info,
-                    contentDescription = stringResource(R.string.ns_chat_hud_title),
-                )
-            }
-            IconButton(onClick = onChatSettings) {
-                Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.ns_chat_settings_short))
-            }
-        }
-        if (showNetworkHud) {
-            AlertDialog(
-                onDismissRequest = { showNetworkHud = false },
-                title = { Text(stringResource(R.string.ns_chat_hud_title)) },
-                text = {
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val privacyRoute =
-                            when (connectionState) {
-                                DarkfiChatConnectionState.ConnectedViaNym -> "Nym mixnet"
-                                DarkfiChatConnectionState.ConnectedViaTor -> "Tor"
-                                DarkfiChatConnectionState.ConnectedDirect -> "Direct (clearnet)"
-                                else -> connectionState.name
-                            }
-                        Text(
-                            text = "Active privacy route: $privacyRoute",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        CompactConnectionStatusBlock(
-                            nodeStatus = nodeStatus,
-                            connectionState = connectionState,
-                            diagnostic = diagnostic,
-                            nickname = controller.ircNickname,
-                            showRetry =
-                                connectionState == DarkfiChatConnectionState.Disconnected ||
-                                    connectionState == DarkfiChatConnectionState.Error,
-                            onRetry = { controller.connectOrRetry() },
-                            onToggleHud = {},
-                        )
-                        val chatPrefs =
-                            remember(context) {
-                                DarkfiChatPreferences(context.applicationContext)
-                            }
-                        val directDisabled by
-                            chatPrefs
-                                .observeDisableDirectConnection()
-                                .collectAsState(initial = chatPrefs.disableDirectConnection)
-                        ChatNetworkHud(
-                            slots = outboundSlots,
-                            selectedNetwork = selectedPrivacyNetwork,
-                            directDisabled = directDisabled,
-                            onSelectNetwork = { network ->
-                                selectedPrivacyNetwork = network
-                                AppNymCoordinator.applyPrivacyNetworkAsync(
-                                    context.applicationContext,
-                                    network,
-                                    AppWalletCoordinator.get(context.applicationContext),
-                                )
-                            },
-                        )
-                        val connectedSlots = outboundSlots.count { it.state.name == "CONNECTED" }
-                        Text(
-                            text = "Outbound peers: $connectedSlots / ${outboundSlots.size}",
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        if (meshOn) {
-                            Text(
-                                text = stringResource(R.string.ns_mesh_on_badge),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
-                        }
-                        Text(
-                            text = stringResource(R.string.ns_chat_diag_route, connectionState.name),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        Text(
-                            text =
-                                if (chainTip > 0L) {
-                                    stringResource(R.string.ns_chat_diag_height, chainTip)
-                                } else {
-                                    stringResource(R.string.ns_chat_diag_height_unknown)
-                                },
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        if (syncStatusMessage.isNotBlank()) {
-                            Text(
-                                text = stringResource(R.string.ns_chat_diag_sync_status, syncStatusMessage),
-                                style = MaterialTheme.typography.labelSmall,
-                                color =
-                                    if (syncStatusMessage.contains("stale", ignoreCase = true) ||
-                                        syncStatusMessage.contains("error", ignoreCase = true)
-                                    ) {
-                                        MaterialTheme.colorScheme.error
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
-                            )
-                        }
-                        Text(
-                            text =
-                                tlsPinSummary?.let { pin ->
-                                    stringResource(R.string.ns_chat_diag_tls_pin, pin)
-                                } ?: stringResource(R.string.ns_chat_diag_tls_unpinned),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        Text(
-                            text = stringResource(R.string.ns_chat_diag_mesh, NighthawkMeshService.hudPeerCount),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                        Text(
-                            text =
-                                stringResource(
-                                    if (isEncryptedThread) {
-                                        R.string.ns_chat_direct_e2e
-                                    } else {
-                                        R.string.ns_chat_public_channel
-                                    },
-                                ),
-                            style = MaterialTheme.typography.labelSmall,
-                        )
-                    }
-                },
-                confirmButton = {
-                    TextButton(onClick = { showNetworkHud = false }) {
-                        Text(stringResource(R.string.ns_done))
-                    }
-                },
-            )
-        }
-
-        if (inboxMode == ChatInboxMode.Channels && selectedChannel.startsWith("#")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                TextButton(
-                    onClick = { sharePubkeyChannel = selectedChannel },
-                    modifier = Modifier.heightIn(max = 32.dp),
-                    contentPadding = ButtonDefaults.TextButtonContentPadding,
-                    enabled = hasEmbedded,
-                ) {
-                    Text(
-                        text = stringResource(R.string.ns_chat_share_pubkey_short),
-                        style = MaterialTheme.typography.labelMedium,
-                    )
-                }
-            }
-        }
-
-        when (inboxMode) {
-            ChatInboxMode.Channels -> {
-                LazyRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
+                if (inboxMode == ChatInboxMode.Channels) {
                     items(items = publicChannels, key = { it }) { ch ->
                         FilterChip(
                             selected = ch == selectedChannel,
@@ -615,41 +396,302 @@ private fun ChatScreen(
                             colors = chatSelectionColors,
                         )
                     }
+                } else {
+                    items(items = dmLabels, key = { it }) { label ->
+                        FilterChip(
+                            selected = label == selectedDmLabel,
+                            onClick = { openRoom { selectedDmLabel = label } },
+                            label = { Text(text = ChatThreadDisplayNames.display(threadDisplayNames, label)) },
+                            colors = chatSelectionColors,
+                        )
+                    }
+                }
+            }
+        }
+        Column(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .fillMaxHeight()
+                    .padding(
+                        start = 12.dp,
+                        end = 12.dp,
+                        top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
+                        bottom = 4.dp,
+                    ).imePadding(),
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                FilterChip(
+                    selected = inboxMode == ChatInboxMode.Channels,
+                    onClick = { openRoom { inboxMode = ChatInboxMode.Channels } },
+                    label = { Text(stringResource(R.string.ns_chat_mode_channels)) },
+                    colors = chatSelectionColors,
+                )
+                FilterChip(
+                    selected = inboxMode == ChatInboxMode.Direct,
+                    onClick = {
+                        openRoom {
+                            inboxMode = ChatInboxMode.Direct
+                            if (selectedDmLabel == null) {
+                                selectedDmLabel = dmLabels.firstOrNull()
+                            }
+                        }
+                    },
+                    label = { Text(stringResource(R.string.ns_chat_mode_direct)) },
+                    colors = chatSelectionColors,
+                )
+            }
+            // Own row so five IconButtons are not squeezed beside the chips on a phone.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                IconButton(onClick = {
+                    newDmInitialPubkey = null
+                    showNewDm = true
+                }) {
+                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ns_chat_new_dm))
+                }
+                IconButton(
+                    onClick = {
+                        val uri = DeepLinkUtil.buildPaymentRequestUri(receiveAddress) ?: return@IconButton
+                        if (inboxMode == ChatInboxMode.Channels && activeThreadKey.startsWith("#")) {
+                            pendingPublicInvoice = uri
+                        } else if (activeThreadKey.isNotBlank()) {
+                            controller.sendToChannel(activeThreadKey, uri)
+                        }
+                    },
+                    enabled = receiveAddress.isNotBlank() && activeThreadKey.isNotBlank(),
+                ) {
+                    Icon(
+                        Icons.Filled.RequestQuote,
+                        contentDescription = stringResource(R.string.ns_chat_attach_request),
+                    )
+                }
+                IconButton(
+                    onClick = {
+                        val fromDraft = draft.trim().takeIf { it.startsWith("drk:") }
+                        val fromHistory =
+                            messages[activeThreadKey]
+                                .orEmpty()
+                                .asReversed()
+                                .firstOrNull { it.text.startsWith("drk:") }
+                                ?.text
+                        val uri = fromDraft ?: fromHistory
+                        if (uri != null && DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri)) != null) {
+                            onPayInvoice(uri)
+                        }
+                    },
+                    enabled = activeThreadKey.isNotBlank(),
+                ) {
+                    Icon(
+                        Icons.Filled.Payment,
+                        contentDescription = stringResource(R.string.ns_chat_pay_invoice),
+                    )
+                }
+                IconButton(onClick = { showNetworkHud = true }) {
+                    Icon(
+                        Icons.Default.Info,
+                        contentDescription = stringResource(R.string.ns_chat_hud_title),
+                    )
+                }
+                IconButton(onClick = onChatSettings) {
+                    Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.ns_chat_settings_short))
+                }
+            }
+            if (showNetworkHud) {
+                AlertDialog(
+                    onDismissRequest = { showNetworkHud = false },
+                    title = { Text(stringResource(R.string.ns_chat_hud_title)) },
+                    text = {
+                        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val privacyRoute =
+                                when (connectionState) {
+                                    DarkfiChatConnectionState.ConnectedViaNym -> "Nym mixnet"
+                                    DarkfiChatConnectionState.ConnectedViaTor -> "Tor"
+                                    DarkfiChatConnectionState.ConnectedDirect -> "Direct (clearnet)"
+                                    else -> connectionState.name
+                                }
+                            Text(
+                                text = "Active privacy route: $privacyRoute",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            CompactConnectionStatusBlock(
+                                nodeStatus = nodeStatus,
+                                connectionState = connectionState,
+                                diagnostic = diagnostic,
+                                nickname = controller.ircNickname,
+                                showRetry =
+                                    connectionState == DarkfiChatConnectionState.Disconnected ||
+                                        connectionState == DarkfiChatConnectionState.Error,
+                                onRetry = { controller.connectOrRetry() },
+                                onToggleHud = {},
+                            )
+                            val chatPrefs =
+                                remember(context) {
+                                    DarkfiChatPreferences(context.applicationContext)
+                                }
+                            val directDisabled by
+                                chatPrefs
+                                    .observeDisableDirectConnection()
+                                    .collectAsState(initial = chatPrefs.disableDirectConnection)
+                            ChatNetworkHud(
+                                slots = outboundSlots,
+                                selectedNetwork = selectedPrivacyNetwork,
+                                directDisabled = directDisabled,
+                                onSelectNetwork = { network ->
+                                    selectedPrivacyNetwork = network
+                                    AppNymCoordinator.applyPrivacyNetworkAsync(
+                                        context.applicationContext,
+                                        network,
+                                        AppWalletCoordinator.get(context.applicationContext),
+                                    )
+                                },
+                            )
+                            val connectedSlots = outboundSlots.count { it.state.name == "CONNECTED" }
+                            Text(
+                                text = "Outbound peers: $connectedSlots / ${outboundSlots.size}",
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                            if (meshOn) {
+                                Text(
+                                    text = stringResource(R.string.ns_mesh_on_badge),
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                            }
+                            Text(
+                                text = stringResource(R.string.ns_chat_diag_route, connectionState.name),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                            Text(
+                                text =
+                                    if (chainTip > 0L) {
+                                        stringResource(R.string.ns_chat_diag_height, chainTip)
+                                    } else {
+                                        stringResource(R.string.ns_chat_diag_height_unknown)
+                                    },
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                            if (syncStatusMessage.isNotBlank()) {
+                                Text(
+                                    text = stringResource(R.string.ns_chat_diag_sync_status, syncStatusMessage),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color =
+                                        if (syncStatusMessage.contains("stale", ignoreCase = true) ||
+                                            syncStatusMessage.contains("error", ignoreCase = true)
+                                        ) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                )
+                            }
+                            Text(
+                                text =
+                                    tlsPinSummary?.let { pin ->
+                                        stringResource(R.string.ns_chat_diag_tls_pin, pin)
+                                    } ?: stringResource(R.string.ns_chat_diag_tls_unpinned),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                            Text(
+                                text = stringResource(R.string.ns_chat_diag_mesh, NighthawkMeshService.hudPeerCount),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                            Text(
+                                text =
+                                    stringResource(
+                                        if (isEncryptedThread) {
+                                            R.string.ns_chat_direct_e2e
+                                        } else {
+                                            R.string.ns_chat_public_channel
+                                        },
+                                    ),
+                                style = MaterialTheme.typography.labelSmall,
+                            )
+                        }
+                    },
+                    confirmButton = {
+                        TextButton(onClick = { showNetworkHud = false }) {
+                            Text(stringResource(R.string.ns_done))
+                        }
+                    },
+                )
+            }
+
+            if (inboxMode == ChatInboxMode.Channels && selectedChannel.startsWith("#")) {
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    TextButton(
+                        onClick = { sharePubkeyChannel = selectedChannel },
+                        modifier = Modifier.heightIn(max = 32.dp),
+                        contentPadding = ButtonDefaults.TextButtonContentPadding,
+                        enabled = hasEmbedded,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.ns_chat_share_pubkey_short),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
                 }
             }
 
-            ChatInboxMode.Direct -> {
-                if (dmLabels.isEmpty()) {
-                    Text(
-                        text = stringResource(R.string.ns_chat_dm_list_empty),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                } else {
-                    LazyRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        items(items = dmLabels, key = { it }) { label ->
-                            val meta = dmConversations.find { it.contactLabel == label }
-                            FilterChip(
-                                selected = label == selectedDmLabel,
-                                onClick = { openRoom { selectedDmLabel = label } },
-                                label = {
-                                    Column {
-                                        Text(text = ChatThreadDisplayNames.display(threadDisplayNames, label))
-                                        meta?.lastMessagePreview?.let { preview ->
-                                            Text(
-                                                text = preview,
-                                                style = MaterialTheme.typography.labelSmall,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                            )
+            when (inboxMode) {
+                ChatInboxMode.Channels -> {
+                    if (!wideChat) {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(items = publicChannels, key = { it }) { ch ->
+                                FilterChip(
+                                    selected = ch == selectedChannel,
+                                    onClick = { openRoom { selectedChannel = ch } },
+                                    label = { Text(text = ch) },
+                                    colors = chatSelectionColors,
+                                )
+                            }
+                        }
+                    }
+                }
+
+                ChatInboxMode.Direct -> {
+                    if (dmLabels.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.ns_chat_dm_list_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    } else if (!wideChat) {
+                        LazyRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            items(items = dmLabels, key = { it }) { label ->
+                                val meta = dmConversations.find { it.contactLabel == label }
+                                FilterChip(
+                                    selected = label == selectedDmLabel,
+                                    onClick = { openRoom { selectedDmLabel = label } },
+                                    label = {
+                                        Column {
+                                            Text(text = ChatThreadDisplayNames.display(threadDisplayNames, label))
+                                            meta?.lastMessagePreview?.let { preview ->
+                                                Text(
+                                                    text = preview,
+                                                    style = MaterialTheme.typography.labelSmall,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                )
+                                            }
                                         }
-                                    }
-                                },
-                                colors = chatSelectionColors,
-                            )
+                                    },
+                                    colors = chatSelectionColors,
+                                )
+                            }
                         }
                     }
                     selectedDmLabel?.let { label ->
@@ -673,222 +715,222 @@ private fun ChatScreen(
                             singleLine = true,
                         )
                     }
-                }
-                if (!hasEmbedded) {
-                    Text(
-                        text = stringResource(R.string.ns_chat_dm_requires_embedded),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
-                    )
-                }
-            }
-        }
-
-        Spacer(modifier = Modifier.height(8.dp))
-        // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
-        val dagSyncing =
-            connectionState == DarkfiChatConnectionState.Connecting ||
-                nodeStatus == EmbeddedDarkircNodeStatus.Starting
-        val listState = rememberLazyListState()
-        val threadMessages = messages[activeThreadKey].orEmpty()
-        val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
-        val showDagSyncWave = dagSyncing && timeline.isEmpty()
-        var dagTicks by remember { mutableIntStateOf(0) }
-        val messageCount = messages.values.sumOf { it.size }
-        LaunchedEffect(showDagSyncWave) {
-            if (!showDagSyncWave) return@LaunchedEffect
-            while (true) {
-                delay(DAG_SYNC_TICK_INTERVAL_MS)
-                dagTicks += 1
-            }
-        }
-        val shouldAutoScroll by remember(listState) {
-            derivedStateOf {
-                val info = listState.layoutInfo
-                val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-                shouldAutoScrollOnNewMessage(lastVisible, info.totalItemsCount)
-            }
-        }
-
-        // Scroll to bottom on initial load and when switching channels/DM threads.
-        LaunchedEffect(activeThreadKey) {
-            if (timeline.isNotEmpty()) {
-                listState.scrollToItem(timeline.lastIndex)
-            }
-        }
-
-        // Auto-scroll to bottom only when already near bottom or sending our own message.
-        LaunchedEffect(timeline.size) {
-            if (timeline.isEmpty()) return@LaunchedEffect
-            val lastMessage = (timeline.lastOrNull() as? ChatTimelineItem.Message)?.message
-            val isOwnNewMessage =
-                lastMessage != null &&
-                    (lastMessage.eventId.startsWith("local-") || lastMessage.eventId.startsWith("queued-"))
-            if (shouldAutoScroll || isOwnNewMessage) {
-                listState.animateScrollToItem(timeline.lastIndex)
-            }
-        }
-
-        if (showDagSyncWave) {
-            FlowSyncWave(
-                scannedBlocks = (messageCount + dagTicks).toLong(),
-                unifomr = false,
-                statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
-                isActive = true,
-                modifier = Modifier.fillMaxWidth(),
-            )
-            Text(
-                text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp),
-            )
-        }
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.weight(1f),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            itemsIndexed(
-                items = timeline,
-                key = { index, item ->
-                    when (item) {
-                        // Index-qualified: out-of-order DAG can insert duplicate
-                        // epochDay separators and crash LazyColumn on key collision.
-                        is ChatTimelineItem.DateSeparator -> "day-${item.epochDay}-$index"
-
-                        is ChatTimelineItem.Message -> item.message.eventId
-                    }
-                },
-            ) { _, item ->
-                when (item) {
-                    is ChatTimelineItem.DateSeparator -> {
+                    if (!hasEmbedded) {
                         Text(
-                            text = item.label,
+                            text = stringResource(R.string.ns_chat_dm_requires_embedded),
                             style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-
-                    is ChatTimelineItem.Message -> {
-                        ChatMessageLine(
-                            line = item.message,
-                            myNick = myNick,
-                            isEncryptedThread = isEncryptedThread,
-                            onLongPress = { messageMenuTarget = item.message },
-                            onPayInvoice = onPayInvoice,
-                            onClearnetLink = { url -> pendingClearnetUrl = url },
-                            onRetry = {
-                                controller.sendToChannel(item.message.channel, item.message.text)
-                            },
-                            onFudTap = { raw ->
-                                val uri = FudUri.parse(raw)
-                                when (
-                                    FudTransferPolicy.decide(
-                                        enabled = chatPrefs.allowFudTransfers,
-                                        torReady =
-                                            connectionState == DarkfiChatConnectionState.ConnectedViaTor ||
-                                                connectionState == DarkfiChatConnectionState.ConnectedViaNym,
-                                        meshOn = meshOn,
-                                        uri = uri,
-                                    )
-                                ) {
-                                    FudTransferDecision.Allowed -> {
-                                        uri?.let { fudPrompt = FudPromptUi.Confirm(it) }
-                                    }
-
-                                    FudTransferDecision.Disabled -> {
-                                        fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_disabled)
-                                    }
-
-                                    FudTransferDecision.NeedsPrivateTransport -> {
-                                        fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_needs_transport)
-                                    }
-
-                                    FudTransferDecision.Invalid -> {
-                                        fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_invalid)
-                                    }
-                                }
-                            },
+                            color = MaterialTheme.colorScheme.error,
                         )
                     }
                 }
             }
-        }
 
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.Bottom,
-        ) {
-            TextButton(
-                onClick = {
-                    val dmLabel = selectedDmLabel
-                    scope.launch {
-                        drkAddress =
-                            if (dmLabel != null) {
-                                withContext(Dispatchers.IO) {
-                                    NighthawkContactStore.findByNick(context, dmLabel)?.walletAddress
-                                }.orEmpty()
-                            } else {
-                                ""
-                            }
-                        showDrkComposer = true
-                    }
-                },
-                enabled = activeThreadKey.isNotBlank(),
-            ) {
-                Text(stringResource(R.string.ns_chat_send_drk))
+            Spacer(modifier = Modifier.height(8.dp))
+            // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
+            val dagSyncing =
+                connectionState == DarkfiChatConnectionState.Connecting ||
+                    nodeStatus == EmbeddedDarkircNodeStatus.Starting
+            val listState = rememberLazyListState()
+            val threadMessages = messages[activeThreadKey].orEmpty()
+            val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
+            val showDagSyncWave = dagSyncing && timeline.isEmpty()
+            var dagTicks by remember { mutableIntStateOf(0) }
+            val messageCount = messages.values.sumOf { it.size }
+            LaunchedEffect(showDagSyncWave) {
+                if (!showDagSyncWave) return@LaunchedEffect
+                while (true) {
+                    delay(DAG_SYNC_TICK_INTERVAL_MS)
+                    dagTicks += 1
+                }
             }
-            OutlinedTextField(
-                value = draft,
-                onValueChange = { draft = it },
+            val shouldAutoScroll by remember(listState) {
+                derivedStateOf {
+                    val info = listState.layoutInfo
+                    val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                    shouldAutoScrollOnNewMessage(lastVisible, info.totalItemsCount)
+                }
+            }
+
+            // Scroll to bottom on initial load and when switching channels/DM threads.
+            LaunchedEffect(activeThreadKey) {
+                if (timeline.isNotEmpty()) {
+                    listState.scrollToItem(timeline.lastIndex)
+                }
+            }
+
+            // Auto-scroll to bottom only when already near bottom or sending our own message.
+            LaunchedEffect(timeline.size) {
+                if (timeline.isEmpty()) return@LaunchedEffect
+                val lastMessage = (timeline.lastOrNull() as? ChatTimelineItem.Message)?.message
+                val isOwnNewMessage =
+                    lastMessage != null &&
+                        (lastMessage.eventId.startsWith("local-") || lastMessage.eventId.startsWith("queued-"))
+                if (shouldAutoScroll || isOwnNewMessage) {
+                    listState.animateScrollToItem(timeline.lastIndex)
+                }
+            }
+
+            if (showDagSyncWave) {
+                FlowSyncWave(
+                    scannedBlocks = (messageCount + dagTicks).toLong(),
+                    unifomr = false,
+                    statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
+                    isActive = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Text(
+                    text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier =
+                        Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                )
+            }
+            LazyColumn(
+                state = listState,
                 modifier = Modifier.weight(1f),
-                placeholder = { Text(text = stringResource(R.string.ns_chat_message_hint)) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                keyboardActions =
-                    KeyboardActions(
-                        onSend = {
-                            val text = draft.trim()
-                            if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
-                                controller.sendToChannel(activeThreadKey, text)
-                                clearDraft()
-                            }
-                        }
-                    ),
-                enabled = activeThreadKey.isNotBlank(),
-            )
-            Spacer(modifier = Modifier.width(8.dp))
-            TextButton(
-                onClick = {
-                    val text = draft.trim()
-                    if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
-                        controller.sendToChannel(activeThreadKey, text)
-                        clearDraft()
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp),
-                enabled = activeThreadKey.isNotBlank(),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                Text(text = stringResource(R.string.ns_chat_send))
-            }
-        }
+                itemsIndexed(
+                    items = timeline,
+                    key = { index, item ->
+                        when (item) {
+                            // Index-qualified: out-of-order DAG can insert duplicate
+                            // epochDay separators and crash LazyColumn on key collision.
+                            is ChatTimelineItem.DateSeparator -> "day-${item.epochDay}-$index"
 
-        if (connectionState == DarkfiChatConnectionState.Error ||
-            connectionState == DarkfiChatConnectionState.Degraded
-        ) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.ns_chat_fix_network_hint),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.error,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+                            is ChatTimelineItem.Message -> item.message.eventId
+                        }
+                    },
+                ) { _, item ->
+                    when (item) {
+                        is ChatTimelineItem.DateSeparator -> {
+                            Text(
+                                text = item.label,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+
+                        is ChatTimelineItem.Message -> {
+                            ChatMessageLine(
+                                line = item.message,
+                                myNick = myNick,
+                                isEncryptedThread = isEncryptedThread,
+                                onLongPress = { messageMenuTarget = item.message },
+                                onPayInvoice = onPayInvoice,
+                                onClearnetLink = { url -> pendingClearnetUrl = url },
+                                onRetry = {
+                                    controller.sendToChannel(item.message.channel, item.message.text)
+                                },
+                                onFudTap = { raw ->
+                                    val uri = FudUri.parse(raw)
+                                    when (
+                                        FudTransferPolicy.decide(
+                                            enabled = chatPrefs.allowFudTransfers,
+                                            torReady =
+                                                connectionState == DarkfiChatConnectionState.ConnectedViaTor ||
+                                                    connectionState == DarkfiChatConnectionState.ConnectedViaNym,
+                                            meshOn = meshOn,
+                                            uri = uri,
+                                        )
+                                    ) {
+                                        FudTransferDecision.Allowed -> {
+                                            uri?.let { fudPrompt = FudPromptUi.Confirm(it) }
+                                        }
+
+                                        FudTransferDecision.Disabled -> {
+                                            fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_disabled)
+                                        }
+
+                                        FudTransferDecision.NeedsPrivateTransport -> {
+                                            fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_needs_transport)
+                                        }
+
+                                        FudTransferDecision.Invalid -> {
+                                            fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_invalid)
+                                        }
+                                    }
+                                },
+                            )
+                        }
+                    }
+                }
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Bottom,
+            ) {
+                TextButton(
+                    onClick = {
+                        val dmLabel = selectedDmLabel
+                        scope.launch {
+                            drkAddress =
+                                if (dmLabel != null) {
+                                    withContext(Dispatchers.IO) {
+                                        NighthawkContactStore.findByNick(context, dmLabel)?.walletAddress
+                                    }.orEmpty()
+                                } else {
+                                    ""
+                                }
+                            showDrkComposer = true
+                        }
+                    },
+                    enabled = activeThreadKey.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.ns_chat_send_drk))
+                }
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    modifier = Modifier.weight(1f),
+                    placeholder = { Text(text = stringResource(R.string.ns_chat_message_hint)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions =
+                        KeyboardActions(
+                            onSend = {
+                                val text = draft.trim()
+                                if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
+                                    controller.sendToChannel(activeThreadKey, text)
+                                    clearDraft()
+                                }
+                            }
+                        ),
+                    enabled = activeThreadKey.isNotBlank(),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                TextButton(
+                    onClick = {
+                        val text = draft.trim()
+                        if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
+                            controller.sendToChannel(activeThreadKey, text)
+                            clearDraft()
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                    enabled = activeThreadKey.isNotBlank(),
+                ) {
+                    Text(text = stringResource(R.string.ns_chat_send))
+                }
+            }
+
+            if (connectionState == DarkfiChatConnectionState.Error ||
+                connectionState == DarkfiChatConnectionState.Degraded
+            ) {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = stringResource(R.string.ns_chat_fix_network_hint),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.error,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 
@@ -1506,7 +1548,7 @@ private fun CompactConnectionStatusBlock(
                 .clickable(onClick = onToggleHud),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // Match iOS ChatView: colored status dots are always visible (not swapped
+        // Colored status dots stay visible.
         // out when diagnosticDetail is set — that was hiding the lights when connected).
         if (nodeStatus != EmbeddedDarkircNodeStatus.NotUsed) {
             StatusDotLine(

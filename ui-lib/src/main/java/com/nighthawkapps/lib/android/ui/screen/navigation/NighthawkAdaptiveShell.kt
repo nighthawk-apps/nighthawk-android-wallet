@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
@@ -17,7 +18,11 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
@@ -31,14 +36,22 @@ import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 /**
- * Folded width keeps the bottom bar. Width at or above [NighthawkExpandedWidth]
- * uses a navigation rail (iOS Duo / landscape uses the same 600pt gate).
- * Rail items are inset by [R.dimen.wallpaper_wordmark_clearance] so Chat aligns
- * with the Channels tab and the wallpaper wordmark stays readable.
+ * Phones and a fold cover keep the bottom bar. A wide window uses a leading rail.
+ * The companion pane waits until [NighthawkCompanionWidth] so a small tablet
+ * portrait does not split into two narrow columns.
  * material3-adaptive and androidx.window are not in the version catalog, so
  * this measures the window with [BoxWithConstraints].
  */
 internal val NighthawkExpandedWidth = 600.dp
+
+/** Wallet and Settings open a second pane at this width. */
+internal val NighthawkCompanionWidth = 840.dp
+
+/** Chat shows the room list beside the open thread at this width. */
+internal val NighthawkChatColumnsWidth = 1100.dp
+
+/** Send, receive, and seed backup stay in a centered column on a wide window. */
+internal val NighthawkReadableColumnWidth = 640.dp
 
 @Composable
 internal fun NighthawkAdaptiveShell(
@@ -99,34 +112,57 @@ private fun NighthawkNavigationRail(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     NavigationRail(
-        // Always inset like iOS Duo rail — clears wallpaper wordmark (48dp) and
-        // lines Chat up with Channels regardless of theme.
+        // Clears the wallpaper wordmark and lines Chat up with Channels.
         modifier =
             Modifier.padding(top = dimensionResource(id = R.dimen.wallpaper_wordmark_clearance)),
         containerColor = WalletTheme.colors.navigationContainer,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         navItemList.forEach { item ->
-            NavigationRailItem(
-                selected = isBottomNavItemSelected(item.route, currentRoute),
-                onClick = { navController.navigateBottomDestination(item.route) },
-                icon = {
-                    Icon(
-                        painter = painterResource(id = item.icon),
-                        contentDescription = item.route,
+            val selected = isBottomNavItemSelected(item.route, currentRoute)
+            val marker = MaterialTheme.colorScheme.primary
+            // Marker is drawn on the rail's leading edge, not on the icon.
+            // A short label (DEX) would otherwise pull a content-sized bar inward.
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center,
+            ) {
+                NavigationRailItem(
+                    selected = selected,
+                    onClick = { navController.navigateBottomDestination(item.route) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = item.icon),
+                            contentDescription = item.route,
+                        )
+                    },
+                    label = { BodySmall(text = stringResource(id = item.title)) },
+                    alwaysShowLabel = true,
+                    colors =
+                        NavigationRailItemDefaults.colors(
+                            selectedIconColor = marker,
+                            selectedTextColor = marker,
+                            indicatorColor = Color.Transparent,
+                            unselectedIconColor = WalletTheme.colors.navigationIcon,
+                            unselectedTextColor = WalletTheme.colors.navigationIcon,
+                        ),
+                )
+                if (selected) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .matchParentSize()
+                                .drawBehind {
+                                    val barHeight = size.height * 0.8f
+                                    drawRect(
+                                        color = marker,
+                                        topLeft = Offset(0f, (size.height - barHeight) / 2f),
+                                        size = Size(4.dp.toPx(), barHeight),
+                                    )
+                                },
                     )
-                },
-                label = { BodySmall(text = stringResource(id = item.title)) },
-                alwaysShowLabel = true,
-                colors =
-                    NavigationRailItemDefaults.colors(
-                        selectedIconColor = MaterialTheme.colorScheme.primary,
-                        selectedTextColor = MaterialTheme.colorScheme.primary,
-                        indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
-                        unselectedIconColor = WalletTheme.colors.navigationIcon,
-                        unselectedTextColor = WalletTheme.colors.navigationIcon,
-                    ),
-            )
+                }
+            }
         }
     }
 }

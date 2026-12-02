@@ -16,6 +16,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -215,32 +218,38 @@ internal fun MainActivity.MainNavigation(
             )
         }
         composable(SEND_MONEY) { backStackEntry ->
-            AndroidSend(
-                onBack = { navHostController.popBackStackJustOnce(SEND_MONEY) },
-                onTopUpWallet = {
-                    navHostController.navigateJustOnce(TOP_UP)
-                },
-                navigateTo = { navHostController.popBackStack(it, false) },
+            NighthawkReadableColumn {
+                AndroidSend(
+                    onBack = { navHostController.popBackStackJustOnce(SEND_MONEY) },
+                    onTopUpWallet = {
+                        navHostController.navigateJustOnce(TOP_UP)
+                    },
+                    navigateTo = { navHostController.popBackStack(it, false) },
                /* onMoreDetails = {
                     navHostController.popBackStack(BottomNavItem.Wallet.route, false)
                     navHostController.navigateJustOnce(NavigationTargets.navigationRouteTransactionDetails(transactionId = it))
                 },*/
-                onScan = { navHostController.navigateJustOnce(SCAN) },
-                sendArgumentsWrapper = getScanSavedData(backStackEntry = backStackEntry)
-            )
+                    onScan = { navHostController.navigateJustOnce(SCAN) },
+                    sendArgumentsWrapper = getScanSavedData(backStackEntry = backStackEntry)
+                )
+            }
             removeScanSavedData(backStackEntry = backStackEntry)
         }
         composable(RECEIVE_MONEY) {
-            AndroidReceive(
-                onBack = { navHostController.popBackStackJustOnce(RECEIVE_MONEY) },
-                onShowQrCode = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
-                onTopUpWallet = {
-                    navHostController.navigateJustOnce(TOP_UP)
-                }
-            )
+            NighthawkReadableColumn {
+                AndroidReceive(
+                    onBack = { navHostController.popBackStackJustOnce(RECEIVE_MONEY) },
+                    onShowQrCode = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
+                    onTopUpWallet = {
+                        navHostController.navigateJustOnce(TOP_UP)
+                    }
+                )
+            }
         }
         composable(REQUEST_MONEY) {
-            WrapRequest(goBack = { navHostController.popBackStackJustOnce(REQUEST_MONEY) })
+            NighthawkReadableColumn {
+                WrapRequest(goBack = { navHostController.popBackStackJustOnce(REQUEST_MONEY) })
+            }
         }
         composable(TOP_UP) {
             AndroidTopUp(
@@ -385,9 +394,11 @@ internal fun MainActivity.MainNavigation(
             )
         }
         composable(SETTING_BACK_UP_WALLET) {
-            AndroidSettingBackUpWallet(
-                onBack = { navHostController.popBackStackJustOnce(SETTING_BACK_UP_WALLET) }
-            )
+            NighthawkReadableColumn {
+                AndroidSettingBackUpWallet(
+                    onBack = { navHostController.popBackStackJustOnce(SETTING_BACK_UP_WALLET) }
+                )
+            }
         }
         composable(ABOUT) {
             AndroidAboutView(
@@ -447,8 +458,23 @@ internal fun BottomNavigation(navController: NavController) {
             windowInsets = NavigationBarDefaults.windowInsets,
         ) {
             navItemList.forEach { bottomNavItem ->
+                val selected = isBottomNavItemSelected(bottomNavItem.route, currentRoute)
+                val marker = MaterialTheme.colorScheme.primary
                 NavigationBarItem(
-                    selected = isBottomNavItemSelected(bottomNavItem.route, currentRoute),
+                    modifier =
+                        if (selected) {
+                            Modifier.drawBehind {
+                                val barWidth = size.width * 0.8f
+                                drawRect(
+                                    color = marker,
+                                    topLeft = Offset((size.width - barWidth) / 2f, 0f),
+                                    size = Size(barWidth, 4.dp.toPx()),
+                                )
+                            }
+                        } else {
+                            Modifier
+                        },
+                    selected = selected,
                     onClick = { navController.navigateBottomDestination(bottomNavItem.route) },
                     icon = { Icon(painter = painterResource(id = bottomNavItem.icon), contentDescription = bottomNavItem.route) },
                     enabled = true,
@@ -456,9 +482,9 @@ internal fun BottomNavigation(navController: NavController) {
                     alwaysShowLabel = true,
                     colors =
                         NavigationBarItemDefaults.colors(
-                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                            indicatorColor = MaterialTheme.colorScheme.surfaceVariant,
+                            selectedIconColor = marker,
+                            selectedTextColor = marker,
+                            indicatorColor = Color.Transparent,
                             unselectedIconColor = WalletTheme.colors.navigationIcon,
                             unselectedTextColor = WalletTheme.colors.navigationIcon,
                         )

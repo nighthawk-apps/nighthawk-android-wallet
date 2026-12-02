@@ -253,7 +253,7 @@ class MainActivity : FragmentActivity() {
     }
 
     /**
-     * Shows Tor bootstrap progress on the Android 12+ splash (iOS splash parity).
+     * Shows Tor bootstrap progress on the splash screen.
      * Kept in sync with [AppTorCoordinator.bootstrapState].
      */
     private fun attachSplashTorStatus() {

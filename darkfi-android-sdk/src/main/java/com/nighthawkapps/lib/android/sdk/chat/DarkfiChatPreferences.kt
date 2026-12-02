@@ -152,7 +152,7 @@ class DarkfiChatPreferences(
     /**
      * When true (default), the app runs in-process Arti for SOCKS. When false, only
      * an external SOCKS at [socksHost]:[socksPort] is used (you must run Tor or another SOCKS proxy yourself).
-     * Default matches iOS embedded Arti (`useEmbeddedTor = true`).
+     * Embedded Tor is on unless the user turns it off.
      */
     var useEmbeddedTor: Boolean
         get() = sp.getBoolean(KEY_EMBEDDED_TOR, true)

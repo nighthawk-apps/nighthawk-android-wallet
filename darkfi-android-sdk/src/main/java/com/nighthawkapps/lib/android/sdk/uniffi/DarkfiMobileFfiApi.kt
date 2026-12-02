@@ -106,7 +106,7 @@ object DarkfiMobileFfiApi {
      * Opens a native wallet session from persisted bootstrap fields (mirrors upstream **`Drk::new`**).
      *
      * Stale turso/kvdb files (passphrase rotation, schema upgrade, leftover flock) are wiped
-     * once and retried — same recovery as iOS `WalletHandleManager.prepare`.
+     * once and retried when the local database cannot be opened.
      *
      * @throws DarkfiWalletNativeException when bootstrap validation fails or the library is broken.
      */

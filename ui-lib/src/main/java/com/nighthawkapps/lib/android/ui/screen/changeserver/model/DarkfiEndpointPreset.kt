@@ -97,11 +97,7 @@ object DarkfiEndpointCatalog {
             }
         }.toImmutableList()
 
-    fun defaultPreset(network: DarkfiNetwork): DarkfiEndpointPreset =
-        DarkfiEndpointPreset(
-            label = "Default (${network.networkName})",
-            endpoint = DarkfiEndpoint.defaultForNetwork(network),
-        )
+    fun defaultPreset(network: DarkfiNetwork): DarkfiEndpointPreset = presets(network).first()
 
     fun incompleteCustom(): DarkfiEndpointPreset =
         DarkfiEndpointPreset(

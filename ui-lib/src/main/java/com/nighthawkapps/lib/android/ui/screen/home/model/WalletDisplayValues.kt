@@ -1,7 +1,6 @@
 package com.nighthawkapps.lib.android.ui.screen.home.model
 
 import android.content.Context
-import androidx.annotation.DrawableRes
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
 import com.nighthawkapps.lib.android.ui.R
@@ -12,7 +11,6 @@ data class WalletDisplayValues(
     val statusText: String,
     val fiatCurrencyAmountState: HomeFiatConversionRateState,
     val fiatCurrencyAmountText: String,
-    @DrawableRes val statusIconDrawable: Int,
 ) {
     companion object {
         @Suppress("MagicNumber", "LongMethod")
@@ -26,7 +24,6 @@ data class WalletDisplayValues(
             val fiatCurrencyAmountState = HomeFiatConversionRateState.Unavailable
             val fiatCurrencyAmountText =
                 context.getString(R.string.fiat_currency_conversion_rate_unavailable)
-            var statusIconDrawable = R.drawable.ic_icon_connecting
 
             when (walletSnapshot.status) {
                 DarkfiSyncStatus.SYNCING,
@@ -38,17 +35,14 @@ data class WalletDisplayValues(
                     statusText =
                         when (progressPercent) {
                             0f -> {
-                                statusIconDrawable = R.drawable.ic_icon_preparing
                                 context.getString(R.string.ns_preparing_scan)
                             }
 
                             100f -> {
-                                statusIconDrawable = R.drawable.ic_icon_preparing
                                 context.getString(R.string.ns_finalizing)
                             }
 
                             else -> {
-                                statusIconDrawable = R.drawable.ic_icon_syncing
                                 context.getString(
                                     R.string.ns_syncing_wallet,
                                     progressPercent,
@@ -64,13 +58,11 @@ data class WalletDisplayValues(
                         } else {
                             context.getString(R.string.ns_enhancing)
                         }
-                    statusIconDrawable = R.drawable.ic_icon_validating
                 }
 
                 DarkfiSyncStatus.RETRYING -> {
                     progress = walletSnapshot.progress
                     statusText = context.getString(R.string.ns_connecting)
-                    statusIconDrawable = R.drawable.ic_icon_reconnecting
                 }
 
                 DarkfiSyncStatus.DISCONNECTED,
@@ -82,12 +74,10 @@ data class WalletDisplayValues(
                             R.string.home_status_error,
                             context.getString(R.string.home_status_error_connection),
                         )
-                    statusIconDrawable = R.drawable.ic_icon_reconnecting
                 }
 
                 DarkfiSyncStatus.STOPPED -> {
                     statusText = context.getString(R.string.home_status_stopped)
-                    statusIconDrawable = R.drawable.ic_icon_connecting
                 }
             }
 
@@ -99,7 +89,6 @@ data class WalletDisplayValues(
                             ?: it.stackTraceSnippet()
                             ?: context.getString(R.string.home_status_error_unknown),
                     )
-                statusIconDrawable = R.drawable.ic_icon_reconnecting
             }
 
             val balanceText =
@@ -111,7 +100,6 @@ data class WalletDisplayValues(
                 statusText = statusText,
                 fiatCurrencyAmountState = fiatCurrencyAmountState,
                 fiatCurrencyAmountText = fiatCurrencyAmountText,
-                statusIconDrawable = statusIconDrawable,
             )
         }
     }

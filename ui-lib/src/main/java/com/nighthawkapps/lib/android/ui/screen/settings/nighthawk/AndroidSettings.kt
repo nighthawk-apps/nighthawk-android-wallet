@@ -28,7 +28,7 @@ import com.nighthawkapps.lib.android.ui.screen.chat.AndroidChatSettings
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.AndroidFiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets
-import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkExpandedWidth
+import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkCompanionWidth
 import com.nighthawkapps.lib.android.ui.screen.security.AndroidSecurity
 import com.nighthawkapps.lib.android.ui.screen.settingbackupwallet.AndroidSettingBackUpWallet
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.NighthawkSettingsNavigationCallbacks
@@ -78,7 +78,7 @@ internal fun WrapSettings(
 
     val main = activity as? MainActivity
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val expanded = maxWidth >= NighthawkExpandedWidth && main != null
+        val expanded = maxWidth >= NighthawkCompanionWidth && main != null
         var selectedRoute by rememberSaveable { mutableStateOf<String?>(null) }
 
         fun openOrNavigate(

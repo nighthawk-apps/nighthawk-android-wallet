@@ -16,7 +16,7 @@ object DarkfiEndpointNetworkGuard {
         ) : Result
     }
 
-    /** Ports accepted for lightwalletd gRPC (matches iOS / desktop allow-lists). */
+    /** Ports accepted for lightwalletd gRPC. */
     val allowedPorts: Set<Int> =
         setOf(
             DarkfiEndpoint.LIGHTWALLET_GRPC_PORT,

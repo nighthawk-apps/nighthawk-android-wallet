@@ -346,21 +346,10 @@ fun WalletView(
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Image(
-                            painter = painterResource(id = walletDisplayValues.statusIconDrawable),
-                            contentDescription = null,
-                            contentScale = ContentScale.Inside,
-                            modifier = Modifier.size(20.dp),
-                        )
-                        BodySmall(
-                            text = walletDisplayValues.statusText,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
+                    BodySmall(
+                        text = walletDisplayValues.statusText,
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }

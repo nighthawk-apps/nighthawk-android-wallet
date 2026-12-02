@@ -1,8 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.mesh
 
 /**
- * Android scan duty cycle. iOS cannot set advertise intervals; this
- * policy is Android-only.
+ * Scan duty cycle for the mesh radio.
  */
 data class MeshScanDuty(
     val scanOnMs: Long,

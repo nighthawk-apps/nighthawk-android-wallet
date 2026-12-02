@@ -44,7 +44,7 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
-import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkExpandedWidth
+import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkCompanionWidth
 import com.nighthawkapps.lib.android.ui.screen.send.model.SendArgumentsWrapper
 import com.nighthawkapps.lib.android.ui.screen.settings.viewmodel.SettingsViewModel
 import com.nighthawkapps.lib.android.ui.screen.wallet.view.TransactionDetailAndNextSteps
@@ -199,7 +199,7 @@ internal fun WrapWallet(
         }
 
         BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-            val expanded = maxWidth >= NighthawkExpandedWidth
+            val expanded = maxWidth >= NighthawkCompanionWidth
             val selectedTransaction =
                 transactionSnapshot.firstOrNull { it.rawId == selectedTransactionId }
             Row(modifier = Modifier.fillMaxSize()) {
