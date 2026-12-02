@@ -70,10 +70,12 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
 import com.nighthawkapps.lib.android.global.DeepLinkUtil
@@ -888,6 +890,7 @@ private fun ChatScreen(
                     value = draft,
                     onValueChange = { draft = it },
                     modifier = Modifier.weight(1f),
+                    textStyle = WalletTheme.typography.chatMessage.copy(color = Color.Unspecified),
                     placeholder = { Text(text = stringResource(R.string.ns_chat_message_hint)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
@@ -1321,20 +1324,42 @@ private fun ChatMessageLine(
         }
     val linkColor = MaterialTheme.colorScheme.primary
     val mutedColor = WalletTheme.colors.secondaryTitleText
+    val chatMessage = WalletTheme.typography.chatMessage
+    val chatNick = WalletTheme.typography.chatNick
+    val chatMeta = WalletTheme.typography.chatMeta
     val time = ChatTimeline.gutterTime(line.timestampMs)
     val spans = remember(line.text) { ChatMessageLexer.lex(line.text) }
     val annotated =
-        remember(line.nick, line.text, spans, nickColor, bodyColor, linkColor, mutedColor) {
+        remember(line.nick, line.text, spans, nickColor, bodyColor, linkColor, mutedColor, chatMessage, chatNick, chatMeta) {
             buildAnnotatedString {
                 val nickStart = length
                 append("${line.nick}: ")
-                addStyle(SpanStyle(color = nickColor), nickStart, length)
+                addStyle(
+                    SpanStyle(
+                        color = nickColor,
+                        fontFamily = chatNick.fontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = chatNick.fontSize,
+                    ),
+                    nickStart,
+                    length,
+                )
                 for (span in spans) {
                     when (span) {
                         is ChatInlineSpan.Text -> {
                             val start = length
                             append(span.value)
-                            addStyle(SpanStyle(color = bodyColor), start, length)
+                            addStyle(
+                                SpanStyle(
+                                    color = bodyColor,
+                                    fontFamily = chatMessage.fontFamily,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = chatMessage.fontSize,
+                                    letterSpacing = 0.sp,
+                                ),
+                                start,
+                                length,
+                            )
                         }
 
                         is ChatInlineSpan.Url -> {
@@ -1379,7 +1404,12 @@ private fun ChatMessageLine(
                             val start = length
                             append(span.uri)
                             addStyle(
-                                SpanStyle(color = mutedColor),
+                                SpanStyle(
+                                    color = mutedColor,
+                                    fontFamily = chatMeta.fontFamily,
+                                    fontWeight = FontWeight.Normal,
+                                    fontSize = chatMeta.fontSize,
+                                ),
                                 start,
                                 length,
                             )
@@ -1412,7 +1442,7 @@ private fun ChatMessageLine(
             SelectionContainer {
                 Text(
                     text = annotated,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = chatMessage,
                     color = Color.Unspecified,
                 )
             }
@@ -1450,7 +1480,7 @@ private fun ChatMessageLine(
                     }
                     Text(
                         text = invoice.address,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = chatMeta,
                         color = mutedColor,
                         maxLines = 1,
                     )
@@ -1486,14 +1516,14 @@ private fun ChatMessageLine(
                 )
                 Text(
                     text = "${card.amount} → ${card.address}",
-                    style = MaterialTheme.typography.labelSmall,
+                    style = chatMeta,
                     color = mutedColor,
                     maxLines = 1,
                 )
                 card.txId?.takeIf { it.isNotBlank() }?.let { tx ->
                     Text(
                         text = tx,
-                        style = MaterialTheme.typography.labelSmall,
+                        style = chatMeta,
                         color = mutedColor,
                         maxLines = 1,
                     )
@@ -1502,7 +1532,7 @@ private fun ChatMessageLine(
             ChatDeliveryLabel.from(line.eventId, line.isOutgoing)?.let { delivery ->
                 Text(
                     text = stringResource(deliveryLabel(delivery)),
-                    style = MaterialTheme.typography.labelSmall,
+                    style = chatMeta,
                     color = mutedColor,
                     modifier =
                         Modifier.clickable(enabled = delivery == ChatDeliveryState.Failed) {
@@ -1513,7 +1543,7 @@ private fun ChatMessageLine(
         }
         Text(
             text = time,
-            style = MaterialTheme.typography.labelSmall,
+            style = chatMeta,
             color = mutedColor,
             modifier = Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress),
         )

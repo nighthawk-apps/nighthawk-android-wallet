@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonStatus
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 @Composable
@@ -48,18 +49,20 @@ fun DarkfiDaemonStatusIndicator(
 }
 
 @Composable
-private fun daemonStatusColor(status: DarkfiDaemonStatus): Color =
-    when (status) {
-        DarkfiDaemonStatus.Connected -> Color(0xFF3DDC97)
-        DarkfiDaemonStatus.Connecting -> Color(0xFFFFB340)
+private fun daemonStatusColor(status: DarkfiDaemonStatus): Color {
+    val light = StatusInk.lightSurface(MaterialTheme.colorScheme.background)
+    return when (status) {
+        DarkfiDaemonStatus.Connected -> StatusInk.success(light)
+        DarkfiDaemonStatus.Connecting -> StatusInk.warning(light)
         DarkfiDaemonStatus.Starting -> MaterialTheme.colorScheme.primary
-        DarkfiDaemonStatus.Reconnecting -> Color(0xFFFF9F43)
+        DarkfiDaemonStatus.Reconnecting -> StatusInk.warning(light)
         DarkfiDaemonStatus.Stopped -> MaterialTheme.colorScheme.outline
         DarkfiDaemonStatus.Error -> WalletTheme.colors.dangerous
         DarkfiDaemonStatus.Unknown -> MaterialTheme.colorScheme.outline
         DarkfiDaemonStatus.Disabled -> MaterialTheme.colorScheme.outlineVariant
-        DarkfiDaemonStatus.ReorgRecovery -> Color(0xFFFF9F43)
+        DarkfiDaemonStatus.ReorgRecovery -> StatusInk.warning(light)
     }
+}
 
 private fun daemonStatusContentDescriptionRes(status: DarkfiDaemonStatus): Int =
     when (status) {

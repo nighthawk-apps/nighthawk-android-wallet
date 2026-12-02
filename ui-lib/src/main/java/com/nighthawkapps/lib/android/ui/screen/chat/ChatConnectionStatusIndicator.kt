@@ -5,6 +5,7 @@ package com.nighthawkapps.lib.android.ui.screen.chat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -17,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.EmbeddedDarkircNodeStatus
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 
 @Composable
 fun ChatConnectionStatusIndicator(
@@ -56,34 +58,40 @@ fun EmbeddedDarkircNodeStatusIndicator(
     }
 }
 
-fun chatIrcStatusColor(state: DarkfiChatConnectionState): Color =
-    when (state) {
+@Composable
+fun chatIrcStatusColor(state: DarkfiChatConnectionState): Color {
+    val light = StatusInk.lightSurface(MaterialTheme.colorScheme.background)
+    return when (state) {
         DarkfiChatConnectionState.ConnectedDirect,
         DarkfiChatConnectionState.ConnectedViaTor,
         DarkfiChatConnectionState.ConnectedViaNym,
-        -> Color(0xFF3DDC97)
+        -> StatusInk.success(light)
 
         DarkfiChatConnectionState.Connecting,
         DarkfiChatConnectionState.Degraded,
-        -> Color(0xFFFFB340)
+        -> StatusInk.warning(light)
 
         DarkfiChatConnectionState.Disconnected,
         DarkfiChatConnectionState.Error,
-        -> Color(0xFFFF5C6C)
+        -> StatusInk.danger(light)
     }
+}
 
-fun embeddedNodeStatusColor(status: EmbeddedDarkircNodeStatus): Color =
-    when (status) {
-        EmbeddedDarkircNodeStatus.Running -> Color(0xFF3DDC97)
+@Composable
+fun embeddedNodeStatusColor(status: EmbeddedDarkircNodeStatus): Color {
+    val light = StatusInk.lightSurface(MaterialTheme.colorScheme.background)
+    return when (status) {
+        EmbeddedDarkircNodeStatus.Running -> StatusInk.success(light)
 
-        EmbeddedDarkircNodeStatus.Starting -> Color(0xFFFFB340)
+        EmbeddedDarkircNodeStatus.Starting -> StatusInk.warning(light)
 
         EmbeddedDarkircNodeStatus.NotUsed -> Color(0xFF7A8694)
 
         EmbeddedDarkircNodeStatus.MissingBinary,
         EmbeddedDarkircNodeStatus.Failed,
-        -> Color(0xFFFF5C6C)
+        -> StatusInk.danger(light)
     }
+}
 
 private fun chatIrcStatusContentDescriptionRes(state: DarkfiChatConnectionState): Int =
     when (state) {

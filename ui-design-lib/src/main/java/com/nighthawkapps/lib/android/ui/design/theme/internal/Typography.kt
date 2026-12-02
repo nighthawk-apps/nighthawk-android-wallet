@@ -71,6 +71,48 @@ private val TerminalFamily =
 /** Paper headings. Source Serif 4 is a text serif, not a display face. */
 private val SourceSerifFamily = serifFamily(R.font.source_serif_4)
 
+/** Chat message text. Menus stay Outfit and DejaVu Sans Mono. */
+private val ChatSansFamily =
+    FontFamily(
+        Font(R.font.ibm_plex_sans, FontWeight.Normal),
+    )
+
+/** Chat nicks, times, and addresses. Regular plus SemiBold. */
+private val ChatMonoFamily =
+    FontFamily(
+        Font(R.font.ibm_plex_mono, FontWeight.Normal),
+        Font(R.font.ibm_plex_mono_semibold, FontWeight.Medium),
+        Font(R.font.ibm_plex_mono_semibold, FontWeight.SemiBold),
+        Font(R.font.ibm_plex_mono_semibold, FontWeight.Bold),
+    )
+
+internal val ChatMessageStyle =
+    TextStyle(
+        fontFamily = ChatSansFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 16.sp,
+        lineHeight = 23.sp,
+        letterSpacing = 0.sp,
+    )
+
+internal val ChatNickStyle =
+    TextStyle(
+        fontFamily = ChatMonoFamily,
+        fontWeight = FontWeight.SemiBold,
+        fontSize = 13.sp,
+        lineHeight = 18.sp,
+        letterSpacing = 0.sp,
+    )
+
+internal val ChatMetaStyle =
+    TextStyle(
+        fontFamily = ChatMonoFamily,
+        fontWeight = FontWeight.Normal,
+        fontSize = 11.sp,
+        lineHeight = 16.sp,
+        letterSpacing = 0.sp,
+    )
+
 // If you change this definition of our Typography, don't forget to check if you use only
 // the defined font weights above, otherwise the closest one will be used.
 internal val Typography =
@@ -199,6 +241,9 @@ internal fun extendedTypography(paper: Boolean): ExtendedTypography {
                 fontWeight = FontWeight.Normal,
                 fontSize = 30.sp,
             ),
+        chatMessage = ChatMessageStyle,
+        chatNick = ChatNickStyle,
+        chatMeta = ChatMetaStyle,
     )
 }
 
@@ -206,7 +251,10 @@ internal fun extendedTypography(paper: Boolean): ExtendedTypography {
 data class ExtendedTypography(
     val chipIndex: TextStyle,
     val listItem: TextStyle,
-    val drkBalance: TextStyle
+    val drkBalance: TextStyle,
+    val chatMessage: TextStyle,
+    val chatNick: TextStyle,
+    val chatMeta: TextStyle,
 )
 
 @Suppress("CompositionLocalAllowlist")
@@ -228,6 +276,9 @@ val LocalExtendedTypography =
                     fontFamily = OutfitFamily,
                     fontWeight = FontWeight.Normal,
                     fontSize = 30.sp
-                )
+                ),
+            chatMessage = ChatMessageStyle,
+            chatNick = ChatNickStyle,
+            chatMeta = ChatMetaStyle,
         )
     }

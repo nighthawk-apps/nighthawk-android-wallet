@@ -68,6 +68,7 @@ import com.nighthawkapps.lib.android.ui.design.component.GradientSurface
 import com.nighthawkapps.lib.android.ui.design.component.HeaderWithDrkIcon
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.component.TertiaryButton
+import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.fixture.WalletSnapshotFixture
 import com.nighthawkapps.lib.android.ui.screen.home.HomeTag
@@ -484,7 +485,7 @@ private fun Status(
                     Text(
                         text = syncMsg,
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.testTag("SYNC_STATUS_TEXT"),
                     )
                 } else {
@@ -500,9 +501,9 @@ private fun Status(
                             }
                         Text(
                             text = blockText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f),
-                        )
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                     }
                 }
 
@@ -518,7 +519,8 @@ private fun Status(
                     walletSnapshot.status == DarkfiSyncStatus.SYNCED ||
                         walletSnapshot.status == DarkfiSyncStatus.SYNCING ||
                         walletSnapshot.status == DarkfiSyncStatus.SCANNING
-                val notLiveColor = Color(0xFFFF9800)
+                val lightSurface = StatusInk.lightSurface(MaterialTheme.colorScheme.background)
+                val notLiveColor = StatusInk.idle(lightSurface)
 
                 if (syncMethod != DarkfiSyncMethod.UNKNOWN) {
                     Spacer(modifier = Modifier.height(2.dp))
@@ -573,7 +575,7 @@ private fun Status(
                             if (!lwdLive) {
                                 notLiveColor
                             } else if (syncMethod.isPrivateRetrieval) {
-                                Color(0xFF4CAF50) // Green — private oblivious retrieval
+                                StatusInk.live(lightSurface)
                             } else {
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                             },
@@ -588,11 +590,11 @@ private fun Status(
                             }
 
                             syncTypeMsg.startsWith("OMR") -> {
-                                Color(0xFF4CAF50)
+                                StatusInk.live(lightSurface)
                             }
 
                             syncTypeMsg.contains("fallback", ignoreCase = true) -> {
-                                Color(0xFFFF9800)
+                                StatusInk.idle(lightSurface)
                             }
 
                             // Amber — degraded to fallback

@@ -41,6 +41,16 @@ class ChatReadabilityTest {
     }
 
     @Test
+    fun nickPalette_lightSetIsSeparateAndStable() {
+        val light = ChatChrome.peerNickArgb("alice", dark = false)
+        assertEquals(light, ChatChrome.peerNickArgb("ALICE", dark = false))
+        assertTrue(light in ChatChrome.PEER_NICKS_LIGHT)
+        assertTrue(light !in ChatChrome.PEER_NICKS)
+        assertEquals(ChatChrome.OWN_NICK_LIGHT, ChatChrome.nickArgb("HawkOne", "hawkone", dark = false))
+        assertEquals(ChatChrome.TIMESTAMP_LIGHT, ChatChrome.nickArgb("System", "hawkone", dark = false))
+    }
+
+    @Test
     fun ownNick_usesAccentNotPeerHash() {
         assertTrue(ChatChrome.isOwnNick("HawkOne", "hawkone"))
         assertEquals(ChatChrome.OWN_NICK, ChatChrome.nickArgb("HawkOne", "hawkone"))
