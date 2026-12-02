@@ -687,6 +687,8 @@
     <string name="strict_omr_only">UnifOMR v2 (opt-in)</string>
     <string name="strict_omr_only_detail_msg">Off (default) = padded compact-block trial decryption. Payments are found from the note itself, including sends from drk or another lightwalletd. On = UnifOMR v2 + streaming Batch PIR. Both wallets must register on this same unifomr lightwalletd first; uploads a ~30 MiB pooled detection key once over Tor/Nym.</string>
     <string name="advanced">Advanced</string>
+    <string name="sounds_title">Sounds</string>
+    <string name="sounds_detail">Play a short sound for a new chat, a connection, a sent transaction, and a received payment.</string>
     <string name="advanced_msg">Less common settings</string>
     <string name="nuke_wallet">Nuke Wallet</string>
     <string name="nuke_wallet_caution">CAUTION: This will completely wipe your wallet and you will be unable to recover funds without your seed words. Ensure you have them saved somewhere safe before proceeding</string>

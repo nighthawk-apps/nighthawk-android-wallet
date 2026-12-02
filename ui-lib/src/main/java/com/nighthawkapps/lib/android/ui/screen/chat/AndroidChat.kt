@@ -80,6 +80,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
 import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.chat.ChatChannelMessage
+import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryLabel
 import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryState
 import com.nighthawkapps.lib.android.sdk.chat.ChatInvoices
@@ -119,6 +120,7 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
+import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
@@ -294,6 +296,39 @@ private fun ChatScreen(
             -> controller.connectOrRetry()
 
             else -> Unit
+        }
+    }
+
+    var wasConnected by remember { mutableStateOf<Boolean?>(null) }
+    val chatLive =
+        connectionState == DarkfiChatConnectionState.ConnectedDirect ||
+            connectionState == DarkfiChatConnectionState.ConnectedViaTor ||
+            connectionState == DarkfiChatConnectionState.ConnectedViaNym
+    LaunchedEffect(chatLive) {
+        val previous = wasConnected
+        wasConnected = chatLive
+        if (previous == false && chatLive) {
+            NighthawkSounds.connected(context)
+        }
+    }
+    var seenIncoming by remember { mutableStateOf<Set<String>?>(null) }
+    LaunchedEffect(messages) {
+        val now = System.currentTimeMillis()
+        val incoming =
+            messages.values.flatten().filter { line ->
+                ChatNotificationPolicy.shouldAlert(
+                    isOutgoing = line.isOutgoing,
+                    ownNick = controller.ircNickname,
+                    nick = line.nick,
+                    timestampMs = line.timestampMs,
+                    nowMs = now,
+                )
+            }
+        val ids = incoming.map { it.eventId }.toSet()
+        val previous = seenIncoming
+        seenIncoming = ids
+        if (previous != null && (ids - previous).size == 1) {
+            NighthawkSounds.chat(context)
         }
     }
 

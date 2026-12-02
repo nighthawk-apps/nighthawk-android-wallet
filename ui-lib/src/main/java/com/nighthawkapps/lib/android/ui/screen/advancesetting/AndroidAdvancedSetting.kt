@@ -24,6 +24,7 @@ internal fun WrapAdvanceSetting(
 ) {
     val settingsViewModel = viewModel<SettingsViewModel>()
     val isScreenOnEnabled = settingsViewModel.isKeepScreenOnWhileSyncing.collectAsStateWithLifecycle().value
+    val soundsEnabled = settingsViewModel.soundsEnabled.collectAsStateWithLifecycle().value
     val isStrictOmrOnly = settingsViewModel.isStrictOmrOnly.collectAsStateWithLifecycle().value
     val isDirectConnectionDisabled = settingsViewModel.isDirectConnectionDisabled.collectAsStateWithLifecycle().value
     val isBanditAvailable = settingsViewModel.isBanditAvailable.collectAsStateWithLifecycle().value
@@ -31,6 +32,7 @@ internal fun WrapAdvanceSetting(
     val themeVariant = settingsViewModel.appThemeVariant.collectAsStateWithLifecycle().value
     AdvanceSetting(
         isScreenOnEnabled = isScreenOnEnabled,
+        soundsEnabled = soundsEnabled,
         isStrictOmrOnly = isStrictOmrOnly,
         isDirectConnectionDisabled = isDirectConnectionDisabled,
         isBanditAvailable = isBanditAvailable,
@@ -39,6 +41,7 @@ internal fun WrapAdvanceSetting(
         allAvailableLogo = AvailableLogo.entries.toPersistentList(),
         onScreenOnEnabledChanged =
             settingsViewModel::setKeepScreenOnWhileSyncing,
+        onSoundsEnabledChanged = settingsViewModel::setSoundsEnabled,
         onStrictOmrOnlyChanged = settingsViewModel::setStrictOmrOnly,
         onDirectConnectionDisabledChanged = settingsViewModel::setDirectConnectionDisabled,
         onBack = onBack,

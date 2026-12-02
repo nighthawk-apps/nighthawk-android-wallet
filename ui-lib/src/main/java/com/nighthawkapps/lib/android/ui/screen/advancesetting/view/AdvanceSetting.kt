@@ -58,12 +58,14 @@ fun AdvanceSettingPreview() {
         Surface {
             AdvanceSetting(
                 isScreenOnEnabled = true,
+                soundsEnabled = true,
                 isStrictOmrOnly = false,
                 isBanditAvailable = true,
                 themeVariant = AppThemeVariant.STEALTH_DEFAULT,
                 preferredLogo = null,
                 allAvailableLogo = AvailableLogo.entries.toPersistentList(),
                 onScreenOnEnabledChanged = {},
+                onSoundsEnabledChanged = {},
                 onStrictOmrOnlyChanged = {},
                 onBack = {},
                 onNukeWallet = {},
@@ -77,12 +79,14 @@ fun AdvanceSettingPreview() {
 @Composable
 fun AdvanceSetting(
     isScreenOnEnabled: Boolean?,
+    soundsEnabled: Boolean?,
     isStrictOmrOnly: Boolean,
     isBanditAvailable: Boolean,
     preferredLogo: AvailableLogo?,
     themeVariant: AppThemeVariant,
     allAvailableLogo: PersistentList<AvailableLogo>,
     onScreenOnEnabledChanged: (isEnabled: Boolean) -> Unit,
+    onSoundsEnabledChanged: (isEnabled: Boolean) -> Unit,
     onStrictOmrOnlyChanged: (isEnabled: Boolean) -> Unit,
     onBack: () -> Unit,
     onNukeWallet: () -> Unit,
@@ -133,6 +137,31 @@ fun AdvanceSetting(
             Switch(
                 checked = isScreenOnEnabled ?: false,
                 onCheckedChange = { onScreenOnEnabledChanged(it) },
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+        TitleMedium(
+            text = stringResource(id = R.string.sounds_title),
+            color = WalletTheme.colors.secondaryTitleText,
+        )
+        Spacer(modifier = Modifier.height(24.dp))
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 40.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            BodyMedium(
+                text = stringResource(id = R.string.sounds_detail),
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Switch(
+                checked = soundsEnabled ?: true,
+                onCheckedChange = { onSoundsEnabledChanged(it) },
             )
         }
 

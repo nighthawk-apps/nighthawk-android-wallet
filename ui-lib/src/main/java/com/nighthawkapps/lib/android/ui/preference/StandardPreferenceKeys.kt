@@ -14,6 +14,9 @@ object StandardPreferenceKeys {
 
     val IS_KEEP_SCREEN_ON_DURING_SYNC = BooleanPreferenceDefault(PreferenceKey("is_keep_screen_on_during_sync"), true)
 
+    /** Chat, connect, send, and receive cues. On until the user turns them off. */
+    val SOUNDS_ENABLED = BooleanPreferenceDefault(PreferenceKey("sounds_enabled"), true)
+
     // Removed: last_entered_pin (C1 plaintext PIN leftover). Do not reintroduce.
 
     val IS_TOUCH_ID_OR_FACE_ID_ENABLED = BooleanPreferenceDefault(PreferenceKey("is_touch_id_face_id_enabled"), false)

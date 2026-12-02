@@ -13,8 +13,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
@@ -30,6 +32,7 @@ import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.send.nighthawk.model.SendConfirmationState
+import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 
 @Preview
 @Composable
@@ -53,6 +56,13 @@ fun SendConfirmation(
     sendingSubtitle: String? = null,
     sendingCancelLabel: String? = null,
 ) {
+    val context = LocalContext.current
+    val sent = sendConfirmationState is SendConfirmationState.Success
+    LaunchedEffect(sent) {
+        if (sent) {
+            NighthawkSounds.sent(context)
+        }
+    }
     Column(
         modifier =
             Modifier

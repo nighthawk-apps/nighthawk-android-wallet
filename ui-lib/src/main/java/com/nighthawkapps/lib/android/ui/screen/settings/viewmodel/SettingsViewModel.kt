@@ -41,6 +41,9 @@ class SettingsViewModel(
     val isKeepScreenOnWhileSyncing: StateFlow<Boolean?> =
         booleanStateFlow(StandardPreferenceKeys.IS_KEEP_SCREEN_ON_DURING_SYNC)
 
+    val soundsEnabled: StateFlow<Boolean?> =
+        booleanStateFlow(StandardPreferenceKeys.SOUNDS_ENABLED)
+
     private val _isStrictOmrOnly =
         MutableStateFlow(DarkfiChatPreferences(getApplication()).strictOmrOnly)
     val isStrictOmrOnly: StateFlow<Boolean> = _isStrictOmrOnly.asStateFlow()
@@ -105,6 +108,10 @@ class SettingsViewModel(
 
     fun setKeepScreenOnWhileSyncing(enabled: Boolean) {
         setBooleanPreference(StandardPreferenceKeys.IS_KEEP_SCREEN_ON_DURING_SYNC, enabled)
+    }
+
+    fun setSoundsEnabled(enabled: Boolean) {
+        setBooleanPreference(StandardPreferenceKeys.SOUNDS_ENABLED, enabled)
     }
 
     fun setStrictOmrOnly(enabled: Boolean) {

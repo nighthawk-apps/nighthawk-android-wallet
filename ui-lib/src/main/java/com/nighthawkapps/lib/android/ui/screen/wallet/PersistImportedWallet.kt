@@ -5,6 +5,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
 import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import com.nighthawkapps.lib.android.sdk.wallet.darkfiNetworkFromPackage
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
+import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 
 internal fun WalletViewModel.persistImportedWallet(
     seedWords: List<String>,
@@ -20,4 +21,5 @@ internal fun WalletViewModel.persistImportedWallet(
             birthdayHeight = birthdayHeight,
         ),
     )
+    NighthawkSounds.receive(application)
 }

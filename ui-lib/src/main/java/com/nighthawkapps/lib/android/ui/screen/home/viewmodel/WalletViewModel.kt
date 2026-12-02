@@ -25,6 +25,7 @@ import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
+import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import com.nighthawkapps.lib.android.ui.screen.history.state.TransactionHistorySyncState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
@@ -186,6 +187,31 @@ class WalletViewModel(
                 persistentListOf(),
             )
 
+    init {
+        viewModelScope.launch {
+            var seen: Set<String>? = null
+            transactionSnapshot.collect { list ->
+                val ids = list.map { it.rawId }.toSet()
+                val previous = seen
+                seen = ids
+                if (previous == null) {
+                    return@collect
+                }
+                val now = System.currentTimeMillis()
+                val freshReceives =
+                    list.filter { tx ->
+                        val at = tx.timestampEpochMillis ?: return@filter false
+                        tx.rawId !in previous &&
+                            !tx.isSentTransaction &&
+                            now - at in 0..NighthawkSounds.RECEIVE_WINDOW_MS
+                    }
+                if (freshReceives.size == 1) {
+                    NighthawkSounds.receive(getApplication())
+                }
+            }
+        }
+    }
+
     val isBandit: StateFlow<Boolean> =
         flowOf(false).stateIn(
             viewModelScope,
@@ -253,6 +279,9 @@ class WalletViewModel(
                         WalletInitMode.NewWallet,
                     )
                 persistExistingWalletSuspend(newWallet)
+                withContext(Dispatchers.Main) {
+                    NighthawkSounds.receive(application)
+                }
             }.onFailure { e ->
                 Twig.error(e) {
                     "Create wallet failed (rebuild ./scripts/build-darkfi-mobile-ffi-android.sh if UniFFI checksum mismatch)"
