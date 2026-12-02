@@ -3,10 +3,7 @@
 package com.nighthawkapps.lib.android.ui.screen.receiveqrcodes.view
 
 import android.widget.Toast
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -18,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
@@ -29,12 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -176,10 +170,8 @@ fun QrAddressCardUi(
     ) {
         QrCode(
             data = qrAddressPagerItem.body,
-            logoId = qrAddressPagerItem.logoId,
-            backGroundColor = qrAddressPagerItem.backgroundColor,
-            DEFAULT_QR_CODE_SIZE,
-            Modifier.align(Alignment.CenterHorizontally)
+            size = DEFAULT_QR_CODE_SIZE,
+            modifier = Modifier.align(Alignment.CenterHorizontally)
         )
         Spacer(modifier = Modifier.height(18.dp))
         BodyMedium(
@@ -207,8 +199,6 @@ fun QrAddressCardUi(
 @Composable
 private fun QrCode(
     data: String,
-    @Suppress("UNUSED_PARAMETER") @DrawableRes logoId: Int,
-    @Suppress("UNUSED_PARAMETER") backGroundColor: Color,
     size: Dp,
     modifier: Modifier = Modifier
 ) {
@@ -233,25 +223,3 @@ private fun QrCode(
     }
 }
 
-@Composable
-internal fun QrLogo(
-    @DrawableRes logoId: Int,
-    backGroundColor: Color
-) {
-    Box(
-        modifier =
-            Modifier
-                .size(50.dp)
-                .background(color = backGroundColor, shape = CircleShape)
-                .border(width = 4.dp, shape = CircleShape, color = Color.White),
-    ) {
-        Image(
-            painter = painterResource(id = logoId),
-            contentDescription = null,
-            modifier =
-                Modifier
-                    .size(24.dp)
-                    .align(Alignment.Center)
-        )
-    }
-}
