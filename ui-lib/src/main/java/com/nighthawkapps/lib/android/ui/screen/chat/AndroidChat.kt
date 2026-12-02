@@ -72,6 +72,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -827,8 +828,11 @@ private fun ChatScreen(
             }
             LazyColumn(
                 state = listState,
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
+                modifier =
+                    Modifier
+                        .weight(1f)
+                        .padding(horizontal = (-8).dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 itemsIndexed(
                     items = timeline,
@@ -1365,20 +1369,8 @@ private fun ChatMessageLine(
     val time = ChatTimeline.gutterTime(line.timestampMs)
     val spans = remember(line.text) { ChatMessageLexer.lex(line.text) }
     val annotated =
-        remember(line.nick, line.text, spans, nickColor, bodyColor, linkColor, mutedColor, chatMessage, chatNick, chatMeta) {
+        remember(line.text, spans, bodyColor, linkColor, mutedColor, chatMessage, chatMeta) {
             buildAnnotatedString {
-                val nickStart = length
-                append("${line.nick}: ")
-                addStyle(
-                    SpanStyle(
-                        color = nickColor,
-                        fontFamily = chatNick.fontFamily,
-                        fontWeight = FontWeight.SemiBold,
-                        fontSize = chatNick.fontSize,
-                    ),
-                    nickStart,
-                    length,
-                )
                 for (span in spans) {
                     when (span) {
                         is ChatInlineSpan.Text -> {
@@ -1471,8 +1463,17 @@ private fun ChatMessageLine(
     Row(
         modifier = rowModifier,
         verticalAlignment = Alignment.Top,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        Text(
+            text = "${line.nick}:",
+            style = chatNick,
+            color = nickColor,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.width(80.dp),
+        )
         Column(modifier = Modifier.weight(1f)) {
             SelectionContainer {
                 Text(
@@ -1580,7 +1581,13 @@ private fun ChatMessageLine(
             text = time,
             style = chatMeta,
             color = mutedColor,
-            modifier = Modifier.combinedClickable(onClick = {}, onLongClick = onLongPress),
+            maxLines = 1,
+            softWrap = false,
+            textAlign = TextAlign.End,
+            modifier =
+                Modifier
+                    .width(40.dp)
+                    .combinedClickable(onClick = {}, onLongClick = onLongPress),
         )
     }
 }
