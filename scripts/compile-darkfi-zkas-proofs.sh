@@ -12,6 +12,24 @@ if [[ ! -d "$PROOF_DIR" ]]; then
   exit 1
 fi
 
+# F-Droid: never re-run zkas at build time (host toolchain drift makes .zk.bin differ).
+if [[ "${FDROID_BUILD:-0}" == "1" ]]; then
+  have_all=1
+  shopt -s nullglob
+  for zk in "$PROOF_DIR"/*.zk; do
+    if [[ ! -f "${zk}.bin" ]]; then
+      have_all=0
+      break
+    fi
+  done
+  if [[ "$have_all" -eq 1 ]]; then
+    echo "FDROID_BUILD: using committed event_graph zk.bin proofs"
+    exit 0
+  fi
+  echo "error: FDROID_BUILD requires committed *.zk.bin next to each *.zk under $PROOF_DIR" >&2
+  exit 1
+fi
+
 resolve_zkas() {
   local candidate
   for candidate in \
