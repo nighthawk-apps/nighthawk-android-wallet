@@ -148,11 +148,7 @@
     <string name="notification_permission_dialog_desc">发送通知需要通知权限。\n请在设置中允许通知权限</string>
     <string name="notification_permission_dialog_title">警告</string>
     <string name="ns_about">关于</string>
-    <string name="ns_about_message">Nighthawk 是注重隐私的钱包，用于私下转账、加密聊天和 DAO。
-
-密钥由你持有。创建钱包时请备份恢复短语。
-
-私下转账与代币、加密频道与私信，以及 DAO 工具。同步和聊天默认经由 Nym，也可在设置中改用 Tor。应用不收集遥测数据。</string>
+    <string name="ns_about_message">Nighthawk 是注重隐私的钱包，用于私下转账、加密聊天和 DAO。\n\n密钥由你持有。创建钱包时请备份恢复短语。\n\n私下转账与代币、加密频道与私信，以及 DAO 工具。同步和聊天默认经由 Nym，也可在设置中改用 Tor。应用不收集遥测数据。</string>
     <string name="ns_about_text">Nighthawk v%s 和许可</string>
     <string name="ns_add_address_hint">在此添加地址</string>
     <string name="ns_add_message">给付款附上留言</string>

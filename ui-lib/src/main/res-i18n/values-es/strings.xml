@@ -148,11 +148,7 @@
     <string name="notification_permission_dialog_desc">Para publicar cualquier notificación tenemos que disponer del permiso de notificaciones.\nEn Ajustes, permite el permiso de notificaciones</string>
     <string name="notification_permission_dialog_title">Alerta</string>
     <string name="ns_about">Acerca de</string>
-    <string name="ns_about_message">Nighthawk es una cartera centrada en la privacidad, para transferencias privadas, chat cifrado y DAOs.
-
-Las claves las tienes tú. Guarda tu frase de recuperación al crear la cartera.
-
-Transferencias y tokens privados, canales cifrados y mensajes directos, y herramientas DAO. La sincronización y el chat van por Nym de forma predeterminada, y Tor está disponible en Ajustes. La aplicación no recoge telemetría.</string>
+    <string name="ns_about_message">Nighthawk es una cartera centrada en la privacidad, para transferencias privadas, chat cifrado y DAOs.\n\nLas claves las tienes tú. Guarda tu frase de recuperación al crear la cartera.\n\nTransferencias y tokens privados, canales cifrados y mensajes directos, y herramientas DAO. La sincronización y el chat van por Nym de forma predeterminada, y Tor está disponible en Ajustes. La aplicación no recoge telemetría.</string>
     <string name="ns_about_text">Nighthawk v%s y licencias</string>
     <string name="ns_add_address_hint">Añade aquí la dirección</string>
     <string name="ns_add_message">Añade un mensaje a tu pago</string>

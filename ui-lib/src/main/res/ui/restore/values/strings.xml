@@ -580,11 +580,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
-    <string name="ns_about_message">Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.
-
-You hold the keys. Back up your recovery phrase when you create a wallet.
-
-Private transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.</string>
+    <string name="ns_about_message">Nighthawk is a privacy-focussed wallet for private transfers, encrypted chat, and DAOs.\n\nYou hold the keys. Back up your recovery phrase when you create a wallet.\n\nPrivate transfers and tokens, encrypted channels and direct messages, and DAO tools. Sync and chat go through Nym by default, with Tor available in Settings. The app does not collect telemetry.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

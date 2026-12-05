@@ -148,11 +148,7 @@
     <string name="notification_permission_dialog_desc">알림을 띄우려면 알림 권한이 필요합니다.\n설정에서 알림 권한을 허용해 주세요</string>
     <string name="notification_permission_dialog_title">경고</string>
     <string name="ns_about">정보</string>
-    <string name="ns_about_message">Nighthawk는 비공개 전송, 암호화된 채팅, DAO를 위한 프라이버시 중심 지갑입니다.
-
-열쇠는 당신이 갖습니다. 지갑을 만들 때 복구 문구를 백업하세요.
-
-비공개 전송과 토큰, 암호화된 채널과 쪽지, 그리고 DAO 도구. 동기화와 채팅은 기본적으로 Nym을 지나며, Tor는 설정에서 켤 수 있습니다. 앱은 텔레메트리를 수집하지 않습니다.</string>
+    <string name="ns_about_message">Nighthawk는 비공개 전송, 암호화된 채팅, DAO를 위한 프라이버시 중심 지갑입니다.\n\n열쇠는 당신이 갖습니다. 지갑을 만들 때 복구 문구를 백업하세요.\n\n비공개 전송과 토큰, 암호화된 채널과 쪽지, 그리고 DAO 도구. 동기화와 채팅은 기본적으로 Nym을 지나며, Tor는 설정에서 켤 수 있습니다. 앱은 텔레메트리를 수집하지 않습니다.</string>
     <string name="ns_about_text">Nighthawk v%s 및 라이선스</string>
     <string name="ns_add_address_hint">여기에 주소 입력</string>
     <string name="ns_add_message">결제에 메시지를 추가하세요</string>

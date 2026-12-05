@@ -135,11 +135,7 @@
     <string name="notification_permission_dialog_desc">Om meldingen te kunnen tonen hebben we toestemming voor meldingen nodig.\nSta meldingen toe via Instellingen</string>
     <string name="notification_permission_dialog_title">Melding</string>
     <string name="ns_about">Over</string>
-    <string name="ns_about_message">Nighthawk is een op privacy gerichte wallet voor privéoverboekingen, versleutelde chat en DAO's.
-
-Jij houdt de sleutels. Maak een back-up van je herstelzin wanneer je een wallet aanmaakt.
-
-Privéoverboekingen en tokens, versleutelde kanalen en directe berichten, en DAO-hulpmiddelen. Synchronisatie en chat gaan standaard via Nym, met Tor beschikbaar in Instellingen. De app verzamelt geen telemetrie.</string>
+    <string name="ns_about_message">Nighthawk is een op privacy gerichte wallet voor privéoverboekingen, versleutelde chat en DAO\'s.\n\nJij houdt de sleutels. Maak een back-up van je herstelzin wanneer je een wallet aanmaakt.\n\nPrivéoverboekingen en tokens, versleutelde kanalen en directe berichten, en DAO-hulpmiddelen. Synchronisatie en chat gaan standaard via Nym, met Tor beschikbaar in Instellingen. De app verzamelt geen telemetrie.</string>
     <string name="ns_about_text">Nighthawk v%s en licenties</string>
     <string name="ns_add_address_hint">Voeg hier een adres toe</string>
     <string name="ns_add_message">Voeg een bericht toe aan je betaling</string>

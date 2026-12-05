@@ -135,11 +135,7 @@
     <string name="notification_permission_dialog_desc">Pour afficher une notification, l\'autorisation Notifications est nécessaire.\nDans les paramètres, veuillez autoriser les notifications</string>
     <string name="notification_permission_dialog_title">Alerte</string>
     <string name="ns_about">À propos</string>
-    <string name="ns_about_message">Nighthawk est un portefeuille axé sur la vie privée, pour les transferts privés, la discussion chiffrée et les DAO.
-
-Les clés restent entre vos mains. Sauvegardez votre phrase de récupération à la création du portefeuille.
-
-Transferts et jetons privés, canaux chiffrés et messages directs, et outils DAO. La synchronisation et la discussion passent par Nym par défaut, Tor est disponible dans Réglages. L'application ne collecte aucune télémétrie.</string>
+    <string name="ns_about_message">Nighthawk est un portefeuille axé sur la vie privée, pour les transferts privés, la discussion chiffrée et les DAO.\n\nLes clés restent entre vos mains. Sauvegardez votre phrase de récupération à la création du portefeuille.\n\nTransferts et jetons privés, canaux chiffrés et messages directs, et outils DAO. La synchronisation et la discussion passent par Nym par défaut, Tor est disponible dans Réglages. L\'application ne collecte aucune télémétrie.</string>
     <string name="ns_about_text">Nighthawk v%s et licences</string>
     <string name="ns_add_address_hint">Ajoutez l\'adresse ici</string>
     <string name="ns_add_message">Ajoutez un message à votre paiement</string>

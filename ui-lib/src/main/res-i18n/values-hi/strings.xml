@@ -135,11 +135,7 @@
     <string name="notification_permission_dialog_desc">कोई भी सूचना दिखाने के लिए सूचनाओं की अनुमति चाहिए।\nसेटिंग्स से सूचनाओं की अनुमति दें</string>
     <string name="notification_permission_dialog_title">चेतावनी</string>
     <string name="ns_about">परिचय</string>
-    <string name="ns_about_message">Nighthawk निजी ट्रांसफ़र, एन्क्रिप्टेड चैट और DAO के लिए गोपनीयता-केंद्रित वॉलेट है।
-
-कुंजियाँ आपके पास रहती हैं। वॉलेट बनाते समय अपनी रिकवरी वाक्यांश का बैकअप लें।
-
-निजी ट्रांसफ़र और टोकन, एन्क्रिप्टेड चैनल और सीधे संदेश, और DAO उपकरण। सिंक और चैट डिफ़ॉल्ट रूप से Nym से जाते हैं, Tor सेटिंग में उपलब्ध है। ऐप टेलीमेट्री नहीं जुटाता।</string>
+    <string name="ns_about_message">Nighthawk निजी ट्रांसफ़र, एन्क्रिप्टेड चैट और DAO के लिए गोपनीयता-केंद्रित वॉलेट है।\n\nकुंजियाँ आपके पास रहती हैं। वॉलेट बनाते समय अपनी रिकवरी वाक्यांश का बैकअप लें।\n\nनिजी ट्रांसफ़र और टोकन, एन्क्रिप्टेड चैनल और सीधे संदेश, और DAO उपकरण। सिंक और चैट डिफ़ॉल्ट रूप से Nym से जाते हैं, Tor सेटिंग में उपलब्ध है। ऐप टेलीमेट्री नहीं जुटाता।</string>
     <string name="ns_about_text">Nighthawk v%s और लाइसेंस</string>
     <string name="ns_add_address_hint">पता यहाँ जोड़ें</string>
     <string name="ns_add_message">अपने भुगतान में संदेश जोड़ें</string>

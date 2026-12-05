@@ -148,11 +148,7 @@
     <string name="notification_permission_dialog_desc">Untuk menampilkan notifikasi, izin Notifikasi diperlukan.\nDari Pengaturan, izinkan izin Notifikasi</string>
     <string name="notification_permission_dialog_title">Peringatan</string>
     <string name="ns_about">Tentang</string>
-    <string name="ns_about_message">Nighthawk adalah dompet yang mengutamakan privasi, untuk transfer privat, obrolan terenkripsi, dan DAO.
-
-Kunci ada pada Anda. Cadangkan frasa pemulihan saat membuat dompet.
-
-Transfer dan token privat, kanal terenkripsi dan pesan langsung, serta alat DAO. Sinkronisasi dan obrolan lewat Nym secara bawaan, dengan Tor di Pengaturan. Aplikasi tidak mengumpulkan telemetri.</string>
+    <string name="ns_about_message">Nighthawk adalah dompet yang mengutamakan privasi, untuk transfer privat, obrolan terenkripsi, dan DAO.\n\nKunci ada pada Anda. Cadangkan frasa pemulihan saat membuat dompet.\n\nTransfer dan token privat, kanal terenkripsi dan pesan langsung, serta alat DAO. Sinkronisasi dan obrolan lewat Nym secara bawaan, dengan Tor di Pengaturan. Aplikasi tidak mengumpulkan telemetri.</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Lisensi</string>
     <string name="ns_add_address_hint">Tambahkan alamat di sini</string>
     <string name="ns_add_message">Tambahkan pesan pada pembayaran</string>

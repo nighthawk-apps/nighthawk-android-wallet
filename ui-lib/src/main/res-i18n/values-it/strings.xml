@@ -667,11 +667,7 @@
     <string name="ns_security_choose">Scegli il PIN</string>
     <string name="ns_security_try_again">Riprova</string>
     <string name="ns_about">Informazioni</string>
-    <string name="ns_about_message">Nighthawk è un portafoglio incentrato sulla privacy, per trasferimenti privati, chat cifrata e DAO.
-
-Le chiavi restano a te. Fai il backup della frase di recupero quando crei un portafoglio.
-
-Trasferimenti e token privati, canali cifrati e messaggi diretti, e strumenti DAO. Sincronizzazione e chat passano da Nym per impostazione predefinita, con Tor disponibile in Impostazioni. L'app non raccoglie telemetria.</string>
+    <string name="ns_about_message">Nighthawk è un portafoglio incentrato sulla privacy, per trasferimenti privati, chat cifrata e DAO.\n\nLe chiavi restano a te. Fai il backup della frase di recupero quando crei un portafoglio.\n\nTrasferimenti e token privati, canali cifrati e messaggi diretti, e strumenti DAO. Sincronizzazione e chat passano da Nym per impostazione predefinita, con Tor disponibile in Impostazioni. L\'app non raccoglie telemetria.</string>
     <string name="ns_view_source">Vedi il sorgente</string>
     <string name="ns_about_text">Nighthawk v%s e licenze</string>
     <string name="ns_view_license">Licenze OSS</string>

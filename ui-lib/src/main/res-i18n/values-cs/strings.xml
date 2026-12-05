@@ -135,11 +135,7 @@
     <string name="notification_permission_dialog_desc">Aby šlo zobrazit jakékoli oznámení, je potřeba oprávnění Oznámení.\nV Nastavení prosím povolte oprávnění Oznámení</string>
     <string name="notification_permission_dialog_title">Upozornění</string>
     <string name="ns_about">O aplikaci</string>
-    <string name="ns_about_message">Nighthawk je peněženka zaměřená na soukromí pro soukromé převody, šifrovaný chat a DAO.
-
-Klíče máte vy. Při vytvoření peněženky si zazálohujte frázi pro obnovení.
-
-Soukromé převody a tokeny, šifrované kanály a přímé zprávy a nástroje DAO. Synchronizace a chat jdou ve výchozím stavu přes Nym, Tor je v Nastavení. Aplikace nesbírá telemetrii.</string>
+    <string name="ns_about_message">Nighthawk je peněženka zaměřená na soukromí pro soukromé převody, šifrovaný chat a DAO.\n\nKlíče máte vy. Při vytvoření peněženky si zazálohujte frázi pro obnovení.\n\nSoukromé převody a tokeny, šifrované kanály a přímé zprávy a nástroje DAO. Synchronizace a chat jdou ve výchozím stavu přes Nym, Tor je v Nastavení. Aplikace nesbírá telemetrii.</string>
     <string name="ns_about_text">Nighthawk v%s a licence</string>
     <string name="ns_add_address_hint">Sem přidejte adresu</string>
     <string name="ns_add_message">Přidejte ke platbě zprávu</string>
