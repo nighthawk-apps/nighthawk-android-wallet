@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk הוא ארנק ששם את הפרטיות במרכז, להעברות פרטיות, לצ׳אט מוצפן ולארגוני DAO.\n\nהמפתחות אצלך. גבה את משפט השחזור כשאתה יוצר ארנק.\n\nהעברות ואסימונים פרטיים, ערוצים מוצפנים והודעות ישירות, וכלי DAO. הסנכרון והצ׳אט עוברים דרך Nym כברירת מחדל, ו-Tor זמין בהגדרות. היישום אינו אוסף טלמטריה.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

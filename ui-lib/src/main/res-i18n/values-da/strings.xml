@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk er en privatlivsfokuseret tegnebog til private overførsler, krypteret chat og DAO'er.\n\nDu har nøglerne. Tag backup af din gendannelsessætning, når du opretter en tegnebog.\n\nPrivate overførsler og tokens, krypterede kanaler og direkte beskeder og DAO-værktøjer. Synkronisering og chat går gennem Nym som standard, og Tor findes under Indstillinger. Appen indsamler ikke telemetri.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS-licenser</string>

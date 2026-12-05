@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk نجی منتقلی، مرموز گفتگو اور DAO کے لیے رازداری پر مرکوز والیٹ ہے۔\n\nچابیاں آپ کے پاس رہتی ہیں۔ والیٹ بناتے وقت بازیافت کے فقرے کا بیک اپ لیں۔\n\nنجی منتقلی اور ٹوکن، مرموز چینل اور براہ راست پیغامات، اور DAO کے اوزار۔ ہم آہنگی اور گفتگو پہلے سے Nym سے گزرتی ہے، Tor ترتیبات میں موجود ہے۔ ایپ ٹیلی میٹری جمع نہیں کرتی۔</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

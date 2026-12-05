@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Το Nighthawk είναι ένα πορτοφόλι με έμφαση στην ιδιωτικότητα, για ιδιωτικές μεταφορές, κρυπτογραφημένη συνομιλία και DAO.\n\nΤα κλειδιά τα κρατάς εσύ. Κράτησε αντίγραφο της φράσης ανάκτησης όταν δημιουργείς πορτοφόλι.\n\nΙδιωτικές μεταφορές και token, κρυπτογραφημένα κανάλια και άμεσα μηνύματα, και εργαλεία DAO. Ο συγχρονισμός και η συνομιλία περνούν από το Nym από προεπιλογή, και το Tor είναι στις Ρυθμίσεις. Η εφαρμογή δεν συλλέγει τηλεμετρία.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

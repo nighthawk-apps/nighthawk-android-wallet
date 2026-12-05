@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk தனிப்பட்ட பரிமாற்றங்கள், மறையாக்கப்பட்ட அரட்டை மற்றும் DAO களுக்கு தனியுரிமை மையமான பணப்பை.\n\nசாவிகள் உங்களிடம் இருக்கும். பணப்பையை உருவாக்கும்போது மீட்பு சொற்றொடரை காப்புப் பிரதி எடுங்கள்.\n\nதனிப்பட்ட பரிமாற்றங்களும் டோக்கன்களும், மறையாக்கப்பட்ட தடங்களும் நேரடி செய்திகளும், DAO கருவிகளும். ஒத்திசைவும் அரட்டையும் இயல்பாக Nym வழியாகச் செல்லும், Tor அமைப்புகளில் உள்ளது. செயலி தொலைஅளவியலை சேகரிக்காது.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

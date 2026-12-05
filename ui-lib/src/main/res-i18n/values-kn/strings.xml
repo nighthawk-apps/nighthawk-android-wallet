@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk ಖಾಸಗಿ ವರ್ಗಾವಣೆ, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಚಾಟ್ ಮತ್ತು DAO ಗಳಿಗೆ ಗೌಪ್ಯತೆ ಕೇಂದ್ರಿತ ವಾಲೆಟ್.\n\nಕೀಲಿಗಳು ನಿಮ್ಮ ಬಳಿ ಇರುತ್ತವೆ. ವಾಲೆಟ್ ರಚಿಸುವಾಗ ಮರುಪಡೆಯುವ ವಾಕ್ಯವನ್ನು ಬ್ಯಾಕಪ್ ಮಾಡಿ.\n\nಖಾಸಗಿ ವರ್ಗಾವಣೆಗಳು ಮತ್ತು ಟೋಕನ್‌ಗಳು, ಎನ್‌ಕ್ರಿಪ್ಟ್ ಚಾನೆಲ್‌ಗಳು ಮತ್ತು ನೇರ ಸಂದೇಶಗಳು, ಹಾಗೂ DAO ಸಾಧನಗಳು. ಸಿಂಕ್ ಮತ್ತು ಚಾಟ್ ಪೂರ್ವನಿಯೋಜಿತವಾಗಿ Nym ಮೂಲಕ ಹೋಗುತ್ತವೆ, Tor ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿದೆ. ಅಪ್ಲಿಕೇಶನ್ ಟೆಲಿಮೆಟ್ರಿ ಸಂಗ್ರಹಿಸುವುದಿಲ್ಲ.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk ਨਿੱਜੀ ਟ੍ਰਾਂਸਫਰ, ਇੰਕ੍ਰਿਪਟਡ ਚੈਟ ਅਤੇ DAO ਲਈ ਪਰਦੇਦਾਰੀ-ਕੇਂਦਰਿਤ ਵਾਲਿਟ ਹੈ।\n\nਕੁੰਜੀਆਂ ਤੁਹਾਡੇ ਕੋਲ ਰਹਿੰਦੀਆਂ ਹਨ। ਵਾਲਿਟ ਬਣਾਉਣ ਵੇਲੇ ਰਿਕਵਰੀ ਵਾਕੰਸ਼ ਦਾ ਬੈਕਅੱਪ ਲਓ।\n\nਨਿੱਜੀ ਟ੍ਰਾਂਸਫਰ ਅਤੇ ਟੋਕਨ, ਇੰਕ੍ਰਿਪਟਡ ਚੈਨਲ ਅਤੇ ਸਿੱਧੇ ਸੁਨੇਹੇ, ਅਤੇ DAO ਸੰਦ। ਸਿੰਕ ਅਤੇ ਚੈਟ ਮੂਲ ਰੂਪ ਵਿੱਚ Nym ਰਾਹੀਂ ਜਾਂਦੇ ਹਨ, Tor ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਹੈ। ਐਪ ਟੈਲੀਮੈਟਰੀ ਇਕੱਠੀ ਨਹੀਂ ਕਰਦੀ।</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk निजी-स्थानान्तरणाय, गुप्त-सम्भाषणाय, DAO-कृते च गोपनीयता-केन्द्रितं कोशम् अस्ति।\n\nकुञ्जिकाः तव सन्ति। कोशं निर्माय पुनःप्राप्ति-वाक्यस्य प्रतिलिपिं कुरु।\n\nनिजी-स्थानान्तरणानि टोकनानि च, गुप्त-माध्यमणि प्रत्यक्ष-सन्देशाः च, DAO-साधनानि च। समन्वयः सम्भाषणं च पूर्वनिर्धारिततया Nym द्वारा गच्छतः, Tor सेटिंग्स् मध्ये अस्ति। अनुप्रयोगः दूरमापनं न सङ्गृह्णाति।</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

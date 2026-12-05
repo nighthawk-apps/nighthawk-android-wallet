@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk ব্যক্তিগত স্থানান্তর, এনক্রিপ্টেড চ্যাট এবং DAO-এর জন্য গোপনীয়তাকেন্দ্রিক একটি ওয়ালেট।\n\nচাবি আপনার কাছে থাকে। ওয়ালেট তৈরি করার সময় পুনরুদ্ধারের বাক্যাংশের ব্যাকআপ নিন।\n\nব্যক্তিগত স্থানান্তর ও টোকেন, এনক্রিপ্টেড চ্যানেল ও সরাসরি বার্তা, এবং DAO সরঞ্জাম। সিঙ্ক ও চ্যাট ডিফল্টভাবে Nym দিয়ে যায়, Tor সেটিংসে পাওয়া যায়। অ্যাপ টেলিমেট্রি সংগ্রহ করে না।</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

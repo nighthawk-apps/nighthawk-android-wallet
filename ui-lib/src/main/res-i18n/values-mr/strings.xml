@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk खाजगी हस्तांतरण, एन्क्रिप्टेड चॅट आणि DAO साठी गोपनीयताकेंद्रित वॉलेट आहे.\n\nकळा तुमच्याकडे राहतात. वॉलेट तयार करताना रिकव्हरी वाक्याचा बॅकअप घ्या.\n\nखाजगी हस्तांतरण आणि टोकन, एन्क्रिप्टेड चॅनेल आणि थेट संदेश, आणि DAO साधने. सिंक आणि चॅट पूर्वनिर्धारितपणे Nym मधून जातात, Tor सेटिंगमध्ये उपलब्ध आहे. अ‍ॅप टेलीमेट्री गोळा करत नाही.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>

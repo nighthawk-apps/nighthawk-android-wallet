@@ -28,13 +28,13 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-private const val SAMPLE_POLL_INTERVAL_MS = 200L
+private const val SAMPLE_POLL_INTERVAL_MS = 1000L
 private const val FLOW_WAVE_HEIGHT_DP = 59
 private const val FLOW_DOT_COLS = 2
 private const val FLOW_DOT_ROWS = 8
 private const val FLOW_HALF_ROWS = 4
 private const val FLOW_LEVELS = 8
-private val FLOW_RING = intArrayOf(0, 1, 3, 5, 7, 6, 4, 2)
+private const val FLOW_STEP_NS = 1_000_000_000L
 private const val DOT_CENTER_OFFSET = 0.5f
 private const val MIN_DELTA_SECONDS = 0.05
 private const val MS_PER_SECOND = 1000.0
@@ -64,11 +64,11 @@ fun defaultFlowSyncWaveColors(): FlowSyncWaveColors =
     )
 
 /**
- * Flow graph mode, after the v0.3.5 braille cell. Dots only, no enclosure.
- * Each sample is sixteen circles, two across and eight down. The top eight
- * follow download bytes per second and the bottom eight follow decrypt or
- * catch-up. A lead dot travels anticlockwise around each group and speeds up
- * when that side's packets are fast.
+ * Flow graph in the active Nighthawk theme. Every dot starts as a light
+ * outline. Columns that have stepped left are a solid darker shade of the
+ * theme color, at the same size. The newest column is
+ * solid, and how many dots are solid follows bytes per second. The strip
+ * glides left once a second.
  */
 @Composable
 fun FlowSyncWave(
@@ -93,31 +93,42 @@ fun FlowSyncWave(
         ) == 0f
 
     LaunchedEffect(isActive, reduceMotion) {
-        if (!isActive || reduceMotion) {
-            spinNs = 0L
-            return@LaunchedEffect
-        }
-        val start = System.nanoTime()
-        while (true) {
-            withFrameNanos { frame -> spinNs = frame - start }
-        }
-    }
-
-    LaunchedEffect(isActive) {
         if (!isActive) {
             sampler.reset()
             columns = sampler.snapshot()
+            spinNs = 0L
             return@LaunchedEffect
         }
+        if (reduceMotion) {
+            while (true) {
+                columns =
+                    sampler.ingest(
+                        scannedHeight = latestHeight,
+                        unifomr = latestUnifomr,
+                        statusMessage = latestMessage,
+                        nowMs = System.currentTimeMillis().toDouble(),
+                    )
+                delay(SAMPLE_POLL_INTERVAL_MS)
+            }
+        }
+        val start = System.nanoTime()
+        var lastSecond = -1L
         while (true) {
-            columns =
-                sampler.ingest(
-                    scannedHeight = latestHeight,
-                    unifomr = latestUnifomr,
-                    statusMessage = latestMessage,
-                    nowMs = System.currentTimeMillis().toDouble(),
-                )
-            delay(SAMPLE_POLL_INTERVAL_MS)
+            withFrameNanos { frame ->
+                val elapsed = frame - start
+                spinNs = elapsed
+                val second = elapsed / FLOW_STEP_NS
+                if (second != lastSecond) {
+                    lastSecond = second
+                    columns =
+                        sampler.ingest(
+                            scannedHeight = latestHeight,
+                            unifomr = latestUnifomr,
+                            statusMessage = latestMessage,
+                            nowMs = System.currentTimeMillis().toDouble(),
+                        )
+                }
+            }
         }
     }
 
@@ -126,7 +137,7 @@ fun FlowSyncWave(
             Modifier
                 .semantics {
                     contentDescription =
-                        "Sync graph. Sixteen dots, eight of each color, flowing right to left."
+                        "Sync graph in the current theme. Light outlines, a darker fill on columns that have moved left, and the theme color on the live byte rate."
                 }
                 .then(modifier)
                 .fillMaxWidth()
@@ -141,40 +152,36 @@ fun FlowSyncWave(
         val cellH = h - inset * 2f
         val radius = min(1.6.dp.toPx(), min(cellW * 0.14f, cellH / FLOW_DOT_ROWS * 0.32f))
         val stroke = Stroke(width = 1.dp.toPx())
-        val spinSeconds = spinNs / 1_000_000_000.0
+        val frac = if (reduceMotion) 0f else (spinNs % FLOW_STEP_NS) / FLOW_STEP_NS.toFloat()
+        val liveIndex = columns.lastIndex
         columns.forEachIndexed { index, column ->
-            val x = (index + DOT_CENTER_OFFSET) * pitchX
-            val left = x - cellW / 2f
+            val x = (index + DOT_CENTER_OFFSET - frac) * pitchX
+            if (x < -cellW || x > w + cellW) return@forEachIndexed
             val downloadFilled = (column.download * FLOW_LEVELS).roundToInt().coerceIn(0, FLOW_LEVELS)
             val work = min(1f, column.pedersen + column.unifomr)
             val workFilled = (work * FLOW_LEVELS).roundToInt().coerceIn(0, FLOW_LEVELS)
             val workColor = if (column.unifomr > column.pedersen) colors.omrColor else colors.decryptColor
+            val live = index == liveIndex
             for (row in 0 until FLOW_DOT_ROWS) {
                 for (col in 0 until FLOW_DOT_COLS) {
                     val downloadHalf = row < FLOW_HALF_ROWS
-                    val level = (row % FLOW_HALF_ROWS) * 2 + col
+                    val localRow = row % FLOW_HALF_ROWS
+                    val outward = if (downloadHalf) FLOW_HALF_ROWS - 1 - localRow else localRow
+                    val level = outward * 2 + col
                     val filledCount = if (downloadHalf) downloadFilled else workFilled
                     val color = if (downloadHalf) colors.downloadColor else workColor
-                    val weight = if (downloadHalf) column.download else work
-                    val ringPos = FLOW_RING.indexOf(level).coerceAtLeast(0)
-                    val lead =
-                        if (reduceMotion) {
-                            0
-                        } else {
-                            (spinSeconds * (0.7 + weight * 9.0)).toLong().mod(FLOW_LEVELS)
-                        }
-                    val behind = (lead - ringPos + FLOW_LEVELS) % FLOW_LEVELS
-                    val filled = behind < filledCount
-                    val isLead = ringPos == lead
-                    val dotRadius = if (isLead) radius * 1.55f else radius
-                    val cx = left + cellW * if (col == 0) 0.32f else 0.68f
+                    val cx = x + cellW * if (col == 0) -0.18f else 0.18f
                     val cy = inset + cellH * (row + 0.5f) / FLOW_DOT_ROWS
-                    if (filled || isLead) {
-                        drawCircle(color = color, radius = dotRadius, center = Offset(cx, cy))
+                    if (level < filledCount) {
+                        drawCircle(
+                            color = if (live) color else color.deepened(),
+                            radius = radius,
+                            center = Offset(cx, cy),
+                        )
                     } else {
                         drawCircle(
-                            color = color.copy(alpha = 0.55f),
-                            radius = dotRadius,
+                            color = color.copy(alpha = 0.28f),
+                            radius = radius,
                             center = Offset(cx, cy),
                             style = stroke,
                         )
@@ -184,6 +191,14 @@ fun FlowSyncWave(
         }
     }
 }
+
+private fun Color.deepened(amount: Float = 0.55f): Color =
+    copy(
+        red = red * (1f - amount),
+        green = green * (1f - amount),
+        blue = blue * (1f - amount),
+        alpha = 1f,
+    )
 
 data class FlowStreamColumn(
     val download: Float,

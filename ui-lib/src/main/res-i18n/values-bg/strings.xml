@@ -243,6 +243,7 @@
     <string name="ns_security_choose">Choose PIN code</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
+    <string name="ns_about_message">Nighthawk е портфейл с акцент върху поверителността за частни преводи, шифрован чат и DAO.\n\nКлючовете са при вас. Запазете фразата за възстановяване, когато създавате портфейл.\n\nЧастни преводи и токени, шифровани канали и директни съобщения, и инструменти за DAO. Синхронизацията и чатът минават през Nym по подразбиране, а Tor е в Настройки. Приложението не събира телеметрия.</string>
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">OSS Licenses</string>
