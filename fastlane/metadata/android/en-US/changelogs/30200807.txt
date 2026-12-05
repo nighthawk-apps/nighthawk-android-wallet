@@ -1,0 +1,1 @@
+Trial decryption stays the default and no longer writes the Money tree. A spend rebuilds that tree from genesis and checks the root against lightwalletd before sending. UnifOMR stays opt-in. Lockstep with iOS 3.2.07. Desktop 3.2.6, Moonshine 3.2.6, and lightwalletd 0.3.18. Blackhawk stays 0.4.3.
