@@ -667,7 +667,11 @@
     <string name="ns_security_choose">Scegli il PIN</string>
     <string name="ns_security_try_again">Riprova</string>
     <string name="ns_about">Informazioni</string>
-    <string name="ns_about_message">Nighthawk è un\'esperienza di portafoglio orientata a Stealth/DarkFi, costruita sul codice dei precedenti portafogli schermati.\n\nSei l\'unico a controllare le tue chiavi: fai subito il backup della frase di recupero.\n\nSincronizzazione di rete, chat (in stile DarkIRC) e strumenti di privacy dipendono dall\'infrastruttura che scegli o gestisci tu; i valori predefiniti servono solo per comodità.\n\nLe integrazioni con exchange di terze parti, le ricariche con carta e le vecchie integrazioni dei fornitori sono state rimosse da questa versione.\n\nQuesto software è fornito «così com\'è», senza alcun tipo di garanzia.</string>
+    <string name="ns_about_message">Nighthawk è un portafoglio incentrato sulla privacy, per trasferimenti privati, chat cifrata e DAO.
+
+Le chiavi restano a te. Fai il backup della frase di recupero quando crei un portafoglio.
+
+Trasferimenti e token privati, canali cifrati e messaggi diretti, e strumenti DAO. Sincronizzazione e chat passano da Nym per impostazione predefinita, con Tor disponibile in Impostazioni. L'app non raccoglie telemetria.</string>
     <string name="ns_view_source">Vedi il sorgente</string>
     <string name="ns_about_text">Nighthawk v%s e licenze</string>
     <string name="ns_view_license">Licenze OSS</string>

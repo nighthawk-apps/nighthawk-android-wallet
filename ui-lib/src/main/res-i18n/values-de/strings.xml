@@ -135,7 +135,11 @@
     <string name="notification_permission_dialog_desc">Zum Anzeigen von Benachrichtigungen brauchen wir die Berechtigung für Benachrichtigungen.\nBitte erlaube sie in den Einstellungen.</string>
     <string name="notification_permission_dialog_title">Hinweis</string>
     <string name="ns_about">Über</string>
-    <string name="ns_about_message">Nighthawk ist ein Stealth-/DarkFi-orientiertes Wallet, aufgebaut auf der früheren Codebasis für abgeschirmte Wallets.\n\nNur du kontrollierst deine Schlüssel – sichere deine Wiederherstellungsphrase sofort.\n\nNetzwerksynchronisierung, Chat (im DarkIRC-Stil) und Datenschutzwerkzeuge hängen von Backend-Infrastruktur ab, die du selbst wählst oder betreibst; Vorgaben dienen nur der Bequemlichkeit.\n\nBörsen von Drittanbietern, Kartenzahlungen und ältere Anbieter-Integrationen wurden aus diesem Projekt entfernt.\n\nDiese Software wird „wie sie ist“ bereitgestellt, ohne Gewährleistung irgendeiner Art.</string>
+    <string name="ns_about_message">Nighthawk ist eine datenschutzorientierte Wallet für private Überweisungen, verschlüsselten Chat und DAOs.
+
+Die Schlüssel bleiben bei dir. Sichere deine Wiederherstellungsphrase, wenn du eine Wallet erstellst.
+
+Private Überweisungen und Token, verschlüsselte Kanäle und Direktnachrichten, und DAO-Werkzeuge. Synchronisierung und Chat laufen standardmäßig über Nym, Tor ist in den Einstellungen verfügbar. Die App erhebt keine Telemetrie.</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Lizenzen</string>
     <string name="ns_add_address_hint">Adresse hier einfügen</string>
     <string name="ns_add_message">Füge deiner Zahlung eine Nachricht hinzu</string>

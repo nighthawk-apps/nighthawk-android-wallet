@@ -771,9 +771,8 @@ private fun ChatScreen(
             val listState = rememberLazyListState()
             val threadMessages = messages[activeThreadKey].orEmpty()
             val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
-            val showDagSyncWave = dagSyncing && timeline.isEmpty()
+            val showDagSyncWave = dagSyncing
             var dagTicks by remember { mutableIntStateOf(0) }
-            val messageCount = messages.values.sumOf { it.size }
             LaunchedEffect(showDagSyncWave) {
                 if (!showDagSyncWave) return@LaunchedEffect
                 while (true) {
@@ -810,7 +809,7 @@ private fun ChatScreen(
 
             if (showDagSyncWave) {
                 FlowSyncWave(
-                    scannedBlocks = (messageCount + dagTicks).toLong(),
+                    scannedBlocks = (threadMessages.size * 8 + dagTicks).toLong(),
                     unifomr = false,
                     statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
                     isActive = true,

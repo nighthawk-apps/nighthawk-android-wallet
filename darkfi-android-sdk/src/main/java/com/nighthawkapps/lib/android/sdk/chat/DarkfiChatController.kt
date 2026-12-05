@@ -3,6 +3,7 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
+import android.os.Build
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.WorkManager
@@ -249,13 +250,23 @@ class DarkfiChatController(
     }
 
     private suspend fun runNativeDarkircSequence(fallbackFromNym: Boolean = false) {
-        val useDirectFallback = fallbackFromNym || (chatSessionDirectFallback && !preferences.disableDirectConnection)
+        val emulatorDirect =
+            runningOnEmulator() &&
+                !preferences.disableDirectConnection &&
+                SessionTransport.effective(preferences) == PrivacyNetwork.Nym
+        val useDirectFallback =
+            fallbackFromNym ||
+                (chatSessionDirectFallback && !preferences.disableDirectConnection) ||
+                emulatorDirect
         setConnectionState(DarkfiChatConnectionState.Connecting)
         _diagnosticDetail.value =
-            if (useDirectFallback) {
-                "Nym could not reach the DAG. Connecting directly…"
-            } else {
-                "Starting native EventGraph daemon..."
+            when {
+                emulatorDirect && !fallbackFromNym ->
+                    "Connecting directly on the emulator…"
+                useDirectFallback ->
+                    "Nym could not reach the DAG. Connecting directly…"
+                else ->
+                    "Starting native EventGraph daemon..."
             }
 
         try {
@@ -638,6 +649,18 @@ class DarkfiChatController(
                 stopAndAwait()
                 connectOrRetry()
             }
+    }
+
+    /** Same class of failure as the iOS simulator: Nym's local proxy closes the seed dials. */
+    private fun runningOnEmulator(): Boolean {
+        val fingerprint = Build.FINGERPRINT.orEmpty()
+        val hardware = Build.HARDWARE.orEmpty()
+        val product = Build.PRODUCT.orEmpty()
+        return fingerprint.startsWith("generic") ||
+            fingerprint.contains("emulator") ||
+            hardware.contains("ranchu") ||
+            hardware.contains("goldfish") ||
+            product.contains("sdk")
     }
 
     /**

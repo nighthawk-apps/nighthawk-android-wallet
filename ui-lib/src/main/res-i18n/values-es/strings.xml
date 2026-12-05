@@ -148,7 +148,11 @@
     <string name="notification_permission_dialog_desc">Para publicar cualquier notificación tenemos que disponer del permiso de notificaciones.\nEn Ajustes, permite el permiso de notificaciones</string>
     <string name="notification_permission_dialog_title">Alerta</string>
     <string name="ns_about">Acerca de</string>
-    <string name="ns_about_message">Nighthawk es una experiencia de cartera orientada a Stealth y DarkFi, construida a partir del código anterior de cartera blindada.\n\nSolo tú controlas tus claves: haz una copia de seguridad de tu frase de recuperación ahora mismo.\n\nLa sincronización de red, el chat (al estilo DarkIRC) y las herramientas de privacidad dependen de la infraestructura de servidor que elijas o gestiones tú; los valores por defecto solo están por comodidad.\n\nDe este árbol se han quitado las integraciones de terceros de casas de cambio, pasarelas con tarjeta y proveedores antiguos.\n\nEste software se ofrece «tal cual», sin garantía de ningún tipo.</string>
+    <string name="ns_about_message">Nighthawk es una cartera centrada en la privacidad, para transferencias privadas, chat cifrado y DAOs.
+
+Las claves las tienes tú. Guarda tu frase de recuperación al crear la cartera.
+
+Transferencias y tokens privados, canales cifrados y mensajes directos, y herramientas DAO. La sincronización y el chat van por Nym de forma predeterminada, y Tor está disponible en Ajustes. La aplicación no recoge telemetría.</string>
     <string name="ns_about_text">Nighthawk v%s y licencias</string>
     <string name="ns_add_address_hint">Añade aquí la dirección</string>
     <string name="ns_add_message">Añade un mensaje a tu pago</string>

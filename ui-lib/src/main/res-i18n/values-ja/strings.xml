@@ -148,7 +148,11 @@
     <string name="notification_permission_dialog_desc">通知を出すには、通知の権限が必要です。\n設定から通知を許可してください</string>
     <string name="notification_permission_dialog_title">警告</string>
     <string name="ns_about">概要</string>
-    <string name="ns_about_message">Nighthawk は、以前のシールドウォレットをもとにした、Stealth／DarkFi 向けのウォレットです。\n\n鍵を持っているのはあなただけです。リカバリーフレーズを、すぐにバックアップしてください。\n\nネットワーク同期、チャット（DarkIRC 形式）、プライバシー機能は、自分で選ぶか自分で動かす接続先に依存します。既定値は、使いやすさのためだけです。\n\n第三者の取引所、カードでの入金、以前の業者連携は、この系統から外しました。\n\nこのソフトウェアは「現状有姿」で提供され、いかなる保証もありません。</string>
+    <string name="ns_about_message">Nighthawk は、プライベートな送金、暗号化チャット、DAO のための、プライバシーを軸にしたウォレットです。
+
+鍵はあなたが持ちます。ウォレットを作るときに、リカバリーフレーズをバックアップしてください。
+
+プライベートな送金とトークン、暗号化されたチャンネルとダイレクトメッセージ、そして DAO の道具。同期とチャットは既定で Nym を通り、Tor は設定から使えます。アプリはテレメトリを集めません。</string>
     <string name="ns_about_text">Nighthawk v%s とライセンス</string>
     <string name="ns_add_address_hint">ここにアドレスを入力</string>
     <string name="ns_add_message">支払いにメッセージを添える</string>

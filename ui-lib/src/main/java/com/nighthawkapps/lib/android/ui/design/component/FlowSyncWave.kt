@@ -4,17 +4,21 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
+import android.provider.Settings
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -25,18 +29,13 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val SAMPLE_POLL_INTERVAL_MS = 200L
-private const val FLOW_WAVE_HEIGHT_DP = 56
-private const val FLOW_WAVE_ROWS = 5
-private const val HALF_HEIGHT_FACTOR = 0.5f
-private const val MIN_PITCH_Y_PX = 3f
-private const val VERTICAL_PADDING_DP = 4
-private const val MAX_DOT_RADIUS_DP = 2.1f
-private const val DOT_RADIUS_PITCH_RATIO = 0.22f
-private const val AXIS_DOT_RADIUS_DP = 1.1f
-private const val AXIS_DOT_ALPHA = 0.45f
+private const val FLOW_WAVE_HEIGHT_DP = 59
+private const val FLOW_DOT_COLS = 2
+private const val FLOW_DOT_ROWS = 8
+private const val FLOW_HALF_ROWS = 4
+private const val FLOW_LEVELS = 8
+private val FLOW_RING = intArrayOf(0, 1, 3, 5, 7, 6, 4, 2)
 private const val DOT_CENTER_OFFSET = 0.5f
-private const val DOT_BASE_ALPHA = 0.38f
-private const val DOT_DEPTH_ALPHA_SCALE = 0.62f
 private const val MIN_DELTA_SECONDS = 0.05
 private const val MS_PER_SECOND = 1000.0
 private const val MAX_DRAIN_FRACTION = 0.45
@@ -64,18 +63,12 @@ fun defaultFlowSyncWaveColors(): FlowSyncWaveColors =
         axisColor = WalletTheme.colors.secondaryTitleText,
     )
 
-private data class DotColumnMetrics(
-    val x: Float,
-    val midY: Float,
-    val rows: Int,
-    val pitchY: Float,
-    val radius: Float,
-)
-
 /**
- * Dotted sync stream in the style of Flow v0.3.5. Download sits above the axis
- * in the theme primary color. Pedersen decrypt sits below in the theme secondary
- * accent. UnifOMR, when on, takes a share of that lower half.
+ * Flow graph mode, after the v0.3.5 braille cell. Dots only, no enclosure.
+ * Each sample is sixteen circles, two across and eight down. The top eight
+ * follow download bytes per second and the bottom eight follow decrypt or
+ * catch-up. A lead dot travels anticlockwise around each group and speeds up
+ * when that side's packets are fast.
  */
 @Composable
 fun FlowSyncWave(
@@ -88,9 +81,27 @@ fun FlowSyncWave(
 ) {
     val sampler = remember { FlowStreamSampler() }
     var columns by remember { mutableStateOf(sampler.snapshot()) }
+    var spinNs by remember { mutableLongStateOf(0L) }
     val latestHeight by rememberUpdatedState(scannedBlocks)
     val latestUnifomr by rememberUpdatedState(unifomr)
     val latestMessage by rememberUpdatedState(statusMessage)
+    val reduceMotion =
+        Settings.Global.getFloat(
+            LocalContext.current.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+
+    LaunchedEffect(isActive, reduceMotion) {
+        if (!isActive || reduceMotion) {
+            spinNs = 0L
+            return@LaunchedEffect
+        }
+        val start = System.nanoTime()
+        while (true) {
+            withFrameNanos { frame -> spinNs = frame - start }
+        }
+    }
 
     LaunchedEffect(isActive) {
         if (!isActive) {
@@ -113,7 +124,10 @@ fun FlowSyncWave(
     Canvas(
         modifier =
             Modifier
-                .semantics { contentDescription = "Sync progress stream" }
+                .semantics {
+                    contentDescription =
+                        "Sync graph. Sixteen dots, eight of each color, flowing right to left."
+                }
                 .then(modifier)
                 .fillMaxWidth()
                 .height(FLOW_WAVE_HEIGHT_DP.dp),
@@ -121,51 +135,53 @@ fun FlowSyncWave(
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f || columns.isEmpty()) return@Canvas
-        val midY = h * HALF_HEIGHT_FACTOR
+        val inset = 2.dp.toPx()
         val pitchX = w / columns.size
-        val pitchY = max(MIN_PITCH_Y_PX, (midY - VERTICAL_PADDING_DP.dp.toPx()) / FLOW_WAVE_ROWS)
-        val radius = min(MAX_DOT_RADIUS_DP.dp.toPx(), pitchX * DOT_RADIUS_PITCH_RATIO)
-        val axisRadius = AXIS_DOT_RADIUS_DP.dp.toPx()
+        val cellW = max(8f, pitchX - 2.dp.toPx())
+        val cellH = h - inset * 2f
+        val radius = min(1.6.dp.toPx(), min(cellW * 0.14f, cellH / FLOW_DOT_ROWS * 0.32f))
+        val stroke = Stroke(width = 1.dp.toPx())
+        val spinSeconds = spinNs / 1_000_000_000.0
         columns.forEachIndexed { index, column ->
             val x = (index + DOT_CENTER_OFFSET) * pitchX
-            val metrics =
-                DotColumnMetrics(
-                    x = x,
-                    midY = midY,
-                    rows = FLOW_WAVE_ROWS,
-                    pitchY = pitchY,
-                    radius = radius,
-                )
-            drawCircle(
-                color = colors.axisColor.copy(alpha = AXIS_DOT_ALPHA),
-                radius = axisRadius,
-                center = Offset(x, midY),
-            )
-            val downloadRows = (column.download * FLOW_WAVE_ROWS).roundToInt()
-            val pedersenRows = (column.pedersen * FLOW_WAVE_ROWS).roundToInt()
-            val omrRows = (column.unifomr * FLOW_WAVE_ROWS).roundToInt()
-            drawDotRange(metrics, upward = true, startRow = 0, count = downloadRows, color = colors.downloadColor)
-            drawDotRange(metrics, upward = false, startRow = 0, count = pedersenRows, color = colors.decryptColor)
-            drawDotRange(metrics, upward = false, startRow = pedersenRows, count = omrRows, color = colors.omrColor)
+            val left = x - cellW / 2f
+            val downloadFilled = (column.download * FLOW_LEVELS).roundToInt().coerceIn(0, FLOW_LEVELS)
+            val work = min(1f, column.pedersen + column.unifomr)
+            val workFilled = (work * FLOW_LEVELS).roundToInt().coerceIn(0, FLOW_LEVELS)
+            val workColor = if (column.unifomr > column.pedersen) colors.omrColor else colors.decryptColor
+            for (row in 0 until FLOW_DOT_ROWS) {
+                for (col in 0 until FLOW_DOT_COLS) {
+                    val downloadHalf = row < FLOW_HALF_ROWS
+                    val level = (row % FLOW_HALF_ROWS) * 2 + col
+                    val filledCount = if (downloadHalf) downloadFilled else workFilled
+                    val color = if (downloadHalf) colors.downloadColor else workColor
+                    val weight = if (downloadHalf) column.download else work
+                    val ringPos = FLOW_RING.indexOf(level).coerceAtLeast(0)
+                    val lead =
+                        if (reduceMotion) {
+                            0
+                        } else {
+                            (spinSeconds * (0.7 + weight * 9.0)).toLong().mod(FLOW_LEVELS)
+                        }
+                    val behind = (lead - ringPos + FLOW_LEVELS) % FLOW_LEVELS
+                    val filled = behind < filledCount
+                    val isLead = ringPos == lead
+                    val dotRadius = if (isLead) radius * 1.55f else radius
+                    val cx = left + cellW * if (col == 0) 0.32f else 0.68f
+                    val cy = inset + cellH * (row + 0.5f) / FLOW_DOT_ROWS
+                    if (filled || isLead) {
+                        drawCircle(color = color, radius = dotRadius, center = Offset(cx, cy))
+                    } else {
+                        drawCircle(
+                            color = color.copy(alpha = 0.55f),
+                            radius = dotRadius,
+                            center = Offset(cx, cy),
+                            style = stroke,
+                        )
+                    }
+                }
+            }
         }
-    }
-}
-
-private fun DrawScope.drawDotRange(
-    metrics: DotColumnMetrics,
-    upward: Boolean,
-    startRow: Int,
-    count: Int,
-    color: Color,
-) {
-    val start = startRow.coerceAtLeast(0)
-    val end = min(metrics.rows, start + count)
-    if (end <= start) return
-    for (row in start until end) {
-        val distance = (row + 1).toFloat()
-        val y = if (upward) metrics.midY - distance * metrics.pitchY else metrics.midY + distance * metrics.pitchY
-        val alpha = DOT_BASE_ALPHA + DOT_DEPTH_ALPHA_SCALE * (distance / metrics.rows)
-        drawCircle(color = color.copy(alpha = alpha), radius = metrics.radius, center = Offset(metrics.x, y))
     }
 }
 
@@ -227,7 +243,7 @@ class FlowStreamSampler {
     }
 
     companion object {
-        const val COLUMN_COUNT = 42
+        const val COLUMN_COUNT = 27
         const val ESTIMATED_COMPACT_BLOCK_BYTES = 768.0
         const val PEDERSEN_HASHES_PER_BLOCK = 8.0
 
