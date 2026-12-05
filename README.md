@@ -1,4 +1,4 @@
-# Nighthawk Wallet (DarkFi Edition) — Android
+# Nighthawk (DarkFi Edition) for Android
 
 <p align="center">
   <img src="docs/images/android-phone.png" alt="Nighthawk Android — phone (portrait)" height="420">
@@ -6,7 +6,7 @@
   <img src="docs/images/android-fold.png" alt="Nighthawk Android — fold (inner display)" height="420">
 </p>
 
-Self-custodial, privacy-first **DarkFi** wallet, encrypted chat, and DAO toolkit for Android by [Nighthawk Apps](https://nighthawkapps.com), powered by [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
+Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO toolkit for Android by [Nighthawk Apps](https://nighthawkapps.com), powered by [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
 
 **3.2.06** (`WALLET_VERSION_CODE=30200806`) · `blackhawk` `0.4.2` (proto `2.2.0`) · DarkFi pin `b87318e80` · Arti `0.48` · NDK `30.0.16248370` · 64-bit (`arm64-v8a`, `x86_64`).
 

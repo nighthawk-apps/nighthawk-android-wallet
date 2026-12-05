@@ -828,10 +828,7 @@ private fun ChatScreen(
             }
             LazyColumn(
                 state = listState,
-                modifier =
-                    Modifier
-                        .weight(1f)
-                        .padding(horizontal = (-8).dp),
+                modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 itemsIndexed(

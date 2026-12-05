@@ -65,6 +65,9 @@ class DarkfiChatController(
     private val preferences = DarkfiChatPreferences(app)
     private val outgoingQueue = DarkfiChatOutgoingQueueStore.create(app)
 
+    @Volatile
+    private var chatSessionDirectFallback: Boolean = false
+
     /** Event IDs already delivered to the UI — prevents duplicate rendering from
      *  live relay + history replay or self-echo. */
     private val seenEventIds = LinkedHashSet<String>()
@@ -198,6 +201,7 @@ class DarkfiChatController(
                         while (isActive) {
                             when (darkircStatus()) {
                                 "failed" -> {
+                                    Twig.warn { "DarkIRC: connectOrRetry observed status=failed phase=${runCatching { darkircConnectionPhase() }.getOrNull()}" }
                                     setConnectionState(DarkfiChatConnectionState.Error)
                                     _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
                                     break
@@ -244,9 +248,15 @@ class DarkfiChatController(
             }
     }
 
-    private suspend fun runNativeDarkircSequence() {
+    private suspend fun runNativeDarkircSequence(fallbackFromNym: Boolean = false) {
+        val useDirectFallback = fallbackFromNym || (chatSessionDirectFallback && !preferences.disableDirectConnection)
         setConnectionState(DarkfiChatConnectionState.Connecting)
-        _diagnosticDetail.value = "Starting native EventGraph daemon..."
+        _diagnosticDetail.value =
+            if (useDirectFallback) {
+                "Nym could not reach the DAG. Connecting directly…"
+            } else {
+                "Starting native EventGraph daemon..."
+            }
 
         try {
             // If a previous daemon is still winding down, wait for it to fully
@@ -262,7 +272,12 @@ class DarkfiChatController(
             // Chat P2P follows the app network. Nym and Tor need their SOCKS proxy carrying
             // traffic before the daemon starts; otherwise fail loudly rather than silently
             // leaking over clearnet.
-            val transport = chatTransportFor(SessionTransport.effective(preferences))
+            val transport =
+                if (useDirectFallback) {
+                    DarkircTransport.DIRECT
+                } else {
+                    chatTransportFor(SessionTransport.effective(preferences))
+                }
             val configuredPort =
                 when (transport) {
                     DarkircTransport.NYM -> preferences.nymSocksPort
@@ -277,6 +292,16 @@ class DarkfiChatController(
                     DarkircTransport.DIRECT -> 0
                 }
             if (socksPort == null) {
+                if (
+                    transport == DarkircTransport.NYM &&
+                    !useDirectFallback &&
+                    !preferences.disableDirectConnection
+                ) {
+                    Twig.info { "DarkIRC: Nym tunnel is down; opening the DAG directly for this session" }
+                    chatSessionDirectFallback = true
+                    runNativeDarkircSequence(fallbackFromNym = true)
+                    return
+                }
                 _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
                 setConnectionState(DarkfiChatConnectionState.Error)
                 _diagnosticDetail.value =
@@ -339,12 +364,30 @@ class DarkfiChatController(
             // so the UI's network indicator is honest.
             val connectedState = connectedStateFor(transport)
 
+            // Nym's SOCKS proxy can be up while mixnet DNS never reaches the
+            // lilith seeds, so the phase stays waiting_for_peers. Direct TCP
+            // to those seeds still works. This session only.
+            if (
+                transport == DarkircTransport.NYM &&
+                !useDirectFallback &&
+                !preferences.disableDirectConnection &&
+                nymPeersNeverArrived()
+            ) {
+                Twig.info { "DarkIRC: Nym never reached DAG seeds; retrying direct for this session" }
+                chatSessionDirectFallback = true
+                runCatching { stopDarkirc() }
+                awaitDaemonNotRunning(timeoutMs = 10_000L)
+                runNativeDarkircSequence(fallbackFromNym = true)
+                return
+            }
+
             // Poll fine-grained phase so UI stays on Connecting until peers + DAG sync.
             readJob =
                 scope.launch(Dispatchers.IO) {
                     while (isActive) {
                         when (darkircStatus()) {
                             "failed" -> {
+                                Twig.warn { "DarkIRC: readJob observed status=failed phase=${runCatching { darkircConnectionPhase() }.getOrNull()}" }
                                 setConnectionState(DarkfiChatConnectionState.Error)
                                 _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
                                 break
@@ -597,6 +640,36 @@ class DarkfiChatController(
             }
     }
 
+    /**
+     * True when Nym stays on `waiting_for_peers` (or dies) for [limitMs].
+     * A phase that has started syncing is not a stall.
+     */
+    private suspend fun nymPeersNeverArrived(limitMs: Long = 25_000L): Boolean {
+        val deadline = System.currentTimeMillis() + limitMs
+        var peerSince = 0L
+        while (System.currentTimeMillis() < deadline) {
+            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            if (status == "failed") return true
+            if (
+                phase == "connected" ||
+                phase == "static_sync" ||
+                phase == "syncing_dag" ||
+                phase == "loading_history"
+            ) {
+                return false
+            }
+            if (phase == "waiting_for_peers") {
+                if (peerSince == 0L) peerSince = System.currentTimeMillis()
+                _diagnosticDetail.value = "Waiting for darkirc peers..."
+                if (System.currentTimeMillis() - peerSince >= limitMs) return true
+            }
+            delay(1_000L)
+        }
+        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("waiting_for_peers")
+        return phase == "waiting_for_peers" || phase == "starting" || phase == "stopped"
+    }
+
     private suspend fun awaitDaemonNotRunning(timeoutMs: Long = 5_000) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
@@ -615,6 +688,7 @@ class DarkfiChatController(
     }
 
     fun stop() {
+        chatSessionDirectFallback = false
         connectJob?.cancel()
         connectJob = null
         readJob?.cancel()
