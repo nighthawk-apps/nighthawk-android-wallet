@@ -105,6 +105,11 @@ class MeshTwoPhoneInstrumentedTest {
             "physical device with Bluetooth required",
             adapter != null && adapter.isEnabled && !isEmulator(),
         )
+        grantBleRuntimePermissions()
+        assumeTrue(
+            "BLE runtime permissions not granted",
+            MeshPermissionGate.hasBlePermissions(ctx),
+        )
         val role =
             InstrumentationRegistry.getArguments().getString("mesh.role") ?: "listen"
         val sending = role == "send"
@@ -184,6 +189,14 @@ class MeshTwoPhoneInstrumentedTest {
         if (hex.length % 2 != 0) return ByteArray(0)
         return ByteArray(hex.length / 2) { i ->
             hex.substring(i * 2, i * 2 + 2).toInt(16).toByte()
+        }
+    }
+
+    private fun grantBleRuntimePermissions() {
+        val inst = InstrumentationRegistry.getInstrumentation()
+        val pkg = inst.targetContext.packageName
+        for (perm in MeshPermissionGate.blePermissions()) {
+            inst.uiAutomation.grantRuntimePermission(pkg, perm)
         }
     }
 
