@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# Two Volla phones on Mac Studio: export cards, pair DMs, audio + video call signaling.
+set -euo pipefail
+
+ADB="${ADB:-$HOME/Library/Android/sdk/platform-tools/adb}"
+SERIAL_A="${SERIAL_A:-KBVL2408100147}"
+SERIAL_B="${SERIAL_B:-KBVL2408100253}"
+PKG=com.nighthawkwallet.android.testnet
+TEST_RUNNER="$PKG.test/com.nighthawkapps.lib.android.test.NighthawkUiTestRunner"
+TEST_CLASS="com.nighthawkwallet.android.ChatCallTwoPhoneE2eInstrumentedTest"
+WORKDIR="${WORKDIR:-/tmp/nh-e2e-$$}"
+LABEL_ON_A="phoneB"
+LABEL_ON_B="phoneA"
+CARD_FILE="nh_e2e_my_card.txt"
+
+mkdir -p "$WORKDIR"
+
+run_instr() {
+  local serial="$1"
+  shift
+  local log="$WORKDIR/inst-${serial}-$(date +%s).log"
+  if ! "$ADB" -s "$serial" shell am instrument -w -r \
+    -e debug false \
+    "$@" \
+    "$TEST_RUNNER" >"$log" 2>&1; then
+    tail -40 "$log"
+    return 1
+  fi
+  if ! grep -q "OK (1 test)" "$log"; then
+    echo "Instrument run failed on $serial:" >&2
+    tail -50 "$log" >&2
+    return 1
+  fi
+  tail -12 "$log"
+}
+
+pull_card() {
+  local serial="$1" out_local="$2"
+  "$ADB" -s "$serial" exec-out run-as "$PKG" cat "files/$CARD_FILE" >"$out_local"
+}
+
+export_card() {
+  local serial="$1" out_local="$2"
+  run_instr "$serial" \
+    -e class "$TEST_CLASS#e2eMode" \
+    -e e2e_mode export_card \
+    -e e2e_irc_nick "nh_${serial: -6}"
+  pull_card "$serial" "$out_local"
+}
+
+import_card() {
+  local serial="$1" card_local="$2" label="$3"
+  local b64
+  b64=$(base64 <"$card_local" | tr -d '\n')
+  run_instr "$serial" \
+    -e class "$TEST_CLASS#e2eMode" \
+    -e e2e_mode import_card \
+    -e e2e_peer_label "$label" \
+    -e e2e_card_b64 "$b64" \
+    -e e2e_irc_nick "nh_${serial: -6}"
+}
+
+chat_connect() {
+  local serial="$1" peer="${2:-}"
+  run_instr "$serial" \
+    -e class "$TEST_CLASS#e2eMode" \
+    -e e2e_mode chat_connect \
+    -e ping 1 \
+    -e e2e_peer_label "$peer" \
+    -e e2e_irc_nick "nh_${serial: -6}"
+}
+
+call_flow() {
+  local caller_serial="$1" callee_serial="$2" peer_on_caller="$3" peer_on_callee="$4" video="${5:-0}"
+  echo "=== Background callee waiting (video=$video) on $callee_serial ==="
+  "$ADB" -s "$callee_serial" logcat -c || true
+  run_instr "$callee_serial" \
+    -e class "$TEST_CLASS#e2eMode" \
+    -e e2e_mode call_wait_incoming \
+    -e e2e_peer_label "$peer_on_callee" \
+    -e video "$video" &
+  local callee_pid=$!
+  sleep 3
+  echo "=== Caller outgoing on $caller_serial ==="
+  run_instr "$caller_serial" \
+    -e class "$TEST_CLASS#e2eMode" \
+    -e e2e_mode call_outgoing \
+    -e e2e_peer_label "$peer_on_caller" \
+    -e video "$video" \
+    -e expect_ringing 1
+  wait "$callee_pid" || {
+    echo "Callee instrument failed; logcat tail:" >&2
+    "$ADB" -s "$callee_serial" logcat -d -t 150 | grep -iE 'NHCALL|ChatCallTwoPhone|Twig|darkirc|call signal' | tail -50 >&2
+    return 1
+  }
+}
+
+echo "Workdir: $WORKDIR"
+if [[ -n "${APK:-}" && -n "${TEST_APK:-}" ]]; then
+  echo "Installing APKs…"
+  "$ADB" -s "$SERIAL_A" install -r "$APK"
+  "$ADB" -s "$SERIAL_B" install -r "$APK"
+  "$ADB" -s "$SERIAL_A" install -r "$TEST_APK"
+  "$ADB" -s "$SERIAL_B" install -r "$TEST_APK"
+fi
+
+for S in "$SERIAL_A" "$SERIAL_B"; do
+  "$ADB" -s "$S" shell pm grant "$PKG" android.permission.RECORD_AUDIO 2>/dev/null || true
+  "$ADB" -s "$S" shell pm grant "$PKG" android.permission.CAMERA 2>/dev/null || true
+done
+
+echo "=== Export contact cards ==="
+export_card "$SERIAL_A" "$WORKDIR/cardA.txt"
+export_card "$SERIAL_B" "$WORKDIR/cardB.txt"
+head -c 160 "$WORKDIR/cardA.txt"; echo "… (A)"
+head -c 160 "$WORKDIR/cardB.txt"; echo "… (B)"
+
+echo "=== Cross-import ==="
+import_card "$SERIAL_A" "$WORKDIR/cardB.txt" "$LABEL_ON_A"
+import_card "$SERIAL_B" "$WORKDIR/cardA.txt" "$LABEL_ON_B"
+
+echo "=== Connect DarkIRC (direct; sequential) ==="
+chat_connect "$SERIAL_A" "$LABEL_ON_A"
+chat_connect "$SERIAL_B" "$LABEL_ON_B"
+
+echo "=== DM mesh grace ==="
+sleep 15
+
+echo "=== Audio call signaling ==="
+call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0
+
+echo "=== Video call signaling ==="
+sleep 4
+call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1
+
+echo "E2E OK"
