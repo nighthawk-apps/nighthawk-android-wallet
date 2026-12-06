@@ -65,34 +65,71 @@ chat_connect() {
   run_instr "$serial" \
     -e class "$TEST_CLASS#e2eMode" \
     -e e2e_mode chat_connect \
-    -e ping 1 \
+    -e ping 0 \
     -e e2e_peer_label "$peer" \
     -e e2e_irc_nick "nh_${serial: -6}"
 }
 
 call_flow() {
-  local caller_serial="$1" callee_serial="$2" peer_on_caller="$3" peer_on_callee="$4" video="${5:-0}"
-  echo "=== Background callee waiting (video=$video) on $callee_serial ==="
+  local caller_serial="$1" callee_serial="$2" peer_on_caller="$3" peer_on_callee="$4" video="${5:-0}" verify_media="${6:-0}"
+  echo "=== Background callee waiting (video=$video verify_media=$verify_media) on $callee_serial ==="
   "$ADB" -s "$callee_serial" logcat -c || true
+  "$ADB" -s "$caller_serial" logcat -c || true
   run_instr "$callee_serial" \
     -e class "$TEST_CLASS#e2eMode" \
-    -e e2e_mode call_wait_incoming \
+    -e e2e_mode "$( [[ "$verify_media" == "1" ]] && echo verify_media_linked || echo call_wait_incoming )" \
+    -e e2e_role callee \
     -e e2e_peer_label "$peer_on_callee" \
-    -e video "$video" &
+    -e video "$video" \
+    -e verify_media "$verify_media" \
+    -e allow_direct_p2p "$verify_media" &
   local callee_pid=$!
-  sleep 3
+  local waited=0
+  while (( waited < 120 )); do
+    if "$ADB" -s "$callee_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -q "E2E_CALLEE_READY"; then
+      break
+    fi
+    if ! kill -0 "$callee_pid" 2>/dev/null; then
+      echo "Callee instrumentation exited before E2E_CALLEE_READY" >&2
+      wait "$callee_pid" || true
+      return 1
+    fi
+    sleep 1
+    waited=$((waited + 1))
+  done
+  if (( waited >= 120 )); then
+    echo "Timed out waiting for E2E_CALLEE_READY on $callee_serial" >&2
+    "$ADB" -s "$callee_serial" logcat -d -t 80 | tail -40 >&2
+    kill "$callee_pid" 2>/dev/null || true
+    return 1
+  fi
+  sleep 2
   echo "=== Caller outgoing on $caller_serial ==="
+  local caller_rc=0
   run_instr "$caller_serial" \
     -e class "$TEST_CLASS#e2eMode" \
-    -e e2e_mode call_outgoing \
+    -e e2e_mode "$( [[ "$verify_media" == "1" ]] && echo verify_media_linked || echo call_outgoing )" \
+    -e e2e_role caller \
     -e e2e_peer_label "$peer_on_caller" \
     -e video "$video" \
-    -e expect_ringing 1
-  wait "$callee_pid" || {
-    echo "Callee instrument failed; logcat tail:" >&2
-    "$ADB" -s "$callee_serial" logcat -d -t 150 | grep -iE 'NHCALL|ChatCallTwoPhone|Twig|darkirc|call signal' | tail -50 >&2
+    -e verify_media "$verify_media" \
+    -e allow_direct_p2p "$verify_media" \
+    -e expect_ringing 1 || caller_rc=$?
+  local callee_rc=0
+  wait "$callee_pid" || callee_rc=$?
+  if (( caller_rc != 0 || callee_rc != 0 )); then
+    echo "call_flow failed (caller_rc=$caller_rc callee_rc=$callee_rc); logcat tails:" >&2
+    echo "--- Caller ($caller_serial) ---" >&2
+    "$ADB" -s "$caller_serial" logcat -d -t 250 | grep -iE 'ChatCallTwoPhoneE2e|DarkfiChatCall|NhRtc|CallEngine|NHCALL|darkirc|DarkfiChat' | tail -50 >&2 || true
+    echo "--- Callee ($callee_serial) ---" >&2
+    "$ADB" -s "$callee_serial" logcat -d -t 250 | grep -iE 'ChatCallTwoPhoneE2e|DarkfiChatCall|NhRtc|CallEngine|NHCALL|darkirc|DarkfiChat' | tail -50 >&2 || true
     return 1
-  }
+  fi
+  if [[ "$verify_media" == "1" ]]; then
+    echo "=== Media linked logcat verification ==="
+    "$ADB" -s "$caller_serial" logcat -d -s ChatCallTwoPhoneE2e | grep "MEDIA_LINKED_OUT_OK" || true
+    "$ADB" -s "$callee_serial" logcat -d -s ChatCallTwoPhoneE2e | grep "MEDIA_LINKED_IN_OK" || true
+  fi
 }
 
 echo "Workdir: $WORKDIR"
@@ -108,6 +145,14 @@ for S in "$SERIAL_A" "$SERIAL_B"; do
   "$ADB" -s "$S" shell pm grant "$PKG" android.permission.RECORD_AUDIO 2>/dev/null || true
   "$ADB" -s "$S" shell pm grant "$PKG" android.permission.CAMERA 2>/dev/null || true
 done
+
+if [[ "${RESET_DARKIRC_LAB:-1}" == "1" ]]; then
+  echo "=== Resetting lab DarkIRC DB + ratchet state on both phones ==="
+  for S in "$SERIAL_A" "$SERIAL_B"; do
+    "$ADB" -s "$S" shell am force-stop "$PKG" || true
+    "$ADB" -s "$S" shell run-as "$PKG" rm -rf files/darkirc/darkirc_db || true
+  done
+fi
 
 echo "=== Export contact cards ==="
 export_card "$SERIAL_A" "$WORKDIR/cardA.txt"
@@ -127,10 +172,14 @@ echo "=== DM mesh grace ==="
 sleep 15
 
 echo "=== Audio call signaling ==="
-call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0
+call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 || exit 1
 
 echo "=== Video call signaling ==="
-sleep 4
-call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1
+sleep 6
+call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 0 || exit 1
+
+echo "=== Live media linked verification (audio+video DTLS-SRTP + Opus) ==="
+sleep 6
+call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 1 1 || exit 1
 
 echo "E2E OK"

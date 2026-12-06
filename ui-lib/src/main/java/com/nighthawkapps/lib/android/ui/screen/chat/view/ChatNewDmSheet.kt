@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.ui.screen.chat.view
 
 import android.content.Intent
 import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -32,6 +34,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.contentColorFor
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -57,6 +60,7 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.pastePlainText
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
+import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -172,9 +176,15 @@ internal fun ChatNewDmSheet(
         )
     }
 
+    val sheetContainerColor = MaterialTheme.colorScheme.surface
+    val sheetContentColor = contentColorFor(sheetContainerColor)
+    val isLightSurface = StatusInk.lightSurface(sheetContainerColor)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
+        containerColor = sheetContainerColor,
+        contentColor = sheetContentColor,
     ) {
         Column(
             modifier =
@@ -266,9 +276,17 @@ internal fun ChatNewDmSheet(
             }
 
             if (parsedCard != null && resolvedPeerKey != null) {
+                val badgeTint =
+                    if (parsedCard.signatureVerified) {
+                        StatusInk.success(isLightSurface)
+                    } else {
+                        StatusInk.warning(isLightSurface)
+                    }
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     shape = RoundedCornerShape(10.dp),
                 ) {
                     Column(
@@ -282,12 +300,7 @@ internal fun ChatNewDmSheet(
                             Icon(
                                 imageVector = if (parsedCard.signatureVerified) Icons.Filled.CheckCircle else Icons.Filled.Warning,
                                 contentDescription = null,
-                                tint =
-                                    if (parsedCard.signatureVerified) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
+                                tint = badgeTint,
                                 modifier = Modifier.size(16.dp),
                             )
                             Text(
@@ -298,12 +311,7 @@ internal fun ChatNewDmSheet(
                                         "Unsigned / legacy key import"
                                     },
                                 style = MaterialTheme.typography.labelMedium,
-                                color =
-                                    if (parsedCard.signatureVerified) {
-                                        MaterialTheme.colorScheme.primary
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    },
+                                color = badgeTint,
                             )
                         }
                         formatShortNhid(peerNhId)?.let { shortId ->
@@ -420,7 +428,9 @@ internal fun ChatNewDmSheet(
             if (!myCard.isNullOrBlank()) {
                 Surface(
                     modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f),
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceVariant),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     shape = RoundedCornerShape(8.dp),
                 ) {
                     Text(
@@ -448,6 +458,8 @@ internal fun ChatNewDmSheet(
                             }
                             Toast.makeText(context, R.string.ns_copied, Toast.LENGTH_SHORT).show()
                         },
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = sheetContentColor),
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(
@@ -467,6 +479,8 @@ internal fun ChatNewDmSheet(
                                 }
                             context.startActivity(Intent.createChooser(share, shareCardTitle))
                         },
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = sheetContentColor),
                         modifier = Modifier.weight(1f),
                     ) {
                         Icon(

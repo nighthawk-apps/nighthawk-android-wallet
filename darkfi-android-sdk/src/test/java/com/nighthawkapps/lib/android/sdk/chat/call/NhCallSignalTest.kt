@@ -174,4 +174,45 @@ class NhCallSignalTest {
         )
         assertEquals(NhCallSession.Phase.Ended, NhCallSession.snapshot.value?.phase)
     }
+
+    @Test
+    fun updateLiveMediaTransitionsMediaLinkedAndSas() {
+        val callId = "0123456789abcdef"
+        NhCallSession.beginOutgoing(
+            peerLabel = "bob",
+            callId = callId,
+            video = true,
+            localDtlsFpHex = "00".repeat(32),
+        )
+        val answer =
+            NhCallSignal.Frame(
+                kind = NhCallSignal.Kind.Answer,
+                callId = callId,
+                unixS = 1_700_000_005L,
+                video = true,
+                iceUfrag = "Bob12345",
+                dtlsFpHex = "cd".repeat(32),
+            )
+        assertEquals(
+            NhCallSession.Transition.Answered,
+            NhCallSession.applyIncoming("bob", answer, isOutgoing = false),
+        )
+        assertFalse(NhCallSession.snapshot.value!!.mediaLinked)
+        assertNull(NhCallSession.snapshot.value!!.sasCode)
+
+        NhCallSession.updateLiveMedia(
+            callId = callId,
+            mediaLinked = true,
+            localDtlsFpHex = "ab".repeat(32),
+            audioTxFrames = 10,
+            audioRxFrames = 8,
+            videoTxFrames = 3,
+            videoRxFrames = 2,
+        )
+        val linked = NhCallSession.snapshot.value!!
+        assertTrue(linked.mediaLinked)
+        assertEquals(NhCallSignal.deriveSas(callId, "ab".repeat(32), "cd".repeat(32)), linked.sasCode)
+        assertEquals(10L, linked.audioTxFrames)
+        assertEquals(8L, linked.audioRxFrames)
+    }
 }

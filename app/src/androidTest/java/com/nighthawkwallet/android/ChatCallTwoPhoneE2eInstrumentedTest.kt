@@ -11,6 +11,7 @@ import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
+import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
 import android.util.Base64
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -41,8 +42,14 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             MODE_EXPORT_CARD -> exportCard()
             MODE_IMPORT_CARD -> importCard()
             MODE_CHAT_CONNECT -> chatConnectAndMaybePing()
-            MODE_CALL_OUTGOING -> callOutgoing()
-            MODE_CALL_WAIT_INCOMING -> waitIncomingAndAnswer()
+            MODE_CALL_OUTGOING -> callOutgoing(verifyMedia = args.getString("verify_media") == "1")
+            MODE_CALL_WAIT_INCOMING -> waitIncomingAndAnswer(verifyMedia = args.getString("verify_media") == "1")
+            MODE_VERIFY_MEDIA_LINKED -> {
+                when (args.getString("e2e_role")?.trim()) {
+                    "callee" -> waitIncomingAndAnswer(verifyMedia = true)
+                    else -> callOutgoing(verifyMedia = true)
+                }
+            }
             else -> throw IllegalArgumentException("missing -e $MODE=…")
         }
     }
@@ -118,33 +125,79 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         val prefs = DarkfiChatPreferences(app)
         prefs.disableDirectConnection = false
         prefs.privacyNetwork = PrivacyNetwork.Direct
+        prefs.darkircDagsCount = 1
+        prefs.darkircFastMode = true
+        if (args.getString("allow_direct_p2p") == "1" ||
+            args.getString("verify_media") == "1" ||
+            args.getString(MODE)?.trim() == MODE_VERIFY_MEDIA_LINKED
+        ) {
+            prefs.rtcAllowDirectP2p = true
+        }
         val nick =
             args.getString("e2e_irc_nick")?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: "nh_${Build.SERIAL.takeLast(6)}"
         prefs.ircNickname = nick
     }
 
-    private suspend fun chatConnectAndMaybePing() {
-        val controller = DarkfiChatController.getOrCreate(app)
-        controller.connectOrRetry()
-        withTimeout(180_000) {
-            var retries = 0
-            while (!controller.connectionState.value.isConnected) {
-                val detail = controller.diagnosticDetail.value.orEmpty()
-                if (controller.connectionState.value == DarkfiChatConnectionState.Error) {
-                    if (detail.contains("Starting DarkIRC", ignoreCase = true) ||
-                        detail.contains("Waiting for", ignoreCase = true) ||
-                        detail.contains("peers", ignoreCase = true)
-                    ) {
-                        if (retries++ % 10 == 0) controller.connectOrRetry()
-                        delay(1_000)
-                        continue
-                    }
-                    error("chat connect error: $detail")
+    private suspend fun warmDmPath(controller: DarkfiChatController, peer: String) {
+        val token = "e2e-warm-${System.nanoTime()}"
+        controller.sendToChannel(peer, token)
+        withTimeout(30_000) {
+            while (true) {
+                val msgs = controller.messagesByChannel.value[peer].orEmpty()
+                if (msgs.any { !it.isOutgoing && it.text.contains("e2e-warm") }) {
+                    android.util.Log.i(TAG, "DM_WARM_OK peer=$peer")
+                    break
                 }
                 delay(500)
             }
         }
+    }
+
+    private suspend fun ensureConnected(controller: DarkfiChatController) {
+        if (controller.connectionState.value.isConnected) return
+        controller.connectOrRetry()
+        try {
+            withTimeout(180_000) {
+                var retries = 0
+                while (!controller.connectionState.value.isConnected) {
+                    val detail = controller.diagnosticDetail.value.orEmpty()
+                    if (controller.connectionState.value == DarkfiChatConnectionState.Error) {
+                        if (detail.contains("Starting DarkIRC", ignoreCase = true) ||
+                            detail.contains("Waiting for", ignoreCase = true) ||
+                            detail.contains("peers", ignoreCase = true)
+                        ) {
+                            if (retries++ % 10 == 0) controller.connectOrRetry()
+                            delay(1_000)
+                            continue
+                        }
+                        error("chat connect error: $detail")
+                    }
+                    delay(500)
+                }
+            }
+        } catch (t: Throwable) {
+            error(
+                "ensureConnected timed out/failed: state=${controller.connectionState.value} " +
+                    "node=${controller.embeddedNodeStatus.value} detail=${controller.diagnosticDetail.value}",
+            )
+        }
+        val peerDeadline = System.currentTimeMillis() + 20_000L
+        while (System.currentTimeMillis() < peerDeadline) {
+            controller.refreshOutboundSlots()
+            val connectedCount =
+                controller.outboundSlots.value.count { it.state == OutboundPeerState.CONNECTED }
+            if (connectedCount >= 2) break
+            delay(500)
+        }
+        val connectedCount =
+            controller.outboundSlots.value.count { it.state == OutboundPeerState.CONNECTED }
+        android.util.Log.i(TAG, "E2E_CONNECTED slots=$connectedCount")
+    }
+
+    private suspend fun chatConnectAndMaybePing() {
+        val controller = DarkfiChatController.getOrCreate(app)
+        ensureConnected(controller)
         val peer = args.getString(PEER_LABEL)?.trim().orEmpty()
         if (peer.isNotEmpty() && args.getString("ping") == "1") {
             controller.sendToChannel(peer, "e2e-ping-${System.currentTimeMillis()}")
@@ -152,70 +205,136 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         android.util.Log.i(TAG, "CHAT_CONNECTED nick=${controller.ircNickname}")
     }
 
-    private suspend fun callOutgoing() {
+    private suspend fun callOutgoing(verifyMedia: Boolean = false) {
         val peer =
             args.getString(PEER_LABEL)?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: error("missing -e $PEER_LABEL")
         val video = args.getString("video") == "1"
         val controller = DarkfiChatController.getOrCreate(app)
-        if (!controller.connectionState.value.isConnected) {
-            controller.connectOrRetry()
-            withTimeout(90_000) {
-                while (!controller.connectionState.value.isConnected) {
-                    delay(500)
-                }
-            }
-        }
+        ensureConnected(controller)
+        warmDmPath(controller, peer)
+        delay(2_000)
         controller.placeCall(peer, video = video)
+        android.util.Log.i(
+            TAG,
+            "CALL_OUT_PLACED peer=$peer video=$video callId=${NhCallSession.snapshot.value?.callId} diag=${controller.diagnosticDetail.value}",
+        )
         delay(2_000)
         val wantRinging = args.getString("expect_ringing") != "0"
-        withTimeout(120_000) {
-            while (true) {
-                val snap = NhCallSession.snapshot.value
-                if (snap != null && snap.peerLabel == peer) {
-                    if (snap.phase == NhCallSession.Phase.Active) break
-                    if (wantRinging && snap.peerRinging) break
+        try {
+            withTimeout(120_000) {
+                while (true) {
+                    val snap = NhCallSession.snapshot.value
+                    if (snap != null && snap.peerLabel == peer) {
+                        if (verifyMedia) {
+                            if (snap.phase == NhCallSession.Phase.Active && snap.mediaLinked && !snap.sasCode.isNullOrBlank()) {
+                                break
+                            }
+                        } else {
+                            if (snap.phase == NhCallSession.Phase.Active) break
+                            if (wantRinging && snap.peerRinging) break
+                        }
+                    }
+                    delay(250)
                 }
-                delay(250)
             }
+        } catch (t: Throwable) {
+            val diag =
+                "callOutgoing timeout (verifyMedia=$verifyMedia) snap=${NhCallSession.snapshot.value} " +
+                    "state=${controller.connectionState.value} detail=${controller.diagnosticDetail.value} " +
+                    "slots=${controller.outboundSlots.value.map { it.state }}"
+            android.util.Log.e(TAG, diag, t)
+            throw IllegalStateException(diag, t)
+        }
+        if (verifyMedia) {
+            delay(1_500)
+            val linkedSnap = NhCallSession.snapshot.value!!
+            assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
+            assertNotNull("expected live SAS code", linkedSnap.sasCode)
+            android.util.Log.i(
+                TAG,
+                "MEDIA_LINKED_OUT_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
+                    "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
+            )
+            controller.hangupActiveCall()
+            delay(1_000)
+            return
         }
         val snap = NhCallSession.snapshot.value!!
         android.util.Log.i(
             TAG,
             "CALL_OUT_OK phase=${snap.phase} ringing=${snap.peerRinging} video=${snap.video}",
         )
+        controller.hangupActiveCall()
+        delay(1_500)
     }
 
-    private suspend fun waitIncomingAndAnswer() {
+    private suspend fun waitIncomingAndAnswer(verifyMedia: Boolean = false) {
         val peer =
             args.getString(PEER_LABEL)?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: error("missing -e $PEER_LABEL")
         val video = args.getString("video") == "1"
         val controller = DarkfiChatController.getOrCreate(app)
-        if (!controller.connectionState.value.isConnected) {
-            controller.connectOrRetry()
+        ensureConnected(controller)
+        warmDmPath(controller, peer)
+        android.util.Log.i(TAG, "E2E_CALLEE_READY peer=$peer")
+        try {
             withTimeout(90_000) {
-                while (!controller.connectionState.value.isConnected) {
-                    delay(500)
+                while (true) {
+                    val snap = NhCallSession.snapshot.value
+                    if (snap != null && snap.peerLabel == peer && snap.phase == NhCallSession.Phase.Incoming) {
+                        break
+                    }
+                    delay(250)
                 }
             }
+        } catch (t: Throwable) {
+            val diag =
+                "waitIncomingOffer timeout (verifyMedia=$verifyMedia) snap=${NhCallSession.snapshot.value} " +
+                    "state=${controller.connectionState.value} detail=${controller.diagnosticDetail.value} " +
+                    "slots=${controller.outboundSlots.value.map { it.state }}"
+            android.util.Log.e(TAG, diag, t)
+            throw IllegalStateException(diag, t)
         }
-        withTimeout(90_000) {
-            while (true) {
-                val snap = NhCallSession.snapshot.value
-                if (snap != null && snap.peerLabel == peer && snap.phase == NhCallSession.Phase.Incoming) {
-                    break
-                }
-                delay(250)
-            }
-        }
+        val incomingSnap = NhCallSession.snapshot.value
+        android.util.Log.i(TAG, "CALL_IN_OFFER callId=${incomingSnap?.callId} video=${incomingSnap?.video}")
         controller.answerActiveCall(withVideo = video)
-        withTimeout(60_000) {
-            while (NhCallSession.snapshot.value?.phase != NhCallSession.Phase.Active) {
-                delay(250)
+        android.util.Log.i(TAG, "CALL_IN_ANSWERED callId=${incomingSnap?.callId} video=$video")
+        try {
+            withTimeout(60_000) {
+                while (true) {
+                    val snap = NhCallSession.snapshot.value
+                    if (snap?.phase == NhCallSession.Phase.Active) {
+                        if (!verifyMedia || (snap.mediaLinked && !snap.sasCode.isNullOrBlank())) {
+                            break
+                        }
+                    }
+                    delay(250)
+                }
             }
+        } catch (t: Throwable) {
+            val diag =
+                "waitIncomingActiveMedia timeout (verifyMedia=$verifyMedia) snap=${NhCallSession.snapshot.value} " +
+                    "state=${controller.connectionState.value} detail=${controller.diagnosticDetail.value} " +
+                    "slots=${controller.outboundSlots.value.map { it.state }}"
+            android.util.Log.e(TAG, diag, t)
+            throw IllegalStateException(diag, t)
         }
-        android.util.Log.i(TAG, "CALL_ANSWER_OK phase=${NhCallSession.snapshot.value?.phase}")
+        if (verifyMedia) {
+            delay(2_500)
+            val linkedSnap = NhCallSession.snapshot.value!!
+            assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
+            assertNotNull("expected live SAS code", linkedSnap.sasCode)
+            android.util.Log.i(
+                TAG,
+                "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
+                    "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
+            )
+        } else {
+            android.util.Log.i(TAG, "CALL_ANSWER_OK phase=${NhCallSession.snapshot.value?.phase}")
+            // Keep DarkIRC alive long enough to flush NHCALL1:R / NHCALL1:A back to caller.
+            delay(6_000)
+        }
     }
 
     private fun deviceNick(): String = Build.SERIAL.takeIf { it.isNotBlank() && it != "unknown" } ?: Build.MODEL
@@ -232,6 +351,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         const val MODE_CHAT_CONNECT = "chat_connect"
         const val MODE_CALL_OUTGOING = "call_outgoing"
         const val MODE_CALL_WAIT_INCOMING = "call_wait_incoming"
+        const val MODE_VERIFY_MEDIA_LINKED = "verify_media_linked"
         const val PEER_LABEL = "e2e_peer_label"
         const val CARD_PATH = "e2e_card_path"
         const val CARD_B64 = "e2e_card_b64"

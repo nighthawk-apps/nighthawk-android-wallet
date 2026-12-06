@@ -82,14 +82,14 @@ val syncMobileFfiArtifacts =
     tasks.register<Sync>("syncMobileFfiArtifacts") {
         group = "build"
         description =
-            "Bundles libblackhawk.so from root artifacts/mobile-ffi into merged jniLibs."
+            "Bundles libblackhawk.so and libblackhawk_rtc.so from root artifacts/mobile-ffi into merged jniLibs."
         into(mobileFfiJniLibsDir)
         from(rootProject.layout.projectDirectory.dir("artifacts/mobile-ffi/arm64-v8a")) {
-            include("libblackhawk.so")
+            include("libblackhawk.so", "libblackhawk_rtc.so")
             into("arm64-v8a")
         }
         from(rootProject.layout.projectDirectory.dir("artifacts/mobile-ffi/x86_64")) {
-            include("libblackhawk.so")
+            include("libblackhawk.so", "libblackhawk_rtc.so")
             into("x86_64")
         }
     }

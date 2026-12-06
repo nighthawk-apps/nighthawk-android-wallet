@@ -42,6 +42,10 @@ object NhCallSession {
         val sasCode: String? = null,
         val icePolicySummary: String = "TURN relay required",
         val turnPreferred: Boolean = true,
+        val audioTxFrames: Long = 0,
+        val audioRxFrames: Long = 0,
+        val videoTxFrames: Long = 0,
+        val videoRxFrames: Long = 0,
     )
 
     private val lock = Any()
@@ -233,6 +237,35 @@ object NhCallSession {
 
     fun isTerminated(callId: String): Boolean =
         synchronized(lock) { callId in terminatedCallIds }
+
+    fun updateLiveMedia(
+        callId: String,
+        mediaLinked: Boolean,
+        localDtlsFpHex: String? = null,
+        sasCode: String? = null,
+        audioTxFrames: Long = 0,
+        audioRxFrames: Long = 0,
+        videoTxFrames: Long = 0,
+        videoRxFrames: Long = 0,
+    ) {
+        synchronized(lock) {
+            val current = _snapshot.value ?: return
+            if (current.callId != callId) return
+            val nextFp = localDtlsFpHex?.takeIf { it.isNotBlank() } ?: current.localDtlsFpHex
+            val nextSas =
+                sasCode ?: NhCallSignal.deriveSas(current.callId, nextFp, current.remoteDtlsFpHex) ?: current.sasCode
+            _snapshot.value =
+                current.copy(
+                    mediaLinked = mediaLinked,
+                    localDtlsFpHex = nextFp,
+                    sasCode = nextSas,
+                    audioTxFrames = audioTxFrames,
+                    audioRxFrames = audioRxFrames,
+                    videoTxFrames = videoTxFrames,
+                    videoRxFrames = videoRxFrames,
+                )
+        }
+    }
 
     fun clear() {
         synchronized(lock) {

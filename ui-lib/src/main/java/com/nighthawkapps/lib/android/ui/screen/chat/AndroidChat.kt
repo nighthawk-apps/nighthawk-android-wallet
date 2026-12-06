@@ -682,6 +682,10 @@ private fun ChatScreen(
                     onToggleVideo = { controller.toggleCallVideo() },
                     onDismissEnded = { controller.clearEndedCall() },
                 )
+                com.nighthawkapps.lib.android.ui.screen.chat.view.CallVideoStrip(
+                    snapshot = activeCall,
+                    controller = controller,
+                )
             }
             if (showNetworkHud) {
                 AlertDialog(

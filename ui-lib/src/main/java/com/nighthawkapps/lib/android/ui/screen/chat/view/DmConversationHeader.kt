@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.ui.screen.chat.view
 
 import android.content.Intent
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +26,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -43,6 +45,9 @@ import com.nighthawkapps.lib.android.sdk.chat.NighthawkContactStore
 import com.nighthawkapps.lib.android.sdk.chat.NighthawkContacts
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
+import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 @Composable
 internal fun DmConversationHeader(
@@ -75,9 +80,27 @@ internal fun DmConversationHeader(
             e2eLabel
         }
 
+    val cyberpunkChrome = LocalCyberpunkChrome.current
+    val isLightSurface = StatusInk.lightSurface(MaterialTheme.colorScheme.surface)
+    val headerBg =
+        if (cyberpunkChrome) {
+            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        }
+    val headerFg = contentColorFor(headerBg)
+    val borderColor =
+        if (cyberpunkChrome) {
+            WalletTheme.colors.reference.copy(alpha = 0.45f)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        }
+
     Surface(
         modifier = modifier.fillMaxWidth(),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+        color = headerBg,
+        contentColor = headerFg,
+        border = BorderStroke(1.dp, borderColor),
         shape = RoundedCornerShape(10.dp),
     ) {
         Row(
@@ -92,6 +115,7 @@ internal fun DmConversationHeader(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                         contentDescription = stringResource(R.string.ns_chat_dm_header_back),
+                        tint = headerFg,
                     )
                 }
             } else {
@@ -103,7 +127,7 @@ internal fun DmConversationHeader(
                 Text(
                     text = displayName,
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.onSurface,
+                    color = headerFg,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -114,7 +138,7 @@ internal fun DmConversationHeader(
                     Icon(
                         imageVector = Icons.Filled.Lock,
                         contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = StatusInk.success(isLightSurface),
                         modifier = Modifier.size(12.dp),
                     )
                     Text(
@@ -150,6 +174,7 @@ internal fun DmConversationHeader(
                 Icon(
                     imageVector = Icons.Filled.Info,
                     contentDescription = stringResource(R.string.ns_chat_dm_info_cd),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }

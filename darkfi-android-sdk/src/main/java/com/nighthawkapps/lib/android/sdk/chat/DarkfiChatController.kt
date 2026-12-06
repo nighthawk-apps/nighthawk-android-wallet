@@ -40,6 +40,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -65,6 +67,13 @@ class DarkfiChatController(
     private val app = appContext.applicationContext
     private val preferences = DarkfiChatPreferences(app)
     private val outgoingQueue = DarkfiChatOutgoingQueueStore.create(app)
+    private val rtcMediaBridge by lazy {
+        com.nighthawkapps.lib.android.sdk.chat.call.NhRtcMediaBridge(
+            context = app,
+            scope = scope,
+            onOutgoingSignal = { peer, wire -> sendCallSignal(peer, wire) },
+        )
+    }
 
     @Volatile
     private var chatSessionDirectFallback: Boolean = false
@@ -117,6 +126,7 @@ class DarkfiChatController(
     private var connectJob: Job? = null
     private var readJob: Job? = null
     private var restartJob: Job? = null
+    private val callSignalSendMutex = Mutex()
 
     /** Transport the running daemon was started with, so the connected state reports it honestly. */
     @Volatile
@@ -780,12 +790,20 @@ class DarkfiChatController(
                     nowUnixS,
                 )
             if (candidate != null) {
-                com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.applyCandidate(
-                    peerLabel = msg.channel,
-                    candidate = candidate,
-                    isOutgoing = msg.isOutgoing,
-                    iceConfig = iceConfig,
+                val accepted =
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.applyCandidate(
+                        peerLabel = msg.channel,
+                        candidate = candidate,
+                        isOutgoing = msg.isOutgoing,
+                        iceConfig = iceConfig,
+                    )
+                android.util.Log.i(
+                    "DarkfiChatCall",
+                    "RX cand accepted=$accepted out=${msg.isOutgoing} type=${candidate.candidateType}",
                 )
+                if (accepted) {
+                    rtcMediaBridge.applyRemoteSignal(msg.text)
+                }
                 return
             }
             val frame =
@@ -801,37 +819,65 @@ class DarkfiChatController(
                         isOutgoing = msg.isOutgoing,
                         iceConfig = iceConfig,
                     )
+                android.util.Log.i(
+                    "DarkfiChatCall",
+                    "RX frame kind=${frame.kind} callId=${frame.callId} out=${msg.isOutgoing} transition=$transition",
+                )
                 when (transition) {
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.IncomingOffer -> {
                         recordSystemMessage(
                             msg.channel,
                             if (frame.video) "Incoming video call" else "Incoming audio call",
                         )
-                        val ringingFrame =
-                            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
-                                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Ringing,
+                        val engineSignals =
+                            rtcMediaBridge.prepareIncomingOffer(
+                                peerLabel = msg.channel,
                                 callId = frame.callId,
-                                unixS = System.currentTimeMillis() / 1000L,
+                                offerWire = msg.text,
                                 video = frame.video,
+                                iceConfig = iceConfig,
                             )
-                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(ringingFrame)?.let { wire ->
-                            sendCallSignal(msg.channel, wire)
+                        if (engineSignals.isNotEmpty()) {
+                            engineSignals.forEach { wire -> sendCallSignal(msg.channel, wire) }
+                        } else {
+                            val ringingFrame =
+                                com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                                    kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Ringing,
+                                    callId = frame.callId,
+                                    unixS = System.currentTimeMillis() / 1000L,
+                                    video = frame.video,
+                                )
+                            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(ringingFrame)?.let { wire ->
+                                sendCallSignal(msg.channel, wire)
+                            }
                         }
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.RemoteRinging -> {
+                        rtcMediaBridge.applyRemoteSignal(msg.text)
                         recordSystemMessage(msg.channel, "Ringing…")
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.Answered -> {
+                        val outgoing =
+                            rtcMediaBridge.applyRemoteSignal(
+                                wire = msg.text,
+                                isAnswer = true,
+                                answerHasVideo = frame.video,
+                            )
+                        outgoing.forEach { wire -> sendCallSignal(msg.channel, wire) }
                         recordSystemMessage(msg.channel, "Call answered")
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.EndedByPeer -> {
+                        rtcMediaBridge.applyRemoteSignal(msg.text)
+                        rtcMediaBridge.stop(emitEndSignal = false)
                         recordSystemMessage(msg.channel, "Call ended")
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.RejectedByPeer -> {
+                        rtcMediaBridge.applyRemoteSignal(msg.text)
+                        rtcMediaBridge.stop(emitEndSignal = false)
                         recordSystemMessage(msg.channel, "Call declined")
                     }
 
@@ -1023,26 +1069,16 @@ class DarkfiChatController(
         val target = peerLabel.trim()
         if (target.isEmpty() || target.startsWith("#")) return
         scope.launch(Dispatchers.IO) {
-            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
-            if (!isReadyForImmediateSend(status, phase)) {
-                Twig.warn { "DarkIRC call signal dropped: daemon not connected ($status / $phase)" }
-                _diagnosticDetail.value = "DarkIRC is offline — connect before placing a call."
-                return@launch
-            }
-            try {
-                val nick = preferences.ensureIrcNickname()
-                val wireBody =
-                    DarkfiChatCrypto.encryptMessageIfPossible(
-                        app,
-                        target,
-                        wire,
-                        delegateWireCryptoToDaemon = true,
-                    )
-                sendChatMessage(target, nick, wireBody)
-            } catch (e: Exception) {
-                // Retry once after refreshing native DM contact registrations.
-                runCatching { DarkircCryptoManager.syncContactsToNative(app) }
+            callSignalSendMutex.withLock {
+                val kindTag = wire.take(9)
+                val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+                val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                if (!isReadyForImmediateSend(status, phase)) {
+                    android.util.Log.w("DarkfiChatCall", "TX drop $kindTag offline ($status/$phase)")
+                    Twig.warn { "DarkIRC call signal dropped: daemon not connected ($status / $phase)" }
+                    _diagnosticDetail.value = "DarkIRC is offline — connect before placing a call."
+                    return@withLock
+                }
                 try {
                     val nick = preferences.ensureIrcNickname()
                     val wireBody =
@@ -1053,9 +1089,26 @@ class DarkfiChatController(
                             delegateWireCryptoToDaemon = true,
                         )
                     sendChatMessage(target, nick, wireBody)
-                } catch (retryErr: Exception) {
-                    Twig.error(retryErr) { "FFI call signal send failed" }
-                    _diagnosticDetail.value = "Call signal failed: ${retryErr.message ?: retryErr.javaClass.simpleName}"
+                    android.util.Log.i("DarkfiChatCall", "TX ok $kindTag")
+                } catch (e: Exception) {
+                    // Retry once after refreshing native DM contact registrations.
+                    runCatching { DarkircCryptoManager.syncContactsToNative(app) }
+                    try {
+                        val nick = preferences.ensureIrcNickname()
+                        val wireBody =
+                            DarkfiChatCrypto.encryptMessageIfPossible(
+                                app,
+                                target,
+                                wire,
+                                delegateWireCryptoToDaemon = true,
+                            )
+                        sendChatMessage(target, nick, wireBody)
+                        android.util.Log.i("DarkfiChatCall", "TX retry ok $kindTag")
+                    } catch (retryErr: Exception) {
+                        android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${retryErr.message}")
+                        Twig.error(retryErr) { "FFI call signal send failed" }
+                        _diagnosticDetail.value = "Call signal failed: ${retryErr.message ?: retryErr.javaClass.simpleName}"
+                    }
                 }
             }
         }
@@ -1066,19 +1119,23 @@ class DarkfiChatController(
         if (target.isEmpty() || target.startsWith("#")) return
         val callId = randomCallId()
         val unixS = System.currentTimeMillis() / 1000L
-        val localFp = "00".repeat(32)
         val iceConfig = preferences.buildCallIceConfig()
-        val frame =
-            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
-                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Offer,
-                callId = callId,
-                unixS = unixS,
-                video = video,
-                iceUfrag = "nh${callId.take(6)}",
-                dtlsFpHex = localFp,
-            )
+        val started = rtcMediaBridge.startOutgoing(target, callId, video, iceConfig)
+        val localFp = started?.localDtlsFpHex?.takeIf { it.isNotBlank() } ?: "00".repeat(32)
+        val localUfrag = started?.localUfrag?.takeIf { it.isNotBlank() } ?: "nh${callId.take(6)}"
         val wire =
-            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame) ?: return
+            started?.offerWire
+                ?: com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                        kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Offer,
+                        callId = callId,
+                        unixS = unixS,
+                        video = video,
+                        iceUfrag = localUfrag,
+                        dtlsFpHex = localFp,
+                    ),
+                )
+                ?: return
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.beginOutgoing(
             peerLabel = target,
             callId = callId,
@@ -1095,18 +1152,22 @@ class DarkfiChatController(
             com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value ?: return
         if (snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming) return
         val acceptedVideo = snap.video && (withVideo ?: snap.video)
-        val localFp = "00".repeat(32)
-        val frame =
-            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
-                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Answer,
-                callId = snap.callId,
-                unixS = System.currentTimeMillis() / 1000L,
-                video = acceptedVideo,
-                iceUfrag = "nh${snap.callId.take(6)}",
-                dtlsFpHex = localFp,
-            )
+        val answered = rtcMediaBridge.acceptIncoming(acceptedVideo)
+        val localFp = answered?.localDtlsFpHex?.takeIf { it.isNotBlank() } ?: "00".repeat(32)
+        val localUfrag = answered?.localUfrag?.takeIf { it.isNotBlank() } ?: "nh${snap.callId.take(6)}"
         val wire =
-            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame) ?: return
+            answered?.answerWire
+                ?: com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                        kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Answer,
+                        callId = snap.callId,
+                        unixS = System.currentTimeMillis() / 1000L,
+                        video = acceptedVideo,
+                        iceUfrag = localUfrag,
+                        dtlsFpHex = localFp,
+                    ),
+                )
+                ?: return
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.accept(
             withVideo = acceptedVideo,
             localDtlsFpHex = localFp,
@@ -1125,16 +1186,18 @@ class DarkfiChatController(
             hangupActiveCall()
             return
         }
-        val frame =
-            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
-                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Reject,
-                callId = snap.callId,
-                unixS = System.currentTimeMillis() / 1000L,
-                video = snap.video,
-            )
-        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame)?.let { wire ->
-            sendCallSignal(snap.peerLabel, wire)
-        }
+        val engineWire = rtcMediaBridge.stop(emitEndSignal = true)
+        val wire =
+            engineWire
+                ?: com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                        kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Reject,
+                        callId = snap.callId,
+                        unixS = System.currentTimeMillis() / 1000L,
+                        video = snap.video,
+                    ),
+                )
+        wire?.let { sendCallSignal(snap.peerLabel, it) }
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.end()
         recordSystemMessage(snap.peerLabel, "Call declined")
     }
@@ -1148,16 +1211,18 @@ class DarkfiChatController(
             } else {
                 com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Hangup
             }
-        val frame =
-            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
-                kind = kind,
-                callId = snap.callId,
-                unixS = System.currentTimeMillis() / 1000L,
-                video = snap.video,
-            )
-        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame)?.let { wire ->
-            sendCallSignal(snap.peerLabel, wire)
-        }
+        val engineWire = rtcMediaBridge.stop(emitEndSignal = true)
+        val wire =
+            engineWire
+                ?: com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                        kind = kind,
+                        callId = snap.callId,
+                        unixS = System.currentTimeMillis() / 1000L,
+                        video = snap.video,
+                    ),
+                )
+        wire?.let { sendCallSignal(snap.peerLabel, it) }
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.end()
         recordSystemMessage(
             snap.peerLabel,
@@ -1178,10 +1243,23 @@ class DarkfiChatController(
 
     fun toggleCallMute() {
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.toggleMute()
+        val muted = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value?.muted ?: false
+        rtcMediaBridge.setMuted(muted)
     }
 
     fun toggleCallVideo() {
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.toggleVideo()
+        val enabled =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value?.videoEnabled ?: false
+        rtcMediaBridge.setVideoEnabled(enabled)
+    }
+
+    fun attachRemoteVideoSurface(surface: android.view.Surface?) {
+        rtcMediaBridge.attachRemoteSurface(surface)
+    }
+
+    fun pushLocalCameraI420Frame(i420: ByteArray, width: Int, height: Int, timestampUs: Long) {
+        rtcMediaBridge.pushCameraI420Frame(i420, width, height, timestampUs)
     }
 
     fun clearEndedCall() {
