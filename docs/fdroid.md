@@ -46,7 +46,7 @@ Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is b
 | `Suggested git tag` | `v3.2.07` |
 | Fastlane changelog | `fastlane/metadata/android/en-US/changelogs/30200807.txt` |
 | Testnet LWD | `https://testnet.lightwalletd.com:443` pin `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` |
-| Blackhawk FFI pin | `0.4.3` (`third_party/blackhawk` @ `262237fb15`) |
+| Blackhawk FFI pin | `0.4.3` (`third_party/blackhawk` @ `9d221a561a`) |
 
 Trial decryption stays the default and no longer writes the Money tree. A spend rebuilds that tree from genesis and checks the root against lightwalletd before `drk.transfer`. UnifOMR stays opt-in. Lockstep with iOS `3.2.07`. Desktop `3.2.6`, Moonshine `3.2.6`, and lightwalletd `0.3.18`. Blackhawk stays `0.4.3`.
 
