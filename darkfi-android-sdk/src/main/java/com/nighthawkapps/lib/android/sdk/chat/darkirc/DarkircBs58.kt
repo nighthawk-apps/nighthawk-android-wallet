@@ -35,19 +35,17 @@ internal object DarkircBs58 {
         }
         val size = ((input.length - zeros) * 733 / 1000) + 1
         val b58 = ByteArray(size)
-        var length = 0
-        for (c in indexes) {
-            var carry = c
-            var i = 0
-            while (i < size) {
+        for (idx in zeros until indexes.size) {
+            var carry = indexes[idx]
+            var i = size - 1
+            while (i >= 0) {
                 carry += ALPHABET.length * (b58[i].toInt() and 0xff)
-                b58[i] = (carry % 256).toByte()
-                carry /= 256
-                i++
+                b58[i] = (carry and 0xff).toByte()
+                carry = carry ushr 8
+                i--
             }
-            length = i
         }
-        var it = size - length
+        var it = 0
         while (it < size && b58[it] == 0.toByte()) {
             it++
         }

@@ -6,10 +6,25 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * In-app call state driven by `NHCALL1:` frames.
- * Audio/video RTP is not attached yet (`mediaLinked = false`).
+ *
+ * Enforces EventGraph replay protection via a bounded `terminatedCallIds` set,
+ * tracks ICE/TURN relay preferences and trickled remote candidates, and derives
+ * a symmetric SAS once real DTLS fingerprints are negotiated.
+ * Audio/video RTP transport is not attached yet (`mediaLinked = false`).
  */
 object NhCallSession {
+    private const val MAX_TERMINATED_CALL_IDS = 256
+
     enum class Phase { Idle, Outgoing, Incoming, Active, Ended }
+
+    enum class Transition {
+        IncomingOffer,
+        RemoteRinging,
+        Answered,
+        EndedByPeer,
+        RejectedByPeer,
+        Ignored,
+    }
 
     data class Snapshot(
         val phase: Phase,
@@ -17,50 +32,229 @@ object NhCallSession {
         val callId: String,
         val video: Boolean,
         val mediaLinked: Boolean = false,
+        val peerRinging: Boolean = false,
+        val muted: Boolean = false,
+        val videoEnabled: Boolean = video,
+        val localDtlsFpHex: String = "",
+        val remoteUfrag: String = "",
+        val remoteDtlsFpHex: String = "",
+        val remoteCandidates: List<NhCallSignal.IceCandidate> = emptyList(),
+        val sasCode: String? = null,
+        val icePolicySummary: String = "TURN relay required",
+        val turnPreferred: Boolean = true,
     )
 
+    private val lock = Any()
+    private val terminatedCallIds = LinkedHashSet<String>()
     private val _snapshot = MutableStateFlow<Snapshot?>(null)
     val snapshot: StateFlow<Snapshot?> = _snapshot.asStateFlow()
 
-    fun beginOutgoing(peerLabel: String, callId: String, video: Boolean) {
-        _snapshot.value = Snapshot(Phase.Outgoing, peerLabel, callId, video)
-    }
-
-    fun applyIncoming(peerLabel: String, frame: NhCallSignal.Frame, isOutgoing: Boolean) {
-        val current = _snapshot.value
-        when (frame.kind) {
-            NhCallSignal.Kind.Offer -> {
-                if (!isOutgoing && (current == null || current.phase == Phase.Idle || current.phase == Phase.Ended)) {
-                    _snapshot.value = Snapshot(Phase.Incoming, peerLabel, frame.callId, frame.video)
-                }
-            }
-            NhCallSignal.Kind.Answer -> {
-                if (current != null && current.callId == frame.callId && current.phase == Phase.Outgoing) {
-                    _snapshot.value = current.copy(phase = Phase.Active)
-                }
-            }
-            NhCallSignal.Kind.Ringing -> Unit
-            NhCallSignal.Kind.Hangup, NhCallSignal.Kind.Reject -> {
-                if (current != null && current.callId == frame.callId) {
-                    _snapshot.value = current.copy(phase = Phase.Ended)
-                }
-            }
+    fun beginOutgoing(
+        peerLabel: String,
+        callId: String,
+        video: Boolean,
+        localDtlsFpHex: String = "",
+        iceConfig: NhCallIceConfig = NhCallIceConfig(),
+    ) {
+        synchronized(lock) {
+            _snapshot.value =
+                Snapshot(
+                    phase = Phase.Outgoing,
+                    peerLabel = peerLabel,
+                    callId = callId,
+                    video = video,
+                    mediaLinked = false,
+                    peerRinging = false,
+                    muted = false,
+                    videoEnabled = video,
+                    localDtlsFpHex = localDtlsFpHex,
+                    icePolicySummary = iceConfig.policySummary(),
+                    turnPreferred = iceConfig.prefersTurnRelay,
+                )
         }
     }
 
-    fun accept() {
-        val current = _snapshot.value ?: return
-        if (current.phase == Phase.Incoming) {
-            _snapshot.value = current.copy(phase = Phase.Active)
+    fun applyIncoming(
+        peerLabel: String,
+        frame: NhCallSignal.Frame,
+        isOutgoing: Boolean,
+        iceConfig: NhCallIceConfig = NhCallIceConfig(),
+    ): Transition =
+        synchronized(lock) {
+            val current = _snapshot.value
+            when (frame.kind) {
+                NhCallSignal.Kind.Offer -> {
+                    if (isOutgoing) return@synchronized Transition.Ignored
+                    if (frame.callId in terminatedCallIds) return@synchronized Transition.Ignored
+                    if (current != null && current.phase != Phase.Idle && current.phase != Phase.Ended) {
+                        return@synchronized Transition.Ignored
+                    }
+                    _snapshot.value =
+                        Snapshot(
+                            phase = Phase.Incoming,
+                            peerLabel = peerLabel,
+                            callId = frame.callId,
+                            video = frame.video,
+                            mediaLinked = false,
+                            peerRinging = false,
+                            muted = false,
+                            videoEnabled = frame.video,
+                            remoteUfrag = frame.iceUfrag,
+                            remoteDtlsFpHex = frame.dtlsFpHex,
+                            icePolicySummary = iceConfig.policySummary(),
+                            turnPreferred = iceConfig.prefersTurnRelay,
+                        )
+                    Transition.IncomingOffer
+                }
+
+                NhCallSignal.Kind.Ringing -> {
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase == Phase.Outgoing && !current.peerRinging) {
+                        _snapshot.value = current.copy(peerRinging = true)
+                        Transition.RemoteRinging
+                    } else {
+                        Transition.Ignored
+                    }
+                }
+
+                NhCallSignal.Kind.Answer -> {
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase == Phase.Outgoing) {
+                        val sas = NhCallSignal.deriveSas(frame.callId, current.localDtlsFpHex, frame.dtlsFpHex)
+                        _snapshot.value =
+                            current.copy(
+                                phase = Phase.Active,
+                                videoEnabled = current.video && frame.video,
+                                remoteUfrag = frame.iceUfrag,
+                                remoteDtlsFpHex = frame.dtlsFpHex,
+                                sasCode = sas,
+                            )
+                        Transition.Answered
+                    } else {
+                        Transition.Ignored
+                    }
+                }
+
+                NhCallSignal.Kind.Hangup -> {
+                    rememberTerminatedLocked(frame.callId)
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended && current.phase != Phase.Idle) {
+                        _snapshot.value = current.copy(phase = Phase.Ended)
+                        Transition.EndedByPeer
+                    } else {
+                        Transition.Ignored
+                    }
+                }
+
+                NhCallSignal.Kind.Reject -> {
+                    rememberTerminatedLocked(frame.callId)
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended && current.phase != Phase.Idle) {
+                        _snapshot.value = current.copy(phase = Phase.Ended)
+                        Transition.RejectedByPeer
+                    } else {
+                        Transition.Ignored
+                    }
+                }
+            }
+        }
+
+    fun applyCandidate(
+        peerLabel: String,
+        candidate: NhCallSignal.IceCandidate,
+        isOutgoing: Boolean,
+        iceConfig: NhCallIceConfig = NhCallIceConfig(),
+    ): Boolean =
+        synchronized(lock) {
+            if (isOutgoing) return@synchronized false
+            val current = _snapshot.value ?: return@synchronized false
+            if (current.callId != candidate.callId || current.peerLabel != peerLabel) return@synchronized false
+            if (current.phase == Phase.Idle || current.phase == Phase.Ended) return@synchronized false
+            if (!iceConfig.allowsCandidate(candidate.candidateType)) return@synchronized false
+            val duplicate =
+                current.remoteCandidates.any { existing ->
+                    existing.address == candidate.address &&
+                        existing.port == candidate.port &&
+                        existing.transport == candidate.transport &&
+                        existing.candidateType == candidate.candidateType
+                }
+            if (duplicate) return@synchronized false
+            val updated =
+                if (iceConfig.prefersTurnRelay && candidate.candidateType == NhCallSignal.IceCandidateType.Relay) {
+                    listOf(candidate) + current.remoteCandidates
+                } else {
+                    current.remoteCandidates + candidate
+                }
+            _snapshot.value = current.copy(remoteCandidates = updated)
+            true
+        }
+
+    fun accept(
+        withVideo: Boolean? = null,
+        localDtlsFpHex: String = "",
+    ) {
+        synchronized(lock) {
+            val current = _snapshot.value ?: return
+            if (current.phase != Phase.Incoming) return
+            val negotiatedVideo = current.video && (withVideo ?: current.video)
+            val effectiveLocalFp = localDtlsFpHex.ifEmpty { current.localDtlsFpHex }
+            val sas = NhCallSignal.deriveSas(current.callId, effectiveLocalFp, current.remoteDtlsFpHex)
+            _snapshot.value =
+                current.copy(
+                    phase = Phase.Active,
+                    videoEnabled = negotiatedVideo,
+                    localDtlsFpHex = effectiveLocalFp,
+                    sasCode = sas,
+                )
         }
     }
 
     fun end() {
-        val current = _snapshot.value ?: return
-        _snapshot.value = current.copy(phase = Phase.Ended)
+        synchronized(lock) {
+            val current = _snapshot.value ?: return
+            rememberTerminatedLocked(current.callId)
+            _snapshot.value = current.copy(phase = Phase.Ended)
+        }
     }
 
+    fun toggleMute() {
+        synchronized(lock) {
+            val current = _snapshot.value ?: return
+            if (current.phase == Phase.Active || current.phase == Phase.Outgoing) {
+                _snapshot.value = current.copy(muted = !current.muted)
+            }
+        }
+    }
+
+    fun toggleVideo() {
+        synchronized(lock) {
+            val current = _snapshot.value ?: return
+            if (current.phase == Phase.Active || current.phase == Phase.Outgoing) {
+                _snapshot.value = current.copy(videoEnabled = !current.videoEnabled)
+            }
+        }
+    }
+
+    fun isTerminated(callId: String): Boolean =
+        synchronized(lock) { callId in terminatedCallIds }
+
     fun clear() {
-        _snapshot.value = null
+        synchronized(lock) {
+            _snapshot.value = null
+        }
+    }
+
+    internal fun resetForTesting() {
+        synchronized(lock) {
+            _snapshot.value = null
+            terminatedCallIds.clear()
+        }
+    }
+
+    private fun rememberTerminatedLocked(callId: String) {
+        if (callId.isBlank()) return
+        if (terminatedCallIds.add(callId) && terminatedCallIds.size > MAX_TERMINATED_CALL_IDS) {
+            val it = terminatedCallIds.iterator()
+            if (it.hasNext()) {
+                it.next()
+                it.remove()
+            }
+        }
     }
 }

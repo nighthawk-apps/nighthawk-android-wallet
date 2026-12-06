@@ -1,9 +1,14 @@
 package com.nighthawkapps.lib.android.ui.screen.chat
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -48,6 +53,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
@@ -120,6 +126,7 @@ import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
+import com.nighthawkapps.lib.android.ui.screen.chat.view.CallStatusBanner
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
@@ -253,10 +260,12 @@ private fun ChatScreen(
 
     var showNewDm by remember { mutableStateOf(false) }
     var newDmInitialPubkey by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(Unit) {
-        val pending = com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.raw
+    val pendingCardUri by com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.pending
+        .collectAsStateWithLifecycle()
+    LaunchedEffect(pendingCardUri) {
+        val pending = pendingCardUri
         if (!pending.isNullOrBlank()) {
-            com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.raw = null
+            com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.consume()
             newDmInitialPubkey = pending
             showNewDm = true
             inboxMode = ChatInboxMode.Direct
@@ -270,6 +279,80 @@ private fun ChatScreen(
     val outboundSlots by controller.outboundSlots.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
+    val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
+        .collectAsStateWithLifecycle()
+    LaunchedEffect(callSnap?.phase, callSnap?.video, callSnap?.callId) {
+        val phase = callSnap?.phase
+        val ringing =
+            phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Outgoing ||
+                phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming
+        if (ringing && callSnap != null) {
+            NighthawkSounds.ring(context, callSnap!!.video)
+        } else {
+            NighthawkSounds.stopRing()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { NighthawkSounds.stopRing() }
+    }
+    var pendingCallAction by remember { mutableStateOf<((cameraGranted: Boolean) -> Unit)?>(null) }
+    var pendingCallNeedsCamera by remember { mutableStateOf(false) }
+    val callPermissionLauncher =
+        rememberLauncherForActivityResult(
+            contract = ActivityResultContracts.RequestMultiplePermissions(),
+        ) { results ->
+            val audioGranted =
+                results[Manifest.permission.RECORD_AUDIO] == true ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            val cameraGranted =
+                results[Manifest.permission.CAMERA] == true ||
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+            val action = pendingCallAction
+            val wantedCamera = pendingCallNeedsCamera
+            pendingCallAction = null
+            pendingCallNeedsCamera = false
+            if (!audioGranted) {
+                Toast
+                    .makeText(
+                        context,
+                        "Microphone permission is required for encrypted calls.",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                return@rememberLauncherForActivityResult
+            }
+            if (wantedCamera && !cameraGranted) {
+                Toast
+                    .makeText(
+                        context,
+                        "Camera permission denied — continuing audio-only.",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+            }
+            action?.invoke(cameraGranted)
+        }
+
+    fun runWithCallPermissions(
+        needVideo: Boolean,
+        onGranted: (cameraGranted: Boolean) -> Unit,
+    ) {
+        val hasAudio =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+        val hasCamera =
+            !needVideo ||
+                ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+        if (hasAudio && hasCamera) {
+            onGranted(hasCamera)
+            return
+        }
+        pendingCallNeedsCamera = needVideo
+        pendingCallAction = onGranted
+        val requested =
+            buildList {
+                if (!hasAudio) add(Manifest.permission.RECORD_AUDIO)
+                if (needVideo && !hasCamera) add(Manifest.permission.CAMERA)
+            }.toTypedArray()
+        callPermissionLauncher.launch(requested)
+    }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val hasEmbedded = remember { DarkircCryptoManager.hasBundledDarkirc(context.applicationContext) }
@@ -571,6 +654,35 @@ private fun ChatScreen(
                     Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.ns_chat_settings_short))
                 }
             }
+            val activeCall = callSnap
+            if (activeCall != null && activeCall.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle) {
+                CallStatusBanner(
+                    snapshot = activeCall,
+                    peerDisplayName = ChatThreadDisplayNames.display(threadDisplayNames, activeCall.peerLabel),
+                    onOpenThread = {
+                        openRoom {
+                            inboxMode = ChatInboxMode.Direct
+                            selectedDmLabel = activeCall.peerLabel
+                        }
+                        controller.markDmConversationRead(activeCall.peerLabel)
+                    },
+                    onAcceptAudio = {
+                        runWithCallPermissions(needVideo = false) { _ ->
+                            controller.answerActiveCall(withVideo = false)
+                        }
+                    },
+                    onAcceptVideo = {
+                        runWithCallPermissions(needVideo = true) { cameraGranted ->
+                            controller.answerActiveCall(withVideo = cameraGranted)
+                        }
+                    },
+                    onDecline = { controller.declineActiveCall() },
+                    onEnd = { controller.hangupActiveCall() },
+                    onToggleMute = { controller.toggleCallMute() },
+                    onToggleVideo = { controller.toggleCallVideo() },
+                    onDismissEnded = { controller.clearEndedCall() },
+                )
+            }
             if (showNetworkHud) {
                 AlertDialog(
                     onDismissRequest = { showNetworkHud = false },
@@ -763,6 +875,7 @@ private fun ChatScreen(
                             localNick = myNick,
                             localDisplayName = localDisplayName,
                             showBack = !wideChat,
+                            isOnline = chatLive,
                             onBack = { openRoom { selectedDmLabel = null } },
                             onLocalDisplayNameChange = { nextName ->
                                 localDisplayName = nextName
@@ -772,36 +885,25 @@ private fun ChatScreen(
                                 }
                             },
                             onDeleteThread = { deleteDmLabel = activeThreadKey },
-                            onAudioCall = { controller.placeCall(activeThreadKey, video = false) },
-                            onVideoCall = { controller.placeCall(activeThreadKey, video = true) },
+                            onAudioCall = {
+                                if (!chatLive) {
+                                    Toast.makeText(context, "Connect DarkIRC before calling.", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    runWithCallPermissions(needVideo = false) { _ ->
+                                        controller.placeCall(activeThreadKey, video = false)
+                                    }
+                                }
+                            },
+                            onVideoCall = {
+                                if (!chatLive) {
+                                    Toast.makeText(context, "Connect DarkIRC before calling.", Toast.LENGTH_SHORT).show()
+                                } else {
+                                    runWithCallPermissions(needVideo = true) { cameraGranted ->
+                                        controller.placeCall(activeThreadKey, video = cameraGranted)
+                                    }
+                                }
+                            },
                         )
-                        val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
-                            .collectAsStateWithLifecycle()
-                        val snap = callSnap
-                        if (snap != null && snap.peerLabel == activeThreadKey && snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle) {
-                            Text(
-                                text = when (snap.phase) {
-                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Outgoing ->
-                                        if (snap.video) "Calling (video)…" else "Calling…"
-                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming ->
-                                        if (snap.video) "Incoming video call" else "Incoming audio call"
-                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Active ->
-                                        if (snap.mediaLinked) "In call" else "In call — media engine not linked yet"
-                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended -> "Call ended"
-                                    else -> ""
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
-                            )
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                if (snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming) {
-                                    TextButton(onClick = { controller.answerActiveCall() }) { Text("Accept") }
-                                }
-                                if (snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended) {
-                                    TextButton(onClick = { controller.hangupActiveCall() }) { Text("End") }
-                                }
-                            }
-                        }
                     }
                 }
             }

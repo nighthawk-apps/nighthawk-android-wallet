@@ -214,6 +214,46 @@ class DarkfiChatPreferences(
             sp.edit().putBoolean(KEY_FUD_TRANSFERS, value).apply()
         }
 
+    /**
+     * Configured ICE/TURN server URIs (`turns:` / `turn:`) for 1:1 calls.
+     * Stored newline- or comma-separated; Google STUN/TURN hosts are stripped by [buildCallIceConfig].
+     */
+    var rtcIceServers: List<String>
+        get() =
+            sp
+                .getString(KEY_RTC_ICE_SERVERS, "")
+                .orEmpty()
+                .split('\n', ',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+        set(value) {
+            sp.edit().putString(KEY_RTC_ICE_SERVERS, value.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")).apply()
+        }
+
+    /**
+     * Opt-in direct P2P media candidates for calls (default false = TURN relay only).
+     * Always overridden to relay-only when [disableDirectConnection] is true.
+     */
+    var rtcAllowDirectP2p: Boolean
+        get() = !disableDirectConnection && sp.getBoolean(KEY_RTC_ALLOW_DIRECT_P2P, false)
+        set(value) {
+            sp.edit().putBoolean(KEY_RTC_ALLOW_DIRECT_P2P, value).apply()
+        }
+
+    fun buildCallIceConfig(): com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig {
+        val policy =
+            if (rtcAllowDirectP2p && !disableDirectConnection) {
+                com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig.IcePolicy.AllowDirectWithWarning
+            } else {
+                com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig.IcePolicy.TurnRelayOnly
+            }
+        return com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig(
+            icePolicy = policy,
+            iceServers = rtcIceServers,
+            disableDirectConnection = disableDirectConnection,
+        )
+    }
+
     fun darkircRuntimeSettings(): DarkircRuntimeSettings =
         DarkircRuntimeSettings(
             dagsCount = darkircDagsCount,
@@ -257,6 +297,8 @@ class DarkfiChatPreferences(
         private const val KEY_DARKIRC_FAST_MODE = "darkfi_darkirc_fast_mod"
         private const val KEY_DARKIRC_REPLAY_MODE = "darkfi_darkirc_replay_mode"
         private const val KEY_FUD_TRANSFERS = "darkfi_allow_fud_transfers"
+        private const val KEY_RTC_ICE_SERVERS = "darkfi_rtc_ice_servers"
+        private const val KEY_RTC_ALLOW_DIRECT_P2P = "darkfi_rtc_allow_direct_p2p"
 
         private const val DEFAULT_HOST = "127.0.0.1"
         private const val DEFAULT_PORT = 6667

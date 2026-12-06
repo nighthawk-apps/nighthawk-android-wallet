@@ -133,4 +133,51 @@ class NhidContactCardTest {
     fun defaultCapabilities_includeAudioAndVideo() {
         assertTrue(NhidBridge.DEFAULT_CAPABILITIES.containsAll(listOf("dm", "dr", "rtc-audio", "rtc-video")))
     }
+
+    @Test
+    fun rustGoldenSignedContactCard_verifiesEd25519AndRejectsTampering() {
+        val rustNhid = "nhid1qyupvxfsu2zhgqck7htzn9ast94qllh84capzje2uz9g53p4cy2vuj6z4w9"
+        val rustDmPub = "Edhj23NJGsp7VhWuBWvhr28ALakgFoeyDvPFS4MsyHR6"
+        val rustSig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
+        val goldenUri =
+            "nighthawk://card?id=$rustNhid&k=$rustDmPub&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=$rustSig&n=Alice"
+
+        val parsed = NhidBridge.parseContactCard(goldenUri)
+        assertNotNull(parsed)
+        assertEquals("card_uri", parsed.sourceKind)
+        assertEquals(rustNhid, parsed.nhId)
+        assertEquals(rustDmPub, parsed.dmPublicKeyBase58)
+        assertEquals(1, parsed.dmEpoch)
+        assertEquals("Alice", parsed.nick)
+        assertEquals(1_700_000_000L, parsed.timestampUnix)
+        assertTrue(parsed.signatureVerified)
+        assertTrue(parsed.ratchetCapable)
+        assertNull(NhidBridge.diagnoseCardError(goldenUri))
+
+        // Embedded inside a chat sentence still verifies.
+        val embedded = NhidBridge.parseContactCard("Hey! Add me ($goldenUri) thanks")
+        assertNotNull(embedded)
+        assertTrue(embedded.signatureVerified)
+
+        // JSON mirror with Rust canonical short keys verifies.
+        val goldenJson =
+            """{"id":"$rustNhid","k":"$rustDmPub","e":1,"cap":["dm","dr","rtc-audio","rtc-video"],"ts":1700000000,"sig":"$rustSig","n":"Alice"}"""
+        val parsedJson = NhidBridge.parseContactCard(goldenJson)
+        assertNotNull(parsedJson)
+        assertTrue(parsedJson.signatureVerified)
+
+        // Tampering epoch, nick, capabilities, or signature MUST fail closed.
+        val tamperedEpoch = goldenUri.replace("&e=1&", "&e=2&")
+        assertNull(NhidBridge.parseContactCard(tamperedEpoch))
+        assertNotNull(NhidBridge.diagnoseCardError(tamperedEpoch))
+
+        val tamperedNick = goldenUri.replace("&n=Alice", "&n=Mallory")
+        assertNull(NhidBridge.parseContactCard(tamperedNick))
+
+        val tamperedCap = goldenUri.replace("rtc-video", "rtc-screen")
+        assertNull(NhidBridge.parseContactCard(tamperedCap))
+
+        val tamperedSig = goldenUri.replace(rustSig, "A" + rustSig.drop(1))
+        assertNull(NhidBridge.parseContactCard(tamperedSig))
+    }
 }

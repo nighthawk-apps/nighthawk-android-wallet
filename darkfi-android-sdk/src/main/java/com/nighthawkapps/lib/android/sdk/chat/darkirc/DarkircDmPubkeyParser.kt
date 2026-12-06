@@ -10,6 +10,8 @@ data class ParsedDmCard(
     val nhId: String? = null,
     val dmEpoch: Int? = null,
     val capabilities: List<String> = emptyList(),
+    val signatureVerified: Boolean = false,
+    val sourceKind: String = "",
 )
 
 /**
@@ -55,6 +57,8 @@ object DarkircDmPubkeyParser {
             nhId = parsed.nhId,
             dmEpoch = parsed.dmEpoch,
             capabilities = parsed.capabilities,
+            signatureVerified = parsed.signatureVerified,
+            sourceKind = parsed.sourceKind,
         )
     }
 

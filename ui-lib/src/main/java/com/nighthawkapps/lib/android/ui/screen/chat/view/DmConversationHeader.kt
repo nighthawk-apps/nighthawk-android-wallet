@@ -54,6 +54,7 @@ internal fun DmConversationHeader(
     localNick: String,
     localDisplayName: String,
     showBack: Boolean,
+    isOnline: Boolean = true,
     onBack: () -> Unit,
     onLocalDisplayNameChange: (String) -> Unit,
     onDeleteThread: () -> Unit,
@@ -125,16 +126,24 @@ internal fun DmConversationHeader(
                     )
                 }
             }
+            val callIconTint =
+                if (isOnline) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
+                }
             IconButton(onClick = onAudioCall) {
                 Icon(
                     imageVector = Icons.Filled.Phone,
                     contentDescription = stringResource(R.string.ns_chat_dm_call_audio_cd),
+                    tint = callIconTint,
                 )
             }
             IconButton(onClick = onVideoCall) {
                 Icon(
                     imageVector = Icons.Filled.Videocam,
                     contentDescription = stringResource(R.string.ns_chat_dm_call_video_cd),
+                    tint = callIconTint,
                 )
             }
             IconButton(onClick = { showContactInfo = true }) {

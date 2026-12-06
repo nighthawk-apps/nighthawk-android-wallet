@@ -1,5 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
+import com.google.crypto.tink.subtle.Ed25519Verify
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircBs58
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
 import kotlinx.serialization.json.Json
@@ -11,11 +12,13 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import java.io.ByteArrayOutputStream
 import java.lang.reflect.Method
 import java.net.URI
 import java.net.URLDecoder
 import java.net.URLEncoder
 import java.security.MessageDigest
+import java.util.Base64
 import java.util.Locale
 
 data class NhidDerivedIdentity(
@@ -67,12 +70,24 @@ data class NhidParsedCard(
  * Uses reflection against `com.nighthawkapps.lib.uniffi.blackhawk.BlackhawkKt` so the app compiles
  * before UniFFI bindings are regenerated and automatically delegates to native Rust FFI once
  * `libblackhawk.so` and `blackhawk.kt` are updated.
+ *
+ * For signed `nighthawk://card?...` and JSON cards, verifies the Ed25519 signature over the exact
+ * canonical Rust `nhid.rs` byte layout using Bech32m decoding + Tink `Ed25519Verify`, failing
+ * closed on tampered signatures.
  */
 object NhidBridge {
     val DEFAULT_CAPABILITIES: List<String> = listOf("dm", "dr", "rtc-audio", "rtc-video")
 
     private const val BLACKHAWK_KT_CLASS = "com.nighthawkapps.lib.uniffi.blackhawk.BlackhawkKt"
     private const val CARD_URI_PREFIX = "nighthawk://card?"
+    private const val NHID_HRP = "nhid"
+    private const val NHID_PAYLOAD_VERSION: Byte = 0x01
+    private const val ED25519_PK_LEN = 32
+    private const val ED25519_SIG_LEN = 64
+    private const val BECH32M_CONST = 0x2bc830a3
+    private const val BECH32_CHARSET = "qpzry9x8gf2tvdw0s3jn54khce6mua7l"
+    private val DOMAIN_CARD_SIG = "nighthawk-card\u0000".toByteArray(Charsets.UTF_8)
+
     private const val SAFETY_NUMBER_GROUPS = 10
     private const val SAFETY_NUMBER_GROUP_BYTES = 3
     private const val SAFETY_NUMBER_MOD = 100_000
@@ -112,6 +127,7 @@ object NhidBridge {
             capabilities: List<String>,
             personaIndex: Int,
             dmEpoch: Int,
+            timestampUnix: Long = System.currentTimeMillis() / 1000L,
         ): String?
 
         fun parseContactCard(raw: String): NhidParsedCard?
@@ -155,15 +171,17 @@ object NhidBridge {
         capabilities: List<String> = DEFAULT_CAPABILITIES,
         personaIndex: Int = 0,
         dmEpoch: Int = 0,
+        timestampUnix: Long = System.currentTimeMillis() / 1000L,
         provider: Provider = defaultProvider,
     ): String {
         val cleanCaps =
             capabilities
-                .map { it.trim() }
+                .map { it.trim().lowercase(Locale.ROOT) }
                 .filter { it.isNotEmpty() }
+                .distinct()
                 .ifEmpty { DEFAULT_CAPABILITIES }
         if (nhidRoot != null && nhidRoot.isNotEmpty()) {
-            provider.formatContactCard(nhidRoot, nick, cleanCaps, personaIndex, dmEpoch)
+            provider.formatContactCard(nhidRoot, nick, cleanCaps, personaIndex, dmEpoch, timestampUnix)
                 ?.takeIf { it.isNotBlank() }
                 ?.let { return it }
         }
@@ -172,14 +190,49 @@ object NhidBridge {
             params += "id=${urlEncode(id)}"
         }
         dmPublicKeyBase58?.trim()?.takeIf { it.isNotEmpty() }?.let { dm ->
-            params += "dm=${urlEncode(dm)}"
+            params += "k=${urlEncode(dm)}"
         }
-        params += "epoch=$dmEpoch"
-        nick?.trim()?.takeIf { it.isNotEmpty() }?.let { cleanNick ->
-            params += "name=${urlEncode(cleanNick)}"
-        }
+        params += "e=$dmEpoch"
         params += "cap=${cleanCaps.joinToString(",") { urlEncode(it) }}"
+        params += "ts=$timestampUnix"
+        nick?.trim()?.takeIf { it.isNotEmpty() }?.let { cleanNick ->
+            params += "n=${urlEncode(cleanNick)}"
+        }
         return "$CARD_URI_PREFIX${params.joinToString("&")}"
+    }
+
+    /**
+     * Explains why a pasted contact card was rejected (e.g., invalid Ed25519 signature or missing DM key),
+     * or returns `null` when [raw] parses into a valid DM contact card.
+     */
+    fun diagnoseCardError(
+        raw: String,
+        provider: Provider = defaultProvider,
+    ): String? {
+        val trimmed = raw.trim()
+        if (trimmed.isEmpty()) return null
+        val parsed = parseContactCard(trimmed, provider)
+        if (parsed != null) {
+            return if (parsed.dmPublicKeyBase58.isBlank()) {
+                "Contact card is missing a DM public key."
+            } else {
+                null
+            }
+        }
+        if (CARD_URI_REGEX.containsMatchIn(trimmed) || trimmed.lowercase(Locale.ROOT).startsWith("nighthawk://card")) {
+            val rawUri = CARD_URI_REGEX.find(trimmed)?.value?.let(::stripTrailingPunctuation)
+            if (rawUri != null && hasSignatureQueryParam(rawUri)) {
+                return "Contact card signature verification failed. Ask your contact for a fresh card."
+            }
+            return "Invalid Nighthawk contact card URI."
+        }
+        if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
+            if (trimmed.contains("\"sig\"")) {
+                return "Contact card JSON signature verification failed."
+            }
+            return "Invalid Nighthawk contact card JSON."
+        }
+        return "Paste a valid Nighthawk contact card (nighthawk://card?...) or 32-byte base58 DM public key."
     }
 
     fun parseContactCard(
@@ -189,14 +242,22 @@ object NhidBridge {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
 
-        provider.parseContactCard(trimmed)?.let { return it }
+        // When native FFI is present, invoke it first. If it rejects a signed card,
+        // do NOT silently bypass signature verification.
+        val ffiAttempt = runCatching { provider.parseContactCard(trimmed) }
+        ffiAttempt.getOrNull()?.let { return it }
 
         CARD_URI_REGEX.find(trimmed)?.value?.let { rawUri ->
-            parseCardUri(stripTrailingPunctuation(rawUri))?.let { return it }
+            // Fail closed for nighthawk://card?... (never fall through to raw bs58 scan
+            // if a signed card URI failed signature validation).
+            return parseCardUri(stripTrailingPunctuation(rawUri))
+        }
+        if (trimmed.lowercase(Locale.ROOT).startsWith("nighthawk://card")) {
+            return null
         }
 
         if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-            parseJsonCard(trimmed)?.let { return it }
+            return parseJsonCard(trimmed)
         }
 
         LEGACY_CONTACT_URI_REGEX.find(trimmed)?.value?.let { rawUri ->
@@ -211,7 +272,7 @@ object NhidBridge {
                     dmPublicKeyBase58 = candidate,
                     dmEpoch = null,
                     nick = null,
-                    capabilities = emptyList(),
+                    capabilities = listOf("dm"),
                     walletAddress = null,
                     timestampUnix = null,
                     signatureVerified = false,
@@ -244,7 +305,7 @@ object NhidBridge {
                     dmPublicKeyBase58 = candidate,
                     dmEpoch = null,
                     nick = null,
-                    capabilities = emptyList(),
+                    capabilities = listOf("dm"),
                     walletAddress = null,
                     timestampUnix = null,
                     signatureVerified = false,
@@ -268,7 +329,7 @@ object NhidBridge {
             ?.let { return it }
 
         val pair = listOf(cleanLocal, cleanPeer).sorted()
-        val material = "nighthawk-safety-v1|${pair[0]}|${pair[1]}"
+        val material = "nighthawk-nhid-safety-v1|${pair[0]}|${pair[1]}"
         val digest = MessageDigest.getInstance("SHA-256").digest(material.toByteArray(Charsets.UTF_8))
         return (0 until SAFETY_NUMBER_GROUPS).joinToString(" ") { idx ->
             val offset = idx * SAFETY_NUMBER_GROUP_BYTES
@@ -277,6 +338,99 @@ object NhidBridge {
                     ((digest[offset + 1].toInt() and BYTE_MASK) shl SHIFT_8) or
                     (digest[offset + 2].toInt() and BYTE_MASK)
             "%05d".format(Locale.US, chunk % SAFETY_NUMBER_MOD)
+        }
+    }
+
+    /**
+     * Strictly decode a Bech32m `nhid1...` identity into its 32-byte Ed25519 public key.
+     * Matches Rust `nhid::decode_nhid` (Bech32m checksum, HRP `"nhid"`, version `0x01`, 32-byte key).
+     */
+    internal fun decodeNhidEd25519PublicKey(nhid: String): ByteArray? {
+        val trimmed = nhid.trim()
+        if (trimmed.isEmpty()) return null
+        val hasLower = trimmed.any { it in 'a'..'z' }
+        val hasUpper = trimmed.any { it in 'A'..'Z' }
+        if (hasLower && hasUpper) return null
+        val lower = trimmed.lowercase(Locale.ROOT)
+        val sep = lower.lastIndexOf('1')
+        if (sep < 1 || sep + 7 > lower.length) return null
+        val hrp = lower.substring(0, sep)
+        if (hrp != NHID_HRP) return null
+        val dataPart = lower.substring(sep + 1)
+        val values = IntArray(dataPart.length)
+        for (i in dataPart.indices) {
+            val idx = BECH32_CHARSET.indexOf(dataPart[i])
+            if (idx < 0) return null
+            values[i] = idx
+        }
+        if (bech32Polymod(hrpExpand(hrp), values) != BECH32M_CONST) return null
+        val payload5 = values.copyOfRange(0, values.size - 6)
+        val bytes = convertBits5To8(payload5) ?: return null
+        if (bytes.size != 1 + ED25519_PK_LEN || bytes[0] != NHID_PAYLOAD_VERSION) return null
+        return bytes.copyOfRange(1, bytes.size)
+    }
+
+    private fun verifyCardSignature(
+        nhId: String,
+        dmPublicKeyBase58: String,
+        dmEpoch: Int,
+        capabilities: List<String>,
+        timestampUnix: Long,
+        nick: String?,
+        sigB64Url: String,
+    ): Boolean {
+        val pubKey = decodeNhidEd25519PublicKey(nhId) ?: return false
+        if (!DarkircBs58.isValidSecret32(dmPublicKeyBase58)) return false
+        val sigBytes =
+            runCatching { Base64.getUrlDecoder().decode(sigB64Url.trim()) }
+                .getOrNull()
+                ?.takeIf { it.size == ED25519_SIG_LEN }
+                ?: return false
+        val canonical =
+            canonicalCardBytes(
+                nhId = nhId.trim(),
+                dmPublicB58 = dmPublicKeyBase58.trim(),
+                dmEpoch = dmEpoch.toLong(),
+                capCsv = capabilities.joinToString(","),
+                timestampUnix = timestampUnix,
+                cleanNick = nick?.trim()?.takeIf { it.isNotEmpty() },
+            )
+        return runCatching {
+            Ed25519Verify(pubKey).verify(sigBytes, canonical)
+            true
+        }.getOrDefault(false)
+    }
+
+    private fun canonicalCardBytes(
+        nhId: String,
+        dmPublicB58: String,
+        dmEpoch: Long,
+        capCsv: String,
+        timestampUnix: Long,
+        cleanNick: String?,
+    ): ByteArray {
+        val out = ByteArrayOutputStream()
+        out.write(DOMAIN_CARD_SIG)
+        out.write(nhId.toByteArray(Charsets.UTF_8))
+        out.write(0)
+        out.write(dmPublicB58.toByteArray(Charsets.UTF_8))
+        out.write(0)
+        out.write(dmEpoch.toString().toByteArray(Charsets.UTF_8))
+        out.write(0)
+        out.write(capCsv.toByteArray(Charsets.UTF_8))
+        out.write(0)
+        out.write(timestampUnix.toString().toByteArray(Charsets.UTF_8))
+        out.write(0)
+        out.write((cleanNick ?: "").toByteArray(Charsets.UTF_8))
+        out.write(0)
+        return out.toByteArray()
+    }
+
+    private fun hasSignatureQueryParam(rawUri: String): Boolean {
+        val query = extractQuery(rawUri) ?: return false
+        return query.split('&').any { pair ->
+            val idx = pair.indexOf('=')
+            idx > 0 && urlDecode(pair.substring(0, idx)).equals("sig", ignoreCase = true)
         }
     }
 
@@ -289,6 +443,7 @@ object NhidBridge {
             var nick: String? = null
             val capabilities = mutableListOf<String>()
             var timestampUnix: Long? = null
+            var sigB64Url: String? = null
             var explicitDr = false
 
             for (pair in query.split('&')) {
@@ -298,21 +453,40 @@ object NhidBridge {
                 val value = urlDecode(pair.substring(idx + 1)).trim()
                 if (value.isEmpty()) continue
                 when (key) {
-                    "id", "nhid" -> nhId = value
-                    "dm", "k", "pubkey", "key" -> if (DarkircBs58.isValidSecret32(value)) dmKey = value
-                    "epoch", "dm_epoch" -> epoch = value.toIntOrNull()
-                    "name", "nick" -> nick = value
+                    "id", "nhid", "nh_id" -> nhId = value
+                    "k", "dm", "pubkey", "key", "dm_pubkey", "dmpublickey" ->
+                        if (DarkircBs58.isValidSecret32(value)) dmKey = value
+                    "e", "ep", "epoch", "dm_epoch", "dmepoch" -> epoch = value.toIntOrNull()
+                    "n", "nick", "nickname", "name", "label" -> nick = value
                     "cap", "caps", "capabilities" -> {
-                        value.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach {
-                            if (it !in capabilities) capabilities += it
-                        }
+                        value
+                            .split(',')
+                            .map { it.trim().lowercase(Locale.ROOT) }
+                            .filter { it.isNotEmpty() }
+                            .forEach { if (it !in capabilities) capabilities += it }
                     }
                     "ts", "timestamp" -> timestampUnix = value.toLongOrNull()
+                    "sig" -> sigB64Url = value
                     "dr" -> explicitDr = value == "1" || value.equals("true", ignoreCase = true)
                 }
             }
 
             if (nhId == null && dmKey == null) return null
+
+            val signatureVerified =
+                if (sigB64Url != null) {
+                    val reqNhid = nhId ?: return null
+                    val reqDmKey = dmKey ?: return null
+                    val reqEpoch = epoch ?: return null
+                    val reqTs = timestampUnix ?: return null
+                    if (!verifyCardSignature(reqNhid, reqDmKey, reqEpoch, capabilities, reqTs, nick, sigB64Url)) {
+                        return null
+                    }
+                    true
+                } else {
+                    false
+                }
+
             val ratchet = explicitDr || capabilities.any { it.equals("dr", ignoreCase = true) }
             NhidParsedCard(
                 sourceKind = "card_uri",
@@ -323,7 +497,7 @@ object NhidBridge {
                 capabilities = capabilities,
                 walletAddress = null,
                 timestampUnix = timestampUnix,
-                signatureVerified = false,
+                signatureVerified = signatureVerified,
                 ratchetCapable = ratchet,
             )
         }.getOrNull()
@@ -346,14 +520,16 @@ object NhidBridge {
                 if (value.isEmpty()) continue
                 when (key) {
                     "k", "pubkey", "key", "dm" -> if (DarkircBs58.isValidSecret32(value)) dmKey = value
-                    "name", "nick" -> nick = value
+                    "n", "name", "nick", "nickname", "label" -> nick = value
                     "dr" -> ratchet = value == "1" || value.equals("true", ignoreCase = true)
                     "id", "nhid" -> nhId = value
-                    "epoch", "dm_epoch" -> epoch = value.toIntOrNull()
+                    "e", "ep", "epoch", "dm_epoch" -> epoch = value.toIntOrNull()
                     "cap", "caps", "capabilities" -> {
-                        value.split(',').map { it.trim() }.filter { it.isNotEmpty() }.forEach {
-                            if (it !in capabilities) capabilities += it
-                        }
+                        value
+                            .split(',')
+                            .map { it.trim().lowercase(Locale.ROOT) }
+                            .filter { it.isNotEmpty() }
+                            .forEach { if (it !in capabilities) capabilities += it }
                     }
                 }
             }
@@ -376,17 +552,33 @@ object NhidBridge {
     private fun parseJsonCard(rawJson: String): NhidParsedCard? =
         runCatching {
             val obj = json.parseToJsonElement(rawJson) as? JsonObject ?: return null
-            val nhId = obj.firstString("id", "nhid", "nhId")
-            val rawDm = obj.firstString("dm", "dmPublicKey", "dm_public_key", "dm_pubkey", "pubkey", "k")
+            val nhId = obj.firstString("id", "nhid", "nhId", "nh_id")
+            val rawDm = obj.firstString("k", "dm", "dmPublicKey", "dm_public_key", "dm_pubkey", "pubkey")
             val dmKey = rawDm?.takeIf { DarkircBs58.isValidSecret32(it) }
             if (nhId == null && dmKey == null) return null
 
-            val epoch = obj.firstInt("epoch", "dmEpoch", "dm_epoch")
-            val nick = obj.firstString("nick", "name")
+            val epoch = obj.firstInt("e", "ep", "epoch", "dmEpoch", "dm_epoch")
+            val nick = obj.firstString("n", "nick", "nickname", "name", "label")
             val capabilities = obj.readCapabilities()
             val walletAddress = obj.firstString("walletAddress", "wallet_address")
-            val timestampUnix = obj.firstLong("timestampUnix", "timestamp", "ts")
+            val timestampUnix = obj.firstLong("ts", "timestampUnix", "timestamp")
+            val sigB64Url = obj.firstString("sig")
             val explicitDr = obj.firstBoolean("ratchetCapable", "dr") == true
+
+            val signatureVerified =
+                if (sigB64Url != null) {
+                    val reqNhid = nhId ?: return null
+                    val reqDmKey = dmKey ?: return null
+                    val reqEpoch = epoch ?: return null
+                    val reqTs = timestampUnix ?: return null
+                    if (!verifyCardSignature(reqNhid, reqDmKey, reqEpoch, capabilities, reqTs, nick, sigB64Url)) {
+                        return null
+                    }
+                    true
+                } else {
+                    false
+                }
+
             val ratchet = explicitDr || capabilities.any { it.equals("dr", ignoreCase = true) }
 
             NhidParsedCard(
@@ -398,7 +590,7 @@ object NhidBridge {
                 capabilities = capabilities,
                 walletAddress = walletAddress,
                 timestampUnix = timestampUnix,
-                signatureVerified = false,
+                signatureVerified = signatureVerified,
                 ratchetCapable = ratchet,
             )
         }.getOrNull()
@@ -424,18 +616,66 @@ object NhidBridge {
         }
 
     private fun JsonObject.readCapabilities(): List<String> {
-        val raw = this["capabilities"] ?: this["cap"] ?: return emptyList()
+        val raw = this["cap"] ?: this["capabilities"] ?: this["caps"] ?: return emptyList()
         return when (raw) {
-            is JsonArray -> raw.mapNotNull { it.jsonPrimitive.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }.distinct()
+            is JsonArray ->
+                raw
+                    .mapNotNull { it.jsonPrimitive.contentOrNull?.trim()?.lowercase(Locale.ROOT)?.takeIf(String::isNotEmpty) }
+                    .distinct()
             is JsonPrimitive ->
                 raw.contentOrNull
                     .orEmpty()
                     .split(',')
-                    .map { it.trim() }
+                    .map { it.trim().lowercase(Locale.ROOT) }
                     .filter { it.isNotEmpty() }
                     .distinct()
             else -> emptyList()
         }
+    }
+
+    private fun hrpExpand(hrp: String): IntArray {
+        val out = IntArray(hrp.length * 2 + 1)
+        for (i in hrp.indices) {
+            out[i] = hrp[i].code shr 5
+            out[i + hrp.length + 1] = hrp[i].code and 31
+        }
+        out[hrp.length] = 0
+        return out
+    }
+
+    private fun bech32Polymod(
+        hrpExp: IntArray,
+        values: IntArray,
+    ): Int {
+        val gen = intArrayOf(0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3)
+        var chk = 1
+        fun step(v: Int) {
+            val top = chk ushr 25
+            chk = ((chk and 0x1ffffff) shl 5) xor v
+            for (i in 0 until 5) {
+                if (((top ushr i) and 1) != 0) chk = chk xor gen[i]
+            }
+        }
+        for (v in hrpExp) step(v)
+        for (v in values) step(v)
+        return chk
+    }
+
+    private fun convertBits5To8(data: IntArray): ByteArray? {
+        var acc = 0
+        var bits = 0
+        val out = ByteArrayOutputStream()
+        for (value in data) {
+            if (value < 0 || (value ushr 5) != 0) return null
+            acc = (acc shl 5) or value
+            bits += 5
+            while (bits >= 8) {
+                bits -= 8
+                out.write((acc ushr bits) and 0xff)
+            }
+        }
+        if (bits >= 5 || ((acc shl (8 - bits)) and 0xff) != 0) return null
+        return out.toByteArray()
     }
 
     private fun extractQuery(rawUri: String): String? {
@@ -446,9 +686,9 @@ object NhidBridge {
     }
 
     private fun stripTrailingPunctuation(value: String): String =
-        value.replace(Regex("[.,;)>\\]]+$"), "")
+        value.replace(Regex("[.,;)>\\]\"']+$"), "")
 
-    private fun urlEncode(value: String): String = URLEncoder.encode(value, "UTF-8")
+    private fun urlEncode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
     private fun urlDecode(value: String): String = URLDecoder.decode(value, "UTF-8")
 
@@ -472,7 +712,9 @@ object NhidBridge {
             runCatching {
                 val method = findMethod("deriveNhIdentity", paramCount = 3) ?: return null
                 val arg0 = adaptBytesArg(method.parameterTypes[0], nhidRoot)
-                val raw = method.invoke(null, arg0, personaIndex, dmEpoch) ?: return null
+                val arg1 = adaptUnsignedArg(method.parameterTypes[1], personaIndex.toLong())
+                val arg2 = adaptUnsignedArg(method.parameterTypes[2], dmEpoch.toLong())
+                val raw = method.invoke(null, arg0, arg1, arg2) ?: return null
                 mapDerivedIdentity(raw)
             }.getOrNull()
 
@@ -482,11 +724,24 @@ object NhidBridge {
             capabilities: List<String>,
             personaIndex: Int,
             dmEpoch: Int,
+            timestampUnix: Long,
         ): String? =
             runCatching {
-                val method = findMethod("formatContactCard", paramCount = 5) ?: return null
-                val arg0 = adaptBytesArg(method.parameterTypes[0], nhidRoot)
-                method.invoke(null, arg0, nick, capabilities, personaIndex, dmEpoch) as? String
+                // Canonical UDL signature:
+                // format_contact_card(nhid_root, persona_index: u32, dm_epoch: u64, nick: string?, capabilities: seq<string>, timestamp_unix: u64) -> ContactCardExport
+                val method6 = findMethod("formatContactCard", paramCount = 6)
+                if (method6 != null) {
+                    val arg0 = adaptBytesArg(method6.parameterTypes[0], nhidRoot)
+                    val arg1 = adaptUnsignedArg(method6.parameterTypes[1], personaIndex.toLong())
+                    val arg2 = adaptUnsignedArg(method6.parameterTypes[2], dmEpoch.toLong())
+                    val arg5 = adaptUnsignedArg(method6.parameterTypes[5], timestampUnix)
+                    val raw = method6.invoke(null, arg0, arg1, arg2, nick, capabilities, arg5) ?: return null
+                    return (raw as? String) ?: (readProp(raw, "uri") as? String)
+                }
+                val method5 = findMethod("formatContactCard", paramCount = 5) ?: return null
+                val arg0 = adaptBytesArg(method5.parameterTypes[0], nhidRoot)
+                val raw = method5.invoke(null, arg0, nick, capabilities, personaIndex, dmEpoch) ?: return null
+                (raw as? String) ?: (readProp(raw, "uri") as? String)
             }.getOrNull()
 
         override fun parseContactCard(raw: String): NhidParsedCard? =
@@ -524,6 +779,18 @@ object NhidBridge {
                 bytes
             } else {
                 bytes.map { it.toUByte() }
+            }
+
+        private fun adaptUnsignedArg(
+            paramType: Class<*>,
+            value: Long,
+        ): Any =
+            when (paramType) {
+                Int::class.javaPrimitiveType, Int::class.javaObjectType -> value.toInt()
+                Long::class.javaPrimitiveType, Long::class.javaObjectType -> value
+                UInt::class.java -> value.toUInt()
+                ULong::class.java -> value.toULong()
+                else -> value.toInt()
             }
 
         private fun toByteArray(value: Any?): ByteArray? =

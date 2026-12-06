@@ -17,12 +17,15 @@ import kotlinx.coroutines.withContext
  * Kenney Interface Sounds, CC0.
  * Chat is a short glass tick, connect and send are confirmation tones,
  * and receive is switch 003.
+ * Audio rings use question 002; video rings use glass 004.
  */
 object NighthawkSounds {
     const val RECEIVE_WINDOW_MS = 180_000L
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var player: MediaPlayer? = null
+    private var ringer: MediaPlayer? = null
+    private var ringRes: Int? = null
 
     fun play(
         context: Context,
@@ -54,4 +57,31 @@ object NighthawkSounds {
     fun sent(context: Context) = play(context, R.raw.sound_sent)
 
     fun receive(context: Context) = play(context, R.raw.sound_receive)
+
+    /** Loops a Kenney ring while a call is outgoing or incoming. */
+    fun ring(context: Context, video: Boolean) {
+        val app = context.applicationContext
+        val resId = if (video) R.raw.sound_ring_video else R.raw.sound_ring_audio
+        scope.launch {
+            val prefs = StandardPreferenceSingleton.getInstance(app)
+            if (!StandardPreferenceKeys.SOUNDS_ENABLED.getValue(prefs)) return@launch
+            withContext(Dispatchers.Main) {
+                if (ringer != null && ringRes == resId) return@withContext
+                ringer?.release()
+                val next = MediaPlayer.create(app, resId) ?: return@withContext
+                ringer = next
+                ringRes = resId
+                next.isLooping = true
+                next.start()
+            }
+        }
+    }
+
+    fun stopRing() {
+        scope.launch(Dispatchers.Main) {
+            ringer?.release()
+            ringer = null
+            ringRes = null
+        }
+    }
 }
