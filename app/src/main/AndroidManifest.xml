@@ -50,6 +50,13 @@
 
                 <data android:scheme="drk" />
             </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nighthawk" android:host="card" />
+                <data android:scheme="nighthawk" android:host="contact" />
+            </intent-filter>
 
             <meta-data
                 android:name="android.app.shortcuts"
@@ -77,6 +84,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
 
                 <data android:scheme="drk" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="nighthawk" android:host="card" />
+                <data android:scheme="nighthawk" android:host="contact" />
             </intent-filter>
 
             <meta-data

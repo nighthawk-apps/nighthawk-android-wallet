@@ -133,6 +133,12 @@ internal fun MainActivity.MainNavigation(
 
     LaunchedEffect(pendingDeepLinkUri) {
         val uri = pendingDeepLinkUri ?: return@LaunchedEffect
+        if (DeepLinkUtil.isNighthawkCard(uri)) {
+            com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.raw = uri.toString()
+            homeViewModel.intentDataUriForDeepLink = null
+            navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
+            return@LaunchedEffect
+        }
         val sendDeepLinkData = DeepLinkUtil.getSendDeepLinkData(uri)
         homeViewModel.intentDataUriForDeepLink = null
         if (sendDeepLinkData != null) {

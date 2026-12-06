@@ -57,6 +57,8 @@ internal fun DmConversationHeader(
     onBack: () -> Unit,
     onLocalDisplayNameChange: (String) -> Unit,
     onDeleteThread: () -> Unit,
+    onAudioCall: () -> Unit = {},
+    onVideoCall: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -123,19 +125,13 @@ internal fun DmConversationHeader(
                     )
                 }
             }
-            IconButton(
-                onClick = {},
-                enabled = false,
-            ) {
+            IconButton(onClick = onAudioCall) {
                 Icon(
                     imageVector = Icons.Filled.Phone,
                     contentDescription = stringResource(R.string.ns_chat_dm_call_audio_cd),
                 )
             }
-            IconButton(
-                onClick = {},
-                enabled = false,
-            ) {
+            IconButton(onClick = onVideoCall) {
                 Icon(
                     imageVector = Icons.Filled.Videocam,
                     contentDescription = stringResource(R.string.ns_chat_dm_call_video_cd),

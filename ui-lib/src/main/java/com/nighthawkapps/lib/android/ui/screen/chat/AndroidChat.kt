@@ -250,8 +250,18 @@ private fun ChatScreen(
         ChatDrafts.clear(drafts, roomKey(inboxMode, selectedChannel, selectedDmLabel))
         draft = ""
     }
+
     var showNewDm by remember { mutableStateOf(false) }
     var newDmInitialPubkey by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) {
+        val pending = com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.raw
+        if (!pending.isNullOrBlank()) {
+            com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.raw = null
+            newDmInitialPubkey = pending
+            showNewDm = true
+            inboxMode = ChatInboxMode.Direct
+        }
+    }
     var messageMenuTarget by remember { mutableStateOf<ChatChannelMessage?>(null) }
     var deleteDmLabel by remember { mutableStateOf<String?>(null) }
     var sharePubkeyChannel by remember { mutableStateOf<String?>(null) }
@@ -762,7 +772,36 @@ private fun ChatScreen(
                                 }
                             },
                             onDeleteThread = { deleteDmLabel = activeThreadKey },
+                            onAudioCall = { controller.placeCall(activeThreadKey, video = false) },
+                            onVideoCall = { controller.placeCall(activeThreadKey, video = true) },
                         )
+                        val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
+                            .collectAsStateWithLifecycle()
+                        val snap = callSnap
+                        if (snap != null && snap.peerLabel == activeThreadKey && snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle) {
+                            Text(
+                                text = when (snap.phase) {
+                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Outgoing ->
+                                        if (snap.video) "Calling (video)…" else "Calling…"
+                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming ->
+                                        if (snap.video) "Incoming video call" else "Incoming audio call"
+                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Active ->
+                                        if (snap.mediaLinked) "In call" else "In call — media engine not linked yet"
+                                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended -> "Call ended"
+                                    else -> ""
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                if (snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming) {
+                                    TextButton(onClick = { controller.answerActiveCall() }) { Text("Accept") }
+                                }
+                                if (snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended) {
+                                    TextButton(onClick = { controller.hangupActiveCall() }) { Text("End") }
+                                }
+                            }
+                        }
                     }
                 }
             }

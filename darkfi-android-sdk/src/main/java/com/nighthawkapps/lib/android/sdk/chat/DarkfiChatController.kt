@@ -771,6 +771,31 @@ class DarkfiChatController(
                 rawMsg,
                 delegateWireCryptoToDaemon = true,
             )
+        if (com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.isCallFrame(msg.text)) {
+            val frame =
+                com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.decode(
+                    msg.text,
+                    System.currentTimeMillis() / 1000L,
+                )
+            if (frame != null) {
+                com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.applyIncoming(
+                    msg.channel,
+                    frame,
+                    msg.isOutgoing,
+                )
+                val label =
+                    when (frame.kind) {
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Offer ->
+                            if (frame.video) "Incoming video call" else "Incoming audio call"
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Answer -> "Call answered"
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Hangup -> "Call ended"
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Reject -> "Call declined"
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Ringing -> "Ringing"
+                    }
+                recordSystemMessage(msg.channel, label)
+            }
+            return
+        }
         _messagesByChannel.update { cur ->
             val next = cur.toMutableMap()
             val key = msg.channel
@@ -940,6 +965,65 @@ class DarkfiChatController(
             next[contactLabel] = next[contactLabel].orEmpty() + line
             next
         }
+    }
+
+    fun placeCall(peerLabel: String, video: Boolean) {
+        val callId = randomCallId()
+        val unixS = System.currentTimeMillis() / 1000L
+        val frame =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Offer,
+                callId = callId,
+                unixS = unixS,
+                video = video,
+                iceUfrag = "nh${callId.take(6)}",
+                dtlsFpHex = "00".repeat(32),
+            )
+        val wire =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame) ?: return
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.beginOutgoing(peerLabel, callId, video)
+        sendToChannel(peerLabel, wire)
+    }
+
+    fun answerActiveCall() {
+        val snap =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value ?: return
+        if (snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming) return
+        val frame =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Answer,
+                callId = snap.callId,
+                unixS = System.currentTimeMillis() / 1000L,
+                video = snap.video,
+                iceUfrag = "nh${snap.callId.take(6)}",
+                dtlsFpHex = "00".repeat(32),
+            )
+        val wire =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame) ?: return
+        sendToChannel(snap.peerLabel, wire)
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.accept()
+    }
+
+    fun hangupActiveCall() {
+        val snap =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value ?: return
+        val frame =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Frame(
+                kind = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Hangup,
+                callId = snap.callId,
+                unixS = System.currentTimeMillis() / 1000L,
+                video = snap.video,
+            )
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.encode(frame)?.let { wire ->
+            sendToChannel(snap.peerLabel, wire)
+        }
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.end()
+    }
+
+    private fun randomCallId(): String {
+        val bytes = ByteArray(8)
+        java.security.SecureRandom().nextBytes(bytes)
+        return bytes.joinToString("") { "%02x".format(it) }
     }
 
     fun sendToChannel(

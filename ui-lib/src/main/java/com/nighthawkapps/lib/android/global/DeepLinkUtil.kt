@@ -15,6 +15,13 @@ object DeepLinkUtil {
     private const val MAX_ADDRESS_LENGTH = 256
     private const val MAX_AMOUNT_ATOMIC = 21_000_000L * 100_000_000L
 
+    fun isNighthawkCard(uri: Uri): Boolean {
+        val scheme = uri.scheme?.lowercase() ?: return false
+        if (scheme != "nighthawk") return false
+        val host = uri.host?.lowercase()
+        return host == "card" || host == "contact" || uri.toString().lowercase().startsWith("nighthawk://card")
+    }
+
     fun getSendDeepLinkData(uri: Uri): SendDeepLinkData? {
         // sample deep link: drk:<address>?amount=0.001&memo=c2RrZmp3cw
         return try {
