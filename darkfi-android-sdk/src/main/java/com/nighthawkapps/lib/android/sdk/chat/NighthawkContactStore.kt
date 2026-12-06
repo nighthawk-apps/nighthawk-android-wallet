@@ -30,6 +30,9 @@ object NighthawkContactStore {
         val dmPublicKey: String,
         val myDmSecret: String? = null,
         val walletAddress: String? = null,
+        val nhId: String? = null,
+        val dmEpoch: Int? = null,
+        val capabilities: List<String> = emptyList(),
     )
 
     fun load(context: Context): List<NighthawkContact> = decode(context).contacts.map { it.toContact() }
@@ -40,6 +43,15 @@ object NighthawkContactStore {
     ): NighthawkContact? {
         val key = nick.trim().lowercase()
         return load(context).firstOrNull { it.nickname.trim().lowercase() == key || it.id == key }
+    }
+
+    fun findByNhId(
+        context: Context,
+        nhId: String,
+    ): NighthawkContact? {
+        val key = nhId.trim().lowercase()
+        if (key.isEmpty()) return null
+        return load(context).firstOrNull { it.nhId?.trim()?.lowercase() == key }
     }
 
     fun upsert(
@@ -58,6 +70,9 @@ object NighthawkContactStore {
                 dmPublicKey = contact.dmPublicKey.trim(),
                 myDmSecret = myDmSecret ?: previous?.myDmSecret,
                 walletAddress = contact.walletAddress?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.walletAddress,
+                nhId = contact.nhId?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.nhId,
+                dmEpoch = contact.dmEpoch ?: previous?.dmEpoch,
+                capabilities = if (contact.capabilities.isNotEmpty()) contact.capabilities else previous?.capabilities.orEmpty(),
             )
         if (idx >= 0) current[idx] = record else current.add(0, record)
         write(context, File(current.take(200)))
@@ -93,5 +108,8 @@ object NighthawkContactStore {
             nickname = nickname,
             dmPublicKey = dmPublicKey,
             walletAddress = walletAddress,
+            nhId = nhId,
+            dmEpoch = dmEpoch,
+            capabilities = capabilities,
         )
 }

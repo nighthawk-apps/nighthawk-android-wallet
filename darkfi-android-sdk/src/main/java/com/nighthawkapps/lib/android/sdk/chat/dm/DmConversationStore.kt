@@ -51,15 +51,32 @@ internal object DmConversationStore {
         contactLabel: String,
         preview: String,
         atMs: Long,
+        incrementUnread: Boolean = false,
     ) {
         val existing = loadAll(context).find { it.contactLabel == contactLabel }
+        val nextUnread =
+            if (incrementUnread) {
+                (existing?.unreadCount ?: 0) + 1
+            } else {
+                existing?.unreadCount ?: 0
+            }
         upsert(
             context,
             (existing ?: DmConversationMeta(contactLabel = contactLabel)).copy(
                 lastMessagePreview = preview.take(DmConversationLimits.PREVIEW_MAX_LEN),
                 lastMessageAtMs = atMs,
+                unreadCount = nextUnread,
             ),
         )
+    }
+
+    fun markRead(
+        context: Context,
+        contactLabel: String,
+    ) {
+        val existing = loadAll(context).find { it.contactLabel == contactLabel } ?: return
+        if (existing.unreadCount <= 0) return
+        upsert(context, existing.copy(unreadCount = 0))
     }
 }
 

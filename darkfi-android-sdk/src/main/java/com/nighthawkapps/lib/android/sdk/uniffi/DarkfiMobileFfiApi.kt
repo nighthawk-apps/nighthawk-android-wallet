@@ -1,5 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.uniffi
 
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.LightwalletTlsPin
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
@@ -119,6 +120,12 @@ object DarkfiMobileFfiApi {
             val existing = liveHandle
             if (existing != null && !existing.uniffiIsDestroyed) {
                 liveUsers += 1
+                runCatching {
+                    val chatIdentity = DarkfiChatIdentity(app)
+                    if (!chatIdentity.isWalletBacked() || !chatIdentity.hasIdentity()) {
+                        chatIdentity.syncFromWalletMnemonic(wallet.seedPhrase)
+                    }
+                }
                 return existing
             }
             liveHandle = null
@@ -136,6 +143,7 @@ object DarkfiMobileFfiApi {
                     val handle = DarkfiWalletHandle(config)
                     liveHandle = handle
                     liveUsers = 1
+                    runCatching { DarkfiChatIdentity(app).syncFromWalletMnemonic(wallet.seedPhrase) }
                     return handle
                 } catch (e: DarkfiWalletNativeException.NativeDrkUnavailable) {
                     val transient = isTransientNetworkOpenFailure(e.message)

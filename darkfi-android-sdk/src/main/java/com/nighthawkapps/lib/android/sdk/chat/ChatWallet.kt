@@ -47,6 +47,9 @@ data class NighthawkContact(
     val nickname: String,
     val dmPublicKey: String,
     val walletAddress: String?,
+    val nhId: String? = null,
+    val dmEpoch: Int? = null,
+    val capabilities: List<String> = emptyList(),
 )
 
 object ChatInvoices {

@@ -9,4 +9,6 @@ data class DmConversationMeta(
     val peerPublicKeyBase58: String? = null,
     val lastMessagePreview: String? = null,
     val lastMessageAtMs: Long = 0L,
+    val unreadCount: Int = 0,
+    val nhId: String? = null,
 )

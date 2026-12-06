@@ -110,8 +110,9 @@ class DarkfiChatController(
         MutableStateFlow(OutboundPeerSlots.synthesize(phase = "stopped", daemonRunning = false))
     val outboundSlots: StateFlow<List<OutboundPeerSlot>> = _outboundSlots.asStateFlow()
 
-    private val _chatIdentityPublicId = MutableStateFlow<String?>(null)
-    val chatIdentityPublicId: StateFlow<String?> = _chatIdentityPublicId.asStateFlow()
+    private val _nhid = MutableStateFlow<String?>(null)
+    val nhid: StateFlow<String?> = _nhid.asStateFlow()
+    val chatIdentityPublicId: StateFlow<String?> = _nhid.asStateFlow()
 
     private var connectJob: Job? = null
     private var readJob: Job? = null
@@ -146,11 +147,23 @@ class DarkfiChatController(
     }
 
     fun refreshChatIdentity(identity: DarkfiChatIdentity = DarkfiChatIdentity(app)) {
-        val pubHex = runCatching { identity.publicIdHex() }.getOrNull()?.takeIf { it.isNotBlank() }
-        _chatIdentityPublicId.value = pubHex
-        if (pubHex != null && preferences.ircNickname.isBlank()) {
+        val currentNhid = runCatching { identity.nhid() }.getOrNull()?.takeIf { it.isNotBlank() }
+        _nhid.value = currentNhid
+        if (currentNhid != null && preferences.ircNickname.isBlank()) {
+            val suffix = currentNhid.removePrefix("nhid1").ifBlank { currentNhid }.take(IDENTITY_NICK_PREFIX_LEN)
             preferences.ircNickname =
-                DarkfiChatPreferences.sanitizeNickname("hawk_${pubHex.take(IDENTITY_NICK_PREFIX_LEN)}")
+                DarkfiChatPreferences.sanitizeNickname("hawk_$suffix")
+        }
+    }
+
+    fun markDmConversationRead(contactLabel: String) {
+        val label = contactLabel.trim()
+        if (label.isEmpty()) return
+        val hasUnread = _dmConversations.value.any { it.contactLabel == label && it.unreadCount > 0 }
+        if (!hasUnread) return
+        scope.launch(Dispatchers.IO) {
+            DmConversationStore.markRead(app, label)
+            refreshDmStateFromDisk()
         }
     }
 
@@ -783,6 +796,7 @@ class DarkfiChatController(
                 msg.channel,
                 preview = "${msg.nick}: ${msg.text}",
                 atMs = msg.timestampMs,
+                incrementUnread = !msg.isOutgoing,
             )
             refreshDmStateFromDisk()
         }
@@ -1123,6 +1137,7 @@ class DarkfiChatController(
         /** When sharing a pubkey first, pass the same secret so the contact matches. */
         mySecretBase58: String? = null,
         ratchetCapable: Boolean = false,
+        nhId: String? = null,
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -1147,21 +1162,25 @@ class DarkfiChatController(
                         ratchetCapable = ratchetCapable,
                     )
                 DarkircCryptoManager.saveContact(app, config)
+                val existingContact = NighthawkContactStore.findByNick(app, label)
+                val resolvedNhId = nhId?.trim()?.takeIf { it.isNotEmpty() } ?: existingContact?.nhId
                 NighthawkContactStore.upsert(
                     app,
                     NighthawkContact(
                         id = label.lowercase(java.util.Locale.ROOT),
                         nickname = label,
                         dmPublicKey = theirPublic,
-                        walletAddress = NighthawkContactStore.findByNick(app, label)?.walletAddress,
+                        walletAddress = existingContact?.walletAddress,
+                        nhId = resolvedNhId,
                     ),
                     myDmSecret = mySecret,
                 )
+                val existingMeta = DmConversationStore.loadAll(app).find { it.contactLabel == label }
                 DmConversationStore.upsert(
                     app,
-                    DmConversationMeta(
-                        contactLabel = label,
+                    (existingMeta ?: DmConversationMeta(contactLabel = label)).copy(
                         peerPublicKeyBase58 = theirPublic,
+                        nhId = resolvedNhId ?: existingMeta?.nhId,
                     ),
                 )
                 refreshDmStateFromDisk()

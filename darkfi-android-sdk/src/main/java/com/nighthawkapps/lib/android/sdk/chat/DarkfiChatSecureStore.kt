@@ -20,6 +20,10 @@ internal object DarkfiChatSecureStore {
     const val KEY_SECRET_PHRASE: String = "secret_phrase_words"
     const val KEY_PUBLIC_ID: String = "public_id_sha_hex"
     const val KEY_IRC_PASSWORD: String = "darkfi_irc_password"
+    const val KEY_NHID_ROOT_B64: String = "nhid_root_b64"
+    const val KEY_NHID_DISPLAY: String = "nhid_display"
+    const val KEY_NHID_DM_EPOCH: String = "nhid_dm_epoch"
+    const val KEY_NHID_WALLET_BACKED: String = "nhid_wallet_backed"
 
     private const val PREFS_FILE = "darkfi_chat_secure.preferences_pb"
 
