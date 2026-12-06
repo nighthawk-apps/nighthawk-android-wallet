@@ -17,7 +17,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -37,10 +36,10 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatDefaults
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.ui.R
-import com.nighthawkapps.lib.android.ui.common.AlertDialog
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
@@ -50,7 +49,6 @@ import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.material3.AlertDialog as MaterialAlertDialog
 
 @Composable
 internal fun ChatSettingsScreen(
@@ -63,35 +61,36 @@ internal fun ChatSettingsScreen(
     val context = LocalContext.current
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val chatPrefs = remember { DarkfiChatPreferences(context.applicationContext) }
+    val appContext = context.applicationContext
+    val chatPrefs = remember { DarkfiChatPreferences(appContext) }
     var embeddedDarkirc by remember { mutableStateOf(chatPrefs.runEmbeddedDarkirc) }
     var dagsCountText by remember { mutableStateOf(chatPrefs.darkircDagsCount.toString()) }
     var darkircFastMode by remember { mutableStateOf(chatPrefs.darkircFastMode) }
 
-    var publicId by remember { mutableStateOf<String?>(null) }
-    var hasIdentity by remember { mutableStateOf(false) }
+    var nhid by remember { mutableStateOf<String?>(null) }
+    var isWalletBacked by remember { mutableStateOf(false) }
+    var fallbackDmPublicKey by remember { mutableStateOf<String?>(null) }
     var ircNick by remember { mutableStateOf(controller.ircNickname.ifBlank { "" }) }
 
-    var importPhraseText by remember { mutableStateOf("") }
-    var showGenerateConfirm by remember { mutableStateOf(false) }
-    var showRevealPhrase by remember { mutableStateOf(false) }
-    var showImportPhrase by remember { mutableStateOf(false) }
-    var revealedPhrase by remember { mutableStateOf<String?>(null) }
-
     LaunchedEffect(Unit) {
-        val (loadedPub, loadedHas, loadedNick) =
+        val loaded =
             withContext(Dispatchers.IO) {
+                if (!identity.hasIdentity()) {
+                    identity.ensureLocalUnbackedIdentity()
+                }
                 controller.refreshChatIdentity(identity)
+                val dmPub = DarkircCryptoManager.loadShareKeypair(appContext)?.myDmChachaPublicBase58
                 Triple(
-                    identity.publicIdHex(),
-                    identity.hasIdentity(),
-                    controller.ircNickname.ifBlank { "" },
+                    identity.nhid(),
+                    identity.isWalletBacked(),
+                    dmPub,
                 )
             }
-        publicId = loadedPub
-        hasIdentity = loadedHas
-        if (ircNick.isBlank() && loadedNick.isNotBlank()) {
-            ircNick = loadedNick
+        nhid = loaded.first
+        isWalletBacked = loaded.second
+        fallbackDmPublicKey = loaded.third
+        if (ircNick.isBlank() && controller.ircNickname.isNotBlank()) {
+            ircNick = controller.ircNickname
         }
     }
 
@@ -127,19 +126,12 @@ internal fun ChatSettingsScreen(
             leadingContentDescription = stringResource(R.string.receive_back_content_description),
         )
         Spacer(modifier = Modifier.height(16.dp))
-        TitleMedium(text = stringResource(R.string.ns_chat_three_secrets_title))
-        Text(
-            text = stringResource(R.string.ns_chat_three_secrets_body),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Spacer(modifier = Modifier.height(16.dp))
         TitleMedium(
-            text = stringResource(R.string.ns_chat_identity_section_title),
+            text = stringResource(R.string.ns_chat_nhid_section_title),
             modifier = Modifier.padding(bottom = 4.dp),
         )
         Text(
-            text = stringResource(R.string.ns_chat_identity_section_body),
+            text = stringResource(R.string.ns_chat_nhid_section_body),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -156,105 +148,70 @@ internal fun ChatSettingsScreen(
         )
         Spacer(modifier = Modifier.height(12.dp))
 
-        PrimaryButton(
-            onClick = {
-                if (hasIdentity) {
-                    showGenerateConfirm = true
-                } else {
-                    scope.launch {
-                        val (ok, newPub, newHas) =
-                            withContext(Dispatchers.IO) {
-                                val generated = identity.generateNew(context.assets)
-                                if (generated) {
-                                    controller.refreshChatIdentity(identity)
-                                }
-                                Triple(generated, identity.publicIdHex(), identity.hasIdentity())
-                            }
-                        if (ok) {
-                            publicId = newPub
-                            hasIdentity = newHas
-                            if (ircNick.isBlank()) {
-                                ircNick = controller.ircNickname.ifBlank { "" }
-                            }
-                            Toast.makeText(context, R.string.ns_chat_identity_generated, Toast.LENGTH_SHORT).show()
-                        } else {
-                            Toast.makeText(context, R.string.ns_chat_identity_generate_failed, Toast.LENGTH_SHORT).show()
-                        }
-                    }
-                }
-            },
-            text = stringResource(R.string.ns_chat_generate_identity),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        PrimaryButton(
-            onClick = { showImportPhrase = true },
-            text = stringResource(R.string.ns_chat_import_phrase),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(16.dp))
-
-        Text(
-            text = stringResource(R.string.ns_chat_public_id_label),
-            style = MaterialTheme.typography.labelLarge,
-        )
         OutlinedTextField(
-            value = publicId.orEmpty(),
+            value = nhid.orEmpty(),
             onValueChange = {},
             readOnly = true,
+            label = { Text(stringResource(R.string.ns_chat_nhid_label)) },
             modifier = Modifier.fillMaxWidth(),
-            placeholder = { Text(stringResource(R.string.ns_chat_public_id_placeholder)) },
+            placeholder = { Text(stringResource(R.string.ns_chat_nhid_placeholder)) },
+            supportingText = {
+                Text(
+                    text =
+                        stringResource(
+                            if (isWalletBacked) {
+                                R.string.ns_chat_nhid_status_wallet
+                            } else {
+                                R.string.ns_chat_nhid_status_local
+                            },
+                        ),
+                )
+            },
         )
 
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(12.dp))
 
         PrimaryButton(
-            enabled = !publicId.isNullOrBlank(),
+            enabled = !nhid.isNullOrBlank(),
             onClick = {
-                publicId?.let { clip ->
+                nhid?.let { clip ->
                     scope.launch {
                         clipboard.setSensitivePlainText(context, clip)
                     }
                     Toast.makeText(context, R.string.ns_copied, Toast.LENGTH_SHORT).show()
                 }
             },
-            text = stringResource(R.string.ns_chat_copy_public_id),
+            text = stringResource(R.string.ns_chat_nhid_copy),
             modifier = Modifier.fillMaxWidth(),
         )
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        val shareChooserTitle = stringResource(R.string.ns_chat_share_public_id)
+        val shareCardTitle = stringResource(R.string.ns_chat_nhid_share_card)
+        val contactCardUri =
+            remember(nhid, ircNick, fallbackDmPublicKey) {
+                identity.exportContactCard(
+                    nick = ircNick.ifBlank { null },
+                    dmPublicKeyFallback = fallbackDmPublicKey,
+                )
+            }
 
         PrimaryButton(
-            enabled = !publicId.isNullOrBlank(),
+            enabled = !contactCardUri.isNullOrBlank(),
             onClick = {
+                val card = contactCardUri
+                if (card.isNullOrBlank()) {
+                    Toast.makeText(context, R.string.ns_chat_nhid_card_unavailable, Toast.LENGTH_SHORT).show()
+                    return@PrimaryButton
+                }
                 val share =
                     Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, publicId ?: "")
+                        putExtra(Intent.EXTRA_TEXT, card)
                     }
-                context.startActivity(Intent.createChooser(share, shareChooserTitle))
+                context.startActivity(Intent.createChooser(share, shareCardTitle))
             },
-            text = stringResource(R.string.ns_chat_share_public_id),
-            modifier = Modifier.fillMaxWidth(),
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        PrimaryButton(
-            enabled = hasIdentity,
-            onClick = {
-                scope.launch {
-                    val words = withContext(Dispatchers.IO) { identity.secretPhraseWords() }
-                    revealedPhrase = words?.joinToString(" ")
-                    showRevealPhrase = true
-                }
-            },
-            text = stringResource(R.string.ns_chat_reveal_secret_phrase),
+            text = shareCardTitle,
             modifier = Modifier.fillMaxWidth(),
         )
 
@@ -315,7 +272,7 @@ internal fun ChatSettingsScreen(
                         chatPrefs.ircServerHost = "127.0.0.1"
                         controller.connectOrRetry()
                     } else {
-                        DarkircDaemonService.stop(context.applicationContext)
+                        DarkircDaemonService.stop(appContext)
                         controller.stop()
                     }
                 },
@@ -419,124 +376,5 @@ internal fun ChatSettingsScreen(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
-    }
-
-    if (showGenerateConfirm) {
-        AlertDialog(
-            title = stringResource(R.string.ns_chat_regenerate_title),
-            desc = stringResource(R.string.ns_chat_regenerate_body),
-            confirmText = stringResource(R.string.ns_chat_regenerate_confirm),
-            dismissText = stringResource(R.string.ns_cancel),
-            onConfirm = {
-                showGenerateConfirm = false
-                scope.launch {
-                    val (ok, newPub, newHas) =
-                        withContext(Dispatchers.IO) {
-                            val generated = identity.generateNew(context.assets)
-                            if (generated) {
-                                controller.refreshChatIdentity(identity)
-                            }
-                            Triple(generated, identity.publicIdHex(), identity.hasIdentity())
-                        }
-                    if (ok) {
-                        publicId = newPub
-                        hasIdentity = newHas
-                        if (ircNick.isBlank()) {
-                            ircNick = controller.ircNickname.ifBlank { "" }
-                        }
-                        Toast.makeText(context, R.string.ns_chat_identity_generated, Toast.LENGTH_SHORT).show()
-                    } else {
-                        Toast.makeText(context, R.string.ns_chat_identity_generate_failed, Toast.LENGTH_SHORT).show()
-                    }
-                }
-            },
-            onDismiss = { showGenerateConfirm = false },
-        )
-    }
-
-    if (showRevealPhrase && revealedPhrase != null) {
-        val displayedPhrase = revealedPhrase!!
-        AlertDialog(
-            title = stringResource(R.string.ns_chat_secret_phrase_title),
-            desc = displayedPhrase,
-            confirmText = stringResource(R.string.ns_chat_copy_phrase),
-            dismissText = stringResource(R.string.ns_cancel),
-            onConfirm = {
-                val phrase = revealedPhrase ?: return@AlertDialog
-                scope.launch {
-                    clipboard.setSensitivePlainText(context, phrase)
-                }
-                Toast.makeText(context, R.string.ns_copied, Toast.LENGTH_SHORT).show()
-                showRevealPhrase = false
-                revealedPhrase = null
-            },
-            onDismiss = {
-                showRevealPhrase = false
-                revealedPhrase = null
-            },
-        )
-    }
-
-    if (showImportPhrase) {
-        MaterialAlertDialog(
-            onDismissRequest = {
-                showImportPhrase = false
-                importPhraseText = ""
-            },
-            title = { Text(stringResource(R.string.ns_chat_import_phrase_title)) },
-            text = {
-                OutlinedTextField(
-                    value = importPhraseText,
-                    onValueChange = { importPhraseText = it },
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                    label = { Text(stringResource(R.string.ns_chat_import_phrase_hint)) },
-                    minLines = 3,
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val raw = importPhraseText
-                        showImportPhrase = false
-                        importPhraseText = ""
-                        scope.launch {
-                            val (ok, newPub, newHas) =
-                                withContext(Dispatchers.IO) {
-                                    val restored = identity.restoreFromPhraseText(raw, context.assets)
-                                    if (restored) {
-                                        controller.refreshChatIdentity(identity)
-                                    }
-                                    Triple(restored, identity.publicIdHex(), identity.hasIdentity())
-                                }
-                            if (ok) {
-                                publicId = newPub
-                                hasIdentity = newHas
-                                if (ircNick.isBlank()) {
-                                    ircNick = controller.ircNickname.ifBlank { "" }
-                                }
-                                Toast.makeText(context, R.string.ns_chat_import_success, Toast.LENGTH_SHORT).show()
-                            } else {
-                                Toast.makeText(context, R.string.ns_chat_import_failed, Toast.LENGTH_SHORT).show()
-                            }
-                        }
-                    },
-                ) {
-                    Text(stringResource(R.string.ns_chat_import_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showImportPhrase = false
-                        importPhraseText = ""
-                    },
-                ) {
-                    Text(stringResource(R.string.ns_cancel))
-                }
-            },
-        )
     }
 }

@@ -94,6 +94,7 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.chat.EmbeddedDarkircNodeStatus
+import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.NighthawkContactStore
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
@@ -121,6 +122,8 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
+import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
+import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationList
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
@@ -214,6 +217,7 @@ private fun ChatScreen(
     val diagnostic by controller.diagnosticDetail.collectAsStateWithLifecycle()
     val messages by controller.messagesByChannel.collectAsStateWithLifecycle()
     val dmConversations by controller.dmConversations.collectAsStateWithLifecycle()
+    val localNhid by controller.nhid.collectAsStateWithLifecycle()
 
     var draft by remember { mutableStateOf("") }
     val drafts = remember { mutableMapOf<String, String>() }
@@ -368,10 +372,12 @@ private fun ChatScreen(
             (fromStore + fromMsgs).distinct().sorted()
         }
 
+    val wideChat = LocalConfiguration.current.screenWidthDp >= NighthawkChatColumnsWidth.value.toInt()
     val activeThreadKey =
         when (inboxMode) {
             ChatInboxMode.Channels -> selectedChannel
-            ChatInboxMode.Direct -> selectedDmLabel ?: dmLabels.firstOrNull().orEmpty()
+            ChatInboxMode.Direct ->
+                selectedDmLabel ?: if (wideChat) dmLabels.firstOrNull().orEmpty() else ""
         }
     LaunchedEffect(pendingThread) {
         val thread = pendingThread?.trim().orEmpty()
@@ -387,6 +393,11 @@ private fun ChatScreen(
     }
     LaunchedEffect(activeThreadKey) {
         localDisplayName = threadDisplayNames[activeThreadKey].orEmpty()
+    }
+    LaunchedEffect(inboxMode, activeThreadKey) {
+        if (inboxMode == ChatInboxMode.Direct && activeThreadKey.isNotBlank()) {
+            controller.markDmConversationRead(activeThreadKey)
+        }
     }
 
     val isEncryptedThread =
@@ -411,21 +422,21 @@ private fun ChatScreen(
             FilterChipDefaults.filterChipColors()
         }
 
-    val wideChat = LocalConfiguration.current.screenWidthDp >= NighthawkChatColumnsWidth.value.toInt()
     Row(modifier = Modifier.fillMaxSize()) {
         if (wideChat) {
-            LazyColumn(
-                modifier =
-                    Modifier
-                        .width(280.dp)
-                        .fillMaxHeight()
-                        .padding(
-                            start = 12.dp,
-                            top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
-                        ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                if (inboxMode == ChatInboxMode.Channels) {
+            val leftColumnModifier =
+                Modifier
+                    .width(280.dp)
+                    .fillMaxHeight()
+                    .padding(
+                        start = 12.dp,
+                        top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
+                    )
+            if (inboxMode == ChatInboxMode.Channels) {
+                LazyColumn(
+                    modifier = leftColumnModifier,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     items(items = publicChannels, key = { it }) { ch ->
                         FilterChip(
                             selected = ch == selectedChannel,
@@ -434,16 +445,24 @@ private fun ChatScreen(
                             colors = chatSelectionColors,
                         )
                     }
-                } else {
-                    items(items = dmLabels, key = { it }) { label ->
-                        FilterChip(
-                            selected = label == selectedDmLabel,
-                            onClick = { openRoom { selectedDmLabel = label } },
-                            label = { Text(text = ChatThreadDisplayNames.display(threadDisplayNames, label)) },
-                            colors = chatSelectionColors,
-                        )
-                    }
                 }
+            } else {
+                DmConversationList(
+                    dmLabels = dmLabels,
+                    dmConversations = dmConversations,
+                    messages = messages,
+                    threadDisplayNames = threadDisplayNames,
+                    selectedLabel = activeThreadKey.ifBlank { null },
+                    onSelect = { label ->
+                        openRoom { selectedDmLabel = label }
+                        controller.markDmConversationRead(label)
+                    },
+                    onNewDm = {
+                        newDmInitialPubkey = null
+                        showNewDm = true
+                    },
+                    modifier = leftColumnModifier.padding(end = 8.dp),
+                )
             }
         }
         Column(
@@ -474,7 +493,7 @@ private fun ChatScreen(
                     onClick = {
                         openRoom {
                             inboxMode = ChatInboxMode.Direct
-                            if (selectedDmLabel == null) {
+                            if (wideChat && selectedDmLabel == null) {
                                 selectedDmLabel = dmLabels.firstOrNull()
                             }
                         }
@@ -698,61 +717,6 @@ private fun ChatScreen(
                 }
 
                 ChatInboxMode.Direct -> {
-                    if (dmLabels.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.ns_chat_dm_list_empty),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else if (!wideChat) {
-                        LazyRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            items(items = dmLabels, key = { it }) { label ->
-                                val meta = dmConversations.find { it.contactLabel == label }
-                                FilterChip(
-                                    selected = label == selectedDmLabel,
-                                    onClick = { openRoom { selectedDmLabel = label } },
-                                    label = {
-                                        Column {
-                                            Text(text = ChatThreadDisplayNames.display(threadDisplayNames, label))
-                                            meta?.lastMessagePreview?.let { preview ->
-                                                Text(
-                                                    text = preview,
-                                                    style = MaterialTheme.typography.labelSmall,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                )
-                                            }
-                                        }
-                                    },
-                                    colors = chatSelectionColors,
-                                )
-                            }
-                        }
-                    }
-                    selectedDmLabel?.let { label ->
-                        TextButton(onClick = { deleteDmLabel = label }) {
-                            Text(stringResource(R.string.ns_chat_dm_delete))
-                        }
-                    }
-                    if (activeThreadKey.isNotBlank() && inboxMode == ChatInboxMode.Direct) {
-                        OutlinedTextField(
-                            value = localDisplayName,
-                            onValueChange = {
-                                localDisplayName = it
-                                scope.launch {
-                                    ChatThreadDisplayNames.put(context, activeThreadKey, it)
-                                    threadDisplayNames = ChatThreadDisplayNames.load(context)
-                                }
-                            },
-                            modifier = Modifier.fillMaxWidth(),
-                            label = { Text(stringResource(R.string.ns_chat_local_display_name)) },
-                            placeholder = { Text(stringResource(R.string.ns_chat_local_display_name_hint)) },
-                            singleLine = true,
-                        )
-                    }
                     if (!hasEmbedded) {
                         Text(
                             text = stringResource(R.string.ns_chat_dm_requires_embedded),
@@ -760,214 +724,257 @@ private fun ChatScreen(
                             color = MaterialTheme.colorScheme.error,
                         )
                     }
-                }
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-            // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
-            val dagSyncing =
-                connectionState == DarkfiChatConnectionState.Connecting ||
-                    nodeStatus == EmbeddedDarkircNodeStatus.Starting
-            val listState = rememberLazyListState()
-            val threadMessages = messages[activeThreadKey].orEmpty()
-            val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
-            val showDagSyncWave = dagSyncing
-            var dagTicks by remember { mutableIntStateOf(0) }
-            LaunchedEffect(showDagSyncWave) {
-                if (!showDagSyncWave) return@LaunchedEffect
-                while (true) {
-                    delay(DAG_SYNC_TICK_INTERVAL_MS)
-                    dagTicks += 1
-                }
-            }
-            val shouldAutoScroll by remember(listState) {
-                derivedStateOf {
-                    val info = listState.layoutInfo
-                    val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-                    shouldAutoScrollOnNewMessage(lastVisible, info.totalItemsCount)
-                }
-            }
-
-            // Scroll to bottom on initial load and when switching channels/DM threads.
-            LaunchedEffect(activeThreadKey) {
-                if (timeline.isNotEmpty()) {
-                    listState.scrollToItem(timeline.lastIndex)
-                }
-            }
-
-            // Auto-scroll to bottom only when already near bottom or sending our own message.
-            LaunchedEffect(timeline.size) {
-                if (timeline.isEmpty()) return@LaunchedEffect
-                val lastMessage = (timeline.lastOrNull() as? ChatTimelineItem.Message)?.message
-                val isOwnNewMessage =
-                    lastMessage != null &&
-                        (lastMessage.eventId.startsWith("local-") || lastMessage.eventId.startsWith("queued-"))
-                if (shouldAutoScroll || isOwnNewMessage) {
-                    listState.animateScrollToItem(timeline.lastIndex)
-                }
-            }
-
-            if (showDagSyncWave) {
-                FlowSyncWave(
-                    scannedBlocks = (threadMessages.size * 8 + dagTicks).toLong(),
-                    unifomr = false,
-                    statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
-                    isActive = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Text(
-                    text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(top = 8.dp),
-                )
-            }
-            LazyColumn(
-                state = listState,
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                itemsIndexed(
-                    items = timeline,
-                    key = { index, item ->
-                        when (item) {
-                            // Index-qualified: out-of-order DAG can insert duplicate
-                            // epochDay separators and crash LazyColumn on key collision.
-                            is ChatTimelineItem.DateSeparator -> "day-${item.epochDay}-$index"
-
-                            is ChatTimelineItem.Message -> item.message.eventId
-                        }
-                    },
-                ) { _, item ->
-                    when (item) {
-                        is ChatTimelineItem.DateSeparator -> {
-                            Text(
-                                text = item.label,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.fillMaxWidth(),
-                            )
-                        }
-
-                        is ChatTimelineItem.Message -> {
-                            ChatMessageLine(
-                                line = item.message,
-                                myNick = myNick,
-                                isEncryptedThread = isEncryptedThread,
-                                onLongPress = { messageMenuTarget = item.message },
-                                onPayInvoice = onPayInvoice,
-                                onClearnetLink = { url -> pendingClearnetUrl = url },
-                                onRetry = {
-                                    controller.sendToChannel(item.message.channel, item.message.text)
-                                },
-                                onFudTap = { raw ->
-                                    val uri = FudUri.parse(raw)
-                                    when (
-                                        FudTransferPolicy.decide(
-                                            enabled = chatPrefs.allowFudTransfers,
-                                            torReady =
-                                                connectionState == DarkfiChatConnectionState.ConnectedViaTor ||
-                                                    connectionState == DarkfiChatConnectionState.ConnectedViaNym,
-                                            meshOn = meshOn,
-                                            uri = uri,
-                                        )
-                                    ) {
-                                        FudTransferDecision.Allowed -> {
-                                            uri?.let { fudPrompt = FudPromptUi.Confirm(it) }
-                                        }
-
-                                        FudTransferDecision.Disabled -> {
-                                            fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_disabled)
-                                        }
-
-                                        FudTransferDecision.NeedsPrivateTransport -> {
-                                            fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_needs_transport)
-                                        }
-
-                                        FudTransferDecision.Invalid -> {
-                                            fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_invalid)
-                                        }
-                                    }
-                                },
-                            )
-                        }
+                    if (!wideChat && selectedDmLabel == null) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        DmConversationList(
+                            dmLabels = dmLabels,
+                            dmConversations = dmConversations,
+                            messages = messages,
+                            threadDisplayNames = threadDisplayNames,
+                            selectedLabel = null,
+                            onSelect = { label ->
+                                openRoom { selectedDmLabel = label }
+                                controller.markDmConversationRead(label)
+                            },
+                            onNewDm = {
+                                newDmInitialPubkey = null
+                                showNewDm = true
+                            },
+                            modifier = Modifier.weight(1f).fillMaxWidth(),
+                        )
+                    } else if (activeThreadKey.isNotBlank()) {
+                        val activeMeta = dmConversations.find { it.contactLabel == activeThreadKey }
+                        DmConversationHeader(
+                            contactLabel = activeThreadKey,
+                            displayName = ChatThreadDisplayNames.display(threadDisplayNames, activeThreadKey),
+                            peerNhId = activeMeta?.nhId,
+                            peerPublicKeyBase58 = activeMeta?.peerPublicKeyBase58,
+                            localNhId = localNhid,
+                            localNick = myNick,
+                            localDisplayName = localDisplayName,
+                            showBack = !wideChat,
+                            onBack = { openRoom { selectedDmLabel = null } },
+                            onLocalDisplayNameChange = { nextName ->
+                                localDisplayName = nextName
+                                scope.launch {
+                                    ChatThreadDisplayNames.put(context, activeThreadKey, nextName)
+                                    threadDisplayNames = ChatThreadDisplayNames.load(context)
+                                }
+                            },
+                            onDeleteThread = { deleteDmLabel = activeThreadKey },
+                        )
                     }
                 }
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.Bottom,
-            ) {
-                TextButton(
-                    onClick = {
-                        val dmLabel = selectedDmLabel
-                        scope.launch {
-                            drkAddress =
-                                if (dmLabel != null) {
-                                    withContext(Dispatchers.IO) {
-                                        NighthawkContactStore.findByNick(context, dmLabel)?.walletAddress
-                                    }.orEmpty()
-                                } else {
-                                    ""
-                                }
-                            showDrkComposer = true
-                        }
-                    },
-                    enabled = activeThreadKey.isNotBlank(),
-                ) {
-                    Text(stringResource(R.string.ns_chat_send_drk))
+            val showingDmListOnly = inboxMode == ChatInboxMode.Direct && !wideChat && selectedDmLabel == null
+            if (!showingDmListOnly) {
+                Spacer(modifier = Modifier.height(8.dp))
+                // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
+                val dagSyncing =
+                    connectionState == DarkfiChatConnectionState.Connecting ||
+                        nodeStatus == EmbeddedDarkircNodeStatus.Starting
+                val listState = rememberLazyListState()
+                val threadMessages = messages[activeThreadKey].orEmpty()
+                val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
+                val showDagSyncWave = dagSyncing
+                var dagTicks by remember { mutableIntStateOf(0) }
+                LaunchedEffect(showDagSyncWave) {
+                    if (!showDagSyncWave) return@LaunchedEffect
+                    while (true) {
+                        delay(DAG_SYNC_TICK_INTERVAL_MS)
+                        dagTicks += 1
+                    }
                 }
-                OutlinedTextField(
-                    value = draft,
-                    onValueChange = { draft = it },
-                    modifier = Modifier.weight(1f),
-                    textStyle = WalletTheme.typography.chatMessage.copy(color = Color.Unspecified),
-                    placeholder = { Text(text = stringResource(R.string.ns_chat_message_hint)) },
-                    singleLine = true,
-                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-                    keyboardActions =
-                        KeyboardActions(
-                            onSend = {
-                                val text = draft.trim()
-                                if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
-                                    controller.sendToChannel(activeThreadKey, text)
-                                    clearDraft()
-                                }
-                            }
-                        ),
-                    enabled = activeThreadKey.isNotBlank(),
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                TextButton(
-                    onClick = {
-                        val text = draft.trim()
-                        if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
-                            controller.sendToChannel(activeThreadKey, text)
-                            clearDraft()
-                        }
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp),
-                    enabled = activeThreadKey.isNotBlank(),
-                ) {
-                    Text(text = stringResource(R.string.ns_chat_send))
+                val shouldAutoScroll by remember(listState) {
+                    derivedStateOf {
+                        val info = listState.layoutInfo
+                        val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
+                        shouldAutoScrollOnNewMessage(lastVisible, info.totalItemsCount)
+                    }
                 }
-            }
 
-            if (connectionState == DarkfiChatConnectionState.Error ||
-                connectionState == DarkfiChatConnectionState.Degraded
-            ) {
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = stringResource(R.string.ns_chat_fix_network_hint),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.error,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                // Scroll to bottom on initial load and when switching channels/DM threads.
+                LaunchedEffect(activeThreadKey) {
+                    if (timeline.isNotEmpty()) {
+                        listState.scrollToItem(timeline.lastIndex)
+                    }
+                }
+
+                // Auto-scroll to bottom only when already near bottom or sending our own message.
+                LaunchedEffect(timeline.size) {
+                    if (timeline.isEmpty()) return@LaunchedEffect
+                    val lastMessage = (timeline.lastOrNull() as? ChatTimelineItem.Message)?.message
+                    val isOwnNewMessage =
+                        lastMessage != null &&
+                            (lastMessage.eventId.startsWith("local-") || lastMessage.eventId.startsWith("queued-"))
+                    if (shouldAutoScroll || isOwnNewMessage) {
+                        listState.animateScrollToItem(timeline.lastIndex)
+                    }
+                }
+
+                if (showDagSyncWave) {
+                    FlowSyncWave(
+                        scannedBlocks = (threadMessages.size * 8 + dagTicks).toLong(),
+                        unifomr = false,
+                        statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
+                        isActive = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    Text(
+                        text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .padding(top = 8.dp),
+                    )
+                }
+                LazyColumn(
+                    state = listState,
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    itemsIndexed(
+                        items = timeline,
+                        key = { index, item ->
+                            when (item) {
+                                // Index-qualified: out-of-order DAG can insert duplicate
+                                // epochDay separators and crash LazyColumn on key collision.
+                                is ChatTimelineItem.DateSeparator -> "day-${item.epochDay}-$index"
+
+                                is ChatTimelineItem.Message -> item.message.eventId
+                            }
+                        },
+                    ) { _, item ->
+                        when (item) {
+                            is ChatTimelineItem.DateSeparator -> {
+                                Text(
+                                    text = item.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+
+                            is ChatTimelineItem.Message -> {
+                                ChatMessageLine(
+                                    line = item.message,
+                                    myNick = myNick,
+                                    isEncryptedThread = isEncryptedThread,
+                                    onLongPress = { messageMenuTarget = item.message },
+                                    onPayInvoice = onPayInvoice,
+                                    onClearnetLink = { url -> pendingClearnetUrl = url },
+                                    onRetry = {
+                                        controller.sendToChannel(item.message.channel, item.message.text)
+                                    },
+                                    onFudTap = { raw ->
+                                        val uri = FudUri.parse(raw)
+                                        when (
+                                            FudTransferPolicy.decide(
+                                                enabled = chatPrefs.allowFudTransfers,
+                                                torReady =
+                                                    connectionState == DarkfiChatConnectionState.ConnectedViaTor ||
+                                                        connectionState == DarkfiChatConnectionState.ConnectedViaNym,
+                                                meshOn = meshOn,
+                                                uri = uri,
+                                            )
+                                        ) {
+                                            FudTransferDecision.Allowed -> {
+                                                uri?.let { fudPrompt = FudPromptUi.Confirm(it) }
+                                            }
+
+                                            FudTransferDecision.Disabled -> {
+                                                fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_disabled)
+                                            }
+
+                                            FudTransferDecision.NeedsPrivateTransport -> {
+                                                fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_needs_transport)
+                                            }
+
+                                            FudTransferDecision.Invalid -> {
+                                                fudPrompt = FudPromptUi.Info(R.string.ns_chat_fud_invalid)
+                                            }
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.Bottom,
+                ) {
+                    TextButton(
+                        onClick = {
+                            val dmLabel = selectedDmLabel
+                            scope.launch {
+                                drkAddress =
+                                    if (dmLabel != null) {
+                                        withContext(Dispatchers.IO) {
+                                            NighthawkContactStore.findByNick(context, dmLabel)?.walletAddress
+                                        }.orEmpty()
+                                    } else {
+                                        ""
+                                    }
+                                showDrkComposer = true
+                            }
+                        },
+                        enabled = activeThreadKey.isNotBlank(),
+                    ) {
+                        Text(stringResource(R.string.ns_chat_send_drk))
+                    }
+                    OutlinedTextField(
+                        value = draft,
+                        onValueChange = { draft = it },
+                        modifier = Modifier.weight(1f),
+                        textStyle = WalletTheme.typography.chatMessage.copy(color = Color.Unspecified),
+                        placeholder = { Text(text = stringResource(R.string.ns_chat_message_hint)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions =
+                            KeyboardActions(
+                                onSend = {
+                                    val text = draft.trim()
+                                    if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
+                                        controller.sendToChannel(activeThreadKey, text)
+                                        clearDraft()
+                                    }
+                                },
+                            ),
+                        enabled = activeThreadKey.isNotBlank(),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    TextButton(
+                        onClick = {
+                            val text = draft.trim()
+                            if (text.isNotEmpty() && activeThreadKey.isNotBlank()) {
+                                controller.sendToChannel(activeThreadKey, text)
+                                clearDraft()
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        enabled = activeThreadKey.isNotBlank(),
+                    ) {
+                        Text(text = stringResource(R.string.ns_chat_send))
+                    }
+                }
+
+                if (connectionState == DarkfiChatConnectionState.Error ||
+                    connectionState == DarkfiChatConnectionState.Degraded
+                ) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.ns_chat_fix_network_hint),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
@@ -1160,14 +1167,25 @@ private fun ChatScreen(
                             onClick = {
                                 messageMenuTarget = null
                                 newDmInitialPubkey =
-                                    if (detectedCard.ratchetCapable || !detectedCard.nick.isNullOrBlank()) {
-                                        DarkircDmPubkeyParser.formatContactCard(
-                                            publicKeyBase58 = detectedCard.publicKeyBase58,
-                                            nick = detectedCard.nick,
-                                            ratchetCapable = detectedCard.ratchetCapable,
-                                        )
-                                    } else {
-                                        detectedCard.publicKeyBase58
+                                    when {
+                                        detectedCard.nhId != null ->
+                                            NhidBridge.formatContactCard(
+                                                nhId = detectedCard.nhId,
+                                                dmPublicKeyBase58 = detectedCard.publicKeyBase58,
+                                                nick = detectedCard.nick,
+                                                capabilities =
+                                                    detectedCard.capabilities.ifEmpty {
+                                                        NhidBridge.DEFAULT_CAPABILITIES
+                                                    },
+                                                dmEpoch = detectedCard.dmEpoch ?: 0,
+                                            )
+                                        detectedCard.ratchetCapable || !detectedCard.nick.isNullOrBlank() ->
+                                            DarkircDmPubkeyParser.formatContactCard(
+                                                publicKeyBase58 = detectedCard.publicKeyBase58,
+                                                nick = detectedCard.nick,
+                                                ratchetCapable = detectedCard.ratchetCapable,
+                                            )
+                                        else -> detectedCard.publicKeyBase58
                                     }
                                 showNewDm = true
                             },
@@ -1209,7 +1227,8 @@ private fun ChatScreen(
                                     ).show()
                                 if (selectedDmLabel == label) {
                                     openRoom {
-                                        selectedDmLabel = dmLabels.firstOrNull { it != label }
+                                        selectedDmLabel =
+                                            if (wideChat) dmLabels.firstOrNull { it != label } else null
                                     }
                                 }
                             }

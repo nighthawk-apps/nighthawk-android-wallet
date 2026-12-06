@@ -26,6 +26,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
+import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
 import com.nighthawkapps.lib.android.ui.R
@@ -51,7 +53,9 @@ internal fun ChatNewDmSheet(
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    val hasBinary = remember { DarkircCryptoManager.hasBundledDarkirc(context.applicationContext) }
+    val appContext = context.applicationContext
+    val hasBinary = remember { DarkircCryptoManager.hasBundledDarkirc(appContext) }
+    val chatIdentity = remember { DarkfiChatIdentity(appContext) }
 
     val initialCard =
         remember(initialPeerPublicKey) {
@@ -59,8 +63,12 @@ internal fun ChatNewDmSheet(
         }
     var label by remember(initialPeerPublicKey) { mutableStateOf(initialCard?.nick.orEmpty()) }
     var theirPublic by remember(initialPeerPublicKey) {
-        mutableStateOf(initialCard?.publicKeyBase58 ?: initialPeerPublicKey.orEmpty())
+        mutableStateOf(
+            initialCard?.publicKeyBase58?.takeIf { it.isNotEmpty() }
+                ?: initialPeerPublicKey.orEmpty(),
+        )
     }
+    var peerNhId by remember(initialPeerPublicKey) { mutableStateOf(initialCard?.nhId) }
     var ratchetCapable by remember(initialPeerPublicKey) {
         mutableStateOf(initialCard?.ratchetCapable == true)
     }
@@ -81,10 +89,11 @@ internal fun ChatNewDmSheet(
                         scope.launch {
                             val clip = clipboard.pastePlainText().orEmpty()
                             DarkircDmPubkeyParser.parseCard(clip)?.let { card ->
-                                theirPublic = card.publicKeyBase58
+                                theirPublic = card.publicKeyBase58.ifBlank { clip.trim() }
                                 if (label.isBlank() && !card.nick.isNullOrBlank()) {
                                     label = card.nick!!
                                 }
+                                peerNhId = card.nhId
                                 ratchetCapable = card.ratchetCapable
                             }
                         }
@@ -131,16 +140,34 @@ internal fun ChatNewDmSheet(
             Spacer(modifier = Modifier.height(8.dp))
             OutlinedTextField(
                 value = theirPublic,
-                onValueChange = {
-                    theirPublic = it
-                    ratchetCapable = false
+                onValueChange = { raw ->
+                    theirPublic = raw
+                    val parsed = DarkircDmPubkeyParser.parseCard(raw)
+                    if (parsed != null) {
+                        peerNhId = parsed.nhId
+                        ratchetCapable = parsed.ratchetCapable
+                        if (label.isBlank() && !parsed.nick.isNullOrBlank()) {
+                            label = parsed.nick!!
+                        }
+                    } else {
+                        peerNhId = null
+                        ratchetCapable = false
+                    }
                 },
-                label = { Text(stringResource(R.string.ns_chat_dm_peer_public)) },
+                label = { Text(stringResource(R.string.ns_chat_dm_peer_public_or_card)) },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = false,
                 maxLines = 3,
                 enabled = !busy,
             )
+            formatShortNhid(peerNhId)?.let { shortId ->
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "${stringResource(R.string.ns_chat_nhid_label)}: $shortId",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.primary,
+                )
+            }
             TextButton(
                 onClick = { showPasteConfirm = true },
                 enabled = !busy,
@@ -169,11 +196,15 @@ internal fun ChatNewDmSheet(
             if (myPublic.isNotBlank()) {
                 val myPublicLabel = stringResource(R.string.ns_chat_dm_my_public)
                 val myCard =
-                    DarkircDmPubkeyParser.formatContactCard(
-                        publicKeyBase58 = myPublic,
-                        nick = controller.ircNickname,
-                        ratchetCapable = true,
-                    )
+                    remember(myPublic, controller.ircNickname) {
+                        chatIdentity.exportContactCard(
+                            nick = controller.ircNickname,
+                            dmPublicKeyFallback = myPublic,
+                        ) ?: NhidBridge.formatContactCard(
+                            dmPublicKeyBase58 = myPublic,
+                            nick = controller.ircNickname,
+                        )
+                    }
                 Text(
                     text = myPublicLabel,
                     style = MaterialTheme.typography.labelMedium,
@@ -200,13 +231,17 @@ internal fun ChatNewDmSheet(
                     busy = true
                     scope.launch {
                         val parsed = DarkircDmPubkeyParser.parseCard(theirPublic)
+                        val resolvedPeerKey =
+                            parsed?.publicKeyBase58?.takeIf { it.isNotBlank() }
+                                ?: theirPublic
                         val result =
                             controller.addDmContact(
                                 contactLabel = label,
-                                theirPublicBase58 = parsed?.publicKeyBase58 ?: theirPublic,
+                                theirPublicBase58 = resolvedPeerKey,
                                 generateMySecret = mySecret.isBlank(),
                                 mySecretBase58 = mySecret.ifBlank { null },
                                 ratchetCapable = ratchetCapable || (parsed?.ratchetCapable == true),
+                                nhId = parsed?.nhId ?: peerNhId,
                             )
                         busy = false
                         withContext(Dispatchers.Main) {
