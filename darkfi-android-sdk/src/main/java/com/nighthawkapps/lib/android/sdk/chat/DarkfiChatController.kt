@@ -24,6 +24,7 @@ import com.nighthawkapps.lib.uniffi.blackhawk.DarkircEventCallback
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
 import com.nighthawkapps.lib.uniffi.blackhawk.configureDarkirc
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircConnectionPhase
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircNudgePeers
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircOutboundSlots
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircStatus
 import com.nighthawkapps.lib.uniffi.blackhawk.sendChatMessage
@@ -67,6 +68,7 @@ class DarkfiChatController(
     private val app = appContext.applicationContext
     private val preferences = DarkfiChatPreferences(app)
     private val outgoingQueue = DarkfiChatOutgoingQueueStore.create(app)
+    private val pendingCallSignals = com.nighthawkapps.lib.android.sdk.chat.call.PendingCallSignalQueue()
     private val rtcMediaBridge by lazy {
         com.nighthawkapps.lib.android.sdk.chat.call.NhRtcMediaBridge(
             context = app,
@@ -133,6 +135,9 @@ class DarkfiChatController(
     private var activeTransport: DarkircTransport? = null
 
     @Volatile
+    private var activeWantedTransport: DarkircTransport? = null
+
+    @Volatile
     private var activeConfiguredSocksPort: Int = -1
 
     @Volatile
@@ -180,14 +185,32 @@ class DarkfiChatController(
     fun onAppResume() {
         scope.launch(Dispatchers.IO) {
             refreshOutboundSlots()
-            if (isReadyForImmediateSend(
-                    runCatching { darkircStatus() }.getOrDefault("not_running"),
-                    runCatching { darkircConnectionPhase() }.getOrDefault("stopped"),
-                )
-            ) {
+            maybeNudgeStalledPeers()
+            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            if (isReadyForImmediateSend(status, phase)) {
                 drainOutgoingQueue()
+                drainPendingCallSignals()
+                val snap = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value
+                if (snap != null && !snap.mediaLinked) {
+                    maybeRegatherCallIceOnReconnect()
+                }
+            } else if (
+                DarkircReconnectPolicy.shouldRequestReconnect(_connectionState.value, status, phase) ||
+                (status in setOf("running", "starting") && readJob?.isActive != true)
+            ) {
+                connectOrRetry()
             }
         }
+    }
+
+    private fun maybeNudgeStalledPeers() {
+        val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+        if (status != "running" && status != "starting") return
+        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        if (phase != "waiting_for_peers") return
+        runCatching { darkircNudgePeers() }
+            .onFailure { Twig.warn(it) { "darkircNudgePeers failed" } }
     }
 
     private fun isAppInForeground(): Boolean =
@@ -218,40 +241,13 @@ class DarkfiChatController(
             if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
                 DarkircDaemonService.start(app)
             }
-            if (readJob?.isActive != true) {
-                readJob =
-                    scope.launch(Dispatchers.IO) {
-                        applyDarkircPhaseToUi(connectedState, transport)
-                        while (isActive) {
-                            when (darkircStatus()) {
-                                "failed" -> {
-                                    Twig.warn { "DarkIRC: connectOrRetry observed status=failed phase=${runCatching { darkircConnectionPhase() }.getOrNull()}" }
-                                    setConnectionState(DarkfiChatConnectionState.Error)
-                                    _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
-                                    break
-                                }
-
-                                "running", "starting" -> {
-                                    val wasConnected = _connectionState.value.isConnected
-                                    applyDarkircPhaseToUi(connectedState, transport)
-                                    val nowConnected = _connectionState.value.isConnected
-                                    if (nowConnected && (!wasConnected || outgoingQueue.loadAll().any { it.delivery == "queued" })) {
-                                        drainOutgoingQueue()
-                                    }
-                                }
-
-                                "stopping", "not_running" -> {
-                                    setConnectionState(DarkfiChatConnectionState.Disconnected)
-                                    _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.NotUsed
-                                    break
-                                }
-                            }
-                            delay(2000)
-                        }
-                    }
-            } else {
+            maybeNudgeStalledPeers()
+            ensureReadJob(connectedState, transport)
+            if (readJob?.isActive == true) {
                 scope.launch(Dispatchers.IO) {
-                    applyDarkircPhaseToUi(connectedState, transport)
+                    val currentStatus = runCatching { darkircStatus() }.getOrDefault(status)
+                    val currentPhase = runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+                    applyDarkircPhaseToUi(connectedState, transport, currentPhase, currentStatus)
                 }
             }
             return
@@ -385,6 +381,7 @@ class DarkfiChatController(
                 socksPort = socksPort.toUShort(),
                 callback = callback,
             )
+            activeWantedTransport = chatTransportFor(SessionTransport.effective(preferences))
             activeTransport = transport
             activeConfiguredSocksPort = configuredPort
             activeUseEmbeddedTor = configuredEmbeddedTor
@@ -416,35 +413,7 @@ class DarkfiChatController(
             }
 
             // Poll fine-grained phase so UI stays on Connecting until peers + DAG sync.
-            readJob =
-                scope.launch(Dispatchers.IO) {
-                    while (isActive) {
-                        when (darkircStatus()) {
-                            "failed" -> {
-                                Twig.warn { "DarkIRC: readJob observed status=failed phase=${runCatching { darkircConnectionPhase() }.getOrNull()}" }
-                                setConnectionState(DarkfiChatConnectionState.Error)
-                                _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
-                                break
-                            }
-
-                            "running", "starting" -> {
-                                val wasConnected = _connectionState.value.isConnected
-                                applyDarkircPhaseToUi(connectedState, transport)
-                                val nowConnected = _connectionState.value.isConnected
-                                if (nowConnected && (!wasConnected || outgoingQueue.loadAll().any { it.delivery == "queued" })) {
-                                    drainOutgoingQueue()
-                                }
-                            }
-
-                            "stopping", "not_running" -> {
-                                setConnectionState(DarkfiChatConnectionState.Disconnected)
-                                _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.NotUsed
-                                break
-                            }
-                        }
-                        delay(2000)
-                    }
-                }
+            ensureReadJob(connectedState, transport)
         } catch (e: Exception) {
             Twig.error(e) { "DarkIRC connect failed via FFI" }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
@@ -476,6 +445,59 @@ class DarkfiChatController(
             .ensureSocksReady(app)
     }
 
+    private fun ensureReadJob(
+        connectedState: DarkfiChatConnectionState,
+        transport: DarkircTransport,
+    ) {
+        if (readJob?.isActive == true) return
+        readJob =
+            scope.launch(Dispatchers.IO) {
+                var peerStallPolls = 0
+                while (isActive) {
+                    val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+                    when (status) {
+                        "failed" -> {
+                            Twig.warn { "DarkIRC: readJob observed status=failed phase=${runCatching { darkircConnectionPhase() }.getOrNull()}" }
+                            setConnectionState(DarkfiChatConnectionState.Error)
+                            _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
+                            break
+                        }
+
+                        "running", "starting" -> {
+                            val wasConnected = _connectionState.value.isConnected
+                            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+                            applyDarkircPhaseToUi(connectedState, transport, phase, status)
+                            if (phase == "waiting_for_peers") {
+                                peerStallPolls += 1
+                                if (DarkircReconnectPolicy.shouldNudgePeers(peerStallPolls)) {
+                                    maybeNudgeStalledPeers()
+                                }
+                            } else {
+                                peerStallPolls = 0
+                            }
+                            val nowConnected = _connectionState.value.isConnected
+                            if (nowConnected && (!wasConnected || outgoingQueue.loadAll().any { it.delivery == "queued" })) {
+                                drainOutgoingQueue()
+                            }
+                            if (nowConnected && (!wasConnected || !pendingCallSignals.isEmpty())) {
+                                drainPendingCallSignals()
+                            }
+                            if (nowConnected && !wasConnected) {
+                                maybeRegatherCallIceOnReconnect()
+                            }
+                        }
+
+                        "stopping", "not_running" -> {
+                            setConnectionState(DarkfiChatConnectionState.Disconnected)
+                            _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.NotUsed
+                            break
+                        }
+                    }
+                    delay(2000)
+                }
+            }
+    }
+
     /**
      * Map native `darkirc_connection_phase` onto UI connection state.
      * Only reports Connected when phase is `connected` — earlier phases stay Connecting.
@@ -483,9 +505,18 @@ class DarkfiChatController(
     private fun applyDarkircPhaseToUi(
         connectedState: DarkfiChatConnectionState,
         transport: DarkircTransport,
+        phaseOverride: String? = null,
+        daemonStatus: String? = null,
     ) {
+        val rawPhase =
+            phaseOverride ?: runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+        val status = daemonStatus ?: runCatching { darkircStatus() }.getOrDefault("not_running")
         val phase =
-            runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+            if (rawPhase == "stopped" && (status == "running" || status == "starting")) {
+                "starting"
+            } else {
+                rawPhase
+            }
         _diagnosticDetail.value =
             when (phase) {
                 "connected" -> {
@@ -655,9 +686,15 @@ class DarkfiChatController(
         val wantedEmbeddedTor = preferences.useEmbeddedTor
         val running = darkircStatus() in setOf("running", "starting")
         val torSubmodeMatch = wanted != DarkircTransport.TOR || activeUseEmbeddedTor == wantedEmbeddedTor
+        val directFallbackMatchesWanted =
+            chatSessionDirectFallback &&
+                !preferences.disableDirectConnection &&
+                activeTransport == DarkircTransport.DIRECT &&
+                activeWantedTransport == wanted
         if (
             !running ||
             activeTransport == null ||
+            directFallbackMatchesWanted ||
             (activeTransport == wanted && activeConfiguredSocksPort == wantedPort && torSubmodeMatch)
         ) {
             connectOrRetry()
@@ -797,12 +834,21 @@ class DarkfiChatController(
                         isOutgoing = msg.isOutgoing,
                         iceConfig = iceConfig,
                     )
+                val shouldForward =
+                    accepted ||
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.acceptsRemoteCandidate(
+                            peerLabel = msg.channel,
+                            candidate = candidate,
+                            isOutgoing = msg.isOutgoing,
+                            iceConfig = iceConfig,
+                        )
                 android.util.Log.i(
                     "DarkfiChatCall",
-                    "RX cand accepted=$accepted out=${msg.isOutgoing} type=${candidate.candidateType}",
+                    "RX cand accepted=$accepted forward=$shouldForward out=${msg.isOutgoing} type=${candidate.candidateType}",
                 )
-                if (accepted) {
-                    rtcMediaBridge.applyRemoteSignal(msg.text)
+                if (shouldForward) {
+                    val extra = rtcMediaBridge.applyRemoteSignal(msg.text)
+                    extra.forEach { wire -> sendCallSignal(msg.channel, wire) }
                 }
                 return
             }
@@ -1074,43 +1120,108 @@ class DarkfiChatController(
                 val status = runCatching { darkircStatus() }.getOrDefault("not_running")
                 val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
                 if (!isReadyForImmediateSend(status, phase)) {
-                    android.util.Log.w("DarkfiChatCall", "TX drop $kindTag offline ($status/$phase)")
-                    Twig.warn { "DarkIRC call signal dropped: daemon not connected ($status / $phase)" }
-                    _diagnosticDetail.value = "DarkIRC is offline — connect before placing a call."
+                    pendingCallSignals.enqueue(target, wire)
+                    android.util.Log.w("DarkfiChatCall", "TX queued $kindTag offline ($status/$phase)")
+                    Twig.warn { "DarkIRC call signal queued until reconnect ($status / $phase)" }
+                    _diagnosticDetail.value = "DarkIRC reconnecting — call signal queued"
+                    maybeNudgeStalledPeers()
+                    if (DarkircReconnectPolicy.shouldRequestReconnect(_connectionState.value, status, phase)) {
+                        connectOrRetry()
+                    }
                     return@withLock
                 }
-                try {
-                    val nick = preferences.ensureIrcNickname()
-                    val wireBody =
-                        DarkfiChatCrypto.encryptMessageIfPossible(
-                            app,
-                            target,
-                            wire,
-                            delegateWireCryptoToDaemon = true,
-                        )
-                    sendChatMessage(target, nick, wireBody)
-                    android.util.Log.i("DarkfiChatCall", "TX ok $kindTag")
-                } catch (e: Exception) {
-                    // Retry once after refreshing native DM contact registrations.
-                    runCatching { DarkircCryptoManager.syncContactsToNative(app) }
-                    try {
-                        val nick = preferences.ensureIrcNickname()
-                        val wireBody =
-                            DarkfiChatCrypto.encryptMessageIfPossible(
-                                app,
-                                target,
-                                wire,
-                                delegateWireCryptoToDaemon = true,
-                            )
-                        sendChatMessage(target, nick, wireBody)
-                        android.util.Log.i("DarkfiChatCall", "TX retry ok $kindTag")
-                    } catch (retryErr: Exception) {
-                        android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${retryErr.message}")
-                        Twig.error(retryErr) { "FFI call signal send failed" }
-                        _diagnosticDetail.value = "Call signal failed: ${retryErr.message ?: retryErr.javaClass.simpleName}"
+                if (!sendCallSignalImmediate(target, wire, kindTag)) {
+                    val curStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
+                    val curPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                    if (!isReadyForImmediateSend(curStatus, curPhase)) {
+                        pendingCallSignals.enqueue(target, wire)
+                        _diagnosticDetail.value = "DarkIRC reconnecting — call signal queued"
                     }
                 }
             }
+        }
+    }
+
+    private fun sendCallSignalImmediate(
+        target: String,
+        wire: String,
+        kindTag: String = wire.take(9),
+    ): Boolean =
+        try {
+            val nick = preferences.ensureIrcNickname()
+            val wireBody =
+                DarkfiChatCrypto.encryptMessageIfPossible(
+                    app,
+                    target,
+                    wire,
+                    delegateWireCryptoToDaemon = true,
+                )
+            sendChatMessage(target, nick, wireBody)
+            android.util.Log.i("DarkfiChatCall", "TX ok $kindTag")
+            true
+        } catch (e: Exception) {
+            // Retry once after refreshing native DM contact registrations.
+            runCatching { DarkircCryptoManager.syncContactsToNative(app) }
+            try {
+                val nick = preferences.ensureIrcNickname()
+                val wireBody =
+                    DarkfiChatCrypto.encryptMessageIfPossible(
+                        app,
+                        target,
+                        wire,
+                        delegateWireCryptoToDaemon = true,
+                    )
+                sendChatMessage(target, nick, wireBody)
+                android.util.Log.i("DarkfiChatCall", "TX retry ok $kindTag")
+                true
+            } catch (retryErr: Exception) {
+                android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${retryErr.message}")
+                Twig.error(retryErr) { "FFI call signal send failed" }
+                _diagnosticDetail.value = "Call signal failed: ${retryErr.message ?: retryErr.javaClass.simpleName}"
+                false
+            }
+        }
+
+    private suspend fun drainPendingCallSignals() {
+        callSignalSendMutex.withLock {
+            if (pendingCallSignals.isEmpty()) return@withLock
+            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            if (!isReadyForImmediateSend(status, phase)) return@withLock
+            val activeCallId = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value?.callId
+            val nowUnixS = System.currentTimeMillis() / 1000L
+            val items = pendingCallSignals.drainFresh(activeCallId = activeCallId, nowUnixS = nowUnixS)
+            for (idx in items.indices) {
+                val entry = items[idx]
+                val curStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
+                val curPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                if (!isReadyForImmediateSend(curStatus, curPhase)) {
+                    pendingCallSignals.requeueFront(items.subList(idx, items.size))
+                    return@withLock
+                }
+                if (!sendCallSignalImmediate(entry.peerLabel, entry.wire)) {
+                    val afterStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
+                    val afterPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                    if (!isReadyForImmediateSend(afterStatus, afterPhase)) {
+                        pendingCallSignals.requeueFront(items.subList(idx, items.size))
+                        return@withLock
+                    }
+                }
+            }
+        }
+    }
+
+    private fun maybeRegatherCallIceOnReconnect() {
+        val snap = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value ?: return
+        val activeCall =
+            snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Outgoing ||
+                snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming ||
+                snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Active
+        if (!activeCall) return
+        val wires = rtcMediaBridge.regatherIce()
+        if (wires.isNotEmpty()) {
+            android.util.Log.i("DarkfiChatCall", "Re-gathered ${wires.size} ICE candidate(s) on DarkIRC reconnect")
+            wires.forEach { wire -> sendCallSignal(snap.peerLabel, wire) }
         }
     }
 

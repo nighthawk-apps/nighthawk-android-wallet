@@ -189,6 +189,20 @@ object NhCallSession {
             true
         }
 
+    fun acceptsRemoteCandidate(
+        peerLabel: String,
+        candidate: NhCallSignal.IceCandidate,
+        isOutgoing: Boolean,
+        iceConfig: NhCallIceConfig = NhCallIceConfig(),
+    ): Boolean =
+        synchronized(lock) {
+            if (isOutgoing) return@synchronized false
+            val current = _snapshot.value ?: return@synchronized false
+            if (current.callId != candidate.callId || current.peerLabel != peerLabel) return@synchronized false
+            if (current.phase == Phase.Idle || current.phase == Phase.Ended) return@synchronized false
+            iceConfig.allowsCandidate(candidate.candidateType)
+        }
+
     fun accept(
         withVideo: Boolean? = null,
         localDtlsFpHex: String = "",

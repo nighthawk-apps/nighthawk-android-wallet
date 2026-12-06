@@ -157,6 +157,12 @@ class NhRtcMediaBridge(
         runCatching { eng.setVideoEnabled(enabled) }
     }
 
+    fun regatherIce(): List<String> {
+        val eng = synchronized(lock) { engine } ?: return emptyList()
+        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        return runCatching { eng.regatherIce(nowUnixS) }.getOrDefault(emptyList())
+    }
+
     fun attachRemoteSurface(surface: Surface?) {
         synchronized(lock) {
             attachedSurface = surface

@@ -2,7 +2,11 @@ package com.nighthawkapps.lib.android.sdk.daemon
 
 import android.content.Context
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
+import com.nighthawkapps.lib.android.sdk.chat.DarkircReconnectPolicy
+import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
 import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
@@ -13,6 +17,9 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidConnectionProbe
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
 import com.nighthawkapps.lib.android.spackle.Twig
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircConnectionPhase
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircNudgePeers
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircStatus
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -60,6 +67,9 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
     private var lastAutoRetryAtMs: Long = 0L
 
     @Volatile
+    private var lastChatResumeNudgeMs: Long = 0L
+
+    @Volatile
     private var latestWalletStatus: DarkfiSyncStatus? = null
 
     @Volatile
@@ -75,18 +85,48 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
             if (daemonPrefs.runEmbeddedDarkfid) {
                 DarkfidDaemonBootstrap.warmOnForeground(appContext)
             }
-            if (chatPrefs.runEmbeddedDarkirc) {
-                com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
-                    .start(appContext)
-            }
+            resumeChatUnderCoordinator(force = false)
             startReconnectLoop()
         }
     }
 
+    fun onChatUiResume() {
+        scope.launch {
+            resumeChatUnderCoordinator(force = false)
+            startReconnectLoop()
+        }
+    }
+
+    private fun resumeChatUnderCoordinator(force: Boolean = false) {
+        if (!chatPrefs.runEmbeddedDarkirc) return
+        val now = System.currentTimeMillis()
+        if (!force && now - lastChatResumeNudgeMs < CHAT_RESUME_COOLDOWN_MS) {
+            return
+        }
+        lastChatResumeNudgeMs = now
+        if (inForeground || hasActiveOrRingingCall()) {
+            com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
+                .start(appContext)
+        }
+        DarkfiChatController.getOrCreate(appContext).onAppResume()
+    }
+
     fun onBackground() {
         inForeground = false
+        if (hasActiveOrRingingCall()) return
         reconnectJob?.cancel()
         reconnectJob = null
+    }
+
+    private fun hasActiveOrRingingCall(): Boolean {
+        val snap = NhCallSession.snapshot.value ?: return false
+        return when (snap.phase) {
+            NhCallSession.Phase.Incoming,
+            NhCallSession.Phase.Outgoing,
+            NhCallSession.Phase.Active,
+            -> true
+            else -> false
+        }
     }
 
     fun start() {
@@ -105,6 +145,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                 com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
                     .start(appContext)
             }
+            resumeChatUnderCoordinator(force = true)
             bootstrapComplete = true
             observeSubsystems()
             if (inForeground) {
@@ -244,13 +285,13 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
      * so a healthy read loop is not torn down every 20s.
      */
     private fun startReconnectLoop() {
-        if (!inForeground) return
-        reconnectJob?.cancel()
+        if (!inForeground && !hasActiveOrRingingCall()) return
+        if (reconnectJob?.isActive == true) return
         reconnectJob =
             scope.launch {
-                while (isActive && inForeground) {
-                    delay(RECONNECT_INTERVAL_MS)
-                    if (!inForeground) break
+                while (isActive && (inForeground || hasActiveOrRingingCall())) {
+                    delay(if (hasActiveOrRingingCall()) CALL_RECONNECT_INTERVAL_MS else RECONNECT_INTERVAL_MS)
+                    if (!inForeground && !hasActiveOrRingingCall()) break
                     ensureActiveRouteReady()
                     if (daemonPrefs.runEmbeddedDarkfid) {
                         DarkfidDaemonBootstrap.warmOnForeground(appContext)
@@ -263,7 +304,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                     }
                     // Keep-alive FGS: start() is a no-op when already active, and
                     // swallows background-start denials until the next foreground resume.
-                    if (chatPrefs.runEmbeddedDarkirc && inForeground) {
+                    if (chatPrefs.runEmbeddedDarkirc && (inForeground || hasActiveOrRingingCall())) {
                         com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
                             .start(appContext)
                     }
@@ -274,18 +315,28 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
 
     private fun nudgeIrcReconnectIfNeeded() {
         val chatState = DarkfiChatStatusRegistry.state.value
-        if (!chatState.needsIrcReconnectNudge()) {
-            Twig.debug { "DarkFi daemon: IRC session healthy ($chatState) — skip reconnect nudge" }
+        val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        if (DarkircReconnectPolicy.phaseStalled(phase)) {
+            runCatching { darkircNudgePeers() }
+        }
+        if (!DarkircReconnectPolicy.shouldRequestReconnect(chatState, status, phase)) {
+            Twig.debug { "DarkFi daemon: IRC session healthy ($chatState status=$status phase=$phase) — skip reconnect nudge" }
             return
         }
         if (DarkfiChatConnectionBridge.requestReconnect()) {
-            Twig.debug { "DarkFi daemon: IRC reconnect nudged ($chatState)" }
+            Twig.debug { "DarkFi daemon: IRC reconnect nudged ($chatState status=$status phase=$phase)" }
+        } else if (chatPrefs.runEmbeddedDarkirc) {
+            DarkfiChatController.getOrCreate(appContext).restartIfNetworkChanged()
+            Twig.debug { "DarkFi daemon: IRC reconnect invoked directly ($chatState status=$status phase=$phase)" }
         }
     }
 
     companion object {
         private const val RECONNECT_INTERVAL_MS = 20_000L
+        private const val CALL_RECONNECT_INTERVAL_MS = 8_000L
         private const val AUTO_RETRY_COOLDOWN_MS = 10_000L
+        private const val CHAT_RESUME_COOLDOWN_MS = 2_000L
 
         @Volatile
         private var instance: DarkfiDaemonLifecycleCoordinator? = null

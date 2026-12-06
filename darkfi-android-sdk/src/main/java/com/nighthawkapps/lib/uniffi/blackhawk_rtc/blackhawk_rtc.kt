@@ -699,6 +699,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms(
     ): Int
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice(
+    ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_set_muted(
     ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_set_video_enabled(
@@ -753,6 +755,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_blackhawk_rtc_fn_method_callengine_push_pcm_20ms(`ptr`: Long,`samples`: RustBuffer.ByValue,`timestampMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(`ptr`: Long,`nowUnixS`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_blackhawk_rtc_fn_method_callengine_set_muted(`ptr`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_blackhawk_rtc_fn_method_callengine_set_video_enabled(`ptr`: Long,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -916,6 +920,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms() and 0xFFFF) != 45748) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice() and 0xFFFF) != 54863) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_set_muted() and 0xFFFF) != 64646) {
@@ -1373,6 +1380,8 @@ public interface CallEngineInterface {
     
     fun `pushPcm20ms`(`samples`: List<kotlin.Short>, `timestampMs`: kotlin.ULong)
     
+    fun `regatherIce`(`nowUnixS`: kotlin.ULong): List<kotlin.String>
+    
     fun `setMuted`(`muted`: kotlin.Boolean)
     
     fun `setVideoEnabled`(`enabled`: kotlin.Boolean)
@@ -1631,6 +1640,20 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
 }
     }
     
+    
+
+    override fun `regatherIce`(`nowUnixS`: kotlin.ULong): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(
+        it,
+        
+        FfiConverterULong.lower(`nowUnixS`),_status)
+}
+    }
+    )
+    }
     
 
     override fun `setMuted`(`muted`: kotlin.Boolean)

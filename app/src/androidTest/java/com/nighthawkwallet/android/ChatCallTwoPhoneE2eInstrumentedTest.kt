@@ -1,5 +1,6 @@
 package com.nighthawkwallet.android
 
+import android.content.Intent
 import android.os.Build
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -11,7 +12,11 @@ import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
+import com.nighthawkapps.lib.android.sdk.chat.DarkircReconnectPolicy
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircConnectionPhase
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircNudgePeers
 import android.util.Base64
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -127,6 +132,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         prefs.privacyNetwork = PrivacyNetwork.Direct
         prefs.darkircDagsCount = 1
         prefs.darkircFastMode = true
+        prefs.runEmbeddedDarkirc = true
         if (args.getString("allow_direct_p2p") == "1" ||
             args.getString("verify_media") == "1" ||
             args.getString(MODE)?.trim() == MODE_VERIFY_MEDIA_LINKED
@@ -137,6 +143,19 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             args.getString("e2e_irc_nick")?.trim().takeUnless { it.isNullOrEmpty() }
                 ?: "nh_${Build.SERIAL.takeLast(6)}"
         prefs.ircNickname = nick
+        prepareE2eLabForeground()
+    }
+
+    /** Instrumentation has no visible activity unless we launch one; FGS keeps P2P sockets alive. */
+    private fun prepareE2eLabForeground() {
+        if (args.getString("e2e_fgs") == "0") return
+        val launch =
+            app.packageManager.getLaunchIntentForPackage(app.packageName) ?: return
+        launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        app.startActivity(launch)
+        DarkircDaemonService.start(app)
+        Thread.sleep(2_000)
+        android.util.Log.i(TAG, "E2E_LAB_FOREGROUND fgs=1")
     }
 
     private suspend fun warmDmPath(controller: DarkfiChatController, peer: String) {
@@ -158,10 +177,27 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         if (controller.connectionState.value.isConnected) return
         controller.connectOrRetry()
         try {
-            withTimeout(180_000) {
+            withTimeout(300_000) {
                 var retries = 0
+                var stallTicks = 0
                 while (!controller.connectionState.value.isConnected) {
                     val detail = controller.diagnosticDetail.value.orEmpty()
+                    val phase = runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+                    if (DarkircReconnectPolicy.phaseStalled(phase)) {
+                        stallTicks += 1
+                        if (DarkircReconnectPolicy.shouldNudgePeers(stallTicks, every = 10)) {
+                            android.util.Log.i(TAG, "E2E_NUDGE_PEERS stallTicks=$stallTicks phase=$phase")
+                            runCatching { darkircNudgePeers() }
+                            controller.connectOrRetry()
+                            DarkircDaemonService.start(app)
+                        }
+                        if (stallTicks > 0 && stallTicks % 60 == 0) {
+                            android.util.Log.i(TAG, "E2E_RESTART_DARKIRC stallTicks=$stallTicks")
+                            runCatching { controller.restartDaemon() }
+                        }
+                    } else {
+                        stallTicks = 0
+                    }
                     if (controller.connectionState.value == DarkfiChatConnectionState.Error) {
                         if (detail.contains("Starting DarkIRC", ignoreCase = true) ||
                             detail.contains("Waiting for", ignoreCase = true) ||
@@ -172,6 +208,11 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                             continue
                         }
                         error("chat connect error: $detail")
+                    }
+                    if (controller.connectionState.value == DarkfiChatConnectionState.Connecting &&
+                        stallTicks % 5 == 0
+                    ) {
+                        controller.refreshOutboundSlots()
                     }
                     delay(500)
                 }
@@ -205,6 +246,27 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         android.util.Log.i(TAG, "CHAT_CONNECTED nick=${controller.ircNickname}")
     }
 
+    private fun answerDelayMs(): Long =
+        args.getString("answer_delay_ms")?.toLongOrNull()
+            ?: (args.getString("answer_delay_sec")?.toLongOrNull()?.times(1_000) ?: 0L)
+
+    private fun activeHoldMs(): Long =
+        args.getString("active_hold_ms")?.toLongOrNull()
+            ?: (args.getString("active_hold_sec")?.toLongOrNull()?.times(1_000) ?: 0L)
+
+    private fun callerShouldHangUp(): Boolean = hangupRole() != "callee"
+
+    private fun calleeShouldHangUp(): Boolean = hangupRole() != "caller"
+
+    private fun hangupRole(): String = args.getString("hangup_role")?.trim()?.lowercase().orEmpty().ifEmpty { "caller" }
+
+    private fun outgoingWaitMs(verifyMedia: Boolean): Long {
+        val hold = activeHoldMs()
+        val ring = answerDelayMs()
+        val base = if (verifyMedia) 180_000L else 120_000L
+        return base + ring + hold + 30_000L
+    }
+
     private suspend fun callOutgoing(verifyMedia: Boolean = false) {
         val peer =
             args.getString(PEER_LABEL)?.trim().takeUnless { it.isNullOrEmpty() }
@@ -221,18 +283,23 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         )
         delay(2_000)
         val wantRinging = args.getString("expect_ringing") != "0"
+        var sawRinging = false
         try {
-            withTimeout(120_000) {
+            withTimeout(outgoingWaitMs(verifyMedia)) {
                 while (true) {
                     val snap = NhCallSession.snapshot.value
                     if (snap != null && snap.peerLabel == peer) {
+                        if (wantRinging && snap.peerRinging && !sawRinging) {
+                            sawRinging = true
+                            android.util.Log.i(TAG, "CALL_RING_CONFIRMED callId=${snap.callId} video=${snap.video}")
+                        }
                         if (verifyMedia) {
                             if (snap.phase == NhCallSession.Phase.Active && snap.mediaLinked && !snap.sasCode.isNullOrBlank()) {
                                 break
                             }
                         } else {
                             if (snap.phase == NhCallSession.Phase.Active) break
-                            if (wantRinging && snap.peerRinging) break
+                            if (wantRinging && snap.peerRinging && activeHoldMs() == 0L) break
                         }
                     }
                     delay(250)
@@ -247,17 +314,19 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             throw IllegalStateException(diag, t)
         }
         if (verifyMedia) {
-            delay(1_500)
-            val linkedSnap = NhCallSession.snapshot.value!!
-            assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
-            assertNotNull("expected live SAS code", linkedSnap.sasCode)
-            android.util.Log.i(
-                TAG,
-                "MEDIA_LINKED_OUT_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
-                    "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
-            )
-            controller.hangupActiveCall()
-            delay(1_000)
+            if (wantRinging) {
+                assertTrue("expected remote ring (NHCALL1:R)", sawRinging)
+            }
+            logMediaLinkedOutgoing()
+            if (callerShouldHangUp()) {
+                holdActiveCallIfRequested()
+            }
+            if (callerShouldHangUp()) {
+                controller.hangupActiveCall()
+                delay(1_000)
+            } else {
+                waitForCallEnded()
+            }
             return
         }
         val snap = NhCallSession.snapshot.value!!
@@ -265,8 +334,61 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             TAG,
             "CALL_OUT_OK phase=${snap.phase} ringing=${snap.peerRinging} video=${snap.video}",
         )
-        controller.hangupActiveCall()
+        if (callerShouldHangUp()) {
+            controller.hangupActiveCall()
+        }
         delay(1_500)
+    }
+
+    private suspend fun logMediaLinkedOutgoing() {
+        delay(1_500)
+        val linkedSnap = NhCallSession.snapshot.value!!
+        assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
+        assertNotNull("expected live SAS code", linkedSnap.sasCode)
+        android.util.Log.i(
+            TAG,
+            "MEDIA_LINKED_OUT_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
+                "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
+        )
+    }
+
+    private suspend fun logMediaLinkedIncoming() {
+        delay(2_500)
+        val linkedSnap = NhCallSession.snapshot.value!!
+        assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
+        assertNotNull("expected live SAS code", linkedSnap.sasCode)
+        android.util.Log.i(
+            TAG,
+            "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
+                "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
+        )
+    }
+
+    private suspend fun holdActiveCallIfRequested() {
+        val hold = activeHoldMs()
+        if (hold <= 0L) return
+        android.util.Log.i(TAG, "CALL_ACTIVE_HOLD role=caller hold_ms=$hold")
+        delay(hold)
+        val snap = NhCallSession.snapshot.value
+        android.util.Log.i(
+            TAG,
+            "CALL_HOLD_DONE role=caller tx=${snap?.audioTxFrames} rx=${snap?.audioRxFrames} " +
+                "videoTx=${snap?.videoTxFrames} videoRx=${snap?.videoRxFrames}",
+        )
+    }
+
+    private suspend fun waitForCallEnded() {
+        val waitMs = activeHoldMs() + 60_000L
+        try {
+            withTimeout(waitMs) {
+                while (NhCallSession.snapshot.value?.phase != NhCallSession.Phase.Ended) {
+                    delay(250)
+                }
+            }
+            android.util.Log.i(TAG, "CALL_ENDED_REMOTE")
+        } catch (t: Throwable) {
+            error("timed out waiting for remote hangup snap=${NhCallSession.snapshot.value}")
+        }
     }
 
     private suspend fun waitIncomingAndAnswer(verifyMedia: Boolean = false) {
@@ -298,10 +420,16 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         }
         val incomingSnap = NhCallSession.snapshot.value
         android.util.Log.i(TAG, "CALL_IN_OFFER callId=${incomingSnap?.callId} video=${incomingSnap?.video}")
+        val answerDelay = answerDelayMs()
+        if (answerDelay > 0L) {
+            android.util.Log.i(TAG, "CALL_IN_RINGING delay_ms=$answerDelay")
+            delay(answerDelay)
+        }
         controller.answerActiveCall(withVideo = video)
         android.util.Log.i(TAG, "CALL_IN_ANSWERED callId=${incomingSnap?.callId} video=$video")
+        val activeWait = 60_000L + answerDelay + activeHoldMs() + 30_000L
         try {
-            withTimeout(60_000) {
+            withTimeout(activeWait) {
                 while (true) {
                     val snap = NhCallSession.snapshot.value
                     if (snap?.phase == NhCallSession.Phase.Active) {
@@ -321,20 +449,32 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             throw IllegalStateException(diag, t)
         }
         if (verifyMedia) {
-            delay(2_500)
-            val linkedSnap = NhCallSession.snapshot.value!!
-            assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
-            assertNotNull("expected live SAS code", linkedSnap.sasCode)
-            android.util.Log.i(
-                TAG,
-                "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
-                    "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
-            )
+            logMediaLinkedIncoming()
+            holdActiveCallIfRequestedCallee()
+            if (calleeShouldHangUp()) {
+                controller.hangupActiveCall()
+                delay(1_000)
+            } else {
+                waitForCallEnded()
+            }
         } else {
             android.util.Log.i(TAG, "CALL_ANSWER_OK phase=${NhCallSession.snapshot.value?.phase}")
             // Keep DarkIRC alive long enough to flush NHCALL1:R / NHCALL1:A back to caller.
             delay(6_000)
         }
+    }
+
+    private suspend fun holdActiveCallIfRequestedCallee() {
+        val hold = activeHoldMs()
+        if (hold <= 0L) return
+        android.util.Log.i(TAG, "CALL_ACTIVE_HOLD role=callee hold_ms=$hold")
+        delay(hold)
+        val snap = NhCallSession.snapshot.value
+        android.util.Log.i(
+            TAG,
+            "CALL_HOLD_DONE role=callee tx=${snap?.audioTxFrames} rx=${snap?.audioRxFrames} " +
+                "videoTx=${snap?.videoTxFrames} videoRx=${snap?.videoRxFrames}",
+        )
     }
 
     private fun deviceNick(): String = Build.SERIAL.takeIf { it.isNotBlank() && it != "unknown" } ?: Build.MODEL

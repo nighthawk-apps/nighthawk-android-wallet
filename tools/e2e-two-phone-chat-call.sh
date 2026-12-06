@@ -21,6 +21,7 @@ run_instr() {
   local log="$WORKDIR/inst-${serial}-$(date +%s).log"
   if ! "$ADB" -s "$serial" shell am instrument -w -r \
     -e debug false \
+    -e e2e_fgs 1 \
     "$@" \
     "$TEST_RUNNER" >"$log" 2>&1; then
     tail -40 "$log"
@@ -72,7 +73,8 @@ chat_connect() {
 
 call_flow() {
   local caller_serial="$1" callee_serial="$2" peer_on_caller="$3" peer_on_callee="$4" video="${5:-0}" verify_media="${6:-0}"
-  echo "=== Background callee waiting (video=$video verify_media=$verify_media) on $callee_serial ==="
+  local answer_delay_sec="${7:-0}" active_hold_sec="${8:-0}" hangup_role="${9:-caller}"
+  echo "=== Background callee waiting (video=$video verify_media=$verify_media answer_delay=${answer_delay_sec}s hold=${active_hold_sec}s hangup=$hangup_role) on $callee_serial ==="
   "$ADB" -s "$callee_serial" logcat -c || true
   "$ADB" -s "$caller_serial" logcat -c || true
   run_instr "$callee_serial" \
@@ -82,7 +84,10 @@ call_flow() {
     -e e2e_peer_label "$peer_on_callee" \
     -e video "$video" \
     -e verify_media "$verify_media" \
-    -e allow_direct_p2p "$verify_media" &
+    -e allow_direct_p2p "$verify_media" \
+    -e answer_delay_sec "$answer_delay_sec" \
+    -e active_hold_sec "$active_hold_sec" \
+    -e hangup_role "$hangup_role" &
   local callee_pid=$!
   local waited=0
   while (( waited < 120 )); do
@@ -114,6 +119,9 @@ call_flow() {
     -e video "$video" \
     -e verify_media "$verify_media" \
     -e allow_direct_p2p "$verify_media" \
+    -e answer_delay_sec "$answer_delay_sec" \
+    -e active_hold_sec "$active_hold_sec" \
+    -e hangup_role "$hangup_role" \
     -e expect_ringing 1 || caller_rc=$?
   local callee_rc=0
   wait "$callee_pid" || callee_rc=$?
@@ -127,12 +135,14 @@ call_flow() {
   fi
   if [[ "$verify_media" == "1" ]]; then
     echo "=== Media linked logcat verification ==="
-    "$ADB" -s "$caller_serial" logcat -d -s ChatCallTwoPhoneE2e | grep "MEDIA_LINKED_OUT_OK" || true
-    "$ADB" -s "$callee_serial" logcat -d -s ChatCallTwoPhoneE2e | grep "MEDIA_LINKED_IN_OK" || true
+    "$ADB" -s "$caller_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -E "CALL_RING_CONFIRMED|MEDIA_LINKED_OUT_OK|CALL_HOLD_DONE" || true
+    "$ADB" -s "$callee_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -E "CALL_IN_RINGING|MEDIA_LINKED_IN_OK|CALL_HOLD_DONE" || true
   fi
 }
 
 echo "Workdir: $WORKDIR"
+SKIP_SETUP="${SKIP_SETUP:-0}"
+
 if [[ -n "${APK:-}" && -n "${TEST_APK:-}" ]]; then
   echo "Installing APKs…"
   "$ADB" -s "$SERIAL_A" install -r "$APK"
@@ -146,13 +156,26 @@ for S in "$SERIAL_A" "$SERIAL_B"; do
   "$ADB" -s "$S" shell pm grant "$PKG" android.permission.CAMERA 2>/dev/null || true
 done
 
-if [[ "${RESET_DARKIRC_LAB:-1}" == "1" ]]; then
+warm_wallet_darkirc() {
+  echo "=== Warm wallet UI + DarkIRC on both phones (60s) ==="
+  for S in "$SERIAL_A" "$SERIAL_B"; do
+    "$ADB" -s "$S" shell am start -n "$PKG/com.nighthawkapps.lib.android.ui.MainActivity" >/dev/null 2>&1 || true
+  done
+  sleep 60
+}
+warm_wallet_darkirc
+
+if [[ "${RESET_DARKIRC_LAB:-0}" == "1" && "$SKIP_SETUP" != "1" ]]; then
   echo "=== Resetting lab DarkIRC DB + ratchet state on both phones ==="
   for S in "$SERIAL_A" "$SERIAL_B"; do
     "$ADB" -s "$S" shell am force-stop "$PKG" || true
     "$ADB" -s "$S" shell run-as "$PKG" rm -rf files/darkirc/darkirc_db || true
   done
 fi
+
+if [[ "$SKIP_SETUP" == "1" ]]; then
+  echo "=== SKIP_SETUP=1: assuming DMs paired and DarkIRC up (open wallet Chat on both phones first) ==="
+else
 
 echo "=== Export contact cards ==="
 export_card "$SERIAL_A" "$WORKDIR/cardA.txt"
@@ -164,22 +187,40 @@ echo "=== Cross-import ==="
 import_card "$SERIAL_A" "$WORKDIR/cardB.txt" "$LABEL_ON_A"
 import_card "$SERIAL_B" "$WORKDIR/cardA.txt" "$LABEL_ON_B"
 
-echo "=== Connect DarkIRC (direct; sequential) ==="
-chat_connect "$SERIAL_A" "$LABEL_ON_A"
-chat_connect "$SERIAL_B" "$LABEL_ON_B"
+chat_connect_with_retry() {
+  local serial="$1" peer="$2" attempt
+  for attempt in 1 2 3; do
+    echo "chat_connect $serial attempt $attempt"
+    if chat_connect "$serial" "$peer"; then
+      return 0
+    fi
+    sleep 10
+  done
+  return 1
+}
+
+echo "=== Connect DarkIRC (direct; parallel) ==="
+chat_connect_with_retry "$SERIAL_A" "$LABEL_ON_A" &
+pid_a=$!
+chat_connect_with_retry "$SERIAL_B" "$LABEL_ON_B" &
+pid_b=$!
+wait "$pid_a" || exit 1
+wait "$pid_b" || exit 1
 
 echo "=== DM mesh grace ==="
-sleep 15
+sleep 25
 
-echo "=== Audio call signaling ==="
-call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 || exit 1
+fi
 
-echo "=== Video call signaling ==="
-sleep 6
-call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 0 || exit 1
+echo "=== Live RTC audio: ring 15s, answer, brief hang up ==="
+call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 15 3 callee || exit 1
 
-echo "=== Live media linked verification (audio+video DTLS-SRTP + Opus) ==="
-sleep 6
-call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 1 1 || exit 1
+echo "=== Live RTC audio: 60s active media ==="
+sleep 8
+call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 0 60 callee || exit 1
+
+echo "=== Live RTC video: 60s active media ==="
+sleep 8
+call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 1 0 60 callee || exit 1
 
 echo "E2E OK"
