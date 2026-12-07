@@ -16,6 +16,7 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 - **Nym mixnet by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes through in-process **Nym**, with atomic switching to **Arti (Tor)** and a persistent **Disable Direct Connection** lock. Default testnet server: `https://testnet.lightwalletd.com:443` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`).
 - **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWave` progress; opt-in **UnifOMR v2 + streaming Batch PIR** under Settings → Advanced.
 - **In-process DarkIRC + BLE mesh:** Encrypted chat with `ChaChaBox` + **Double Ratchet (`NHDR1:`)** DMs, interactive `drk:` invoice cards, and optional offline BLE **Nighthawk Mesh** EventGraph gossip.
+- **Experimental (test builds):** **Nighthawk ID (`nhid1…`)** and **1:1 voice and video**. The ID is a shareable chat name derived from the 22-word seed, separate from spend keys. Calls are set up inside an encrypted DarkIRC DM. Audio and video stay encrypted on the phones and use a TURN relay by default. Direct phone-to-phone media is opt-in and shows your IP to the peer. Device media is not verified yet. Privacy limits are in the [extended README](docs/readme-extended.md#nighthawk-id-and-calls-privacy).
 - **Zero telemetry:** No Firebase, Crashlytics, or analytics SDKs; release builds strip `android.util.Log`.
 
 ## Download

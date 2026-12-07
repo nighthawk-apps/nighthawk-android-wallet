@@ -43,6 +43,9 @@ internal interface MeshRadioHandle {
     val peerCount: Int
     var onEngineFlush: (() -> Unit)?
 
+    /** Peer table size changed (admit/forget/teardown). Radio thread. */
+    var onPeerCountChanged: ((Int) -> Unit)?
+
     fun start()
 
     fun stop()
@@ -66,7 +69,10 @@ class NighthawkBleLink(
     internal val context: Context,
     internal val sink: MeshLinkSink,
 ) : MeshRadioHandle {
-    internal val peers = MeshPeerTable()
+    internal val peers =
+        MeshPeerTable().also { table ->
+            table.onSizeChanged = { n -> onPeerCountChanged?.invoke(n) }
+        }
     internal val inboxAssemblers = ConcurrentHashMap<String, AttFrameAssembler>()
     internal val clientGatts = ConcurrentHashMap<String, BluetoothGatt>()
     internal val serverDevices = ConcurrentHashMap<String, BluetoothDevice>()
@@ -75,7 +81,12 @@ class NighthawkBleLink(
     internal val attToMesh = ConcurrentHashMap<String, ByteArray>()
     internal val discoveryStarted = ConcurrentHashMap.newKeySet<String>()
 
+    /** Client-route chunk writes, per link, with busy backoff. Radio thread only. */
+    internal val clientWrites = MeshChunkWriteQueue { delayMs, task -> radio?.postDelayed(task, delayMs) }
+
     override var onEngineFlush: (() -> Unit)? = null
+
+    override var onPeerCountChanged: ((Int) -> Unit)? = null
 
     internal var thread: HandlerThread? = null
     internal var radio: Handler? = null
@@ -219,6 +230,7 @@ class NighthawkBleLink(
         attToMesh.clear()
         peers.clear()
         inboxAssemblers.clear()
+        clientWrites.clear()
         scanner = null
         adapter = null
     }
@@ -691,6 +703,7 @@ internal fun NighthawkBleLink.dropPeerLocked(id: String) {
     serverDevices.remove(id)
     peers.forget(id)
     inboxAssemblers.remove(id)
+    clientWrites.forget(id)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
@@ -737,9 +750,23 @@ private fun NighthawkBleLink.retireStaleRadioLocked(id: String) {
     serverDevices.remove(id)
     peers.forget(id)
     inboxAssemblers.remove(id)
+    clientWrites.forget(id)
 }
 
-internal fun meshHex(id: ByteArray): String = id.joinToString("") { "%02x".format(it.toInt() and UNSIGNED_BYTE_MASK) }
+private val HEX_DIGITS = "0123456789abcdef".toCharArray()
+private const val NIBBLE_SHIFT: Int = 4
+private const val NIBBLE_MASK: Int = 0x0F
+
+/** Lowercase hex without a `String.format` per byte; runs on every unicast send. */
+internal fun meshHex(id: ByteArray): String {
+    val out = CharArray(id.size * 2)
+    for (i in id.indices) {
+        val v = id[i].toInt() and UNSIGNED_BYTE_MASK
+        out[i * 2] = HEX_DIGITS[v ushr NIBBLE_SHIFT]
+        out[i * 2 + 1] = HEX_DIGITS[v and NIBBLE_MASK]
+    }
+    return String(out)
+}
 
 @RequiresApi(Build.VERSION_CODES.S)
 private object BleRadioBoot {
@@ -928,9 +955,6 @@ private class ServerCh(
 
 @RequiresApi(Build.VERSION_CODES.S)
 private object BleChunks {
-    private const val WRITE_STATUS_OK: Int = 0
-    private const val WRITE_STATUS_FAILED: Int = -1
-
     @SuppressLint("MissingPermission")
     fun send(
         link: NighthawkBleLink,
@@ -941,56 +965,62 @@ private object BleChunks {
         if (dest == null || dest.size != MeshWireCodec.SENDER_LEN) return
         val att = link.meshToAtt[meshHex(dest)] ?: return
         val chUuid = MeshGattConstants.CHARACTERISTIC_UUID
-        if (!writeClient(link, att, chUuid, chunks)) {
-            writeServer(link, att, chUuid, chunks)
-        }
+        writeClient(link, att, chUuid, chunks)
     }
 
+    /**
+     * Queue [chunks] on the client route for [att]. A rejected write is retried
+     * on the same route with backoff ([MeshChunkWriteQueue]). Only a frame
+     * that never started goes out whole over the server route; one that
+     * stalled mid-frame drops the link, since the peer's length-prefixed stream
+     * can no longer be resynced and reconnect resets both assemblers.
+     */
     @SuppressLint("MissingPermission")
     fun writeClient(
         link: NighthawkBleLink,
         att: String,
         chUuid: UUID,
         chunks: List<ByteArray>,
-    ): Boolean {
-        val target = clientChar(link, att, chUuid) ?: return false
-        var failedCode: Int? = null
-        for (chunk in chunks) {
-            val code = writeChunk(target, chunk)
-            if (code != WRITE_STATUS_OK) {
-                failedCode = code
-                break
+    ) {
+        link.clientWrites.enqueue(
+            att,
+            chunks,
+            write = { chunk ->
+                val target = clientChar(link, att, chUuid)
+                if (target == null) ChunkWrite.NO_TARGET else writeChunk(target, chunk)
+            },
+        ) { sentAny ->
+            if (sentAny) {
+                Twig.warn { "mesh: client write stalled mid-frame, dropping link" }
+                link.dropPeerLocked(att)
+            } else {
+                writeServer(link, att, chUuid, chunks)
             }
-        }
-        return if (failedCode != null) {
-            Twig.warn { "mesh: client write status $failedCode" }
-            false
-        } else {
-            Twig.info { "mesh: client write ${chunks.size}" }
-            true
         }
     }
 
+    @SuppressLint("MissingPermission")
     private fun writeChunk(
         target: ClientCh,
         chunk: ByteArray,
-    ): Int {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            val code =
-                target.gatt.writeCharacteristic(
-                    target.ch,
-                    chunk,
-                    BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE,
-                )
-            return if (code == BluetoothStatusCodes.SUCCESS) WRITE_STATUS_OK else code
-        }
-        target.ch.writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
-        target.ch.value = chunk
-        return if (target.gatt.writeCharacteristic(target.ch)) {
-            WRITE_STATUS_OK
-        } else {
-            WRITE_STATUS_FAILED
-        }
+    ): ChunkWrite {
+        val accepted =
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    target.gatt.writeCharacteristic(
+                        target.ch,
+                        chunk,
+                        BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE,
+                    ) == BluetoothStatusCodes.SUCCESS
+                } else {
+                    target.ch.writeType = BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+                    target.ch.value = chunk
+                    target.gatt.writeCharacteristic(target.ch)
+                }
+            } catch (_: Exception) {
+                false
+            }
+        return if (accepted) ChunkWrite.OK else ChunkWrite.BUSY
     }
 
     @SuppressLint("MissingPermission")

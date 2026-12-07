@@ -278,6 +278,8 @@ private fun ChatScreen(
     var showNetworkHud by remember { mutableStateOf(false) }
 
     val outboundSlots by controller.outboundSlots.collectAsStateWithLifecycle()
+    // Pushed by the BLE peer table on admit/forget so mesh bring-up moves the wave without polling.
+    val meshPeerCount by NighthawkMeshService.hudPeerCountFlow.collectAsStateWithLifecycle()
 
     val context = LocalContext.current
     val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
@@ -780,7 +782,7 @@ private fun ChatScreen(
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             Text(
-                                text = stringResource(R.string.ns_chat_diag_mesh, NighthawkMeshService.hudPeerCount),
+                                text = stringResource(R.string.ns_chat_diag_mesh, meshPeerCount),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             Text(
@@ -957,7 +959,7 @@ private fun ChatScreen(
                             chatFlowProgress(
                                 messageCount = messages.values.sumOf { it.size },
                                 connectedPeerSlots = connectedSlots,
-                                meshPeers = if (meshOn) NighthawkMeshService.hudPeerCount else 0,
+                                meshPeers = if (meshOn) meshPeerCount else 0,
                             ),
                         unifomr = false,
                         statusMessage = connectCaption,

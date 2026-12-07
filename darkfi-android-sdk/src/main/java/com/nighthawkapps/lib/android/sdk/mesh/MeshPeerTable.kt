@@ -14,6 +14,9 @@ class MeshPeerTable(
 
     private val order = ArrayList<Slot>()
 
+    /** Called with the new size after admit/forget/clear changes it. Radio thread. */
+    var onSizeChanged: ((Int) -> Unit)? = null
+
     val size: Int get() = order.size
 
     fun contains(id: String): Boolean = order.any { it.id == id }
@@ -29,14 +32,21 @@ class MeshPeerTable(
             evicted = order.removeAt(0).id
         }
         order.add(Slot(id, nowMs))
+        notifySize()
         return evicted
     }
 
     fun forget(id: String) {
-        order.removeAll { it.id == id }
+        if (order.removeAll { it.id == id }) notifySize()
     }
 
     fun clear() {
+        if (order.isEmpty()) return
         order.clear()
+        notifySize()
+    }
+
+    private fun notifySize() {
+        onSizeChanged?.invoke(order.size)
     }
 }

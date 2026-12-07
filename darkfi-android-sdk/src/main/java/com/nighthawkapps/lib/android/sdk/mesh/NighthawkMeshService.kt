@@ -26,6 +26,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.sdk.R
 import com.nighthawkapps.lib.android.spackle.Twig
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * `connectedDevice` FGS — not [com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService]
@@ -52,7 +55,8 @@ class NighthawkMeshService : Service() {
                     userStop()
                     return
                 }
-                MeshNative.requestDagSync()
+                // Building the GCS sync filter is wasted work with no BLE peer to send it to.
+                if ((radio?.peerCount ?: 0) > 0) MeshNative.requestDagSync()
                 MeshNative.flushOutbound { bytes -> radio?.send(bytes) }
                 MeshServiceNotify.refreshNotification(this@NighthawkMeshService)
                 dagHandler.postDelayed(this, DAG_SYNC_INTERVAL_MS)
@@ -180,6 +184,7 @@ class NighthawkMeshService : Service() {
         MeshNative.stop()
         foregroundPromoted = false
         isActive = false
+        publishPeerCount(0)
         if (runningContext === this) {
             runningContext = null
         }
@@ -269,6 +274,7 @@ class NighthawkMeshService : Service() {
             MeshNative.setGatewayEligible(false)
             val link = NighthawkBleLink(service, service.engineSink)
             link.onEngineFlush = { MeshNative.flushOutbound { bytes -> link.send(bytes) } }
+            link.onPeerCountChanged = { peers -> publishPeerCount(peers) }
             service.radio = link
             link.start()
             service.applyPower()
@@ -428,7 +434,7 @@ class NighthawkMeshService : Service() {
                     )
                 }
             val peers = service.radio?.peerCount ?: 0
-            hudPeerCount = peers
+            publishPeerCount(peers)
             return NotificationCompat
                 .Builder(service, CHANNEL_ID)
                 .setContentTitle(service.getString(R.string.mesh_fg_notif_title))
@@ -453,9 +459,14 @@ class NighthawkMeshService : Service() {
         var isActive: Boolean = false
             private set
 
-        @Volatile
-        var hudPeerCount: Int = 0
-            private set
+        private val hudPeers = MutableStateFlow(0)
+
+        /** Live BLE peer-table size. Pushed by the radio on every admit/forget, not polled. */
+        val hudPeerCountFlow: StateFlow<Int> = hudPeers.asStateFlow()
+
+        internal fun publishPeerCount(peers: Int) {
+            hudPeers.value = peers
+        }
 
         @Volatile
         private var runningContext: Context? = null

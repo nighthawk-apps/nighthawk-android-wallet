@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.sdk.mesh.MeshCoordinator
 import com.nighthawkapps.lib.android.sdk.mesh.MeshNative
 import com.nighthawkapps.lib.android.sdk.mesh.MeshPermissionGate
@@ -112,6 +113,7 @@ private object MeshSettingsPages {
     @Composable
     fun ColumnScope.Intro(statusMessage: String?) {
         Spacer(modifier = Modifier.height(16.dp))
+        val meshPeerCount by NighthawkMeshService.hudPeerCountFlow.collectAsStateWithLifecycle()
         TitleMedium(text = stringResource(R.string.ns_chat_mesh_section))
         Text(
             text = stringResource(R.string.ns_chat_mesh_privacy),
@@ -121,7 +123,7 @@ private object MeshSettingsPages {
         Text(
             text =
                 if (NighthawkMeshService.isActive) {
-                    stringResource(R.string.ns_chat_mesh_hud_on, NighthawkMeshService.hudPeerCount)
+                    stringResource(R.string.ns_chat_mesh_hud_on, meshPeerCount)
                 } else {
                     stringResource(R.string.ns_chat_mesh_hud_off)
                 },

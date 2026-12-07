@@ -9,6 +9,26 @@ Detailed privacy architecture, prerequisites, native build options, Chat & Mesh 
 - **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v2 (Param2, ePrint 2026/910) + streaming Batch PIR** uses power-of-2 padded windows, decoy clue directories with ≥250 ms timing padding, and fail-closed full-window streaming on PIR errors.
 - **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
 
+## Nighthawk ID and calls (privacy)
+
+**Experimental.** Test builds only. Two-phone audio has reached call setup and an SAS code. The media path has not stayed linked on device, so this is not a finished call product.
+
+**Nighthawk ID (`nhid1…`) is a stable chat name, not a spend key and not a hidden tracker.**
+
+- It is derived from the 22-word seed in its own domain (`nighthawk-nhid-root-v1`). Spend keys use a different domain. Knowing `nhid1…` does not let someone spend, and it does not show a balance.
+- The same seed produces the same ID on another phone. A seed backup is also a backup of the chat identity. Chat stores the derived root, not the 22 words.
+- The signed contact card carries the ID, the DM public key, an epoch, capabilities, an optional nickname, and a signature. It does not carry a `drk:` address. Payments stay as fresh invoices inside the DM.
+- There is no Nighthawk directory that looks the ID up. It becomes recognizable only after you share it. Everyone you give it to can later tell it is the same person, and they can compare notes. Publishing it next to a real name makes it a public handle.
+- Nym or Tor still hides the network path. The ID does not hide that you use DarkIRC.
+
+**Voice and video are not a Nighthawk account server.**
+
+- Setup is a short `NHCALL1` message inside the encrypted DarkIRC direct message (who is calling, audio or video, and the fingerprints behind the safety code).
+- Sound and picture are encrypted on the two phones (DTLS, then SRTP). Voice is Opus. Video is H.264.
+- The default path sends those encrypted packets through a **TURN relay**. The other phone does not see your IP. The relay sees IP addresses, packet sizes, and timing. It does not get the call keys.
+- Direct phone-to-phone media is opt-in. That path shows your IP to the peer. Google STUN/TURN hosts are rejected.
+- The lock-screen call notification uses a generic title. The peer name stays off the lock screen.
+
 ## Repository layout & prerequisites
 
 ```text

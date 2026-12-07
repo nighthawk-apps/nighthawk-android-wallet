@@ -155,6 +155,30 @@ class MeshPeerTableTest {
         assertTrue(t.contains("b"))
         assertTrue(t.contains("c"))
     }
+
+    @Test
+    fun reportsSizeChangesWithoutPolling() {
+        val t = MeshPeerTable(maxPeers = 2)
+        val sizes = mutableListOf<Int>()
+        t.onSizeChanged = { sizes += it }
+        t.admit("a", 1)
+        t.admit("a", 2)
+        t.admit("b", 3)
+        t.forget("missing")
+        t.forget("a")
+        t.clear()
+        t.clear()
+        assertEquals(listOf(1, 2, 1, 0), sizes)
+    }
+}
+
+class MeshHexTest {
+    @Test
+    fun matchesFormatEncoding() {
+        val id = byteArrayOf(0x00, 0x0F, 0x10, 0x7F, 0x80.toByte(), 0xAB.toByte(), 0xFE.toByte(), 0xFF.toByte())
+        assertEquals(id.joinToString("") { "%02x".format(it.toInt() and 0xFF) }, meshHex(id))
+        assertEquals("", meshHex(ByteArray(0)))
+    }
 }
 
 class MeshEnvironmentTest {
