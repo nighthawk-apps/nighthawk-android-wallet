@@ -755,6 +755,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_checksum_func_is_nym_running(
     ): Int
+    external fun uniffi_blackhawk_checksum_func_lightwallet_chain_tip(
+    ): Int
     external fun uniffi_blackhawk_checksum_func_mesh_clear_pinned_peers(
     ): Int
     external fun uniffi_blackhawk_checksum_func_mesh_pin_peer_key(
@@ -1021,6 +1023,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_blackhawk_fn_func_is_nym_running(uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_blackhawk_fn_func_lightwallet_chain_tip(`lightwalletServerUrl`: RustBuffer.ByValue,`lightwalletTlsPinSha256`: RustBuffer.ByValue,`useTor`: Byte,`torSocksPort`: Short,`useNym`: Byte,`nymSocksPort`: Short,`cachePath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
     external fun uniffi_blackhawk_fn_func_mesh_clear_pinned_peers(uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_blackhawk_fn_func_mesh_pin_peer_key(`staticPublic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1252,6 +1256,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_is_nym_running() and 0xFFFF) != 48682) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_blackhawk_checksum_func_lightwallet_chain_tip() and 0xFFFF) != 21233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_mesh_clear_pinned_peers() and 0xFFFF) != 36773) {
@@ -4585,6 +4592,28 @@ fun `bridgePing`(): kotlin.String {
     UniffiLib.uniffi_blackhawk_fn_func_is_nym_running(
     
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * Lightwalletd chain tip over the wallet route (Nym/Tor/direct, TLS pin).
+         * Call before creating a wallet to derive its checkpoint birthday.
+         */
+    @Throws(DarkfiWalletNativeException::class) fun `lightwalletChainTip`(`lightwalletServerUrl`: kotlin.String, `lightwalletTlsPinSha256`: List<kotlin.UByte>?, `useTor`: kotlin.Boolean, `torSocksPort`: kotlin.UShort, `useNym`: kotlin.Boolean, `nymSocksPort`: kotlin.UShort, `cachePath`: kotlin.String): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
+    UniffiLib.uniffi_blackhawk_fn_func_lightwallet_chain_tip(
+    
+        
+        FfiConverterString.lower(`lightwalletServerUrl`),
+        FfiConverterOptionalSequenceUByte.lower(`lightwalletTlsPinSha256`),
+        FfiConverterBoolean.lower(`useTor`),
+        FfiConverterUShort.lower(`torSocksPort`),
+        FfiConverterBoolean.lower(`useNym`),
+        FfiConverterUShort.lower(`nymSocksPort`),
+        FfiConverterString.lower(`cachePath`),_status)
 }
     )
     }

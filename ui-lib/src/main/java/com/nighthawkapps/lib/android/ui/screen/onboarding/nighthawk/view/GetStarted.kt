@@ -53,6 +53,7 @@ fun GetStarted(
     onCreateWallet: () -> Unit,
     onRestore: () -> Unit,
     createWalletError: String? = null,
+    isCreatingWallet: Boolean = false,
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -84,7 +85,13 @@ fun GetStarted(
                     textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.weight(1f))
-                if (createWalletError != null) {
+                if (isCreatingWallet) {
+                    BodySmall(
+                        text = stringResource(id = R.string.ns_create_wallet_fetching_birthday),
+                        modifier = Modifier.fillMaxWidth(0.8f).padding(bottom = 8.dp),
+                        textAlign = TextAlign.Center
+                    )
+                } else if (createWalletError != null) {
                     BodySmall(
                         text = createWalletError,
                         color = MaterialTheme.colorScheme.error,
@@ -99,7 +106,8 @@ fun GetStarted(
                         Modifier.sizeIn(
                             minWidth = dimensionResource(id = R.dimen.restore_button_min_width),
                             minHeight = dimensionResource(id = R.dimen.button_height)
-                        )
+                        ),
+                    enabled = !isCreatingWallet,
                 )
                 TertiaryButton(
                     onClick = {

@@ -17,6 +17,7 @@ import com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletNativeException
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkBootstrapConfig
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgePing as ffiBridgePing
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgeVersion as ffiBridgeVersion
+import com.nighthawkapps.lib.uniffi.blackhawk.lightwalletChainTip as ffiLightwalletChainTip
 
 /** Outcome when probing UniFFI + `libblackhawk` at runtime (JNA load). */
 sealed interface DarkfiNativeProbe {
@@ -101,6 +102,37 @@ object DarkfiMobileFfiApi {
             darkfidRpcUrl = null, // LWD-only; never hardcode a darkfid testnet port
             strictOmrOnly = prefs.strictOmrOnly,
         )
+    }
+
+    /**
+     * Current lightwalletd chain tip for [wallet]'s endpoint, before any wallet session exists.
+     *
+     * Uses the same route (Nym, Tor, or direct), TLS pin, and SOCKS ports as [openWallet].
+     * Blocks until the route is up, so call it off the main thread.
+     *
+     * @throws DarkfiWalletNativeException when the route or server is unreachable.
+     */
+    fun lightwalletChainTip(
+        context: android.content.Context,
+        wallet: PersistableDarkfiWallet,
+    ): Long {
+        val app = context.applicationContext
+        DrkWalletPaths.ensureDirectories(app)
+        val prefs = DarkfiChatPreferences(app)
+        TransportNative.setDirectDisabled(prefs.disableDirectConnection)
+        val network = SessionTransport.effective(prefs)
+        if (network == PrivacyNetwork.Nym) {
+            PlatformTls.ensureInitialized(app)
+        }
+        return ffiLightwalletChainTip(
+            lightwalletServerUrl = TorDarkfidEndpoint.displayUrlForWallet(app, wallet.endpoint),
+            lightwalletTlsPinSha256 = LightwalletTlsPin.pinBytesOrNull(app),
+            useTor = network == PrivacyNetwork.Tor,
+            torSocksPort = prefs.socksPort.toUShort(),
+            useNym = network == PrivacyNetwork.Nym,
+            nymSocksPort = prefs.nymSocksPort.toUShort(),
+            cachePath = DrkWalletPaths.cacheDir(app).absolutePath,
+        ).toLong()
     }
 
     /**

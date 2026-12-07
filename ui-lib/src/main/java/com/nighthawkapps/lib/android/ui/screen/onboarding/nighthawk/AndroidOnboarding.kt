@@ -22,10 +22,12 @@ internal fun WrapOnBoarding(activity: ComponentActivity) {
 
     if (!onBoardingViewModel.isImporting.collectAsStateWithLifecycle().value) {
         val createWalletError = walletViewModel.createWalletError.collectAsStateWithLifecycle().value
+        val isCreatingWallet = walletViewModel.isCreatingWallet.collectAsStateWithLifecycle().value
         GetStarted(
             onCreateWallet = { walletViewModel.persistNewWallet() },
             onRestore = { onBoardingViewModel.setIsImporting(true) },
             createWalletError = createWalletError,
+            isCreatingWallet = isCreatingWallet,
         )
     } else {
         RestoreWallet(activity)

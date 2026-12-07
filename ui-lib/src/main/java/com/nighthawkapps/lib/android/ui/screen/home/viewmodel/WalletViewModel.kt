@@ -7,6 +7,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
+import com.nighthawkapps.lib.android.sdk.uniffi.DarkfiMobileFfiApi
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpointNetworkGuard
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSpendKey
@@ -16,8 +17,10 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletAddresses
 import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import com.nighthawkapps.lib.android.sdk.wallet.WalletInitMode
+import com.nighthawkapps.lib.android.sdk.wallet.checkpointBirthday
 import com.nighthawkapps.lib.android.sdk.wallet.darkfiNetworkFromPackage
 import com.nighthawkapps.lib.android.spackle.Twig
+import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.ANDROID_STATE_FLOW_TIMEOUT
 import com.nighthawkapps.lib.android.ui.common.throttle
 import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceKeys
@@ -62,6 +65,9 @@ class WalletViewModel(
 
     private val _createWalletError = MutableStateFlow<String?>(null)
     val createWalletError: StateFlow<String?> = _createWalletError
+
+    private val _isCreatingWallet = MutableStateFlow(false)
+    val isCreatingWallet: StateFlow<Boolean> = _isCreatingWallet
 
     val synchronizer: StateFlow<DarkfiSynchronizer?> =
         walletCoordinator.synchronizer.stateIn(
@@ -263,30 +269,55 @@ class WalletViewModel(
 
     fun persistNewWallet() {
         val application = getApplication<Application>()
+        if (_isCreatingWallet.value) {
+            return
+        }
+        _isCreatingWallet.value = true
         _createWalletError.value = null
         viewModelScope.launch(Dispatchers.IO) {
-            val preferenceProvider = EncryptedPreferenceSingleton.getInstance(application)
-            if (EncryptedPreferenceKeys.PERSISTABLE_DARKFI_WALLET.getValue(preferenceProvider) != null) {
-                Twig.info { "Wallet already exists; skipping create" }
-                return@launch
-            }
-            runCatching {
+            try {
+                val preferenceProvider = EncryptedPreferenceSingleton.getInstance(application)
+                if (EncryptedPreferenceKeys.PERSISTABLE_DARKFI_WALLET.getValue(preferenceProvider) != null) {
+                    Twig.info { "Wallet already exists; skipping create" }
+                    return@launch
+                }
                 val network = darkfiNetworkFromPackage(application)
                 val newWallet =
-                    PersistableDarkfiWallet.create(
-                        application,
-                        network,
-                        WalletInitMode.NewWallet,
-                    )
-                persistExistingWalletSuspend(newWallet)
+                    runCatching {
+                        PersistableDarkfiWallet.create(
+                            application,
+                            network,
+                            WalletInitMode.NewWallet,
+                        )
+                    }.getOrElse { e ->
+                        Twig.error(e) {
+                            "Create wallet failed (rebuild ./scripts/build-darkfi-mobile-ffi-android.sh " +
+                                "if UniFFI checksum mismatch)"
+                        }
+                        _createWalletError.value = e.message ?: "Create wallet failed"
+                        return@launch
+                    }
+                // The birthday is shown with the seed backup, so it must be real
+                // before the wallet is persisted. Never fall back to 0.
+                val tip =
+                    runCatching { DarkfiMobileFfiApi.lightwalletChainTip(application, newWallet) }
+                        .getOrElse { e ->
+                            Twig.error(e) { "Chain tip for new wallet birthday failed" }
+                            _createWalletError.value =
+                                application.getString(
+                                    R.string.ns_create_wallet_birthday_failed,
+                                    e.message ?: e.javaClass.simpleName,
+                                )
+                            return@launch
+                        }
+                val birthday = checkpointBirthday(tip)
+                Twig.info { "New wallet birthday $birthday (tip $tip)" }
+                persistExistingWalletSuspend(newWallet.copy(birthdayHeight = birthday))
                 withContext(Dispatchers.Main) {
                     NighthawkSounds.receive(application)
                 }
-            }.onFailure { e ->
-                Twig.error(e) {
-                    "Create wallet failed (rebuild ./scripts/build-darkfi-mobile-ffi-android.sh if UniFFI checksum mismatch)"
-                }
-                _createWalletError.value = e.message ?: "Create wallet failed"
+            } finally {
+                _isCreatingWallet.value = false
             }
         }
     }

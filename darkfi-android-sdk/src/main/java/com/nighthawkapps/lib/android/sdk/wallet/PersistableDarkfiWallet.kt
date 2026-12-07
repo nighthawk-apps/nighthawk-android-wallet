@@ -80,7 +80,8 @@ data class PersistableDarkfiWallet(
                 seedPhrase = phrase,
                 network = network,
                 endpoint = endpoint,
-                // New wallets: 0 → UniFFI seeds scan cursor at LWD tip (no history).
+                // New wallets: 0 is a placeholder. The create flow replaces it with
+                // checkpointBirthday(lightwalletChainTip) before persisting.
                 // Import via this helper still uses null → mapped to -1 (full scan);
                 // restore UI path passes an explicit height or null instead.
                 birthdayHeight =
