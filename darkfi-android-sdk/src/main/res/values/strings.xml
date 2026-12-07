@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="darkirc_fg_channel_name">DarkIRC Network</string>
+    <string name="darkirc_fg_channel_name">Chat connection</string>
     <string name="ns_chat_private_message_lockscreen">New private message</string>
-    <string name="darkirc_fg_notif_title">DarkIRC Network Active</string>
-    <string name="darkirc_fg_notif_body">Keeping DarkFi chat connected while Nighthawk is in the background</string>
+    <string name="darkirc_fg_notif_title">Chat connected</string>
+    <string name="darkirc_fg_notif_body">Messages and calls keep arriving while Nighthawk is in the background.</string>
     <string name="darkfid_fg_channel_name">DarkFi node background</string>
     <string name="darkfid_fg_notif_title">darkfid</string>
     <string name="darkfid_fg_notif_body">Fullnode syncing for wallet (127.0.0.1:18345 testnet)</string>
@@ -17,13 +17,12 @@
     <string name="nh_call_incoming_audio">Incoming audio call</string>
     <string name="nh_call_incoming_video">Incoming video call</string>
     <string name="nh_call_outgoing_audio">Calling…</string>
-    <string name="nh_call_outgoing_video">Calling (video)…</string>
+    <string name="nh_call_outgoing_video">Video calling…</string>
     <string name="nh_call_active_audio">Audio call</string>
     <string name="nh_call_active_video">Video call</string>
-    <string name="nh_call_audio">Audio</string>
-    <string name="nh_call_video">Video</string>
     <string name="nh_call_answer">Answer</string>
     <string name="nh_call_decline">Decline</string>
     <string name="nh_call_hangup">Hang up</string>
-    <string name="nh_call_notification_private">Open Nighthawk to see the call</string>
+    <string name="nh_call_notification_private">Open Nighthawk to see who is calling</string>
+    <string name="nh_call_notification_return">Tap to return to the call</string>
 </resources>

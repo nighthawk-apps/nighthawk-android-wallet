@@ -64,13 +64,23 @@ data class NhCallIceConfig(
 
     fun policySummary(): String =
         when {
-            hasTurnServer && requiresTurnRelay -> "TURN relay only"
-            hasTurnServer -> "TURN relay preferred"
-            requiresTurnRelay -> "TURN relay required"
-            else -> "Direct P2P (opt-in)"
+            hasTurnServer && requiresTurnRelay -> RELAYED
+            hasTurnServer -> RELAY_PREFERRED
+            requiresTurnRelay -> RELAY_MISSING
+            else -> DIRECT
         }
 
     companion object {
+        /** Media goes through the relay; the contact never sees this phone's IP. */
+        const val RELAYED = "Relayed · IP hidden"
+        const val RELAY_PREFERRED = "Relay preferred · direct allowed"
+
+        /** Relay-only is on but no relay server is set, so media cannot connect. */
+        const val RELAY_MISSING = "Calls need a relay server. Add one in Chat settings."
+
+        /** Opt-in direct media: the contact can see this phone's IP. */
+        const val DIRECT = "Direct · contact can see your IP"
+
         fun isProhibitedGoogleHost(host: String): Boolean {
             val h = host.trimEnd('.').lowercase(Locale.ROOT)
             return h == "google.com" ||

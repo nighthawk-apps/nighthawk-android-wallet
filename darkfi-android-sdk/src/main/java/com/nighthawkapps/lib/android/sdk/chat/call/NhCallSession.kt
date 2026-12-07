@@ -40,7 +40,7 @@ object NhCallSession {
         val remoteDtlsFpHex: String = "",
         val remoteCandidates: List<NhCallSignal.IceCandidate> = emptyList(),
         val sasCode: String? = null,
-        val icePolicySummary: String = "TURN relay required",
+        val icePolicySummary: String = NhCallIceConfig.RELAY_MISSING,
         val turnPreferred: Boolean = true,
         val audioTxFrames: Long = 0,
         val audioRxFrames: Long = 0,

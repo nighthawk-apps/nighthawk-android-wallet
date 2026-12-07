@@ -71,6 +71,9 @@ class DarkfiChatController(
     private val pendingCallSignals =
         com.nighthawkapps.lib.android.sdk.chat.call
             .PendingCallSignalQueue()
+    private val earlyCallCandidates =
+        com.nighthawkapps.lib.android.sdk.chat.call
+            .EarlyCallCandidateBuffer()
     private val rtcMediaBridge by lazy {
         com.nighthawkapps.lib.android.sdk.chat.call.NhRtcMediaBridge(
             context = app,
@@ -368,11 +371,11 @@ class DarkfiChatController(
                 }
 
                 useDirectFallback -> {
-                    "Nym could not reach the DAG. Connecting directly…"
+                    "Nym could not reach chat peers. Connecting directly for this session…"
                 }
 
                 else -> {
-                    "Starting native EventGraph daemon..."
+                    "Connecting…"
                 }
             }
 
@@ -424,9 +427,9 @@ class DarkfiChatController(
                 setConnectionState(DarkfiChatConnectionState.Error)
                 _diagnosticDetail.value =
                     if (transport == DarkircTransport.NYM) {
-                        "Nym is the app network but the mixnet tunnel is not up"
+                        "Nym is not connected. Check Nym in Settings, then tap Retry."
                     } else {
-                        "Tor is the app network but no SOCKS proxy is reachable"
+                        "Tor is not reachable. Check Tor in Settings, then tap Retry."
                     }
                 return
             }
@@ -506,7 +509,7 @@ class DarkfiChatController(
             Twig.error(e) { "DarkIRC connect failed via FFI" }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
             setConnectionState(DarkfiChatConnectionState.Error)
-            _diagnosticDetail.value = e.message
+            _diagnosticDetail.value = "Chat could not connect. Check your network, then tap Retry."
         }
     }
 
@@ -516,7 +519,7 @@ class DarkfiChatController(
      * we wait for Arti to finish bootstrapping (not only TCP bind).
      */
     private suspend fun resolveNymSocksPortOrNull(): Int? {
-        _diagnosticDetail.value = "Waiting for the Nym mixnet..."
+        _diagnosticDetail.value = "Waiting for Nym…"
         return AppNymCoordinator.ensureReady(app)
     }
 
@@ -528,7 +531,7 @@ class DarkfiChatController(
         }
 
     private suspend fun resolveTorSocksPortOrNull(): Int? {
-        _diagnosticDetail.value = "Waiting for Tor SOCKS proxy..."
+        _diagnosticDetail.value = "Waiting for Tor…"
         return com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
             .ensureSocksReady(app)
     }
@@ -799,7 +802,7 @@ class DarkfiChatController(
             }
             if (phase == "waiting_for_peers") {
                 if (peerSince == 0L) peerSince = System.currentTimeMillis()
-                _diagnosticDetail.value = "Waiting for darkirc peers..."
+                _diagnosticDetail.value = "Looking for peers…"
                 if (System.currentTimeMillis() - peerSince >= limitMs) return true
             }
             delay(1_000L)
@@ -913,6 +916,9 @@ class DarkfiChatController(
                 if (shouldForward) {
                     val extra = rtcMediaBridge.applyRemoteSignal(msg.text)
                     extra.forEach { wire -> sendCallSignal(msg.channel, wire) }
+                } else if (!msg.isOutgoing && isCandidateForUnknownCall(candidate.callId)) {
+                    // The DAG can hand us a trickled candidate just before its offer.
+                    earlyCallCandidates.hold(msg.channel, candidate.callId, msg.text)
                 }
                 return
             }
@@ -957,6 +963,7 @@ class DarkfiChatController(
                                 video = frame.video,
                                 iceConfig = iceConfig,
                             )
+                        applyEarlyCandidates(msg.channel, frame.callId, iceConfig)
                         if (engineSignals.isNotEmpty()) {
                             engineSignals.forEach { wire -> sendCallSignal(msg.channel, wire) }
                         } else {
@@ -1021,6 +1028,12 @@ class DarkfiChatController(
                     }
                 }
             }
+            if (frame == null) {
+                android.util.Log.w(
+                    "DarkfiChatCall",
+                    "RX call frame dropped (expired or malformed) out=${msg.isOutgoing} kind=${msg.text.trim().drop(8).take(1)}",
+                )
+            }
             // Never render or persist NHCALL1: lines as chat bubbles (even if expired or malformed).
             return
         }
@@ -1053,6 +1066,42 @@ class DarkfiChatController(
             )
             refreshDmStateFromDisk()
         }
+    }
+
+    /** True when no live call owns [callId], so a candidate for it may belong to an offer still in flight. */
+    private fun isCandidateForUnknownCall(callId: String): Boolean {
+        val session = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
+        if (session.isTerminated(callId)) return false
+        val snap = session.snapshot.value
+        return snap == null || snap.callId != callId
+    }
+
+    /** Applies candidates that arrived before the offer for [callId] from [peerLabel]. */
+    private fun applyEarlyCandidates(
+        peerLabel: String,
+        callId: String,
+        iceConfig: com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig,
+    ) {
+        val held = earlyCallCandidates.take(peerLabel, callId)
+        if (held.isEmpty()) return
+        val session = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
+        val nowUnixS = System.currentTimeMillis() / MILLIS_PER_SECOND
+        val usable =
+            held.filter { wire ->
+                val candidate =
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal
+                        .decodeCandidate(wire, nowUnixS)
+                candidate != null &&
+                    (
+                        session.applyCandidate(peerLabel, candidate, isOutgoing = false, iceConfig = iceConfig) ||
+                            session.acceptsRemoteCandidate(peerLabel, candidate, isOutgoing = false, iceConfig = iceConfig)
+                    )
+            }
+        usable.forEach { wire ->
+            rtcMediaBridge.applyRemoteSignal(wire).forEach { out -> sendCallSignal(peerLabel, out) }
+        }
+        val applied = usable.size
+        android.util.Log.i("DarkfiChatCall", "Applied $applied of ${held.size} early ICE candidate(s)")
     }
 
     private fun recordLocalOutgoing(
@@ -1215,7 +1264,7 @@ class DarkfiChatController(
                     pendingCallSignals.enqueue(target, wire)
                     android.util.Log.w("DarkfiChatCall", "TX queued $kindTag offline ($status/$phase)")
                     Twig.warn { "DarkIRC call signal queued until reconnect ($status / $phase)" }
-                    _diagnosticDetail.value = "DarkIRC reconnecting — call signal queued"
+                    _diagnosticDetail.value = "Reconnecting… the call continues when chat is back."
                     maybeNudgeStalledPeers()
                     if (DarkircReconnectPolicy.shouldRequestReconnect(_connectionState.value, status, phase)) {
                         connectOrRetry()
@@ -1227,7 +1276,7 @@ class DarkfiChatController(
                     val curPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
                     if (!isReadyForImmediateSend(curStatus, curPhase)) {
                         pendingCallSignals.enqueue(target, wire)
-                        _diagnosticDetail.value = "DarkIRC reconnecting — call signal queued"
+                        _diagnosticDetail.value = "Reconnecting… the call continues when chat is back."
                     }
                 }
             }
@@ -1254,7 +1303,7 @@ class DarkfiChatController(
         } catch (e: Exception) {
             android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${e.message}")
             Twig.error(e) { "FFI call signal send failed" }
-            _diagnosticDetail.value = "Call signal failed: ${e.message ?: e.javaClass.simpleName}"
+            _diagnosticDetail.value = "Could not reach your contact. Check your connection and call again."
             false
         }
 
@@ -1698,7 +1747,7 @@ class DarkfiChatController(
                 } catch (e: Exception) {
                     retagOutgoing(normalized, localId, "failed")
                     Twig.error(e) { "FFI send failed" }
-                    _diagnosticDetail.value = "Send failed: ${e.message ?: e.javaClass.simpleName}"
+                    _diagnosticDetail.value = "Message not sent. Check your connection, then send it again."
                 }
                 return@launch
             }
@@ -1814,6 +1863,8 @@ class DarkfiChatController(
 
         /** Prefix of the native refusal raised before any DAG insert (blackhawk dm_crypto.rs). */
         private const val DM_CONTACT_NOT_REGISTERED = "DM contact is not registered"
+
+        private const val MILLIS_PER_SECOND = 1000L
 
         @Volatile
         private var instance: DarkfiChatController? = null

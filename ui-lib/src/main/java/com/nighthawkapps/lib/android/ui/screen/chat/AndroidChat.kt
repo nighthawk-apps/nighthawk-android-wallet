@@ -304,7 +304,7 @@ private fun ChatScreen(
                 Toast
                     .makeText(
                         context,
-                        "Microphone permission is required for encrypted calls.",
+                        "Allow microphone access to make calls.",
                         Toast.LENGTH_SHORT,
                     ).show()
                 return@rememberLauncherForActivityResult
@@ -313,7 +313,7 @@ private fun ChatScreen(
                 Toast
                     .makeText(
                         context,
-                        "Camera permission denied — continuing audio-only.",
+                        "Camera access is off, so this call is audio only.",
                         Toast.LENGTH_SHORT,
                     ).show()
             }
@@ -890,7 +890,7 @@ private fun ChatScreen(
                             onDeleteThread = { deleteDmLabel = activeThreadKey },
                             onAudioCall = {
                                 if (!chatLive) {
-                                    Toast.makeText(context, "Connect DarkIRC before calling.", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, CALL_WHILE_OFFLINE, Toast.LENGTH_SHORT).show()
                                 } else {
                                     runWithCallPermissions(needVideo = false) { _ ->
                                         controller.placeCall(activeThreadKey, video = false)
@@ -899,7 +899,7 @@ private fun ChatScreen(
                             },
                             onVideoCall = {
                                 if (!chatLive) {
-                                    Toast.makeText(context, "Connect DarkIRC before calling.", Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, CALL_WHILE_OFFLINE, Toast.LENGTH_SHORT).show()
                                 } else {
                                     runWithCallPermissions(needVideo = true) { cameraGranted ->
                                         controller.placeCall(activeThreadKey, video = cameraGranted)
@@ -1985,3 +1985,5 @@ internal fun formatTlsPinSummary(pinBytes: List<UByte>?): String? {
     val hex = bytes.take(8).joinToString("") { "%02x".format(it.toInt()) }
     return "sha256:$hex..."
 }
+
+private const val CALL_WHILE_OFFLINE = "Chat is offline. Wait for it to connect, then call."

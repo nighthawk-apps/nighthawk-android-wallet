@@ -39,6 +39,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
@@ -63,9 +64,9 @@ internal fun CallStatusBanner(
         when (snapshot.phase) {
             NhCallSession.Phase.Outgoing -> {
                 when {
-                    snapshot.peerRinging && snapshot.video -> "Ringing (video)…"
+                    snapshot.peerRinging && snapshot.video -> "Ringing · video…"
                     snapshot.peerRinging -> "Ringing…"
-                    snapshot.video -> "Calling (video)…"
+                    snapshot.video -> "Video calling…"
                     else -> "Calling…"
                 }
             }
@@ -75,10 +76,10 @@ internal fun CallStatusBanner(
             }
 
             NhCallSession.Phase.Active -> {
-                if (snapshot.mediaLinked) {
-                    "In call · ${snapshot.icePolicySummary}"
-                } else {
-                    "In call · Connecting media (${snapshot.icePolicySummary})"
+                when {
+                    snapshot.mediaLinked -> "In call · ${snapshot.icePolicySummary}"
+                    snapshot.icePolicySummary == NhCallIceConfig.RELAY_MISSING -> snapshot.icePolicySummary
+                    else -> if (snapshot.video) "Connecting video…" else "Connecting audio…"
                 }
             }
 
@@ -175,13 +176,7 @@ internal fun CallStatusBanner(
                     )
                     val metaParts =
                         buildList {
-                            snapshot.sasCode?.let { add("SAS: $it") }
-                            if (snapshot.remoteCandidates.isNotEmpty()) {
-                                add("ICE: ${snapshot.remoteCandidates.size}")
-                            }
-                            if (snapshot.mediaLinked && (snapshot.audioTxFrames > 0L || snapshot.audioRxFrames > 0L)) {
-                                add("Audio ${snapshot.audioTxFrames}/${snapshot.audioRxFrames}")
-                            }
+                            snapshot.sasCode?.let { add("Code $it · compare with your contact") }
                         }
                     if (metaParts.isNotEmpty()) {
                         Text(

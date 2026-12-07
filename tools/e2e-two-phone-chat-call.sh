@@ -123,7 +123,9 @@ call_flow() {
   if [[ "${BACKGROUND_DURING_HOLD:-0}" == "1" && "$active_hold_sec" -ge 30 ]]; then
     (
       for _ in $(seq 1 150); do
-        if "$ADB" -s "$caller_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -q "CALL_ACTIVE_HOLD"; then
+        # Whichever side hangs up holds the call and logs CALL_ACTIVE_HOLD.
+        if "$ADB" -s "$caller_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -q "CALL_ACTIVE_HOLD" ||
+          "$ADB" -s "$callee_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -q "CALL_ACTIVE_HOLD"; then
           sleep 8
           "$ADB" -s "$caller_serial" shell input keyevent KEYCODE_HOME || true
           "$ADB" -s "$callee_serial" shell input keyevent KEYCODE_HOME || true

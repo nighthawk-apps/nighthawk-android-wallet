@@ -34,6 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallCameraLifecycle
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
@@ -135,7 +138,7 @@ internal fun CallVideoStrip(
                 )
                 if (snapshot.videoRxFrames <= 0L) {
                     Text(
-                        text = if (snapshot.mediaLinked) "Waiting for peer video…" else "Connecting video…",
+                        text = if (snapshot.mediaLinked) "Waiting for their video…" else "Connecting video…",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -147,10 +150,49 @@ internal fun CallVideoStrip(
                 // Main-thread flag: the provider future can resolve after dispose or a background
                 // hangup, and must not resume/bind the camera then.
                 val cameraWanted = remember { booleanArrayOf(true) }
+                // The bound Preview, kept so Home can drop it without stopping ImageAnalysis.
+                val boundPreview = remember { arrayOfNulls<Preview>(1) }
+                val activityLifecycle = LocalLifecycleOwner.current.lifecycle
+                DisposableEffect(activityLifecycle) {
+                    // Home destroys the PreviewView surface. Preview and ImageAnalysis share one
+                    // capture session, so a dead preview surface stops analysis too and the peer
+                    // sees frozen video. Unbind only Preview while stopped; rebind on return.
+                    val observer =
+                        LifecycleEventObserver { _, event ->
+                            val preview = boundPreview[0] ?: return@LifecycleEventObserver
+                            val future = ProcessCameraProvider.getInstance(context)
+                            if (!future.isDone) return@LifecycleEventObserver
+                            val provider = runCatching { future.get() }.getOrNull() ?: return@LifecycleEventObserver
+                            when (event) {
+                                Lifecycle.Event.ON_STOP -> {
+                                    runCatching { provider.unbind(preview) }
+                                }
+
+                                Lifecycle.Event.ON_START -> {
+                                    val stillActive =
+                                        NhCallSession.snapshot.value?.phase == NhCallSession.Phase.Active
+                                    if (cameraWanted[0] && stillActive && !provider.isBound(preview)) {
+                                        runCatching {
+                                            provider.bindToLifecycle(
+                                                NhCallCameraLifecycle,
+                                                CameraSelector.DEFAULT_FRONT_CAMERA,
+                                                preview,
+                                            )
+                                        }
+                                    }
+                                }
+
+                                else -> {}
+                            }
+                        }
+                    activityLifecycle.addObserver(observer)
+                    onDispose { activityLifecycle.removeObserver(observer) }
+                }
                 DisposableEffect(Unit) {
                     cameraWanted[0] = true
                     controller.setUiCameraAttached(true)
                     onDispose {
+                        boundPreview[0] = null
                         cameraWanted[0] = false
                         NhCallCameraLifecycle.pause()
                         runCatching {
@@ -216,6 +258,7 @@ internal fun CallVideoStrip(
                                             preview,
                                             analysis,
                                         )
+                                        boundPreview[0] = preview
                                     }
                                 },
                                 ContextCompat.getMainExecutor(ctx),

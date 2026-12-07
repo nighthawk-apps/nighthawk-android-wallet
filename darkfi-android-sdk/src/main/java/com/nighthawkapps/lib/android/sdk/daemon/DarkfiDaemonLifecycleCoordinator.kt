@@ -60,6 +60,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
 
     private var reconnectJob: Job? = null
     private var observeJob: Job? = null
+    private var callEndJob: Job? = null
     private var bootstrapComplete = false
     private val startedOnce = AtomicBoolean(false)
     private val autoRetryInFlight = AtomicBoolean(false)
@@ -87,6 +88,8 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                 DarkfidDaemonBootstrap.warmOnForeground(appContext)
             }
             resumeChatUnderCoordinator(force = false)
+            // Any screen, not only Wallet: a sync that dropped while backgrounded restarts now.
+            retryWalletConnectionIfDisconnected()
             startReconnectLoop()
         }
     }
@@ -164,6 +167,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
             resumeChatUnderCoordinator(force = true)
             bootstrapComplete = true
             observeSubsystems()
+            observeCallEnd()
             if (inForeground) {
                 startReconnectLoop()
             }
@@ -243,6 +247,25 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
             }
         }
         return true
+    }
+
+    /**
+     * When a call ends, nudge wallet sync if it is not running, so a sync that failed while
+     * the call held the network (or while backgrounded during the call) does not stay stopped.
+     */
+    private fun observeCallEnd() {
+        if (callEndJob?.isActive == true) return
+        callEndJob =
+            scope.launch {
+                var wasLive = false
+                NhCallSession.snapshot.collect { snap ->
+                    val live = isLiveCall(snap)
+                    if (wasLive && !live) {
+                        retryWalletConnectionIfDisconnected()
+                    }
+                    wasLive = live
+                }
+            }
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)

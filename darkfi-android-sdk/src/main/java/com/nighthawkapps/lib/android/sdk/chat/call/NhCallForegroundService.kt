@@ -122,7 +122,27 @@ class NhCallForegroundService : Service() {
             isNotificationActive = true
             true
         } catch (e: Exception) {
-            Twig.warn(e) { "Primary call FGS promotion failed; attempting remoteMessaging / notification fallback" }
+            Twig.warn(e) { "Primary call FGS promotion failed; attempting fallback types" }
+            // Camera is while-in-use only, so promotion from the background can refuse it.
+            // Keep the microphone type rather than falling straight to remoteMessaging, or the
+            // call goes silent until the user reopens the app.
+            val withoutCamera =
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    fgsType and ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA.inv()
+                } else {
+                    0
+                }
+            if (withoutCamera != 0 && withoutCamera != fgsType) {
+                val micKept =
+                    runCatching {
+                        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification, withoutCamera)
+                        true
+                    }.getOrDefault(false)
+                if (micKept) {
+                    isNotificationActive = true
+                    return true
+                }
+            }
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
                 val fallbackOk =
                     runCatching {
@@ -199,6 +219,7 @@ class NhCallForegroundService : Service() {
                     NotificationManager.IMPORTANCE_LOW,
                 ).apply {
                     setSound(null, null)
+                    lockscreenVisibility = Notification.VISIBILITY_PRIVATE
                 }
             runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_RING) }
             runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_RING_V2) }
@@ -225,13 +246,13 @@ class NhCallForegroundService : Service() {
                     video -> context.getString(R.string.nh_call_active_video)
                     else -> context.getString(R.string.nh_call_active_audio)
                 }
-            val mediaKind =
-                if (video) context.getString(R.string.nh_call_video) else context.getString(R.string.nh_call_audio)
+            // No contact label anywhere in call notification text: the private version can still
+            // reach the lock screen when the user allows full notification content there.
             val bodyText =
-                if (!peerLabel.isNullOrBlank()) {
-                    "$peerLabel · $mediaKind"
+                if (isIncomingRing) {
+                    context.getString(R.string.nh_call_notification_private)
                 } else {
-                    mediaKind
+                    context.getString(R.string.nh_call_notification_return)
                 }
             val builder =
                 NotificationCompat
@@ -296,7 +317,7 @@ class NhCallForegroundService : Service() {
             return builder.build()
         }
 
-        /** Lock-screen stand-in: no contact label. */
+        /** Lock-screen stand-in: no contact label, no call direction. */
         private fun publicCallNotification(
             context: Context,
             channel: String,

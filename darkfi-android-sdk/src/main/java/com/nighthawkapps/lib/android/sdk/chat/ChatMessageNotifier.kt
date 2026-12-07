@@ -85,8 +85,7 @@ internal object ChatMessageNotifier {
             NotificationCompat
                 .Builder(app, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle(app.getString(R.string.darkirc_fg_channel_name))
-                .setContentText(ChatNotificationPolicy.LOCKSCREEN_TEXT)
+                .setContentTitle(app.getString(R.string.ns_chat_private_message_lockscreen))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .build()
         val notif =

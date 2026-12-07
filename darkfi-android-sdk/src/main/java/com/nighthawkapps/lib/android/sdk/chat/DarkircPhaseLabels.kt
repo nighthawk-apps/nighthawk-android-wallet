@@ -13,15 +13,15 @@ object DarkircPhaseLabels {
     ): String? =
         when (phase) {
             "connected" -> null
-            "starting" -> "Starting DarkIRC…"
-            "waiting_for_peers" -> "Waiting for peers…"
-            "static_sync" -> "Syncing network graph…"
+            "starting" -> "Starting chat…"
+            "waiting_for_peers" -> "Looking for peers…"
+            "static_sync" -> "Syncing…"
             "syncing_dag" -> "Syncing messages…"
             "loading_history" -> "Loading chat history…"
-            "failed" -> "DarkIRC could not connect"
-            "stopping" -> "Stopping DarkIRC…"
-            "stopped" -> "DarkIRC stopped"
-            else -> "Connecting to DarkIRC…"
+            "failed" -> "Chat could not connect. Check your network, then tap Retry."
+            "stopping" -> "Disconnecting…"
+            "stopped" -> "Chat is off. Tap Connect to start it."
+            else -> "Connecting…"
         }
 
     fun waveStatusMessage(phase: String): String =

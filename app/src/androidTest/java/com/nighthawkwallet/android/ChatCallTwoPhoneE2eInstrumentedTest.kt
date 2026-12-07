@@ -253,7 +253,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                         stallTicks = 0
                     }
                     if (controller.connectionState.value == DarkfiChatConnectionState.Error) {
-                        if (detail.contains("Starting DarkIRC", ignoreCase = true) ||
+                        if (detail.contains("Starting chat", ignoreCase = true) ||
                             detail.contains("Waiting for", ignoreCase = true) ||
                             detail.contains("peers", ignoreCase = true)
                         ) {
@@ -414,8 +414,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
 
     private suspend fun logMediaLinkedOutgoing() {
         delay(1_500)
-        val linkedSnap = NhCallSession.snapshot.value!!
+        val linkedSnap = awaitAudioFrames()
         assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
+        assertTrue("expected audio sent, tx=${linkedSnap.audioTxFrames}", linkedSnap.audioTxFrames > 0L)
+        assertTrue("expected audio received, rx=${linkedSnap.audioRxFrames}", linkedSnap.audioRxFrames > 0L)
         assertNotNull("expected live SAS code", linkedSnap.sasCode)
         android.util.Log.i(
             TAG,
@@ -426,14 +428,28 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
 
     private suspend fun logMediaLinkedIncoming() {
         delay(2_500)
-        val linkedSnap = NhCallSession.snapshot.value!!
+        val linkedSnap = awaitAudioFrames()
         assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
+        assertTrue("expected audio sent, tx=${linkedSnap.audioTxFrames}", linkedSnap.audioTxFrames > 0L)
+        assertTrue("expected audio received, rx=${linkedSnap.audioRxFrames}", linkedSnap.audioRxFrames > 0L)
         assertNotNull("expected live SAS code", linkedSnap.sasCode)
         android.util.Log.i(
             TAG,
             "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
                 "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
         )
+    }
+
+    /** Linked media should carry audio both ways within a few seconds. */
+    private suspend fun awaitAudioFrames(timeoutMs: Long = 8_000L): NhCallSession.Snapshot {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        var snap = NhCallSession.snapshot.value!!
+        while (System.currentTimeMillis() < deadline) {
+            snap = NhCallSession.snapshot.value ?: snap
+            if (snap.audioTxFrames > 0L && snap.audioRxFrames > 0L) break
+            delay(250)
+        }
+        return snap
     }
 
     private suspend fun holdActiveCallIfRequested() {
