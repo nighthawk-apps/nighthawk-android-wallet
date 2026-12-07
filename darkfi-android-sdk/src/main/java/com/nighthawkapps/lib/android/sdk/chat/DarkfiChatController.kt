@@ -275,7 +275,14 @@ class DarkfiChatController(
         val status = darkircStatus()
         if (status == "running" || status == "starting") {
             val wanted = chatTransportFor(SessionTransport.effective(preferences))
-            if (activeTransport != null && activeTransport != wanted && restartJob?.isActive != true) {
+            // A session that fell back to DIRECT for this wanted transport is expected to differ;
+            // restartIfNetworkChanged() would call straight back here and recurse forever.
+            if (
+                activeTransport != null &&
+                activeTransport != wanted &&
+                !directFallbackMatches(wanted) &&
+                restartJob?.isActive != true
+            ) {
                 Twig.info { "DarkIRC transport $activeTransport != $wanted; restarting" }
                 restartIfNetworkChanged()
                 return
@@ -696,15 +703,10 @@ class DarkfiChatController(
         val wantedEmbeddedTor = preferences.useEmbeddedTor
         val running = darkircStatus() in setOf("running", "starting")
         val torSubmodeMatch = wanted != DarkircTransport.TOR || activeUseEmbeddedTor == wantedEmbeddedTor
-        val directFallbackMatchesWanted =
-            chatSessionDirectFallback &&
-                !preferences.disableDirectConnection &&
-                activeTransport == DarkircTransport.DIRECT &&
-                activeWantedTransport == wanted
         if (
             !running ||
             activeTransport == null ||
-            directFallbackMatchesWanted ||
+            directFallbackMatches(wanted) ||
             (activeTransport == wanted && activeConfiguredSocksPort == wantedPort && torSubmodeMatch)
         ) {
             connectOrRetry()
@@ -720,6 +722,13 @@ class DarkfiChatController(
                 connectOrRetry()
             }
     }
+
+    /** True when the running session is the DIRECT fallback chosen for [wanted]. */
+    private fun directFallbackMatches(wanted: DarkircTransport): Boolean =
+        chatSessionDirectFallback &&
+            !preferences.disableDirectConnection &&
+            activeTransport == DarkircTransport.DIRECT &&
+            activeWantedTransport == wanted
 
     /** Same class of failure as the iOS simulator: Nym's local proxy closes the seed dials. */
     private fun runningOnEmulator(): Boolean {
@@ -1109,12 +1118,7 @@ class DarkfiChatController(
                     delegateWireCryptoToDaemon = true,
                 )
             val nick = preferences.ensureIrcNickname()
-            try {
-                sendChatMessage(targetChan, nick, body)
-            } catch (_: Exception) {
-                DarkircCryptoManager.syncContactsToNative(app)
-                sendChatMessage(targetChan, nick, body)
-            }
+            sendRegisteringContacts(targetChan, nick, body)
             outgoingQueue.remove(rec.id)
             retagFirstQueuedOutgoing(rec.channelNormalized, rec.textSanitized, "local")
             true
@@ -1201,31 +1205,35 @@ class DarkfiChatController(
                     wire,
                     delegateWireCryptoToDaemon = true,
                 )
-            sendChatMessage(target, nick, wireBody)
+            sendRegisteringContacts(target, nick, wireBody)
             android.util.Log.i("DarkfiChatCall", "TX ok $kindTag")
             true
         } catch (e: Exception) {
-            // Retry once after refreshing native DM contact registrations.
-            runCatching { DarkircCryptoManager.syncContactsToNative(app) }
-            try {
-                val nick = preferences.ensureIrcNickname()
-                val wireBody =
-                    DarkfiChatCrypto.encryptMessageIfPossible(
-                        app,
-                        target,
-                        wire,
-                        delegateWireCryptoToDaemon = true,
-                    )
-                sendChatMessage(target, nick, wireBody)
-                android.util.Log.i("DarkfiChatCall", "TX retry ok $kindTag")
-                true
-            } catch (retryErr: Exception) {
-                android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${retryErr.message}")
-                Twig.error(retryErr) { "FFI call signal send failed" }
-                _diagnosticDetail.value = "Call signal failed: ${retryErr.message ?: retryErr.javaClass.simpleName}"
-                false
-            }
+            android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${e.message}")
+            Twig.error(e) { "FFI call signal send failed" }
+            _diagnosticDetail.value = "Call signal failed: ${e.message ?: e.javaClass.simpleName}"
+            false
         }
+
+    /**
+     * Sends via the daemon. Retries once, after re-registering DM contacts, only when the
+     * daemon refused because the contact was not registered: that check runs before the DAG
+     * insert, so nothing went out. Any other failure may come after the event was inserted,
+     * and resending it would put a second copy (and a second ratchet step) on the wire.
+     */
+    private fun sendRegisteringContacts(
+        target: String,
+        nick: String,
+        body: String,
+    ) {
+        try {
+            sendChatMessage(target, nick, body)
+        } catch (e: Exception) {
+            if (e.message?.contains(DM_CONTACT_NOT_REGISTERED) != true) throw e
+            DarkircCryptoManager.syncContactsToNative(app)
+            sendChatMessage(target, nick, body)
+        }
+    }
 
     private suspend fun drainPendingCallSignals() {
         callSignalSendMutex.withLock {
@@ -1612,12 +1620,7 @@ class DarkfiChatController(
                 val localId = recordLocalOutgoing(normalized, body)
                 try {
                     val nick = preferences.ensureIrcNickname()
-                    try {
-                        sendChatMessage(normalized, nick, wireBody)
-                    } catch (_: Exception) {
-                        DarkircCryptoManager.syncContactsToNative(app)
-                        sendChatMessage(normalized, nick, wireBody)
-                    }
+                    sendRegisteringContacts(normalized, nick, wireBody)
                 } catch (e: Exception) {
                     retagOutgoing(normalized, localId, "failed")
                     Twig.error(e) { "FFI send failed" }
@@ -1734,6 +1737,9 @@ class DarkfiChatController(
 
     companion object {
         private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+        /** Prefix of the native refusal raised before any DAG insert (blackhawk dm_crypto.rs). */
+        private const val DM_CONTACT_NOT_REGISTERED = "DM contact is not registered"
 
         @Volatile
         private var instance: DarkfiChatController? = null

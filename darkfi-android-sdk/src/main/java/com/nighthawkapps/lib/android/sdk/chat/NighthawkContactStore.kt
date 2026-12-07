@@ -35,7 +35,22 @@ object NighthawkContactStore {
         val capabilities: List<String> = emptyList(),
     )
 
-    fun load(context: Context): List<NighthawkContact> = decode(context).contacts.map { it.toContact() }
+    /**
+     * Decoded contacts, kept in memory: the receive path resolves every DM event against this
+     * list, and a keystore read plus JSON decode per event made history replay slow.
+     * Cleared on every write here and by [DarkfiChatSecureStore.clear].
+     */
+    @Volatile
+    private var cached: List<NighthawkContact>? = null
+
+    fun load(context: Context): List<NighthawkContact> =
+        cached ?: synchronized(this) {
+            cached ?: decode(context).contacts.map { it.toContact() }.also { cached = it }
+        }
+
+    internal fun invalidate() {
+        cached = null
+    }
 
     fun findByNick(
         context: Context,
@@ -99,7 +114,10 @@ object NighthawkContactStore {
         context: Context,
         file: File,
     ) {
-        DarkfiChatSecureStore.putString(context, KEY, json.encodeToString(file))
+        synchronized(this) {
+            DarkfiChatSecureStore.putString(context, KEY, json.encodeToString(file))
+            cached = null
+        }
     }
 
     private fun Record.toContact() =

@@ -93,5 +93,6 @@ internal object DarkfiChatSecureStore {
         runBlocking(Dispatchers.IO) {
             getDataStore(context).edit { it.clear() }
         }
+        NighthawkContactStore.invalidate()
     }
 }

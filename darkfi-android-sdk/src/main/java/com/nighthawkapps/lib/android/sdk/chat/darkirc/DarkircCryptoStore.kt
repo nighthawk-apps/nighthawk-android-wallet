@@ -49,9 +49,26 @@ internal object DarkircCryptoStore {
         config: DarkircContactCryptoConfig,
     ) {
         val current = load(context)
-        val without = current.contacts.filterNot { it.nick.equals(config.nick, ignoreCase = true) }
+        val collision = current.contacts.firstOrNull { it.collidesWith(config) }
+        if (collision != null) {
+            throw IllegalStateException("A different contact named \"${collision.nick}\" already exists")
+        }
+        // Replace the exact nick (a re-key of the same contact) and any case variant holding the
+        // same keys (a rename). A case variant with other keys is another person: never drop it.
+        val without =
+            current.contacts.filterNot {
+                it.nick == config.nick || (it.nick.equals(config.nick, ignoreCase = true) && it.sameKeysAs(config))
+            }
         save(context, current.copy(contacts = without + config))
     }
+
+    /** Same name ignoring case, different exact name, different keys: a second person. */
+    private fun DarkircContactCryptoConfig.collidesWith(other: DarkircContactCryptoConfig): Boolean =
+        nick != other.nick && nick.equals(other.nick, ignoreCase = true) && !sameKeysAs(other)
+
+    private fun DarkircContactCryptoConfig.sameKeysAs(other: DarkircContactCryptoConfig): Boolean =
+        dmChachaPublicBase58 == other.dmChachaPublicBase58 &&
+            myDmChachaSecretBase58 == other.myDmChachaSecretBase58
 
     fun removeContact(
         context: Context,

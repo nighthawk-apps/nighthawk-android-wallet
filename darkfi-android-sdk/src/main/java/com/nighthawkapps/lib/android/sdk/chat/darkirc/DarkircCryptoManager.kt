@@ -33,7 +33,11 @@ object DarkircCryptoManager {
         config: DarkircContactCryptoConfig,
     ) {
         val app = context.applicationContext
-        val previous = loadContacts(app).firstOrNull { it.nick.equals(config.nick, ignoreCase = true) }
+        val contacts = loadContacts(app)
+        val previous =
+            contacts.firstOrNull { it.nick == config.nick }
+                ?: contacts.firstOrNull { it.nick.equals(config.nick, ignoreCase = true) }
+        // Throws, before touching native state, when the name collides with another person.
         DarkircCryptoStore.upsertContact(app, config)
         if (!registerSingleContactInNative(config)) {
             if (previous != null) {
