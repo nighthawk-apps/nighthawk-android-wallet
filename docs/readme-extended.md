@@ -29,6 +29,24 @@ Detailed privacy architecture, prerequisites, native build options, Chat & Mesh 
 - Direct phone-to-phone media is opt-in. That path shows your IP to the peer. Google STUN/TURN hosts are rejected.
 - The lock-screen call notification uses a generic title. The peer name stays off the lock screen.
 
+### Who sees your IP during a call, including unanswered calls
+
+**Default (TURN relay only):** the contact never gets your IP, whether or not the call is picked up.
+
+- The `NHCALL1` offer carries no addresses. It holds only the call ID, the ICE login values, the DTLS fingerprint, and the audio/video flag.
+- In relay-only mode the phone never creates a candidate for its own address. The only candidate it sends is the relay address the TURN server gives it: the TURN server's IP and port, not yours.
+- **Caller:** the relay candidate goes out with the offer, before the other phone is answered. The contact learns only which TURN server you use.
+- **Callee:** nothing is sent back while the phone rings. Candidates go out only after you accept.
+- Incoming direct-address candidates are rejected under this policy.
+
+**If direct P2P is turned on** (off by default, and always off when direct connections are disabled):
+
+- The **caller's** own address goes out with the offer, so the contact gets it even if they never pick up. It is the phone's current network address: usually a private LAN address on Wi-Fi, and on mobile data whatever the carrier assigned, which can be a public IP.
+- The **callee's** address is still held back until they accept.
+- One side turning the option on is enough to expose that side's address.
+
+**The TURN server operator** sees each phone's real IP, starting before the call is answered. The caller's phone contacts its TURN server as soon as it dials. The ringing phone sets up the call engine for the incoming offer and contacts its own TURN server right away. This exposure is to whoever runs the TURN server, not to the contact.
+
 ## Repository layout & prerequisites
 
 ```text
