@@ -281,20 +281,6 @@ private fun ChatScreen(
     val context = LocalContext.current
     val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
         .collectAsStateWithLifecycle()
-    LaunchedEffect(callSnap?.phase, callSnap?.video, callSnap?.callId) {
-        val phase = callSnap?.phase
-        val ringing =
-            phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Outgoing ||
-                phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming
-        if (ringing && callSnap != null) {
-            NighthawkSounds.ring(context, callSnap!!.video)
-        } else {
-            NighthawkSounds.stopRing()
-        }
-    }
-    DisposableEffect(Unit) {
-        onDispose { NighthawkSounds.stopRing() }
-    }
     var pendingCallAction by remember { mutableStateOf<((cameraGranted: Boolean) -> Unit)?>(null) }
     var pendingCallNeedsCamera by remember { mutableStateOf(false) }
     val callPermissionLauncher =
@@ -676,8 +662,14 @@ private fun ChatScreen(
                             controller.answerActiveCall(withVideo = cameraGranted)
                         }
                     },
-                    onDecline = { controller.declineActiveCall() },
-                    onEnd = { controller.hangupActiveCall() },
+                    onDecline = {
+                        controller.declineActiveCall()
+                        controller.clearEndedCall()
+                    },
+                    onEnd = {
+                        controller.hangupActiveCall()
+                        controller.clearEndedCall()
+                    },
                     onToggleMute = { controller.toggleCallMute() },
                     onToggleVideo = { controller.toggleCallVideo() },
                     onDismissEnded = { controller.clearEndedCall() },
@@ -917,8 +909,12 @@ private fun ChatScreen(
                 Spacer(modifier = Modifier.height(8.dp))
                 // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
                 val dagSyncing =
-                    connectionState == DarkfiChatConnectionState.Connecting ||
-                        nodeStatus == EmbeddedDarkircNodeStatus.Starting
+                    !connectionState.isConnected &&
+                        (
+                            connectionState == DarkfiChatConnectionState.Connecting ||
+                                nodeStatus == EmbeddedDarkircNodeStatus.Starting ||
+                                nodeStatus == EmbeddedDarkircNodeStatus.Running
+                        )
                 val listState = rememberLazyListState()
                 val threadMessages = messages[activeThreadKey].orEmpty()
                 val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
@@ -959,15 +955,28 @@ private fun ChatScreen(
                 }
 
                 if (showDagSyncWave) {
+                    val connectCaption =
+                        diagnostic?.takeIf { it.isNotBlank() }
+                            ?: ircStatusShortLine(connectionState)
+                    val connectError =
+                        if (
+                            connectionState == DarkfiChatConnectionState.Error ||
+                                nodeStatus == EmbeddedDarkircNodeStatus.Failed
+                        ) {
+                            diagnostic?.takeIf { it.isNotBlank() }
+                        } else {
+                            null
+                        }
                     FlowSyncWave(
-                        scannedBlocks = (threadMessages.size * 8 + dagTicks).toLong(),
+                        scannedBlocks = (threadMessages.size * 8 + dagTicks * 3).toLong(),
                         unifomr = false,
-                        statusMessage = diagnostic?.ifBlank { null } ?: "DAG sync",
+                        statusMessage = connectCaption,
                         isActive = true,
+                        colors = com.nighthawkapps.lib.android.ui.design.component.connectingFlowSyncWaveColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
                     Text(
-                        text = diagnostic?.ifBlank { null } ?: ircStatusShortLine(connectionState),
+                        text = connectCaption,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier =
@@ -975,6 +984,29 @@ private fun ChatScreen(
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                     )
+                    connectError?.let { err ->
+                        Text(
+                            text = err,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 4.dp),
+                        )
+                    }
+                } else if (connectionState == DarkfiChatConnectionState.Error) {
+                    diagnostic?.takeIf { it.isNotBlank() }?.let { errorLine ->
+                        Text(
+                            text = errorLine,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(bottom = 4.dp),
+                        )
+                    }
                 }
                 LazyColumn(
                     state = listState,
@@ -1108,14 +1140,12 @@ private fun ChatScreen(
                     }
                 }
 
-                if (connectionState == DarkfiChatConnectionState.Error ||
-                    connectionState == DarkfiChatConnectionState.Degraded
-                ) {
+                if (connectionState == DarkfiChatConnectionState.Degraded) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = stringResource(R.string.ns_chat_fix_network_hint),
                         style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.error,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )

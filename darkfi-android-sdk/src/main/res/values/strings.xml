@@ -12,4 +12,17 @@
     <string name="mesh_fg_notif_body">Nearby Nighthawk chat over Bluetooth. This app does not use Bluetooth to infer location.</string>
     <string name="mesh_fg_notif_peers">Nighthawk Mesh on · %d nearby. Bluetooth is not used to infer location.</string>
     <string name="mesh_fg_stop">Stop</string>
+    <string name="nh_call_channel_ring">Incoming calls</string>
+    <string name="nh_call_channel_ongoing">Active call</string>
+    <string name="nh_call_incoming_audio">Incoming audio call</string>
+    <string name="nh_call_incoming_video">Incoming video call</string>
+    <string name="nh_call_outgoing_audio">Calling…</string>
+    <string name="nh_call_outgoing_video">Calling (video)…</string>
+    <string name="nh_call_active_audio">Audio call</string>
+    <string name="nh_call_active_video">Video call</string>
+    <string name="nh_call_audio">Audio</string>
+    <string name="nh_call_video">Video</string>
+    <string name="nh_call_answer">Answer</string>
+    <string name="nh_call_decline">Decline</string>
+    <string name="nh_call_hangup">Hang up</string>
 </resources>

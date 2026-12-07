@@ -1,9 +1,23 @@
 package com.nighthawkapps.lib.android.sdk.chat.call
 
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.ImageFormat
+import android.hardware.camera2.CameraCaptureSession
+import android.hardware.camera2.CameraCharacteristics
+import android.hardware.camera2.CameraDevice
+import android.hardware.camera2.CameraManager
+import android.media.Image
+import android.media.ImageReader
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
+import android.os.Handler
+import android.os.HandlerThread
 import android.view.Surface
+import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.spackle.Twig
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
@@ -17,12 +31,13 @@ import kotlinx.coroutines.launch
 /**
  * Hardware `MediaCodec` H.264 Annex-B encoder / decoder bridge for `CallEngine`.
  *
- * - CameraX `ImageAnalysis` (or test caller) feeds I420/NV12 YUV frames into [pushYuvFrame].
- * - Encoded Annex-B NAL units are handed to `CallEngine.pushEncodedVideo`.
- * - Remote Annex-B frames popped from `CallEngine.popEncodedVideo` are decoded to the
- *   attached remote [Surface] when present.
+ * - CameraX `ImageAnalysis` in `CallVideoStrip` feeds I420 frames into [pushI420Frame] while UI is mounted.
+ * - When the call is active in background / another tab / notification answer without `CallVideoStrip` mounted,
+ *   a lightweight Camera2 `YUV_420_888` fallback keeps local video flowing until UI preview attaches or call ends.
+ * - Remote Annex-B frames popped from `CallEngine.popEncodedVideo` are decoded to the attached remote [Surface].
  */
 internal class NhAndroidVideoBridge(
+    private val context: Context,
     private val scope: CoroutineScope,
     private val pushEncodedH264: (ByteArray, Boolean, UInt) -> Unit,
     private val popEncodedH264: () -> DecodedVideoInput?,
@@ -34,8 +49,11 @@ internal class NhAndroidVideoBridge(
     )
 
     private val running = AtomicBoolean(false)
+    private val videoEnabled = AtomicBoolean(true)
+    private val uiCameraAttached = AtomicBoolean(false)
     private val encoderLock = Any()
     private val decoderLock = Any()
+    private val fallbackCamLock = Any()
 
     private var encoder: MediaCodec? = null
     private var encoderWidth = 0
@@ -45,10 +63,36 @@ internal class NhAndroidVideoBridge(
     private var decoder: MediaCodec? = null
     private var remoteSurface: Surface? = null
     private var decodeJob: Job? = null
+    private var fallbackCameraJob: Job? = null
+
+    private var camThread: HandlerThread? = null
+    private var camHandler: Handler? = null
+    private var imageReader: ImageReader? = null
+    private var captureSession: CameraCaptureSession? = null
+    private var cameraDevice: CameraDevice? = null
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
         decodeJob = scope.launch(Dispatchers.IO) { runDecodeLoop() }
+        scheduleFallbackCameraIfNeeded()
+    }
+
+    fun setVideoEnabled(enabled: Boolean) {
+        videoEnabled.set(enabled)
+        if (!enabled) {
+            stopFallbackCamera()
+        } else {
+            scheduleFallbackCameraIfNeeded()
+        }
+    }
+
+    fun setUiCameraAttached(attached: Boolean) {
+        uiCameraAttached.set(attached)
+        if (attached) {
+            stopFallbackCamera()
+        } else {
+            scheduleFallbackCameraIfNeeded()
+        }
     }
 
     fun attachRemoteSurface(surface: Surface?) {
@@ -60,7 +104,7 @@ internal class NhAndroidVideoBridge(
     }
 
     fun pushI420Frame(i420: ByteArray, width: Int, height: Int, timestampUs: Long) {
-        if (!running.get() || width <= 0 || height <= 0) return
+        if (!running.get() || !videoEnabled.get() || width <= 0 || height <= 0) return
         val expectedBytes = width * height * 3 / 2
         if (i420.size < expectedBytes) return
 
@@ -87,8 +131,189 @@ internal class NhAndroidVideoBridge(
         if (!running.compareAndSet(true, false)) return
         decodeJob?.cancel()
         decodeJob = null
+        stopFallbackCamera()
         synchronized(encoderLock) { releaseEncoderLocked() }
         synchronized(decoderLock) { releaseDecoderLocked() }
+    }
+
+    private fun scheduleFallbackCameraIfNeeded() {
+        if (!running.get() || !videoEnabled.get() || uiCameraAttached.get()) return
+        synchronized(fallbackCamLock) {
+            if (cameraDevice != null || fallbackCameraJob?.isActive == true) return
+            fallbackCameraJob =
+                scope.launch(Dispatchers.IO) {
+                    delay(600L)
+                    if (running.get() && videoEnabled.get() && !uiCameraAttached.get()) {
+                        startFallbackCamera()
+                    }
+                }
+        }
+    }
+
+    @SuppressLint("MissingPermission")
+    private fun startFallbackCamera() {
+        val hasPerm =
+            ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
+                PackageManager.PERMISSION_GRANTED
+        if (!hasPerm) return
+
+        synchronized(fallbackCamLock) {
+            if (!running.get() || !videoEnabled.get() || uiCameraAttached.get() || cameraDevice != null) return
+            val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return
+            val cameraId =
+                runCatching {
+                    manager.cameraIdList.firstOrNull { id ->
+                        manager.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING) ==
+                            CameraCharacteristics.LENS_FACING_FRONT
+                    } ?: manager.cameraIdList.firstOrNull()
+                }.getOrNull() ?: return
+
+            val thread = HandlerThread("nh-rtc-cam2").apply { start() }
+            val handler = Handler(thread.looper)
+            val reader =
+                ImageReader.newInstance(320, 240, ImageFormat.YUV_420_888, 2).apply {
+                    setOnImageAvailableListener(
+                        { ir ->
+                            val img = runCatching { ir.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
+                            try {
+                                if (running.get() && videoEnabled.get() && !uiCameraAttached.get()) {
+                                    val i420 = mediaImageToI420(img)
+                                    pushI420Frame(
+                                        i420 = i420,
+                                        width = img.width,
+                                        height = img.height,
+                                        timestampUs = img.timestamp / 1000L,
+                                    )
+                                }
+                            } catch (_: Throwable) {
+                            } finally {
+                                runCatching { img.close() }
+                            }
+                        },
+                        handler,
+                    )
+                }
+
+            camThread = thread
+            camHandler = handler
+            imageReader = reader
+
+            runCatching {
+                manager.openCamera(
+                    cameraId,
+                    object : CameraDevice.StateCallback() {
+                        override fun onOpened(camera: CameraDevice) {
+                            synchronized(fallbackCamLock) {
+                                if (!running.get() || !videoEnabled.get() || uiCameraAttached.get()) {
+                                    runCatching { camera.close() }
+                                    return
+                                }
+                                cameraDevice = camera
+                                val surface = imageReader?.surface ?: return
+                                runCatching {
+                                    @Suppress("DEPRECATION")
+                                    camera.createCaptureSession(
+                                        listOf(surface),
+                                        object : CameraCaptureSession.StateCallback() {
+                                            override fun onConfigured(session: CameraCaptureSession) {
+                                                synchronized(fallbackCamLock) {
+                                                    if (!running.get() || cameraDevice !== camera) {
+                                                        runCatching { session.close() }
+                                                        return
+                                                    }
+                                                    captureSession = session
+                                                    runCatching {
+                                                        val req =
+                                                            camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
+                                                                addTarget(surface)
+                                                            }
+                                                        session.setRepeatingRequest(req.build(), null, camHandler)
+                                                    }
+                                                }
+                                            }
+
+                                            override fun onConfigureFailed(session: CameraCaptureSession) {
+                                                runCatching { session.close() }
+                                            }
+                                        },
+                                        camHandler,
+                                    )
+                                }
+                            }
+                        }
+
+                        override fun onDisconnected(camera: CameraDevice) {
+                            runCatching { camera.close() }
+                            synchronized(fallbackCamLock) {
+                                if (cameraDevice === camera) cameraDevice = null
+                            }
+                        }
+
+                        override fun onError(camera: CameraDevice, error: Int) {
+                            runCatching { camera.close() }
+                            synchronized(fallbackCamLock) {
+                                if (cameraDevice === camera) cameraDevice = null
+                            }
+                        }
+                    },
+                    handler,
+                )
+            }.onFailure {
+                Twig.warn(it) { "Fallback Camera2 open failed" }
+                stopFallbackCamera()
+            }
+        }
+    }
+
+    private fun stopFallbackCamera() {
+        synchronized(fallbackCamLock) {
+            fallbackCameraJob?.cancel()
+            fallbackCameraJob = null
+            runCatching { captureSession?.close() }
+            captureSession = null
+            runCatching { cameraDevice?.close() }
+            cameraDevice = null
+            runCatching { imageReader?.close() }
+            imageReader = null
+            camHandler = null
+            runCatching { camThread?.quitSafely() }
+            camThread = null
+        }
+    }
+
+    private fun mediaImageToI420(image: Image): ByteArray {
+        val w = image.width
+        val h = image.height
+        val ySize = w * h
+        val uvSize = (w / 2) * (h / 2)
+        val out = ByteArray(ySize + uvSize * 2)
+        val yPlane = image.planes[0]
+        val uPlane = image.planes[1]
+        val vPlane = image.planes[2]
+
+        var pos = 0
+        val yBuf = yPlane.buffer
+        for (row in 0 until h) {
+            val rowStart = row * yPlane.rowStride
+            for (col in 0 until w) {
+                out[pos++] = yBuf.get(rowStart + col * yPlane.pixelStride)
+            }
+        }
+        val uBuf = uPlane.buffer
+        for (row in 0 until h / 2) {
+            val rowStart = row * uPlane.rowStride
+            for (col in 0 until w / 2) {
+                out[pos++] = uBuf.get(rowStart + col * uPlane.pixelStride)
+            }
+        }
+        val vBuf = vPlane.buffer
+        for (row in 0 until h / 2) {
+            val rowStart = row * vPlane.rowStride
+            for (col in 0 until w / 2) {
+                out[pos++] = vBuf.get(rowStart + col * vPlane.pixelStride)
+            }
+        }
+        return out
     }
 
     private fun ensureEncoderLocked(width: Int, height: Int): MediaCodec? {

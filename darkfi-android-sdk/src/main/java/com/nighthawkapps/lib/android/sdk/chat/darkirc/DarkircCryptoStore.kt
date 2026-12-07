@@ -49,7 +49,7 @@ internal object DarkircCryptoStore {
         config: DarkircContactCryptoConfig,
     ) {
         val current = load(context)
-        val without = current.contacts.filterNot { it.nick == config.nick }
+        val without = current.contacts.filterNot { it.nick.equals(config.nick, ignoreCase = true) }
         save(context, current.copy(contacts = without + config))
     }
 
@@ -58,6 +58,6 @@ internal object DarkircCryptoStore {
         nick: String,
     ) {
         val current = load(context)
-        save(context, current.copy(contacts = current.contacts.filterNot { it.nick == nick }))
+        save(context, current.copy(contacts = current.contacts.filterNot { it.nick.equals(nick, ignoreCase = true) }))
     }
 }

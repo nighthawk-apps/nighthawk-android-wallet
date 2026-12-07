@@ -1,6 +1,9 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircBs58
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCliKeygen
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import java.security.SecureRandom
 import java.util.Base64
 
@@ -45,6 +48,48 @@ class DarkfiChatIdentity(
             ?.takeIf { it.size == NHID_ROOT_LEN }
     }
 
+    fun derivedIdentity(provider: NhidBridge.Provider? = null): NhidDerivedIdentity? {
+        val root = nhidRootBytes() ?: return null
+        val epoch = dmEpoch()
+        return if (provider != null) {
+            NhidBridge.deriveIdentity(root, personaIndex = 0, dmEpoch = epoch, provider = provider)
+        } else {
+            NhidBridge.deriveIdentity(root, personaIndex = 0, dmEpoch = epoch)
+        }
+    }
+
+    /**
+     * Epoch-scoped DM ChaChaBox keypair derived from `nhid_root`.
+     * Matches the public key `k=` embedded inside signed `nighthawk://card` exports.
+     */
+    fun derivedDmKeypair(provider: NhidBridge.Provider? = null): DarkircCliKeygen.DmKeypair? {
+        val derived = derivedIdentity(provider) ?: return null
+        if (!DarkircBs58.isValidSecret32(derived.dmPublicB58) ||
+            !DarkircBs58.isValidSecret32(derived.dmSecretB58)
+        ) {
+            return null
+        }
+        return DarkircCliKeygen.DmKeypair(
+            myDmChachaPublicBase58 = derived.dmPublicB58,
+            myDmChachaSecretBase58 = derived.dmSecretB58,
+        )
+    }
+
+    private fun syncDerivedShareKeypair(derived: NhidDerivedIdentity?) {
+        if (derived == null) return
+        if (DarkircBs58.isValidSecret32(derived.dmPublicB58) &&
+            DarkircBs58.isValidSecret32(derived.dmSecretB58)
+        ) {
+            DarkircCryptoManager.saveShareKeypair(
+                app,
+                DarkircCliKeygen.DmKeypair(
+                    myDmChachaPublicBase58 = derived.dmPublicB58,
+                    myDmChachaSecretBase58 = derived.dmSecretB58,
+                ),
+            )
+        }
+    }
+
     fun syncFromWalletMnemonic(words: List<String>): Boolean {
         val root = NhidBridge.deriveRootFromWalletMnemonic(words) ?: return false
         val epoch = dmEpoch()
@@ -55,11 +100,11 @@ class DarkfiChatIdentity(
             dmEpoch = derived?.dmEpoch ?: epoch,
             walletBacked = true,
         )
+        syncDerivedShareKeypair(derived)
         return true
     }
 
     fun ensureLocalUnbackedIdentity(): Boolean {
-        if (hasIdentity()) return true
         val existingRoot = nhidRootBytes()
         if (existingRoot != null) {
             val epoch = dmEpoch()
@@ -71,9 +116,12 @@ class DarkfiChatIdentity(
                     dmEpoch = derived.dmEpoch,
                     walletBacked = isWalletBacked(),
                 )
+                syncDerivedShareKeypair(derived)
                 return true
             }
+            return hasIdentity()
         }
+        if (hasIdentity()) return true
         val randomRoot = ByteArray(NHID_ROOT_LEN).also { SecureRandom().nextBytes(it) }
         val derived = NhidBridge.deriveIdentity(randomRoot, personaIndex = 0, dmEpoch = 0) ?: return false
         storeIdentity(
@@ -82,6 +130,7 @@ class DarkfiChatIdentity(
             dmEpoch = derived.dmEpoch,
             walletBacked = false,
         )
+        syncDerivedShareKeypair(derived)
         return true
     }
 
@@ -113,7 +162,10 @@ class DarkfiChatIdentity(
     ): String? {
         val root = nhidRootBytes()
         val displayNhid = nhid()
-        val fallbackDm = dmPublicKeyFallback?.trim()?.takeIf { it.isNotEmpty() }
+        val fallbackDm =
+            dmPublicKeyFallback?.trim()?.takeIf { it.isNotEmpty() }
+                ?: derivedDmKeypair()?.myDmChachaPublicBase58
+                ?: DarkircCryptoManager.loadShareKeypair(app)?.myDmChachaPublicBase58
         if (root == null && displayNhid == null && fallbackDm == null) {
             return null
         }

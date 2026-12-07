@@ -76,7 +76,7 @@ internal fun CallStatusBanner(
                 if (snapshot.mediaLinked) {
                     "In call · ${snapshot.icePolicySummary}"
                 } else {
-                    "Connected (signaling) · ${snapshot.icePolicySummary} · media pending"
+                    "In call · Connecting media (${snapshot.icePolicySummary})"
                 }
 
             NhCallSession.Phase.Ended -> "Call ended"

@@ -128,6 +128,7 @@ class DarkfiChatController(
     private var connectJob: Job? = null
     private var readJob: Job? = null
     private var restartJob: Job? = null
+    private var endedClearJob: Job? = null
     private val callSignalSendMutex = Mutex()
 
     /** Transport the running daemon was started with, so the connected state reports it honestly. */
@@ -146,6 +147,22 @@ class DarkfiChatController(
     val defaultChannels: List<String> get() = DarkfiChatDefaults.DEFAULT_PUBLIC_CHANNELS
 
     init {
+        scope.launch {
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.collect { snap ->
+                when (snap?.phase) {
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Active,
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended,
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle,
+                    null,
+                    -> com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.stopRing()
+
+                    else -> Unit
+                }
+                if (snap?.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Active && snap.mediaLinked) {
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.stopRing()
+                }
+            }
+        }
         scope.launch(Dispatchers.IO) {
             DarkircCryptoManager.scrubLegacyBundleFiles(app)
             refreshDmStateFromDisk()
@@ -159,6 +176,27 @@ class DarkfiChatController(
     fun refreshDmStateFromDisk() {
         _dmContacts.value = DarkircCryptoManager.loadContacts(app)
         _dmConversations.value = DmConversationStore.loadAll(app)
+    }
+
+    internal fun resolveContactTarget(rawChannel: String): String {
+        val trimmed = rawChannel.trim()
+        if (trimmed.isEmpty() || trimmed.startsWith("#")) return trimmed
+        val contacts = _dmContacts.value.ifEmpty { DarkircCryptoManager.loadContacts(app) }
+        val stored =
+            runCatching { NighthawkContactStore.load(app) }
+                .getOrDefault(emptyList<NighthawkContact>())
+        return DmChannelMatcher.resolveContactChannel(trimmed, contacts, stored)
+    }
+
+    private fun finishCallCleanup() {
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.stopRing()
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.stop(app)
+        endedClearJob?.cancel()
+        endedClearJob =
+            scope.launch(Dispatchers.Default) {
+                delay(1_200L)
+                clearEndedCall()
+            }
     }
 
     fun refreshChatIdentity(identity: DarkfiChatIdentity = DarkfiChatIdentity(app)) {
@@ -236,10 +274,19 @@ class DarkfiChatController(
         // Compose screen still showed Disconnected after process reuse).
         val status = darkircStatus()
         if (status == "running" || status == "starting") {
-            val transport = activeTransport ?: chatTransportFor(SessionTransport.effective(preferences))
+            val wanted = chatTransportFor(SessionTransport.effective(preferences))
+            if (activeTransport != null && activeTransport != wanted && restartJob?.isActive != true) {
+                Twig.info { "DarkIRC transport $activeTransport != $wanted; restarting" }
+                restartIfNetworkChanged()
+                return
+            }
+            val transport = activeTransport ?: wanted
             val connectedState = connectedStateFor(transport)
             if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
                 DarkircDaemonService.start(app)
+            }
+            scope.launch(Dispatchers.IO) {
+                DarkircCryptoManager.syncContactsToNative(app)
             }
             maybeNudgeStalledPeers()
             ensureReadJob(connectedState, transport)
@@ -519,45 +566,8 @@ class DarkfiChatController(
             }
         _diagnosticDetail.value =
             when (phase) {
-                "connected" -> {
-                    when (transport) {
-                        DarkircTransport.NYM -> "Native FFI EventGraph Connected (Nym)"
-                        DarkircTransport.TOR -> "Native FFI EventGraph Connected (Tor)"
-                        DarkircTransport.DIRECT -> "Native FFI EventGraph Connected (direct)"
-                    }
-                }
-
-                "waiting_for_peers" -> {
-                    "Waiting for darkirc peers..."
-                }
-
-                "static_sync" -> {
-                    "Syncing darkirc static DAG..."
-                }
-
-                "syncing_dag" -> {
-                    "Syncing darkirc message history..."
-                }
-
-                "loading_history" -> {
-                    "Loading darkirc history..."
-                }
-
-                "failed" -> {
-                    "DarkIRC failed"
-                }
-
-                "stopping" -> {
-                    "Stopping DarkIRC..."
-                }
-
-                "stopped" -> {
-                    "DarkIRC stopped"
-                }
-
-                else -> {
-                    "Starting DarkIRC ($phase)..."
-                }
+                "connected" -> null
+                else -> DarkircPhaseLabels.progressMessage(phase, transport)
             }
         when (phase) {
             "connected" -> {
@@ -812,12 +822,19 @@ class DarkfiChatController(
                 }
             }
         }
-        val msg =
+        val decrypted =
             DarkfiChatCrypto.decryptMessageIfPossible(
                 app,
                 rawMsg,
                 delegateWireCryptoToDaemon = true,
             )
+        val canonicalChannel = resolveContactTarget(decrypted.channel)
+        val msg =
+            if (canonicalChannel != decrypted.channel) {
+                decrypted.copy(channel = canonicalChannel)
+            } else {
+                decrypted
+            }
         if (com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.isCallFrame(msg.text)) {
             val nowUnixS = System.currentTimeMillis() / 1000L
             val iceConfig = preferences.buildCallIceConfig()
@@ -871,6 +888,15 @@ class DarkfiChatController(
                 )
                 when (transition) {
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.IncomingOffer -> {
+                        endedClearJob?.cancel()
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.startRing(frame.video)
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.start(
+                            app,
+                            frame.video,
+                            ringing = true,
+                            incoming = true,
+                            peerLabel = msg.channel,
+                        )
                         recordSystemMessage(
                             msg.channel,
                             if (frame.video) "Incoming video call" else "Incoming audio call",
@@ -905,6 +931,9 @@ class DarkfiChatController(
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.Answered -> {
+                        val negotiatedVideo =
+                            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value?.videoEnabled
+                                ?: frame.video
                         val outgoing =
                             rtcMediaBridge.applyRemoteSignal(
                                 wire = msg.text,
@@ -912,18 +941,28 @@ class DarkfiChatController(
                                 answerHasVideo = frame.video,
                             )
                         outgoing.forEach { wire -> sendCallSignal(msg.channel, wire) }
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.stopRing()
+                        com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.start(
+                            app,
+                            negotiatedVideo,
+                            ringing = false,
+                            incoming = false,
+                            peerLabel = msg.channel,
+                        )
                         recordSystemMessage(msg.channel, "Call answered")
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.EndedByPeer -> {
                         rtcMediaBridge.applyRemoteSignal(msg.text)
                         rtcMediaBridge.stop(emitEndSignal = false)
+                        finishCallCleanup()
                         recordSystemMessage(msg.channel, "Call ended")
                     }
 
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Transition.RejectedByPeer -> {
                         rtcMediaBridge.applyRemoteSignal(msg.text)
                         rtcMediaBridge.stop(emitEndSignal = false)
+                        finishCallCleanup()
                         recordSystemMessage(msg.channel, "Call declined")
                     }
 
@@ -1061,15 +1100,21 @@ class DarkfiChatController(
         }
         outgoingQueue.updateDelivery(rec.id, "sending")
         return try {
+            val targetChan = resolveContactTarget(rec.channelNormalized)
             val body =
                 DarkfiChatCrypto.encryptMessageIfPossible(
                     app,
-                    rec.channelNormalized,
+                    targetChan,
                     rec.textSanitized,
                     delegateWireCryptoToDaemon = true,
                 )
             val nick = preferences.ensureIrcNickname()
-            sendChatMessage(rec.channelNormalized, nick, body)
+            try {
+                sendChatMessage(targetChan, nick, body)
+            } catch (_: Exception) {
+                DarkircCryptoManager.syncContactsToNative(app)
+                sendChatMessage(targetChan, nick, body)
+            }
             outgoingQueue.remove(rec.id)
             retagFirstQueuedOutgoing(rec.channelNormalized, rec.textSanitized, "local")
             true
@@ -1112,7 +1157,7 @@ class DarkfiChatController(
         peerLabel: String,
         wire: String,
     ) {
-        val target = peerLabel.trim()
+        val target = resolveContactTarget(peerLabel)
         if (target.isEmpty() || target.startsWith("#")) return
         scope.launch(Dispatchers.IO) {
             callSignalSendMutex.withLock {
@@ -1226,8 +1271,9 @@ class DarkfiChatController(
     }
 
     fun placeCall(peerLabel: String, video: Boolean) {
-        val target = peerLabel.trim()
+        val target = resolveContactTarget(peerLabel)
         if (target.isEmpty() || target.startsWith("#")) return
+        endedClearJob?.cancel()
         val callId = randomCallId()
         val unixS = System.currentTimeMillis() / 1000L
         val iceConfig = preferences.buildCallIceConfig()
@@ -1255,6 +1301,13 @@ class DarkfiChatController(
             iceConfig = iceConfig,
         )
         recordSystemMessage(target, if (video) "Outgoing video call" else "Outgoing audio call")
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.start(
+            app,
+            video,
+            ringing = true,
+            incoming = false,
+            peerLabel = target,
+        )
         sendCallSignal(target, wire)
     }
 
@@ -1263,6 +1316,14 @@ class DarkfiChatController(
             com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value ?: return
         if (snap.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming) return
         val acceptedVideo = snap.video && (withVideo ?: snap.video)
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.stopRing()
+        com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.start(
+            app,
+            acceptedVideo,
+            ringing = false,
+            incoming = false,
+            peerLabel = snap.peerLabel,
+        )
         val answered = rtcMediaBridge.acceptIncoming(acceptedVideo)
         val localFp = answered?.localDtlsFpHex?.takeIf { it.isNotBlank() } ?: "00".repeat(32)
         val localUfrag = answered?.localUfrag?.takeIf { it.isNotBlank() } ?: "nh${snap.callId.take(6)}"
@@ -1310,6 +1371,7 @@ class DarkfiChatController(
                 )
         wire?.let { sendCallSignal(snap.peerLabel, it) }
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.end()
+        finishCallCleanup()
         recordSystemMessage(snap.peerLabel, "Call declined")
     }
 
@@ -1335,6 +1397,7 @@ class DarkfiChatController(
                 )
         wire?.let { sendCallSignal(snap.peerLabel, it) }
         com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.end()
+        finishCallCleanup()
         recordSystemMessage(
             snap.peerLabel,
             if (kind == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.Kind.Reject) "Call declined" else "Call ended",
@@ -1369,15 +1432,23 @@ class DarkfiChatController(
         rtcMediaBridge.attachRemoteSurface(surface)
     }
 
+    fun setUiCameraAttached(attached: Boolean) {
+        rtcMediaBridge.setUiCameraAttached(attached)
+    }
+
     fun pushLocalCameraI420Frame(i420: ByteArray, width: Int, height: Int, timestampUs: Long) {
         rtcMediaBridge.pushCameraI420Frame(i420, width, height, timestampUs)
     }
 
     fun clearEndedCall() {
+        endedClearJob?.cancel()
+        endedClearJob = null
         val snap = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value ?: return
         if (snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended ||
             snap.phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle
         ) {
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallRinger.stopRing()
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.stop(app)
             com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.clear()
         }
     }
@@ -1392,7 +1463,8 @@ class DarkfiChatController(
         channel: String,
         text: String
     ) {
-        val normalized = if (channel.startsWith("#")) channel else channel
+        val normalized = resolveContactTarget(channel)
+        if (normalized.isEmpty()) return
         val body = text.trim().takeIf { it.isNotEmpty() } ?: return
 
         // Handle all DarkIRC slash commands as per DarkFi manual
@@ -1540,7 +1612,12 @@ class DarkfiChatController(
                 val localId = recordLocalOutgoing(normalized, body)
                 try {
                     val nick = preferences.ensureIrcNickname()
-                    sendChatMessage(normalized, nick, wireBody)
+                    try {
+                        sendChatMessage(normalized, nick, wireBody)
+                    } catch (_: Exception) {
+                        DarkircCryptoManager.syncContactsToNative(app)
+                        sendChatMessage(normalized, nick, wireBody)
+                    }
                 } catch (e: Exception) {
                     retagOutgoing(normalized, localId, "failed")
                     Twig.error(e) { "FFI send failed" }

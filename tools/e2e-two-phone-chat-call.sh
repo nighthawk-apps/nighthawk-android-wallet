@@ -109,6 +109,24 @@ call_flow() {
     return 1
   fi
   sleep 2
+  local bg_pid=""
+  if [[ "${BACKGROUND_DURING_HOLD:-0}" == "1" && "$active_hold_sec" -ge 30 ]]; then
+    (
+      for _ in $(seq 1 150); do
+        if "$ADB" -s "$caller_serial" logcat -d -s ChatCallTwoPhoneE2e | grep -q "CALL_ACTIVE_HOLD"; then
+          sleep 8
+          "$ADB" -s "$caller_serial" shell input keyevent KEYCODE_HOME || true
+          "$ADB" -s "$callee_serial" shell input keyevent KEYCODE_HOME || true
+          echo "BACKGROUND_HOME caller=$caller_serial callee=$callee_serial"
+          exit 0
+        fi
+        sleep 1
+      done
+      echo "BACKGROUND_HOME missed CALL_ACTIVE_HOLD" >&2
+      exit 1
+    ) &
+    bg_pid=$!
+  fi
   echo "=== Caller outgoing on $caller_serial ==="
   local caller_rc=0
   run_instr "$caller_serial" \
@@ -125,6 +143,9 @@ call_flow() {
     -e expect_ringing 1 || caller_rc=$?
   local callee_rc=0
   wait "$callee_pid" || callee_rc=$?
+  if [[ -n "$bg_pid" ]]; then
+    wait "$bg_pid" || return 1
+  fi
   if (( caller_rc != 0 || callee_rc != 0 )); then
     echo "call_flow failed (caller_rc=$caller_rc callee_rc=$callee_rc); logcat tails:" >&2
     echo "--- Caller ($caller_serial) ---" >&2
@@ -156,14 +177,10 @@ for S in "$SERIAL_A" "$SERIAL_B"; do
   "$ADB" -s "$S" shell pm grant "$PKG" android.permission.CAMERA 2>/dev/null || true
 done
 
-warm_wallet_darkirc() {
-  echo "=== Warm wallet UI + DarkIRC on both phones (60s) ==="
-  for S in "$SERIAL_A" "$SERIAL_B"; do
-    "$ADB" -s "$S" shell am start -n "$PKG/com.nighthawkapps.lib.android.ui.MainActivity" >/dev/null 2>&1 || true
-  done
-  sleep 60
-}
-warm_wallet_darkirc
+echo "=== Force-stop so the next instrumented start uses Direct, not a leftover Nym daemon ==="
+for S in "$SERIAL_A" "$SERIAL_B"; do
+  "$ADB" -s "$S" shell am force-stop "$PKG" || true
+done
 
 if [[ "${RESET_DARKIRC_LAB:-0}" == "1" && "$SKIP_SETUP" != "1" ]]; then
   echo "=== Resetting lab DarkIRC DB + ratchet state on both phones ==="
@@ -207,20 +224,20 @@ pid_b=$!
 wait "$pid_a" || exit 1
 wait "$pid_b" || exit 1
 
-echo "=== DM mesh grace ==="
-sleep 25
+echo "=== DM mesh grace (overlap both sides before call warm) ==="
+sleep 35
 
 fi
 
-echo "=== Live RTC audio: ring 15s, answer, brief hang up ==="
+echo "=== Live RTC audio: ring 15s, answer, brief hang up (foreground) ==="
 call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 15 3 callee || exit 1
 
-echo "=== Live RTC audio: 60s active media ==="
+echo "=== Live RTC audio: 60s, Home after media is up ==="
 sleep 8
-call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 0 60 callee || exit 1
+BACKGROUND_DURING_HOLD=1 call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 0 60 callee || exit 1
 
-echo "=== Live RTC video: 60s active media ==="
+echo "=== Live RTC video: 60s, Home after media is up ==="
 sleep 8
-call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 1 0 60 callee || exit 1
+BACKGROUND_DURING_HOLD=1 call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 1 0 60 callee || exit 1
 
 echo "E2E OK"

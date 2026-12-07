@@ -63,6 +63,16 @@ fun defaultFlowSyncWaveColors(): FlowSyncWaveColors =
         axisColor = WalletTheme.colors.secondaryTitleText,
     )
 
+/** Warmer theme tint while DarkIRC is still handshaking (peers / DAG / history). */
+@Composable
+fun connectingFlowSyncWaveColors(): FlowSyncWaveColors =
+    FlowSyncWaveColors(
+        downloadColor = WalletTheme.colors.reference,
+        decryptColor = MaterialTheme.colorScheme.tertiary,
+        omrColor = MaterialTheme.colorScheme.secondary,
+        axisColor = WalletTheme.colors.secondaryTitleText,
+    )
+
 /**
  * Flow graph in the active Nighthawk theme. Every dot starts as a light
  * outline. Columns that have stepped left are a solid darker shade of the

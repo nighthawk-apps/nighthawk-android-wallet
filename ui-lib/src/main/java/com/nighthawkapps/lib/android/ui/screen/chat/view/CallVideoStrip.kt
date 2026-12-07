@@ -34,7 +34,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.LifecycleRegistry
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import java.util.concurrent.Executors
@@ -51,21 +53,31 @@ internal fun CallVideoStrip(
     controller: DarkfiChatController,
     modifier: Modifier = Modifier,
 ) {
-    if (!snapshot.video || snapshot.phase != NhCallSession.Phase.Active) return
+    val showVideoUi =
+        snapshot.video &&
+            (
+                snapshot.phase == NhCallSession.Phase.Active ||
+                    snapshot.phase == NhCallSession.Phase.Incoming
+            )
+    if (!showVideoUi) return
 
     val context = LocalContext.current
-    val lifecycleOwner = LocalLifecycleOwner.current
+    // Re-check on phase change: CAMERA is usually granted by the accept-time prompt,
+    // after this strip first composed during Incoming.
     val hasCameraPermission =
-        remember(context, snapshot.videoEnabled) {
+        remember(context, snapshot.videoEnabled, snapshot.phase) {
             ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
                 PackageManager.PERMISSION_GRANTED
         }
-    val analysisExecutor = remember { Executors.newSingleThreadExecutor() }
+    // Keyed like the DisposableEffect below that shuts it down.
+    val analysisExecutor = remember(snapshot.callId) { Executors.newSingleThreadExecutor() }
 
-    DisposableEffect(Unit) {
+    DisposableEffect(snapshot.callId) {
         onDispose {
             controller.attachRemoteVideoSurface(null)
+            controller.setUiCameraAttached(false)
             analysisExecutor.shutdown()
+            CallCameraLifecycle.pause()
         }
     }
 
@@ -132,7 +144,21 @@ internal fun CallVideoStrip(
                 }
             }
 
-            if (snapshot.videoEnabled && hasCameraPermission) {
+            // Camera only after answer; never open it while the call is still ringing.
+            if (snapshot.phase == NhCallSession.Phase.Active && snapshot.videoEnabled && hasCameraPermission) {
+                DisposableEffect(Unit) {
+                    controller.setUiCameraAttached(true)
+                    onDispose {
+                        CallCameraLifecycle.pause()
+                        runCatching {
+                            val future = ProcessCameraProvider.getInstance(context)
+                            if (future.isDone) {
+                                future.get().unbindAll()
+                            }
+                        }
+                        controller.setUiCameraAttached(false)
+                    }
+                }
                 Box(
                     modifier =
                         Modifier
@@ -174,8 +200,11 @@ internal fun CallVideoStrip(
                                                     }
                                                 }
                                         provider.unbindAll()
+                                        // Stay RESUMED across Home so ImageAnalysis keeps
+                                        // feeding the call after the activity stops.
+                                        CallCameraLifecycle.resume()
                                         provider.bindToLifecycle(
-                                            lifecycleOwner,
+                                            CallCameraLifecycle,
                                             CameraSelector.DEFAULT_FRONT_CAMERA,
                                             preview,
                                             analysis,
@@ -191,6 +220,25 @@ internal fun CallVideoStrip(
                 }
             }
         }
+    }
+}
+
+/**
+ * Camera stays open while a video call is active, including after Home.
+ * The activity lifecycle would stop CameraX on `ON_STOP`.
+ */
+private object CallCameraLifecycle : LifecycleOwner {
+    private val registry = LifecycleRegistry(this)
+    override val lifecycle: Lifecycle = registry
+
+    fun resume() {
+        if (registry.currentState == Lifecycle.State.DESTROYED) return
+        registry.currentState = Lifecycle.State.RESUMED
+    }
+
+    fun pause() {
+        if (registry.currentState == Lifecycle.State.DESTROYED) return
+        registry.currentState = Lifecycle.State.CREATED
     }
 }
 

@@ -4,7 +4,9 @@ import android.net.Uri
 import androidx.activity.viewModels
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -14,6 +16,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -110,6 +113,22 @@ internal fun MainActivity.MainNavigation(
     val pendingDeepLinkUri by homeViewModel.intentDataUriForDeepLinkFlow.collectAsStateWithLifecycle()
     val pendingShortcutAction by homeViewModel.shortcutActionFlow.collectAsStateWithLifecycle()
     val pendingChatThread by homeViewModel.pendingChatThreadFlow.collectAsStateWithLifecycle()
+    val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
+        .collectAsState()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val navBackStackEntry by navHostController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    // NhCallRinger's listener is installed once in AppDaemonCoordinator (Application.onCreate).
+    // Do not reinstall here: a per-activity replay can restart the ring after answer.
+
+    LaunchedEffect(callSnap?.phase) {
+        val phase = callSnap?.phase
+        if (phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended) {
+            kotlinx.coroutines.delay(1_200)
+            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController.getOrCreate(context).clearEndedCall()
+        }
+    }
 
     LaunchedEffect(pendingChatThread) {
         if (!pendingChatThread.isNullOrBlank()) {
@@ -147,7 +166,53 @@ internal fun MainActivity.MainNavigation(
         }
     }
 
-    NavHost(navController = navHostController, startDestination = BottomNavItem.Chat.route, modifier = Modifier.padding(paddingValues)) {
+    Column(modifier = Modifier.fillMaxSize().padding(paddingValues)) {
+        val nonChatCall = callSnap
+        if (currentRoute != BottomNavItem.Chat.route &&
+            nonChatCall != null &&
+            nonChatCall.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle
+        ) {
+            val chatController = com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController.getOrCreate(context)
+            com.nighthawkapps.lib.android.ui.screen.chat.view.CallStatusBanner(
+                snapshot = nonChatCall,
+                peerDisplayName = nonChatCall.peerLabel,
+                onOpenThread = {
+                    homeViewModel.pendingChatThread = nonChatCall.peerLabel
+                    navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
+                },
+                onAcceptAudio = {
+                    homeViewModel.pendingChatThread = nonChatCall.peerLabel
+                    navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
+                    chatController.answerActiveCall(withVideo = false)
+                },
+                onAcceptVideo = {
+                    homeViewModel.pendingChatThread = nonChatCall.peerLabel
+                    navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
+                    // No permission prompt on this path; answering video without CAMERA
+                    // advertises video but sends no frames (black for the peer).
+                    val cameraGranted =
+                        androidx.core.content.ContextCompat.checkSelfPermission(
+                            context,
+                            android.Manifest.permission.CAMERA,
+                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                    chatController.answerActiveCall(withVideo = cameraGranted)
+                },
+                onDecline = {
+                    chatController.declineActiveCall()
+                    chatController.clearEndedCall()
+                },
+                onEnd = {
+                    chatController.hangupActiveCall()
+                    chatController.clearEndedCall()
+                },
+                onToggleMute = { chatController.toggleCallMute() },
+                onToggleVideo = { chatController.toggleCallVideo() },
+                onDismissEnded = { chatController.clearEndedCall() },
+                modifier = Modifier.padding(horizontal = 12.dp),
+            )
+        }
+
+        NavHost(navController = navHostController, startDestination = BottomNavItem.Chat.route, modifier = Modifier.weight(1f)) {
         composable(BottomNavItem.Chat.route) {
             AndroidChat(
                 onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
@@ -432,6 +497,7 @@ internal fun MainActivity.MainNavigation(
         }
         composable(MESH_SETTINGS) {
             AndroidMeshSettings(onBack = { navHostController.popBackStackJustOnce(MESH_SETTINGS) })
+        }
         }
     }
 }

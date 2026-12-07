@@ -50,6 +50,7 @@ class NhRtcMediaBridge(
     private var audioEngine: NhAndroidAudioEngine? = null
     private var videoBridge: NhAndroidVideoBridge? = null
     private var attachedSurface: Surface? = null
+    private var uiCameraAttached: Boolean = false
 
     fun startOutgoing(
         peerLabel: String,
@@ -153,8 +154,18 @@ class NhRtcMediaBridge(
     }
 
     fun setVideoEnabled(enabled: Boolean) {
-        val eng = synchronized(lock) { engine } ?: return
-        runCatching { eng.setVideoEnabled(enabled) }
+        val (eng, bridge) = synchronized(lock) { engine to videoBridge }
+        runCatching { eng?.setVideoEnabled(enabled) }
+        bridge?.setVideoEnabled(enabled)
+    }
+
+    fun setUiCameraAttached(attached: Boolean) {
+        val bridge =
+            synchronized(lock) {
+                uiCameraAttached = attached
+                videoBridge
+            }
+        bridge?.setUiCameraAttached(attached)
     }
 
     fun regatherIce(): List<String> {
@@ -270,6 +281,7 @@ class NhRtcMediaBridge(
         val video =
             if (withVideo) {
                 NhAndroidVideoBridge(
+                    context = context,
                     scope = scope,
                     pushEncodedH264 = { payload, keyframe, ts90k ->
                         eng.pushEncodedVideo(
@@ -293,6 +305,7 @@ class NhRtcMediaBridge(
                 ).apply {
                     synchronized(lock) {
                         attachedSurface?.let { attachRemoteSurface(it) }
+                        setUiCameraAttached(uiCameraAttached)
                     }
                     start()
                 }

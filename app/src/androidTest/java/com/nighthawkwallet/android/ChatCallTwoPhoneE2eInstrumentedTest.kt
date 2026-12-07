@@ -8,6 +8,7 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
+import com.nighthawkapps.lib.android.sdk.chat.DmChannelMatcher
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
@@ -17,6 +18,7 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkircReconnectPolicy
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircConnectionPhase
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircNudgePeers
+import com.nighthawkapps.lib.uniffi.blackhawk.darkircStatus
 import android.util.Base64
 import java.io.File
 import kotlinx.coroutines.runBlocking
@@ -71,14 +73,15 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
     private suspend fun exportCard() {
         val outPath = args.getString(OUT_PATH) ?: defaultCardPath(OUT_FILE_MY)
         val identity = DarkfiChatIdentity(app)
-        if (!identity.hasIdentity()) {
-            identity.ensureLocalUnbackedIdentity()
-        }
+        identity.ensureLocalUnbackedIdentity()
         val kp =
             DarkircCryptoManager.ensureShareKeypair(app)
                 ?: error("could not ensure DM share keypair")
         val card =
-            identity.exportContactCard(nick = deviceNick()) ?: NhidBridge.formatContactCard(
+            identity.exportContactCard(
+                nick = deviceNick(),
+                dmPublicKeyFallback = kp.myDmChachaPublicBase58,
+            ) ?: NhidBridge.formatContactCard(
                 nhId = identity.nhid(),
                 dmPublicKeyBase58 = kp.myDmChachaPublicBase58,
                 nick = deviceNick(),
@@ -86,6 +89,11 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         require(!card.isNullOrBlank()) { "empty contact card" }
         val parsed = requireNotNull(NhidBridge.parseContactCard(card)) { "parse contact card" }
         assertTrue(parsed.dmPublicKeyBase58.isNotBlank())
+        assertEquals(
+            "exported card DM public key must match local share keypair",
+            kp.myDmChachaPublicBase58,
+            parsed.dmPublicKeyBase58,
+        )
         val file = File(outPath)
         file.parentFile?.mkdirs()
         file.writeText(card.trim())
@@ -159,22 +167,43 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
     }
 
     private suspend fun warmDmPath(controller: DarkfiChatController, peer: String) {
-        val token = "e2e-warm-${System.nanoTime()}"
-        controller.sendToChannel(peer, token)
-        withTimeout(30_000) {
-            while (true) {
-                val msgs = controller.messagesByChannel.value[peer].orEmpty()
-                if (msgs.any { !it.isOutgoing && it.text.contains("e2e-warm") }) {
-                    android.util.Log.i(TAG, "DM_WARM_OK peer=$peer")
-                    break
-                }
-                delay(500)
+        val startedAt = System.currentTimeMillis()
+        val deadline = startedAt + 45_000L
+        var lastSendAt = 0L
+        while (System.currentTimeMillis() < deadline) {
+            if (System.currentTimeMillis() - lastSendAt >= 4_000L) {
+                val token = "e2e-warm-${System.nanoTime()}"
+                controller.sendToChannel(peer, token)
+                lastSendAt = System.currentTimeMillis()
+                android.util.Log.i(TAG, "E2E_WARM_SEND peer=$peer token=${token.takeLast(12)}")
             }
+            val matchedChannel =
+                DmChannelMatcher.findIncomingTokenChannel(
+                    messagesByChannel = controller.messagesByChannel.value,
+                    preferredPeer = peer,
+                    tokenSubstring = "e2e-warm",
+                )
+            if (matchedChannel != null) {
+                android.util.Log.i(TAG, "DM_WARM_OK peer=$peer matchedChannel=$matchedChannel")
+                return
+            }
+            delay(500)
         }
+        val summary = DmChannelMatcher.formatChannelSummary(controller.messagesByChannel.value)
+        android.util.Log.w(TAG, "DM_WARM_MISS peer=$peer keys=$summary")
     }
 
     private suspend fun ensureConnected(controller: DarkfiChatController) {
         if (controller.connectionState.value.isConnected) return
+        // Prefs are Direct before the activity starts the daemon. Stopping a
+        // live daemon and opening the datastore again fails while the first
+        // thread still holds the lock, which leaves phase=failed.
+        val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        android.util.Log.i(TAG, "E2E_CONNECT_BEGIN status=$status phase=$phase")
+        if (status == "failed") {
+            controller.stopAndAwait(3_000)
+        }
         controller.connectOrRetry()
         try {
             withTimeout(300_000) {
@@ -191,9 +220,9 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                             controller.connectOrRetry()
                             DarkircDaemonService.start(app)
                         }
-                        if (stallTicks > 0 && stallTicks % 60 == 0) {
-                            android.util.Log.i(TAG, "E2E_RESTART_DARKIRC stallTicks=$stallTicks")
-                            runCatching { controller.restartDaemon() }
+                        if (stallTicks > 0 && stallTicks % 20 == 0) {
+                            android.util.Log.i(TAG, "E2E_PHASE stallTicks=$stallTicks phase=$phase status=${runCatching { darkircStatus() }.getOrDefault("?")}")
+                            runCatching { darkircNudgePeers() }
                         }
                     } else {
                         stallTicks = 0
@@ -288,7 +317,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             withTimeout(outgoingWaitMs(verifyMedia)) {
                 while (true) {
                     val snap = NhCallSession.snapshot.value
-                    if (snap != null && snap.peerLabel == peer) {
+                    if (snap != null && snap.peerLabel.equals(peer, ignoreCase = true)) {
                         if (wantRinging && snap.peerRinging && !sawRinging) {
                             sawRinging = true
                             android.util.Log.i(TAG, "CALL_RING_CONFIRMED callId=${snap.callId} video=${snap.video}")
@@ -368,20 +397,50 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         val hold = activeHoldMs()
         if (hold <= 0L) return
         android.util.Log.i(TAG, "CALL_ACTIVE_HOLD role=caller hold_ms=$hold")
-        delay(hold)
+        assertMediaKeepsFlowing(hold, role = "caller")
+    }
+
+    private suspend fun assertMediaKeepsFlowing(hold: Long, role: String) {
+        val start = NhCallSession.snapshot.value
+        val midAt = hold / 2
+        delay(midAt)
+        val mid = NhCallSession.snapshot.value
+        delay(hold - midAt)
         val snap = NhCallSession.snapshot.value
         android.util.Log.i(
             TAG,
-            "CALL_HOLD_DONE role=caller tx=${snap?.audioTxFrames} rx=${snap?.audioRxFrames} " +
-                "videoTx=${snap?.videoTxFrames} videoRx=${snap?.videoRxFrames}",
+            "CALL_HOLD_DONE role=$role tx=${snap?.audioTxFrames} rx=${snap?.audioRxFrames} " +
+                "videoTx=${snap?.videoTxFrames} videoRx=${snap?.videoRxFrames} " +
+                "midTx=${mid?.audioTxFrames} midRx=${mid?.audioRxFrames} " +
+                "midVideoTx=${mid?.videoTxFrames} midVideoRx=${mid?.videoRxFrames}",
         )
+        if (hold < 20_000L) return
+        val midTx = mid?.audioTxFrames ?: 0L
+        val midRx = mid?.audioRxFrames ?: 0L
+        val endTx = snap?.audioTxFrames ?: 0L
+        val endRx = snap?.audioRxFrames ?: 0L
+        assertTrue("audio kept flowing after ${midAt}ms ($role) tx $midTx -> $endTx", endTx > midTx)
+        assertTrue("audio kept flowing after ${midAt}ms ($role) rx $midRx -> $endRx", endRx > midRx)
+        if (start?.video == true) {
+            val midVtx = mid?.videoTxFrames ?: 0L
+            val midVrx = mid?.videoRxFrames ?: 0L
+            val endVtx = snap?.videoTxFrames ?: 0L
+            val endVrx = snap?.videoRxFrames ?: 0L
+            assertTrue("video kept flowing after ${midAt}ms ($role) tx $midVtx -> $endVtx", endVtx > midVtx)
+            assertTrue("video kept flowing after ${midAt}ms ($role) rx $midVrx -> $endVrx", endVrx > midVrx)
+        }
+        assertTrue("media stayed linked ($role)", snap?.mediaLinked == true)
     }
 
     private suspend fun waitForCallEnded() {
         val waitMs = activeHoldMs() + 60_000L
         try {
             withTimeout(waitMs) {
-                while (NhCallSession.snapshot.value?.phase != NhCallSession.Phase.Ended) {
+                while (true) {
+                    val phase = NhCallSession.snapshot.value?.phase
+                    if (phase == null || phase == NhCallSession.Phase.Ended || phase == NhCallSession.Phase.Idle) {
+                        break
+                    }
                     delay(250)
                 }
             }
@@ -398,13 +457,13 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         val video = args.getString("video") == "1"
         val controller = DarkfiChatController.getOrCreate(app)
         ensureConnected(controller)
-        warmDmPath(controller, peer)
         android.util.Log.i(TAG, "E2E_CALLEE_READY peer=$peer")
+        warmDmPath(controller, peer)
         try {
             withTimeout(90_000) {
                 while (true) {
                     val snap = NhCallSession.snapshot.value
-                    if (snap != null && snap.peerLabel == peer && snap.phase == NhCallSession.Phase.Incoming) {
+                    if (snap != null && snap.peerLabel.equals(peer, ignoreCase = true) && snap.phase == NhCallSession.Phase.Incoming) {
                         break
                     }
                     delay(250)
@@ -468,13 +527,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         val hold = activeHoldMs()
         if (hold <= 0L) return
         android.util.Log.i(TAG, "CALL_ACTIVE_HOLD role=callee hold_ms=$hold")
-        delay(hold)
-        val snap = NhCallSession.snapshot.value
-        android.util.Log.i(
-            TAG,
-            "CALL_HOLD_DONE role=callee tx=${snap?.audioTxFrames} rx=${snap?.audioRxFrames} " +
-                "videoTx=${snap?.videoTxFrames} videoRx=${snap?.videoRxFrames}",
-        )
+        assertMediaKeepsFlowing(hold, role = "callee")
     }
 
     private fun deviceNick(): String = Build.SERIAL.takeIf { it.isNotBlank() && it != "unknown" } ?: Build.MODEL

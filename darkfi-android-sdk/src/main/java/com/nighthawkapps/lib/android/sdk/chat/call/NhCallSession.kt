@@ -140,7 +140,7 @@ object NhCallSession {
                 NhCallSignal.Kind.Hangup -> {
                     rememberTerminatedLocked(frame.callId)
                     if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended && current.phase != Phase.Idle) {
-                        _snapshot.value = current.copy(phase = Phase.Ended)
+                        _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
                         Transition.EndedByPeer
                     } else {
                         Transition.Ignored
@@ -150,7 +150,7 @@ object NhCallSession {
                 NhCallSignal.Kind.Reject -> {
                     rememberTerminatedLocked(frame.callId)
                     if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended && current.phase != Phase.Idle) {
-                        _snapshot.value = current.copy(phase = Phase.Ended)
+                        _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
                         Transition.RejectedByPeer
                     } else {
                         Transition.Ignored
@@ -227,7 +227,7 @@ object NhCallSession {
         synchronized(lock) {
             val current = _snapshot.value ?: return
             rememberTerminatedLocked(current.callId)
-            _snapshot.value = current.copy(phase = Phase.Ended)
+            _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
         }
     }
 

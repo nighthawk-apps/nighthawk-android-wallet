@@ -113,7 +113,19 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
 
     fun onBackground() {
         inForeground = false
-        if (hasActiveOrRingingCall()) return
+        if (hasActiveOrRingingCall()) {
+            val snap = NhCallSession.snapshot.value
+            if (snap != null) {
+                com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.start(
+                    appContext,
+                    snap.video,
+                    ringing = snap.phase != NhCallSession.Phase.Active,
+                    incoming = snap.phase == NhCallSession.Phase.Incoming,
+                    peerLabel = snap.peerLabel,
+                )
+            }
+            return
+        }
         reconnectJob?.cancel()
         reconnectJob = null
     }

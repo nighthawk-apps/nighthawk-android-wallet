@@ -2,8 +2,8 @@ package com.nighthawkapps.lib.android.sdk.chat.darkirc
 
 import android.content.Context
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatSecureStore
-import com.nighthawkapps.lib.uniffi.blackhawk.clearDmContacts
 import com.nighthawkapps.lib.uniffi.blackhawk.registerDmContactEx
 import com.nighthawkapps.lib.uniffi.blackhawk.unregisterDmContact
 import java.io.File
@@ -12,6 +12,8 @@ object DarkircCryptoManager {
     private const val KEY_DM_SHARE_PUBLIC = "dm_share_public_b58"
     private const val KEY_DM_SHARE_SECRET = "dm_share_secret_b58"
     private const val LEGACY_BUNDLE_FILE = "darkirc_crypto_bundle.json"
+    private val nativeSyncLock = Any()
+    private val registeredNativeNicks = LinkedHashSet<String>()
 
     fun loadBundle(context: Context): DarkircCryptoBundle = DarkircCryptoStore.load(context.applicationContext)
 
@@ -31,7 +33,7 @@ object DarkircCryptoManager {
         config: DarkircContactCryptoConfig,
     ) {
         val app = context.applicationContext
-        val previous = loadContacts(app).firstOrNull { it.nick == config.nick }
+        val previous = loadContacts(app).firstOrNull { it.nick.equals(config.nick, ignoreCase = true) }
         DarkircCryptoStore.upsertContact(app, config)
         if (!registerSingleContactInNative(config)) {
             if (previous != null) {
@@ -42,6 +44,12 @@ object DarkircCryptoManager {
             }
             error("DM contact was not registered")
         }
+        synchronized(nativeSyncLock) {
+            if (previous != null && previous.nick != config.nick) {
+                registeredNativeNicks.remove(previous.nick)
+            }
+            registeredNativeNicks.add(config.nick)
+        }
         applyAndRestartEmbeddedDaemon(app)
     }
 
@@ -51,21 +59,42 @@ object DarkircCryptoManager {
     ) {
         val app = context.applicationContext
         DarkircCryptoStore.removeContact(app, nick)
+        synchronized(nativeSyncLock) {
+            registeredNativeNicks.removeAll { it.equals(nick, ignoreCase = true) }
+        }
         runCatching { unregisterDmContact(nick) }
     }
 
     /**
      * Scrubs any legacy plaintext `darkirc_crypto_bundle.json` on disk and pushes all
-     * encrypted contacts into `darkirc_daemon`'s zeroized in-memory `DM_CONTACTS` map.
+     * encrypted contacts into `darkirc_daemon`'s zeroized in-memory `DM_CONTACTS` map
+     * without clearing active Double Ratchet sessions.
      */
     fun syncContactsToNative(context: Context) {
         val app = context.applicationContext
         scrubLegacyBundleFiles(app)
         val contacts = loadContacts(app)
-        clearDmContacts()
-        val failed = contacts.count { !registerSingleContactInNative(it) }
-        if (failed > 0) {
-            android.util.Log.e("DarkircCrypto", "DM contact registration failed for $failed contact(s)")
+        synchronized(nativeSyncLock) {
+            val activeLower = contacts.map { it.nick.lowercase(java.util.Locale.ROOT) }.toSet()
+            val stale = registeredNativeNicks.filter { it.lowercase(java.util.Locale.ROOT) !in activeLower }
+            stale.forEach { oldNick ->
+                runCatching { unregisterDmContact(oldNick) }
+                registeredNativeNicks.remove(oldNick)
+            }
+            var failed = 0
+            contacts.forEach { contact ->
+                if (registerSingleContactInNative(contact)) {
+                    registeredNativeNicks.removeAll {
+                        it != contact.nick && it.equals(contact.nick, ignoreCase = true)
+                    }
+                    registeredNativeNicks.add(contact.nick)
+                } else {
+                    failed += 1
+                }
+            }
+            if (failed > 0) {
+                android.util.Log.e("DarkircCrypto", "DM contact registration failed for $failed contact(s)")
+            }
         }
     }
 
@@ -129,9 +158,24 @@ object DarkircCryptoManager {
 
     fun generateDmKeypair(context: Context): DarkircCliKeygen.DmKeypair? = DarkircCliKeygen.genChachaKeypair(context.applicationContext)
 
-    /** Keypair whose public half was shown or posted. Reused so add-contact does not mint another. */
-    fun loadShareKeypair(context: Context): DarkircCliKeygen.DmKeypair? {
+    /**
+     * Keypair whose public half is advertised in Nighthawk contact cards or share lines.
+     * Always prefers the `nhid_root`-derived DM keypair when an NHID exists so imported
+     * contacts compute the exact X25519 shared secret matching our signed `nighthawk://card`.
+     */
+    fun loadShareKeypair(
+        context: Context,
+        nhidProvider: com.nighthawkapps.lib.android.sdk.chat.NhidBridge.Provider? = null,
+    ): DarkircCliKeygen.DmKeypair? {
         val app = context.applicationContext
+        DarkfiChatIdentity(app).derivedDmKeypair(nhidProvider)?.let { derived ->
+            val storedPub = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_PUBLIC)
+            val storedSec = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_SECRET)
+            if (storedPub != derived.myDmChachaPublicBase58 || storedSec != derived.myDmChachaSecretBase58) {
+                saveShareKeypair(app, derived)
+            }
+            return derived
+        }
         val publicKey = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_PUBLIC) ?: return null
         val secret = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_SECRET) ?: return null
         if (!DarkircBs58.isValidSecret32(publicKey) || !DarkircBs58.isValidSecret32(secret)) {
@@ -152,10 +196,22 @@ object DarkircCryptoManager {
         DarkfiChatSecureStore.putString(app, KEY_DM_SHARE_SECRET, keypair.myDmChachaSecretBase58)
     }
 
-    fun ensureShareKeypair(context: Context): DarkircCliKeygen.DmKeypair? {
-        loadShareKeypair(context)?.let { return it }
-        val created = generateDmKeypair(context) ?: return null
-        saveShareKeypair(context, created)
+    fun ensureShareKeypair(
+        context: Context,
+        nhidProvider: com.nighthawkapps.lib.android.sdk.chat.NhidBridge.Provider? = null,
+    ): DarkircCliKeygen.DmKeypair? {
+        loadShareKeypair(context, nhidProvider)?.let { return it }
+        val app = context.applicationContext
+        val identity = DarkfiChatIdentity(app)
+        if (!identity.hasIdentity()) {
+            identity.ensureLocalUnbackedIdentity()
+        }
+        identity.derivedDmKeypair(nhidProvider)?.let { derived ->
+            saveShareKeypair(app, derived)
+            return derived
+        }
+        val created = generateDmKeypair(app) ?: return null
+        saveShareKeypair(app, created)
         return created
     }
 
