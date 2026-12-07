@@ -1,0 +1,1 @@
+New wallets take a birthday from the current chain tip so a restore does not scan from the start. Two phones can place a direct audio or video call, including after Home. Call notifications do not show who is calling. A relay server is still required for the default private call path.

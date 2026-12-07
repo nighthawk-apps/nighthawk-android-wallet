@@ -37,7 +37,19 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.07 (this release)
+## 3.2.09 (this release)
+
+| Field | Value |
+|---|---|
+| `WALLET_VERSION_NAME` | `3.2.09` |
+| `WALLET_VERSION_CODE` | `30200809` |
+| `Suggested git tag` | `v3.2.09` |
+| Fastlane | `fastlane/metadata/android/en-US/changelogs/30200809.txt` |
+| Blackhawk FFI pin | `0.4.4` |
+
+New wallets take a birthday from the lightwalletd tip. Direct audio and video calls link on two phones, including after Home. Lock-screen call notifications do not name the contact. The default call path still needs a relay server. Lockstep with iOS `3.2.09`. Desktop and Moonshine `3.2.9`. lightwalletd `0.3.20`. Blackhawk `0.4.4`.
+
+## 3.2.07
 
 | Field | Value |
 |-------|--------|
