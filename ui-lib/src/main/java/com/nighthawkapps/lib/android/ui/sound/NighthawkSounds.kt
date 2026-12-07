@@ -61,7 +61,10 @@ object NighthawkSounds {
     fun receive(context: Context) = play(context, R.raw.sound_receive)
 
     /** Loops a Kenney ring while an incoming call is ringing. */
-    fun ring(context: Context, video: Boolean) {
+    fun ring(
+        context: Context,
+        video: Boolean
+    ) {
         val app = context.applicationContext
         val resId = if (video) R.raw.sound_ring_video else R.raw.sound_ring_audio
         val generation =

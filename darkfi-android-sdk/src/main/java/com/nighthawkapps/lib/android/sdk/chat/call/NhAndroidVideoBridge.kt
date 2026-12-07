@@ -19,14 +19,14 @@ import android.os.HandlerThread
 import android.view.Surface
 import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.spackle.Twig
-import java.nio.ByteBuffer
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Hardware `MediaCodec` H.264 Annex-B encoder / decoder bridge for `CallEngine`.
@@ -71,6 +71,11 @@ internal class NhAndroidVideoBridge(
     private var captureSession: CameraCaptureSession? = null
     private var cameraDevice: CameraDevice? = null
 
+    // Bumped by every start/stop so a late Camera2 callback from an earlier attempt (rapid
+    // attach/detach) closes its own device instead of leaking it or replacing the current one.
+    private var fallbackGeneration = 0
+    private var fallbackOpenPending = false
+
     fun start() {
         if (!running.compareAndSet(false, true)) return
         decodeJob = scope.launch(Dispatchers.IO) { runDecodeLoop() }
@@ -103,7 +108,12 @@ internal class NhAndroidVideoBridge(
         }
     }
 
-    fun pushI420Frame(i420: ByteArray, width: Int, height: Int, timestampUs: Long) {
+    fun pushI420Frame(
+        i420: ByteArray,
+        width: Int,
+        height: Int,
+        timestampUs: Long
+    ) {
         if (!running.get() || !videoEnabled.get() || width <= 0 || height <= 0) return
         val expectedBytes = width * height * 3 / 2
         if (i420.size < expectedBytes) return
@@ -139,7 +149,7 @@ internal class NhAndroidVideoBridge(
     private fun scheduleFallbackCameraIfNeeded() {
         if (!running.get() || !videoEnabled.get() || uiCameraAttached.get()) return
         synchronized(fallbackCamLock) {
-            if (cameraDevice != null || fallbackCameraJob?.isActive == true) return
+            if (cameraDevice != null || camThread != null || fallbackCameraJob?.isActive == true) return
             fallbackCameraJob =
                 scope.launch(Dispatchers.IO) {
                     delay(600L)
@@ -159,6 +169,7 @@ internal class NhAndroidVideoBridge(
 
         synchronized(fallbackCamLock) {
             if (!running.get() || !videoEnabled.get() || uiCameraAttached.get() || cameraDevice != null) return
+            if (camThread != null) return
             val manager = context.getSystemService(Context.CAMERA_SERVICE) as? CameraManager ?: return
             val cameraId =
                 runCatching {
@@ -197,6 +208,8 @@ internal class NhAndroidVideoBridge(
             camThread = thread
             camHandler = handler
             imageReader = reader
+            val generation = ++fallbackGeneration
+            fallbackOpenPending = true
 
             runCatching {
                 manager.openCamera(
@@ -204,6 +217,13 @@ internal class NhAndroidVideoBridge(
                     object : CameraDevice.StateCallback() {
                         override fun onOpened(camera: CameraDevice) {
                             synchronized(fallbackCamLock) {
+                                if (generation != fallbackGeneration) {
+                                    // stopFallbackCamera() left this thread alive for us.
+                                    runCatching { camera.close() }
+                                    thread.quitSafely()
+                                    return
+                                }
+                                fallbackOpenPending = false
                                 if (!running.get() || !videoEnabled.get() || uiCameraAttached.get()) {
                                     runCatching { camera.close() }
                                     return
@@ -244,29 +264,45 @@ internal class NhAndroidVideoBridge(
 
                         override fun onDisconnected(camera: CameraDevice) {
                             runCatching { camera.close() }
-                            synchronized(fallbackCamLock) {
-                                if (cameraDevice === camera) cameraDevice = null
-                            }
+                            releaseFromCallback(camera, generation, thread)
                         }
 
-                        override fun onError(camera: CameraDevice, error: Int) {
+                        override fun onError(
+                            camera: CameraDevice,
+                            error: Int
+                        ) {
                             runCatching { camera.close() }
-                            synchronized(fallbackCamLock) {
-                                if (cameraDevice === camera) cameraDevice = null
-                            }
+                            releaseFromCallback(camera, generation, thread)
                         }
                     },
                     handler,
                 )
             }.onFailure {
                 Twig.warn(it) { "Fallback Camera2 open failed" }
+                fallbackOpenPending = false
                 stopFallbackCamera()
             }
         }
     }
 
+    private fun releaseFromCallback(
+        camera: CameraDevice,
+        generation: Int,
+        thread: HandlerThread,
+    ) {
+        synchronized(fallbackCamLock) {
+            if (generation != fallbackGeneration) {
+                thread.quitSafely()
+                return
+            }
+            fallbackOpenPending = false
+            if (cameraDevice === camera) cameraDevice = null
+        }
+    }
+
     private fun stopFallbackCamera() {
         synchronized(fallbackCamLock) {
+            fallbackGeneration++
             fallbackCameraJob?.cancel()
             fallbackCameraJob = null
             runCatching { captureSession?.close() }
@@ -276,7 +312,10 @@ internal class NhAndroidVideoBridge(
             runCatching { imageReader?.close() }
             imageReader = null
             camHandler = null
-            runCatching { camThread?.quitSafely() }
+            // An open still in flight needs its looper to deliver onOpened/onError, which then
+            // closes the stale device and quits the thread itself.
+            if (!fallbackOpenPending) runCatching { camThread?.quitSafely() }
+            fallbackOpenPending = false
             camThread = null
         }
     }
@@ -316,7 +355,10 @@ internal class NhAndroidVideoBridge(
         return out
     }
 
-    private fun ensureEncoderLocked(width: Int, height: Int): MediaCodec? {
+    private fun ensureEncoderLocked(
+        width: Int,
+        height: Int
+    ): MediaCodec? {
         if (encoder != null && encoderWidth == width && encoderHeight == height) {
             return encoder
         }

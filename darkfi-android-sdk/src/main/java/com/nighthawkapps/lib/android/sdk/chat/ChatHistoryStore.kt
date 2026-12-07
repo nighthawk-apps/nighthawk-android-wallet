@@ -62,7 +62,8 @@ object ChatHistoryStore {
         synchronized(lock) {
             val lines =
                 read(context).lines.filterNot {
-                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.isCallFrame(it.text)
+                    com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal
+                        .isCallFrame(it.text)
                 }
             lines.groupBy { it.channel }.mapValues { (_, rows) ->
                 rows.takeLast(MAX_PER_THREAD).map { it.toMessage() }
@@ -73,7 +74,11 @@ object ChatHistoryStore {
         context: Context,
         message: ChatChannelMessage,
     ) {
-        if (com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal.isCallFrame(message.text)) return
+        if (com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal
+                .isCallFrame(message.text)
+        ) {
+            return
+        }
         synchronized(lock) {
             val current = read(context).lines.toMutableList()
             if (current.any { it.eventId == message.eventId && it.channel == message.channel }) return

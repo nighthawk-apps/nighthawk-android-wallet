@@ -150,9 +150,7 @@ internal fun RequestMoneyScreen(
 }
 
 @Composable
-private fun RequestQr(
-    data: String,
-) {
+private fun RequestQr(data: String,) {
     val size = 180.dp
     Box(modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
         BrightenScreen()

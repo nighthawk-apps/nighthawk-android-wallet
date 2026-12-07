@@ -14,13 +14,13 @@ import android.media.audiofx.AcousticEchoCanceler
 import android.media.audiofx.NoiseSuppressor
 import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.spackle.Twig
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * 48 kHz mono 20 ms (960 samples) `AudioRecord` / `AudioTrack` voice bridge
@@ -108,14 +108,16 @@ internal class NhAndroidAudioEngine(
             } else {
                 val sessionId = recorder.audioSessionId
                 if (AcousticEchoCanceler.isAvailable()) {
-                    aec = runCatching {
-                        AcousticEchoCanceler.create(sessionId)?.apply { enabled = true }
-                    }.getOrNull()
+                    aec =
+                        runCatching {
+                            AcousticEchoCanceler.create(sessionId)?.apply { enabled = true }
+                        }.getOrNull()
                 }
                 if (NoiseSuppressor.isAvailable()) {
-                    ns = runCatching {
-                        NoiseSuppressor.create(sessionId)?.apply { enabled = true }
-                    }.getOrNull()
+                    ns =
+                        runCatching {
+                            NoiseSuppressor.create(sessionId)?.apply { enabled = true }
+                        }.getOrNull()
                 }
                 runCatching { recorder.startRecording() }
             }
@@ -171,14 +173,17 @@ internal class NhAndroidAudioEngine(
 
         val track =
             runCatching {
-                AudioTrack.Builder()
+                AudioTrack
+                    .Builder()
                     .setAudioAttributes(
-                        AudioAttributes.Builder()
+                        AudioAttributes
+                            .Builder()
                             .setUsage(AudioAttributes.USAGE_VOICE_COMMUNICATION)
                             .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                             .build(),
                     ).setAudioFormat(
-                        AudioFormat.Builder()
+                        AudioFormat
+                            .Builder()
                             .setSampleRate(SAMPLE_RATE_HZ)
                             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)

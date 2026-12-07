@@ -71,7 +71,7 @@
 
     <!-- Wallet Screen -->
     <string name="ns_wallet">Wallet</string>
-    <string name="ns_connecting">Connecting</string>
+    <string name="ns_connecting">Connecting…</string>
     <string name="ns_reconnecting">Reconnecting</string>
     <string name="ns_preparing_download">Preparing to download</string>
     <string name="ns_downloading">Downloading</string>

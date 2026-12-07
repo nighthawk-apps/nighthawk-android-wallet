@@ -187,11 +187,17 @@ internal fun DmConversationHeader(
         val safetyNumber =
             remember(localNhId, resolvedPeerNhId, resolvedPeerKey, contact?.walletAddress) {
                 when {
-                    !localNhId.isNullOrBlank() && !resolvedPeerNhId.isNullOrBlank() ->
+                    !localNhId.isNullOrBlank() && !resolvedPeerNhId.isNullOrBlank() -> {
                         NhidBridge.safetyNumberForNhids(localNhId, resolvedPeerNhId)
-                    !resolvedPeerKey.isNullOrBlank() ->
+                    }
+
+                    !resolvedPeerKey.isNullOrBlank() -> {
                         NighthawkContacts.safetyNumber(resolvedPeerKey, contact?.walletAddress)
-                    else -> null
+                    }
+
+                    else -> {
+                        null
+                    }
                 }
             }
         val shareCard =

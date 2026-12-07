@@ -28,8 +28,7 @@ data class WalletDisplayValues(
             when (walletSnapshot.status) {
                 DarkfiSyncStatus.SYNCING,
                 DarkfiSyncStatus.SCANNING,
-                DarkfiSyncStatus.REORG_DETECTED,
-                DarkfiSyncStatus.CONNECTING -> {
+                DarkfiSyncStatus.REORG_DETECTED -> {
                     val progressPercent = (walletSnapshot.progress.decimal * 100)
                     progress = walletSnapshot.progress
                     statusText =
@@ -60,6 +59,8 @@ data class WalletDisplayValues(
                         }
                 }
 
+                // Handshake only: no scan has started, so do not claim "Preparing to scan".
+                DarkfiSyncStatus.CONNECTING,
                 DarkfiSyncStatus.RETRYING -> {
                     progress = walletSnapshot.progress
                     statusText = context.getString(R.string.ns_connecting)

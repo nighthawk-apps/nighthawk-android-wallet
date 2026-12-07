@@ -14,6 +14,16 @@ LABEL_ON_B="phoneA"
 CARD_FILE="nh_e2e_my_card.txt"
 
 mkdir -p "$WORKDIR"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+realworld_answer_delay_sec() {
+  local fallback="${1:-12}"
+  if [[ "${REAL_WORLD_E2E:-1}" != "1" ]]; then
+    echo "$fallback"
+    return
+  fi
+  bash "$HERE/e2e-realworld-call-delays.sh"
+}
 
 run_instr() {
   local serial="$1"
@@ -229,15 +239,18 @@ sleep 35
 
 fi
 
-echo "=== Live RTC audio: ring 15s, answer, brief hang up (foreground) ==="
-call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 15 3 callee || exit 1
+D_AUDIO_RING="$(realworld_answer_delay_sec 12)"
+echo "=== Live RTC audio: ring ~${D_AUDIO_RING}s (random), answer, brief hang up (foreground) ==="
+call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 "$D_AUDIO_RING" 3 callee || exit 1
 
-echo "=== Live RTC audio: 60s, Home after media is up ==="
-sleep 8
-BACKGROUND_DURING_HOLD=1 call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 0 60 callee || exit 1
+echo "=== Live RTC audio: random ring, 60s hold, Home after media is up ==="
+sleep $((RANDOM % 12 + 4))
+D_AUDIO_HOLD_RING="$(realworld_answer_delay_sec 8)"
+BACKGROUND_DURING_HOLD=1 call_flow "$SERIAL_A" "$SERIAL_B" "$LABEL_ON_A" "$LABEL_ON_B" 0 1 "$D_AUDIO_HOLD_RING" 60 callee || exit 1
 
-echo "=== Live RTC video: 60s, Home after media is up ==="
-sleep 8
-BACKGROUND_DURING_HOLD=1 call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 1 0 60 callee || exit 1
+echo "=== Live RTC video: random ring, 60s hold, Home after media is up ==="
+sleep $((RANDOM % 12 + 4))
+D_VIDEO_RING="$(realworld_answer_delay_sec 18)"
+BACKGROUND_DURING_HOLD=1 call_flow "$SERIAL_B" "$SERIAL_A" "$LABEL_ON_B" "$LABEL_ON_A" 1 1 "$D_VIDEO_RING" 60 callee || exit 1
 
 echo "E2E OK"

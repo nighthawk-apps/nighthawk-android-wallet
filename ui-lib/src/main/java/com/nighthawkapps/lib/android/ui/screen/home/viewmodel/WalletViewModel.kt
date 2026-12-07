@@ -25,10 +25,10 @@ import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
-import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import com.nighthawkapps.lib.android.ui.screen.history.state.TransactionHistorySyncState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
+import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList

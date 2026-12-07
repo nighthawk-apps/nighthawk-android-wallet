@@ -13,23 +13,14 @@ object DarkircPhaseLabels {
     ): String? =
         when (phase) {
             "connected" -> null
-
             "starting" -> "Starting DarkIRC…"
-
             "waiting_for_peers" -> "Waiting for peers…"
-
             "static_sync" -> "Syncing network graph…"
-
             "syncing_dag" -> "Syncing messages…"
-
             "loading_history" -> "Loading chat history…"
-
             "failed" -> "DarkIRC could not connect"
-
             "stopping" -> "Stopping DarkIRC…"
-
             "stopped" -> "DarkIRC stopped"
-
             else -> "Connecting to DarkIRC…"
         }
 

@@ -222,4 +222,3 @@ private fun QrCode(
         }
     }
 }
-

@@ -2,34 +2,34 @@ package com.nighthawkwallet.android
 
 import android.content.Intent
 import android.os.Build
+import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
+import com.nighthawkapps.lib.android.sdk.chat.DarkircReconnectPolicy
 import com.nighthawkapps.lib.android.sdk.chat.DmChannelMatcher
-import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
-import com.nighthawkapps.lib.android.sdk.chat.DarkircReconnectPolicy
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
+import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircConnectionPhase
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircNudgePeers
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircStatus
-import android.util.Base64
-import java.io.File
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.delay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
 
 /**
  * Lab-only two-phone coordinator via `adb shell am instrument -e e2e_mode …`.
@@ -42,24 +42,43 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
     private val app get() = instr.targetContext.applicationContext
 
     @Test
-    fun e2eMode() = runBlocking {
-        assumeTrue("physical device", !isProbablyEmulator())
-        prepareLabDirectDarkirc()
-        when (args.getString(MODE)?.trim().orEmpty()) {
-            MODE_EXPORT_CARD -> exportCard()
-            MODE_IMPORT_CARD -> importCard()
-            MODE_CHAT_CONNECT -> chatConnectAndMaybePing()
-            MODE_CALL_OUTGOING -> callOutgoing(verifyMedia = args.getString("verify_media") == "1")
-            MODE_CALL_WAIT_INCOMING -> waitIncomingAndAnswer(verifyMedia = args.getString("verify_media") == "1")
-            MODE_VERIFY_MEDIA_LINKED -> {
-                when (args.getString("e2e_role")?.trim()) {
-                    "callee" -> waitIncomingAndAnswer(verifyMedia = true)
-                    else -> callOutgoing(verifyMedia = true)
+    fun e2eMode() =
+        runBlocking {
+            assumeTrue("physical device", !isProbablyEmulator())
+            prepareLabDirectDarkirc()
+            when (args.getString(MODE)?.trim().orEmpty()) {
+                MODE_EXPORT_CARD -> {
+                    exportCard()
+                }
+
+                MODE_IMPORT_CARD -> {
+                    importCard()
+                }
+
+                MODE_CHAT_CONNECT -> {
+                    chatConnectAndMaybePing()
+                }
+
+                MODE_CALL_OUTGOING -> {
+                    callOutgoing(verifyMedia = args.getString("verify_media") == "1")
+                }
+
+                MODE_CALL_WAIT_INCOMING -> {
+                    waitIncomingAndAnswer(verifyMedia = args.getString("verify_media") == "1")
+                }
+
+                MODE_VERIFY_MEDIA_LINKED -> {
+                    when (args.getString("e2e_role")?.trim()) {
+                        "callee" -> waitIncomingAndAnswer(verifyMedia = true)
+                        else -> callOutgoing(verifyMedia = true)
+                    }
+                }
+
+                else -> {
+                    throw IllegalArgumentException("missing -e $MODE=…")
                 }
             }
-            else -> throw IllegalArgumentException("missing -e $MODE=…")
         }
-    }
 
     private fun isProbablyEmulator(): Boolean {
         val fingerprint = Build.FINGERPRINT.lowercase()
@@ -166,7 +185,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         android.util.Log.i(TAG, "E2E_LAB_FOREGROUND fgs=1")
     }
 
-    private suspend fun warmDmPath(controller: DarkfiChatController, peer: String) {
+    private suspend fun warmDmPath(
+        controller: DarkfiChatController,
+        peer: String
+    ) {
         val startedAt = System.currentTimeMillis()
         val deadline = startedAt + 45_000L
         var lastSendAt = 0L
@@ -221,7 +243,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                             DarkircDaemonService.start(app)
                         }
                         if (stallTicks > 0 && stallTicks % 20 == 0) {
-                            android.util.Log.i(TAG, "E2E_PHASE stallTicks=$stallTicks phase=$phase status=${runCatching { darkircStatus() }.getOrDefault("?")}")
+                            android.util.Log.i(
+                                TAG,
+                                "E2E_PHASE stallTicks=$stallTicks phase=$phase status=${runCatching { darkircStatus() }.getOrDefault("?")}"
+                            )
                             runCatching { darkircNudgePeers() }
                         }
                     } else {
@@ -287,7 +312,13 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
 
     private fun calleeShouldHangUp(): Boolean = hangupRole() != "caller"
 
-    private fun hangupRole(): String = args.getString("hangup_role")?.trim()?.lowercase().orEmpty().ifEmpty { "caller" }
+    private fun hangupRole(): String =
+        args
+            .getString("hangup_role")
+            ?.trim()
+            ?.lowercase()
+            .orEmpty()
+            .ifEmpty { "caller" }
 
     private fun outgoingWaitMs(verifyMedia: Boolean): Long {
         val hold = activeHoldMs()
@@ -315,8 +346,20 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         var sawRinging = false
         try {
             withTimeout(outgoingWaitMs(verifyMedia)) {
+                var idleTicks = 0
                 while (true) {
                     val snap = NhCallSession.snapshot.value
+                    if (snap == null || !snap.peerLabel.equals(peer, ignoreCase = true)) {
+                        idleTicks += 1
+                        if (idleTicks % 40 == 0) {
+                            android.util.Log.i(
+                                TAG,
+                                "CALL_OUT_WAIT snap=$snap peer=$peer phase=${snap?.phase} diag=${controller.diagnosticDetail.value}",
+                            )
+                        }
+                    } else {
+                        idleTicks = 0
+                    }
                     if (snap != null && snap.peerLabel.equals(peer, ignoreCase = true)) {
                         if (wantRinging && snap.peerRinging && !sawRinging) {
                             sawRinging = true
@@ -400,7 +443,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         assertMediaKeepsFlowing(hold, role = "caller")
     }
 
-    private suspend fun assertMediaKeepsFlowing(hold: Long, role: String) {
+    private suspend fun assertMediaKeepsFlowing(
+        hold: Long,
+        role: String
+    ) {
         val start = NhCallSession.snapshot.value
         val midAt = hold / 2
         delay(midAt)

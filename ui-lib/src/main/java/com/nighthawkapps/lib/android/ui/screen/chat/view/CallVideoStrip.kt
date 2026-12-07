@@ -34,10 +34,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleOwner
-import androidx.lifecycle.LifecycleRegistry
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+import com.nighthawkapps.lib.android.sdk.chat.call.NhCallCameraLifecycle
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import java.util.concurrent.Executors
 
@@ -77,7 +75,7 @@ internal fun CallVideoStrip(
             controller.attachRemoteVideoSurface(null)
             controller.setUiCameraAttached(false)
             analysisExecutor.shutdown()
-            CallCameraLifecycle.pause()
+            NhCallCameraLifecycle.pause()
         }
     }
 
@@ -146,10 +144,15 @@ internal fun CallVideoStrip(
 
             // Camera only after answer; never open it while the call is still ringing.
             if (snapshot.phase == NhCallSession.Phase.Active && snapshot.videoEnabled && hasCameraPermission) {
+                // Main-thread flag: the provider future can resolve after dispose or a background
+                // hangup, and must not resume/bind the camera then.
+                val cameraWanted = remember { booleanArrayOf(true) }
                 DisposableEffect(Unit) {
+                    cameraWanted[0] = true
                     controller.setUiCameraAttached(true)
                     onDispose {
-                        CallCameraLifecycle.pause()
+                        cameraWanted[0] = false
+                        NhCallCameraLifecycle.pause()
                         runCatching {
                             val future = ProcessCameraProvider.getInstance(context)
                             if (future.isDone) {
@@ -173,7 +176,10 @@ internal fun CallVideoStrip(
                             val previewView = PreviewView(ctx)
                             val future = ProcessCameraProvider.getInstance(ctx)
                             future.addListener(
-                                {
+                                listener@{
+                                    val stillActive =
+                                        NhCallSession.snapshot.value?.phase == NhCallSession.Phase.Active
+                                    if (!cameraWanted[0] || !stillActive) return@listener
                                     runCatching {
                                         val provider = future.get()
                                         val preview =
@@ -181,7 +187,8 @@ internal fun CallVideoStrip(
                                                 it.surfaceProvider = previewView.surfaceProvider
                                             }
                                         val analysis =
-                                            ImageAnalysis.Builder()
+                                            ImageAnalysis
+                                                .Builder()
                                                 .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                                                 .build()
                                                 .also { ia ->
@@ -202,9 +209,9 @@ internal fun CallVideoStrip(
                                         provider.unbindAll()
                                         // Stay RESUMED across Home so ImageAnalysis keeps
                                         // feeding the call after the activity stops.
-                                        CallCameraLifecycle.resume()
+                                        NhCallCameraLifecycle.resume()
                                         provider.bindToLifecycle(
-                                            CallCameraLifecycle,
+                                            NhCallCameraLifecycle,
                                             CameraSelector.DEFAULT_FRONT_CAMERA,
                                             preview,
                                             analysis,
@@ -220,25 +227,6 @@ internal fun CallVideoStrip(
                 }
             }
         }
-    }
-}
-
-/**
- * Camera stays open while a video call is active, including after Home.
- * The activity lifecycle would stop CameraX on `ON_STOP`.
- */
-private object CallCameraLifecycle : LifecycleOwner {
-    private val registry = LifecycleRegistry(this)
-    override val lifecycle: Lifecycle = registry
-
-    fun resume() {
-        if (registry.currentState == Lifecycle.State.DESTROYED) return
-        registry.currentState = Lifecycle.State.RESUMED
-    }
-
-    fun pause() {
-        if (registry.currentState == Lifecycle.State.DESTROYED) return
-        registry.currentState = Lifecycle.State.CREATED
     }
 }
 

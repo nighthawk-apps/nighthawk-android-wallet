@@ -8,13 +8,13 @@ import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcEngineConfig
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcEngineIcePolicy
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcVideoCodec
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcVideoFrame
-import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Coordinates the isolated `blackhawk_rtc::CallEngine` UniFFI instance alongside
@@ -135,10 +135,11 @@ class NhRtcMediaBridge(
         return try {
             val out = eng.applySignal(wire, nowUnixS)
             if (isAnswer) {
-                val useVideo = synchronized(lock) {
-                    activeVideo = activeVideo && answerHasVideo
-                    activeVideo
-                }
+                val useVideo =
+                    synchronized(lock) {
+                        activeVideo = activeVideo && answerHasVideo
+                        activeVideo
+                    }
                 startMediaPumps(withVideo = useVideo)
             }
             out
@@ -181,7 +182,12 @@ class NhRtcMediaBridge(
         }
     }
 
-    fun pushCameraI420Frame(i420: ByteArray, width: Int, height: Int, timestampUs: Long) {
+    fun pushCameraI420Frame(
+        i420: ByteArray,
+        width: Int,
+        height: Int,
+        timestampUs: Long
+    ) {
         val bridge = synchronized(lock) { videoBridge } ?: return
         bridge.pushI420Frame(i420, width, height, timestampUs)
     }
@@ -202,7 +208,10 @@ class NhRtcMediaBridge(
         return endWire
     }
 
-    private fun createEngine(video: Boolean, iceConfig: NhCallIceConfig): CallEngine? =
+    private fun createEngine(
+        video: Boolean,
+        iceConfig: NhCallIceConfig
+    ): CallEngine? =
         try {
             val policy =
                 if (iceConfig.requiresTurnRelay) {

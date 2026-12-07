@@ -36,6 +36,19 @@ class NhCallForegroundService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        if (intent == null) {
+            // Unreachable with START_NOT_STICKY unless the system restarts us anyway.
+            val live =
+                NhCallSession.snapshot.value?.phase?.let {
+                    it == NhCallSession.Phase.Incoming ||
+                        it == NhCallSession.Phase.Outgoing ||
+                        it == NhCallSession.Phase.Active
+                } == true
+            if (!live) {
+                stopSelf()
+                return START_NOT_STICKY
+            }
+        }
         if (intent?.action == ACTION_STOP) {
             val manager = getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
             ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -54,11 +67,13 @@ class NhCallForegroundService : Service() {
             }
         val peerLabel =
             intent?.getStringExtra(EXTRA_PEER_LABEL)?.takeIf { it.isNotBlank() }
-                ?: NhCallSession.snapshot.value?.peerLabel?.takeIf { it.isNotBlank() }
+                ?: NhCallSession.snapshot.value
+                    ?.peerLabel
+                    ?.takeIf { it.isNotBlank() }
         if (!promote(video = video, ringing = ringing, incoming = incoming, peerLabel = peerLabel)) {
             return START_NOT_STICKY
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
 
     override fun onDestroy() {
@@ -79,7 +94,10 @@ class NhCallForegroundService : Service() {
         ensureChannels(manager)
         val foreground =
             runCatching {
-                ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                ProcessLifecycleOwner
+                    .get()
+                    .lifecycle.currentState
+                    .isAtLeast(Lifecycle.State.STARTED)
             }.getOrDefault(true)
         val isIncomingRing = ringing && incoming
         val audible = isIncomingRing && !foreground
@@ -122,19 +140,26 @@ class NhCallForegroundService : Service() {
                 }
             }
             runCatching {
-                manager.notify(NOTIFICATION_ID, notification)
+                @Suppress("DEPRECATION")
+                startForeground(NOTIFICATION_ID, notification)
                 isNotificationActive = true
+                true
+            }.getOrElse {
+                runCatching {
+                    manager.notify(NOTIFICATION_ID, notification)
+                    isNotificationActive = true
+                }
+                false
             }
-            stopSelf()
-            false
         }
     }
 
     companion object {
         // v2: channel sound settings are immutable once created; earlier builds created
         // "nh_call_ring" with a system ringtone that ignored the later setSound(null).
-        internal const val CHANNEL_RING = "nh_call_ring_v2"
+        internal const val CHANNEL_RING = "nh_call_ring_v3"
         private const val LEGACY_CHANNEL_RING = "nh_call_ring"
+        private const val LEGACY_CHANNEL_RING_V2 = "nh_call_ring_v2"
         internal const val CHANNEL_ONGOING = "nh_call"
         internal const val NOTIFICATION_ID = 10043
         private const val EXTRA_VIDEO = "video"
@@ -150,7 +175,10 @@ class NhCallForegroundService : Service() {
         var isNotificationActive: Boolean = false
             private set
 
-        internal fun ensureChannels(context: Context, manager: NotificationManager) {
+        internal fun ensureChannels(
+            context: Context,
+            manager: NotificationManager
+        ) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val ring =
                 NotificationChannel(
@@ -161,7 +189,8 @@ class NhCallForegroundService : Service() {
                     // In-app ringtone is [NighthawkSounds] / [NhCallRinger]; avoid a second system tone that can keep playing after answer.
                     setSound(null, null)
                     enableVibration(true)
-                    lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+                    // Lock screen shows the public version only (no peer label).
+                    lockscreenVisibility = Notification.VISIBILITY_PRIVATE
                 }
             val ongoing =
                 NotificationChannel(
@@ -172,6 +201,7 @@ class NhCallForegroundService : Service() {
                     setSound(null, null)
                 }
             runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_RING) }
+            runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_RING_V2) }
             manager.createNotificationChannel(ring)
             manager.createNotificationChannel(ongoing)
         }
@@ -210,7 +240,8 @@ class NhCallForegroundService : Service() {
                     .setContentText(bodyText)
                     .setSmallIcon(android.R.drawable.stat_sys_phone_call)
                     .setCategory(NotificationCompat.CATEGORY_CALL)
-                    .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                    .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+                    .setPublicVersion(publicCallNotification(context, channel, isIncomingRing, video))
                     .setPriority(
                         if (isIncomingRing) NotificationCompat.PRIORITY_HIGH else NotificationCompat.PRIORITY_LOW,
                     ).setOngoing(true)
@@ -224,22 +255,31 @@ class NhCallForegroundService : Service() {
                         putExtra("nighthawk_chat_thread", peerLabel)
                     }
                 }
-            if (launchIntent != null) {
-                val contentPending =
+            val contentPending =
+                launchIntent?.let {
                     PendingIntent.getActivity(
                         context,
                         0,
-                        launchIntent,
+                        it,
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
                     )
-                builder.setContentIntent(contentPending)
-            }
+                }
+            contentPending?.let { builder.setContentIntent(it) }
 
             if (isIncomingRing) {
+                // A receiver cannot prompt for permissions (and Android 12+ blocks activity
+                // trampolines), so without mic/camera Answer opens the app, whose banner prompts.
+                val permissionsOk =
+                    hasPermission(context, Manifest.permission.RECORD_AUDIO) &&
+                        (!video || hasPermission(context, Manifest.permission.CAMERA))
                 builder.addAction(
                     android.R.drawable.stat_sys_phone_call,
                     context.getString(R.string.nh_call_answer),
-                    actionPending(context, ACTION_ANSWER, requestCode = 1),
+                    if (permissionsOk || contentPending == null) {
+                        actionPending(context, ACTION_ANSWER, requestCode = 1)
+                    } else {
+                        contentPending
+                    },
                 )
                 builder.addAction(
                     android.R.drawable.ic_menu_close_clear_cancel,
@@ -255,6 +295,34 @@ class NhCallForegroundService : Service() {
             }
             return builder.build()
         }
+
+        /** Lock-screen stand-in: no contact label. */
+        private fun publicCallNotification(
+            context: Context,
+            channel: String,
+            incoming: Boolean,
+            video: Boolean,
+        ): Notification {
+            val title =
+                when {
+                    incoming && video -> context.getString(R.string.nh_call_incoming_video)
+                    incoming -> context.getString(R.string.nh_call_incoming_audio)
+                    video -> context.getString(R.string.nh_call_active_video)
+                    else -> context.getString(R.string.nh_call_active_audio)
+                }
+            return NotificationCompat
+                .Builder(context, channel)
+                .setContentTitle(title)
+                .setContentText(context.getString(R.string.nh_call_notification_private))
+                .setSmallIcon(android.R.drawable.stat_sys_phone_call)
+                .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+                .build()
+        }
+
+        private fun hasPermission(
+            context: Context,
+            permission: String,
+        ): Boolean = ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
 
         private fun computeForegroundServiceType(
             context: Context,
@@ -312,7 +380,10 @@ class NhCallForegroundService : Service() {
             val manager = app.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
             val foreground =
                 runCatching {
-                    ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)
+                    ProcessLifecycleOwner
+                        .get()
+                        .lifecycle.currentState
+                        .isAtLeast(Lifecycle.State.STARTED)
                 }.getOrDefault(true)
             val audible = ringing && incoming && !foreground
             if (manager != null) {
@@ -351,8 +422,14 @@ class NhCallForegroundService : Service() {
             isNotificationActive = false
             val manager = app.getSystemService(NOTIFICATION_SERVICE) as? NotificationManager
             manager?.cancel(NOTIFICATION_ID)
-            runCatching {
-                app.stopService(Intent(app, NhCallForegroundService::class.java))
+            val stopIntent =
+                Intent(app, NhCallForegroundService::class.java).setAction(ACTION_STOP)
+            // ACTION_STOP queues behind any pending startForegroundService() command, so the
+            // service promotes before stopping. A direct stopService() here could destroy it
+            // before startForeground() and crash. Fall back only if startService is refused
+            // (background start restriction: the service is then not running as FGS).
+            runCatching { app.startService(stopIntent) }.onFailure {
+                runCatching { app.stopService(Intent(app, NhCallForegroundService::class.java)) }
             }
         }
     }
@@ -364,13 +441,39 @@ class NhCallForegroundService : Service() {
 
 /** Answer, decline, and hangup actions from the call notification. */
 class NhCallActionReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent
+    ) {
         val app = context.applicationContext
         val controller = DarkfiChatController.getOrCreate(app)
         when (intent.action) {
-            NhCallForegroundService.ACTION_ANSWER -> controller.answerActiveCall()
-            NhCallForegroundService.ACTION_DECLINE -> controller.declineActiveCall()
-            NhCallForegroundService.ACTION_HANGUP -> controller.hangupActiveCall()
+            NhCallForegroundService.ACTION_ANSWER -> {
+                val micOk =
+                    ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                if (!micOk) return
+                val snap = NhCallSession.snapshot.value
+                if (snap == null) {
+                    // Stale notification: no session left to answer; clear it instead.
+                    controller.hangupActiveCall()
+                    return
+                }
+                val wantVideo = snap.video
+                val camOk =
+                    !wantVideo ||
+                        ContextCompat.checkSelfPermission(app, Manifest.permission.CAMERA) ==
+                        PackageManager.PERMISSION_GRANTED
+                controller.answerActiveCall(withVideo = wantVideo && camOk)
+            }
+
+            NhCallForegroundService.ACTION_DECLINE -> {
+                controller.declineActiveCall()
+            }
+
+            NhCallForegroundService.ACTION_HANGUP -> {
+                controller.hangupActiveCall()
+            }
         }
     }
 }

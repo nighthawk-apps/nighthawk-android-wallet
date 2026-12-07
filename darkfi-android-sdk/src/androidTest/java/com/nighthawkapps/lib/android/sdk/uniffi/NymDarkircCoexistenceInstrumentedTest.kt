@@ -128,20 +128,32 @@ class NymDarkircCoexistenceInstrumentedTest {
                 throw AssertionError("SOCKS CONNECT failed reply=${header[1].toInt() and 0xff}")
             }
             when (header[3].toInt() and 0xff) {
-                0x01 -> inp.readFully(ByteArray(6))
-                0x04 -> inp.readFully(ByteArray(18))
+                0x01 -> {
+                    inp.readFully(ByteArray(6))
+                }
+
+                0x04 -> {
+                    inp.readFully(ByteArray(18))
+                }
+
                 0x03 -> {
                     val n = inp.readUnsignedByte()
                     inp.readFully(ByteArray(n + 2))
                 }
             }
-            val factory = javax.net.ssl.SSLSocketFactory.getDefault() as javax.net.ssl.SSLSocketFactory
+            val factory =
+                javax.net.ssl.SSLSocketFactory
+                    .getDefault() as javax.net.ssl.SSLSocketFactory
             val ssl = factory.createSocket(sock, host, 443, true) as javax.net.ssl.SSLSocket
             ssl.startHandshake()
             val req = "GET / HTTP/1.1\r\nHost: $host\r\nConnection: close\r\n\r\n"
             ssl.outputStream.write(req.toByteArray())
             ssl.outputStream.flush()
-            val status = ssl.inputStream.bufferedReader().readLine().orEmpty()
+            val status =
+                ssl.inputStream
+                    .bufferedReader()
+                    .readLine()
+                    .orEmpty()
             val code = status.split(" ").getOrNull(1)?.toIntOrNull() ?: -1
             ssl.close()
             return code

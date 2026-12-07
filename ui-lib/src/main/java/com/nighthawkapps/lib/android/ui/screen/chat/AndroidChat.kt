@@ -8,7 +8,6 @@ import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
-import androidx.core.content.ContextCompat
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -58,7 +57,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -83,15 +81,16 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
 import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.chat.ChatChannelMessage
-import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryLabel
 import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryState
 import com.nighthawkapps.lib.android.sdk.chat.ChatInvoices
 import com.nighthawkapps.lib.android.sdk.chat.ChatLinkGuard
+import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceipt
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptPhase
@@ -113,6 +112,7 @@ import com.nighthawkapps.lib.android.sdk.chat.hud.ChatInlineSpan
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatMessageLexer
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimeline
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimelineItem
+import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
 import com.nighthawkapps.lib.android.sdk.mesh.NighthawkMeshService
 import com.nighthawkapps.lib.android.sdk.net.LightwalletTlsPin
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
@@ -131,17 +131,17 @@ import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationList
-import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
+import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private const val CONNECTION_STATUS_MAX_LINES = 5
-private const val DAG_SYNC_TICK_INTERVAL_MS = 1000L
+private const val CHAT_FLOW_MESSAGE_WEIGHT = 8L
+private const val CHAT_FLOW_PEER_WEIGHT = 8L
 
 private fun receiptPhaseLabel(phase: ChatReceiptPhase): Int =
     when (phase) {
@@ -265,7 +265,8 @@ private fun ChatScreen(
     LaunchedEffect(pendingCardUri) {
         val pending = pendingCardUri
         if (!pending.isNullOrBlank()) {
-            com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.consume()
+            com.nighthawkapps.lib.android.sdk.chat.PendingContactCard
+                .consume()
             newDmInitialPubkey = pending
             showNewDm = true
             inboxMode = ChatInboxMode.Direct
@@ -372,7 +373,7 @@ private fun ChatScreen(
         launch {
             StandardPreferenceKeys.IS_NIGHTHAWK_MESH_ENABLED.observe(prefs).collect { meshOn = it }
         }
-        controller.refreshDmStateFromDisk()
+        withContext(Dispatchers.IO) { controller.refreshDmStateFromDisk() }
         when (connectionState) {
             DarkfiChatConnectionState.Disconnected,
             DarkfiChatConnectionState.Error,
@@ -454,9 +455,13 @@ private fun ChatScreen(
     val wideChat = LocalConfiguration.current.screenWidthDp >= NighthawkChatColumnsWidth.value.toInt()
     val activeThreadKey =
         when (inboxMode) {
-            ChatInboxMode.Channels -> selectedChannel
-            ChatInboxMode.Direct ->
+            ChatInboxMode.Channels -> {
+                selectedChannel
+            }
+
+            ChatInboxMode.Direct -> {
                 selectedDmLabel ?: if (wideChat) dmLabels.firstOrNull().orEmpty() else ""
+            }
         }
     LaunchedEffect(pendingThread) {
         val thread = pendingThread?.trim().orEmpty()
@@ -907,26 +912,12 @@ private fun ChatScreen(
             val showingDmListOnly = inboxMode == ChatInboxMode.Direct && !wideChat && selectedDmLabel == null
             if (!showingDmListOnly) {
                 Spacer(modifier = Modifier.height(8.dp))
-                // DarkIRC stays on Connecting/Starting through peer wait, static sync, DAG sync, and history load.
-                val dagSyncing =
-                    !connectionState.isConnected &&
-                        (
-                            connectionState == DarkfiChatConnectionState.Connecting ||
-                                nodeStatus == EmbeddedDarkircNodeStatus.Starting ||
-                                nodeStatus == EmbeddedDarkircNodeStatus.Running
-                        )
+                // DarkIRC stays on Connecting/Starting through Nym handshake, peer wait, static sync,
+                // DAG sync, and history load. Hard errors keep their text but hide the wave.
+                val showDagSyncWave = shouldShowChatFlowSyncWave(connectionState, nodeStatus)
                 val listState = rememberLazyListState()
                 val threadMessages = messages[activeThreadKey].orEmpty()
                 val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
-                val showDagSyncWave = dagSyncing
-                var dagTicks by remember { mutableIntStateOf(0) }
-                LaunchedEffect(showDagSyncWave) {
-                    if (!showDagSyncWave) return@LaunchedEffect
-                    while (true) {
-                        delay(DAG_SYNC_TICK_INTERVAL_MS)
-                        dagTicks += 1
-                    }
-                }
                 val shouldAutoScroll by remember(listState) {
                     derivedStateOf {
                         val info = listState.layoutInfo
@@ -957,24 +948,26 @@ private fun ChatScreen(
                 if (showDagSyncWave) {
                     val connectCaption =
                         diagnostic?.takeIf { it.isNotBlank() }
-                            ?: ircStatusShortLine(connectionState)
-                    val connectError =
-                        if (
-                            connectionState == DarkfiChatConnectionState.Error ||
-                                nodeStatus == EmbeddedDarkircNodeStatus.Failed
-                        ) {
-                            diagnostic?.takeIf { it.isNotBlank() }
-                        } else {
-                            null
-                        }
+                            ?: chatStartupCaption(nodeStatus)
+                    // Real progress only: DAG/history messages, live peer slots, mesh peers.
+                    // Until one of these moves, the wave runs its startup flight.
+                    val connectedSlots = outboundSlots.count { it.state == OutboundPeerState.CONNECTED }
                     FlowSyncWave(
-                        scannedBlocks = (threadMessages.size * 8 + dagTicks * 3).toLong(),
+                        scannedBlocks =
+                            chatFlowProgress(
+                                messageCount = messages.values.sumOf { it.size },
+                                connectedPeerSlots = connectedSlots,
+                                meshPeers = if (meshOn) NighthawkMeshService.hudPeerCount else 0,
+                            ),
                         unifomr = false,
                         statusMessage = connectCaption,
                         isActive = true,
-                        colors = com.nighthawkapps.lib.android.ui.design.component.connectingFlowSyncWaveColors(),
+                        colors =
+                            com.nighthawkapps.lib.android.ui.design.component
+                                .connectingFlowSyncWaveColors(),
                         modifier = Modifier.fillMaxWidth(),
                     )
+                    // Single caption under the wave.
                     Text(
                         text = connectCaption,
                         style = MaterialTheme.typography.bodyMedium,
@@ -984,18 +977,10 @@ private fun ChatScreen(
                                 .fillMaxWidth()
                                 .padding(top = 8.dp),
                     )
-                    connectError?.let { err ->
-                        Text(
-                            text = err,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier =
-                                Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 4.dp),
-                        )
-                    }
-                } else if (connectionState == DarkfiChatConnectionState.Error) {
+                } else if (
+                    connectionState == DarkfiChatConnectionState.Error ||
+                    nodeStatus == EmbeddedDarkircNodeStatus.Failed
+                ) {
                     diagnostic?.takeIf { it.isNotBlank() }?.let { errorLine ->
                         Text(
                             text = errorLine,
@@ -1343,7 +1328,7 @@ private fun ChatScreen(
                                 messageMenuTarget = null
                                 newDmInitialPubkey =
                                     when {
-                                        detectedCard.nhId != null ->
+                                        detectedCard.nhId != null -> {
                                             NhidBridge.formatContactCard(
                                                 nhId = detectedCard.nhId,
                                                 dmPublicKeyBase58 = detectedCard.publicKeyBase58,
@@ -1354,13 +1339,19 @@ private fun ChatScreen(
                                                     },
                                                 dmEpoch = detectedCard.dmEpoch ?: 0,
                                             )
-                                        detectedCard.ratchetCapable || !detectedCard.nick.isNullOrBlank() ->
+                                        }
+
+                                        detectedCard.ratchetCapable || !detectedCard.nick.isNullOrBlank() -> {
                                             DarkircDmPubkeyParser.formatContactCard(
                                                 publicKeyBase58 = detectedCard.publicKeyBase58,
                                                 nick = detectedCard.nick,
                                                 ratchetCapable = detectedCard.ratchetCapable,
                                             )
-                                        else -> detectedCard.publicKeyBase58
+                                        }
+
+                                        else -> {
+                                            detectedCard.publicKeyBase58
+                                        }
                                     }
                                 showNewDm = true
                             },
@@ -1904,6 +1895,34 @@ private fun embeddedNodeStatusShortLine(status: EmbeddedDarkircNodeStatus): Stri
         EmbeddedDarkircNodeStatus.MissingBinary -> "Node: missing binary"
         EmbeddedDarkircNodeStatus.Failed -> "Node: failed"
     }
+
+/**
+ * Same rule as wallet [shouldShowFlowSyncWave]: show while the DarkIRC node is starting or
+ * connecting (Nym handshake, peers, DAG catch-up, history). Hide once connected or on hard error.
+ */
+internal fun shouldShowChatFlowSyncWave(
+    connectionState: DarkfiChatConnectionState,
+    nodeStatus: EmbeddedDarkircNodeStatus,
+): Boolean {
+    if (connectionState.isConnected || connectionState == DarkfiChatConnectionState.Error) return false
+    if (nodeStatus == EmbeddedDarkircNodeStatus.Failed || nodeStatus == EmbeddedDarkircNodeStatus.MissingBinary) {
+        return false
+    }
+    return connectionState == DarkfiChatConnectionState.Connecting ||
+        nodeStatus == EmbeddedDarkircNodeStatus.Starting ||
+        nodeStatus == EmbeddedDarkircNodeStatus.Running
+}
+
+/** Honest fallback caption before the daemon reports a phase. */
+internal fun chatStartupCaption(nodeStatus: EmbeddedDarkircNodeStatus): String =
+    if (nodeStatus == EmbeddedDarkircNodeStatus.Starting) "Starting…" else "Connecting…"
+
+/** Monotonic-ish progress counter for the chat wave; weights match the old DAG sampling. */
+internal fun chatFlowProgress(
+    messageCount: Int,
+    connectedPeerSlots: Int,
+    meshPeers: Int,
+): Long = messageCount * CHAT_FLOW_MESSAGE_WEIGHT + (connectedPeerSlots + meshPeers) * CHAT_FLOW_PEER_WEIGHT
 
 private fun ircStatusShortLine(state: DarkfiChatConnectionState): String =
     when (state) {

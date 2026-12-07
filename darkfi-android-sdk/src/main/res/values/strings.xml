@@ -25,4 +25,5 @@
     <string name="nh_call_answer">Answer</string>
     <string name="nh_call_decline">Decline</string>
     <string name="nh_call_hangup">Hang up</string>
+    <string name="nh_call_notification_private">Open Nighthawk to see the call</string>
 </resources>

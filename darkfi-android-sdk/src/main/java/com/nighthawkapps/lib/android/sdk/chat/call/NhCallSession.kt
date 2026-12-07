@@ -112,7 +112,9 @@ object NhCallSession {
                 }
 
                 NhCallSignal.Kind.Ringing -> {
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase == Phase.Outgoing && !current.peerRinging) {
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase == Phase.Outgoing &&
+                        !current.peerRinging
+                    ) {
                         _snapshot.value = current.copy(peerRinging = true)
                         Transition.RemoteRinging
                     } else {
@@ -139,7 +141,9 @@ object NhCallSession {
 
                 NhCallSignal.Kind.Hangup -> {
                     rememberTerminatedLocked(frame.callId)
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended && current.phase != Phase.Idle) {
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended &&
+                        current.phase != Phase.Idle
+                    ) {
                         _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
                         Transition.EndedByPeer
                     } else {
@@ -149,7 +153,9 @@ object NhCallSession {
 
                 NhCallSignal.Kind.Reject -> {
                     rememberTerminatedLocked(frame.callId)
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended && current.phase != Phase.Idle) {
+                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended &&
+                        current.phase != Phase.Idle
+                    ) {
                         _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
                         Transition.RejectedByPeer
                     } else {
@@ -249,8 +255,7 @@ object NhCallSession {
         }
     }
 
-    fun isTerminated(callId: String): Boolean =
-        synchronized(lock) { callId in terminatedCallIds }
+    fun isTerminated(callId: String): Boolean = synchronized(lock) { callId in terminatedCallIds }
 
     fun updateLiveMedia(
         callId: String,

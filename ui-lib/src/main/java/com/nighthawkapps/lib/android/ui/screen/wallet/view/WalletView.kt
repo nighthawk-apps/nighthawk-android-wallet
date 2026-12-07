@@ -221,12 +221,9 @@ fun WalletView(
                     )
                 }
                 val statusMsg = walletSnapshot.syncStatusMessage.trim()
-                if (statusMsg.isNotEmpty()) {
-                    val isWarning =
-                        statusMsg.contains("stale", ignoreCase = true) ||
-                            statusMsg.contains("error", ignoreCase = true) ||
-                            statusMsg.contains("fail", ignoreCase = true) ||
-                            statusMsg.contains("mismatch", ignoreCase = true)
+                val isWarning = isWalletSyncWarning(statusMsg)
+                // While the wave runs, the sync line moves under it (one caption, not two).
+                if (statusMsg.isNotEmpty() && (isWarning || !shouldShowFlowSyncWave(walletSnapshot.status))) {
                     Spacer(modifier = Modifier.height(4.dp))
                     BodySmall(
                         text = statusMsg,
@@ -346,8 +343,15 @@ fun WalletView(
                         )
                     }
                     Spacer(modifier = Modifier.height(6.dp))
+                    val syncLine = walletSnapshot.syncStatusMessage.trim()
+                    val waveOwnsSyncLine = shouldShowFlowSyncWave(walletSnapshot.status) && syncLine.isNotEmpty()
                     BodySmall(
-                        text = walletDisplayValues.statusText,
+                        text =
+                            if (waveOwnsSyncLine && !isWalletSyncWarning(syncLine)) {
+                                syncLine
+                            } else {
+                                walletDisplayValues.statusText
+                            },
                         textAlign = TextAlign.Center,
                     )
                 }
@@ -610,6 +614,12 @@ fun shouldShowFlowSyncWave(status: DarkfiSyncStatus): Boolean =
         status == DarkfiSyncStatus.SCANNING ||
         status == DarkfiSyncStatus.RETRYING ||
         status == DarkfiSyncStatus.REORG_DETECTED
+
+private fun isWalletSyncWarning(message: String): Boolean =
+    message.contains("stale", ignoreCase = true) ||
+        message.contains("error", ignoreCase = true) ||
+        message.contains("fail", ignoreCase = true) ||
+        message.contains("mismatch", ignoreCase = true)
 
 fun isSendDisabled(status: DarkfiSyncStatus): Boolean =
     status == DarkfiSyncStatus.ERROR ||

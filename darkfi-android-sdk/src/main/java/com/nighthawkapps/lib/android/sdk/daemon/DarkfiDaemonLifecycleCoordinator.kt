@@ -34,6 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.isActive
@@ -114,15 +115,15 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
     fun onBackground() {
         inForeground = false
         if (hasActiveOrRingingCall()) {
-            val snap = NhCallSession.snapshot.value
-            if (snap != null) {
-                com.nighthawkapps.lib.android.sdk.chat.call.NhCallForegroundService.start(
-                    appContext,
-                    snap.video,
-                    ringing = snap.phase != NhCallSession.Phase.Active,
-                    incoming = snap.phase == NhCallSession.Phase.Incoming,
-                    peerLabel = snap.peerLabel,
-                )
+            // Call path already promoted the FGS; re-starting from background can downgrade
+            // mic/camera types on Android 14+ when startForeground throws.
+            // Still apply the background teardown once the call ends if we stay backgrounded.
+            scope.launch {
+                NhCallSession.snapshot.first { !isLiveCall(it) }
+                if (!inForeground) {
+                    reconnectJob?.cancel()
+                    reconnectJob = null
+                }
             }
             return
         }
@@ -130,13 +131,16 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
         reconnectJob = null
     }
 
-    private fun hasActiveOrRingingCall(): Boolean {
-        val snap = NhCallSession.snapshot.value ?: return false
+    private fun hasActiveOrRingingCall(): Boolean = isLiveCall(NhCallSession.snapshot.value)
+
+    private fun isLiveCall(snap: NhCallSession.Snapshot?): Boolean {
+        if (snap == null) return false
         return when (snap.phase) {
             NhCallSession.Phase.Incoming,
             NhCallSession.Phase.Outgoing,
             NhCallSession.Phase.Active,
             -> true
+
             else -> false
         }
     }

@@ -164,30 +164,35 @@ object DarkircCryptoManager {
 
     /**
      * Keypair whose public half is advertised in Nighthawk contact cards or share lines.
-     * Always prefers the `nhid_root`-derived DM keypair when an NHID exists so imported
-     * contacts compute the exact X25519 shared secret matching our signed `nighthawk://card`.
+     * Prefers the `nhid_root`-derived DM keypair when nothing (valid) is stored yet, so new
+     * cards match the NHID derivation. A stored legacy random keypair is kept as-is.
      */
     fun loadShareKeypair(
         context: Context,
         nhidProvider: com.nighthawkapps.lib.android.sdk.chat.NhidBridge.Provider? = null,
     ): DarkircCliKeygen.DmKeypair? {
         val app = context.applicationContext
-        DarkfiChatIdentity(app).derivedDmKeypair(nhidProvider)?.let { derived ->
-            val storedPub = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_PUBLIC)
-            val storedSec = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_SECRET)
+        val storedPub = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_PUBLIC)
+        val storedSec = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_SECRET)
+        val storedValid =
+            storedPub != null &&
+                storedSec != null &&
+                DarkircBs58.isValidSecret32(storedPub) &&
+                DarkircBs58.isValidSecret32(storedSec)
+        val derived = DarkfiChatIdentity(app).derivedDmKeypair(nhidProvider)
+        // A legacy random keypair is what existing contacts encrypt to: never replace it.
+        // Persist the derived pair only into empty storage, or to repair a secret whose
+        // stored public key already is the derived one.
+        if (derived != null && (!storedValid || storedPub == derived.myDmChachaPublicBase58)) {
             if (storedPub != derived.myDmChachaPublicBase58 || storedSec != derived.myDmChachaSecretBase58) {
                 saveShareKeypair(app, derived)
             }
             return derived
         }
-        val publicKey = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_PUBLIC) ?: return null
-        val secret = DarkfiChatSecureStore.getString(app, KEY_DM_SHARE_SECRET) ?: return null
-        if (!DarkircBs58.isValidSecret32(publicKey) || !DarkircBs58.isValidSecret32(secret)) {
-            return null
-        }
+        if (!storedValid) return null
         return DarkircCliKeygen.DmKeypair(
-            myDmChachaPublicBase58 = publicKey,
-            myDmChachaSecretBase58 = secret,
+            myDmChachaPublicBase58 = storedPub!!,
+            myDmChachaSecretBase58 = storedSec!!,
         )
     }
 

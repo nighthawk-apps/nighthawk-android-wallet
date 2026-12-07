@@ -18,6 +18,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -116,6 +119,47 @@ internal fun MainActivity.MainNavigation(
     val callSnap by com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot
         .collectAsState()
     val context = androidx.compose.ui.platform.LocalContext.current
+    // Banner answer outside Chat: prompt for mic (and camera for video) like the Chat screen does.
+    var pendingAnswerVideo by remember { mutableStateOf<Boolean?>(null) }
+    val answerPermissionLauncher =
+        androidx.activity.compose.rememberLauncherForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts
+                .RequestMultiplePermissions(),
+        ) { _ ->
+            val wantVideo = pendingAnswerVideo ?: return@rememberLauncherForActivityResult
+            pendingAnswerVideo = null
+            if (!hasPermission(context, android.Manifest.permission.RECORD_AUDIO)) {
+                android.widget.Toast
+                    .makeText(
+                        context,
+                        "Microphone permission is required for encrypted calls.",
+                        android.widget.Toast.LENGTH_SHORT,
+                    ).show()
+                return@rememberLauncherForActivityResult
+            }
+            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+                .getOrCreate(context)
+                .answerActiveCall(withVideo = wantVideo && hasPermission(context, android.Manifest.permission.CAMERA))
+        }
+    val answerWithPermissions: (Boolean) -> Unit = { wantVideo ->
+        val missing =
+            buildList {
+                if (!hasPermission(context, android.Manifest.permission.RECORD_AUDIO)) {
+                    add(android.Manifest.permission.RECORD_AUDIO)
+                }
+                if (wantVideo && !hasPermission(context, android.Manifest.permission.CAMERA)) {
+                    add(android.Manifest.permission.CAMERA)
+                }
+            }
+        if (missing.isEmpty()) {
+            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+                .getOrCreate(context)
+                .answerActiveCall(withVideo = wantVideo)
+        } else {
+            pendingAnswerVideo = wantVideo
+            answerPermissionLauncher.launch(missing.toTypedArray())
+        }
+    }
     val navBackStackEntry by navHostController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
@@ -126,7 +170,9 @@ internal fun MainActivity.MainNavigation(
         val phase = callSnap?.phase
         if (phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Ended) {
             kotlinx.coroutines.delay(1_200)
-            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController.getOrCreate(context).clearEndedCall()
+            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+                .getOrCreate(context)
+                .clearEndedCall()
         }
     }
 
@@ -172,7 +218,9 @@ internal fun MainActivity.MainNavigation(
             nonChatCall != null &&
             nonChatCall.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle
         ) {
-            val chatController = com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController.getOrCreate(context)
+            val chatController =
+                com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+                    .getOrCreate(context)
             com.nighthawkapps.lib.android.ui.screen.chat.view.CallStatusBanner(
                 snapshot = nonChatCall,
                 peerDisplayName = nonChatCall.peerLabel,
@@ -183,19 +231,12 @@ internal fun MainActivity.MainNavigation(
                 onAcceptAudio = {
                     homeViewModel.pendingChatThread = nonChatCall.peerLabel
                     navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
-                    chatController.answerActiveCall(withVideo = false)
+                    answerWithPermissions(false)
                 },
                 onAcceptVideo = {
                     homeViewModel.pendingChatThread = nonChatCall.peerLabel
                     navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
-                    // No permission prompt on this path; answering video without CAMERA
-                    // advertises video but sends no frames (black for the peer).
-                    val cameraGranted =
-                        androidx.core.content.ContextCompat.checkSelfPermission(
-                            context,
-                            android.Manifest.permission.CAMERA,
-                        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
-                    chatController.answerActiveCall(withVideo = cameraGranted)
+                    answerWithPermissions(true)
                 },
                 onDecline = {
                     chatController.declineActiveCall()
@@ -213,294 +254,302 @@ internal fun MainActivity.MainNavigation(
         }
 
         NavHost(navController = navHostController, startDestination = BottomNavItem.Chat.route, modifier = Modifier.weight(1f)) {
-        composable(BottomNavItem.Chat.route) {
-            AndroidChat(
-                onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
-                onPayInvoice = { uri ->
-                    homeViewModel.sendDeepLinkData =
-                        DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri))
-                    if (homeViewModel.sendDeepLinkData != null) {
-                        navHostController.navigateJustOnce(SEND_MONEY)
-                    }
-                },
-            )
-        }
-        composable(BottomNavItem.Wallet.route) { backStackEntry ->
-            AndroidWallet(
-                sendArgumentsWrapper = getScanSavedData(backStackEntry = backStackEntry),
-                onAddressQrCodes = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
-                onTransactionDetail = {
-                    navHostController.navigateJustOnce(
-                        NavigationTargets.navigationRouteTransactionDetails(transactionId = it)
-                    )
-                },
-                onViewTransactionHistory = { navHostController.navigateJustOnce(TRANSACTION_HISTORY) },
-                onSendFromDeepLink = { navHostController.navigateJustOnce(SEND_MONEY) },
-                onScanToSend = {
-                    navHostController.navigateJustOnce(SCAN)
-                },
-                onSendToken = { tokenId ->
-                    navHostController.navigateJustOnce(SEND_MONEY)
-                    runCatching {
-                        navHostController.getBackStackEntry(SEND_MONEY).savedStateHandle[NavigationArguments.SEND_TOKEN_ID] =
-                            tokenId
-                    }
-                },
-                onSendMoney = { navHostController.navigateJustOnce(SEND_MONEY) },
-                onReceiveMoney = { navHostController.navigateJustOnce(RECEIVE_MONEY) },
-                onRequestMoney = { navHostController.navigateJustOnce(REQUEST_MONEY) },
-            )
-            removeScanSavedData(backStackEntry = backStackEntry)
-        }
-        composable(BottomNavItem.Dex.route) {
-            DexComingSoonView()
-        }
-        composable(BottomNavItem.DaoHub.route) {
-            AndroidDaoHub(
-                onOpenDao = { name ->
-                    navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoDetail(name))
-                },
-            )
-        }
-        composable(BottomNavItem.Settings.route) {
-            AndroidSettings(
-                navigation =
-                    NighthawkSettingsNavigationCallbacks(
-                        onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
-                        onMeshSettings = { navHostController.navigateJustOnce(MESH_SETTINGS) },
-                        onTorNetworkSettings = { navHostController.navigateJustOnce(TOR_NETWORK_SETTINGS) },
-                        onSyncNotifications = { navHostController.navigateJustOnce(SYNC_NOTIFICATION) },
-                        onFiatCurrency = { navHostController.navigateJustOnce(FIAT_CURRENCY) },
-                        onSecurity = { navHostController.navigateJustOnce(SECURITY) },
-                        onBackupWallet = { navHostController.navigateJustOnce(SETTING_BACK_UP_WALLET) },
-                        onAdvancedSetting = { navHostController.navigateJustOnce(ADVANCED_SETTING) },
-                        onChangeServer = { navHostController.navigateJustOnce(CHANGE_SERVER) },
-                        onAbout = { navHostController.navigateJustOnce(ABOUT) },
-                        onTopUp = { navHostController.navigateJustOnce(TOP_UP) },
-                    ),
-                onSetPin = {
-                    navHostController.navigateJustOnce(NavigationTargets.navigateToPinScreen(isPinSetUp = true))
-                },
-                onDisablePin = {
-                    navHostController.navigateJustOnce(
-                        NavigationTargets.navigateToPinScreen(verifyToDisable = true),
-                    )
-                },
-            )
-        }
-        composable(SEND_MONEY) { backStackEntry ->
-            NighthawkReadableColumn {
-                AndroidSend(
-                    onBack = { navHostController.popBackStackJustOnce(SEND_MONEY) },
-                    onTopUpWallet = {
-                        navHostController.navigateJustOnce(TOP_UP)
+            composable(BottomNavItem.Chat.route) {
+                AndroidChat(
+                    onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
+                    onPayInvoice = { uri ->
+                        homeViewModel.sendDeepLinkData =
+                            DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri))
+                        if (homeViewModel.sendDeepLinkData != null) {
+                            navHostController.navigateJustOnce(SEND_MONEY)
+                        }
                     },
-                    navigateTo = { navHostController.popBackStack(it, false) },
+                )
+            }
+            composable(BottomNavItem.Wallet.route) { backStackEntry ->
+                AndroidWallet(
+                    sendArgumentsWrapper = getScanSavedData(backStackEntry = backStackEntry),
+                    onAddressQrCodes = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
+                    onTransactionDetail = {
+                        navHostController.navigateJustOnce(
+                            NavigationTargets.navigationRouteTransactionDetails(transactionId = it)
+                        )
+                    },
+                    onViewTransactionHistory = { navHostController.navigateJustOnce(TRANSACTION_HISTORY) },
+                    onSendFromDeepLink = { navHostController.navigateJustOnce(SEND_MONEY) },
+                    onScanToSend = {
+                        navHostController.navigateJustOnce(SCAN)
+                    },
+                    onSendToken = { tokenId ->
+                        navHostController.navigateJustOnce(SEND_MONEY)
+                        runCatching {
+                            navHostController.getBackStackEntry(SEND_MONEY).savedStateHandle[NavigationArguments.SEND_TOKEN_ID] =
+                                tokenId
+                        }
+                    },
+                    onSendMoney = { navHostController.navigateJustOnce(SEND_MONEY) },
+                    onReceiveMoney = { navHostController.navigateJustOnce(RECEIVE_MONEY) },
+                    onRequestMoney = { navHostController.navigateJustOnce(REQUEST_MONEY) },
+                )
+                removeScanSavedData(backStackEntry = backStackEntry)
+            }
+            composable(BottomNavItem.Dex.route) {
+                DexComingSoonView()
+            }
+            composable(BottomNavItem.DaoHub.route) {
+                AndroidDaoHub(
+                    onOpenDao = { name ->
+                        navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoDetail(name))
+                    },
+                )
+            }
+            composable(BottomNavItem.Settings.route) {
+                AndroidSettings(
+                    navigation =
+                        NighthawkSettingsNavigationCallbacks(
+                            onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
+                            onMeshSettings = { navHostController.navigateJustOnce(MESH_SETTINGS) },
+                            onTorNetworkSettings = { navHostController.navigateJustOnce(TOR_NETWORK_SETTINGS) },
+                            onSyncNotifications = { navHostController.navigateJustOnce(SYNC_NOTIFICATION) },
+                            onFiatCurrency = { navHostController.navigateJustOnce(FIAT_CURRENCY) },
+                            onSecurity = { navHostController.navigateJustOnce(SECURITY) },
+                            onBackupWallet = { navHostController.navigateJustOnce(SETTING_BACK_UP_WALLET) },
+                            onAdvancedSetting = { navHostController.navigateJustOnce(ADVANCED_SETTING) },
+                            onChangeServer = { navHostController.navigateJustOnce(CHANGE_SERVER) },
+                            onAbout = { navHostController.navigateJustOnce(ABOUT) },
+                            onTopUp = { navHostController.navigateJustOnce(TOP_UP) },
+                        ),
+                    onSetPin = {
+                        navHostController.navigateJustOnce(NavigationTargets.navigateToPinScreen(isPinSetUp = true))
+                    },
+                    onDisablePin = {
+                        navHostController.navigateJustOnce(
+                            NavigationTargets.navigateToPinScreen(verifyToDisable = true),
+                        )
+                    },
+                )
+            }
+            composable(SEND_MONEY) { backStackEntry ->
+                NighthawkReadableColumn {
+                    AndroidSend(
+                        onBack = { navHostController.popBackStackJustOnce(SEND_MONEY) },
+                        onTopUpWallet = {
+                            navHostController.navigateJustOnce(TOP_UP)
+                        },
+                        navigateTo = { navHostController.popBackStack(it, false) },
                /* onMoreDetails = {
                     navHostController.popBackStack(BottomNavItem.Wallet.route, false)
                     navHostController.navigateJustOnce(NavigationTargets.navigationRouteTransactionDetails(transactionId = it))
                 },*/
-                    onScan = { navHostController.navigateJustOnce(SCAN) },
-                    sendArgumentsWrapper = getScanSavedData(backStackEntry = backStackEntry)
+                        onScan = { navHostController.navigateJustOnce(SCAN) },
+                        sendArgumentsWrapper = getScanSavedData(backStackEntry = backStackEntry)
+                    )
+                }
+                removeScanSavedData(backStackEntry = backStackEntry)
+            }
+            composable(RECEIVE_MONEY) {
+                NighthawkReadableColumn {
+                    AndroidReceive(
+                        onBack = { navHostController.popBackStackJustOnce(RECEIVE_MONEY) },
+                        onShowQrCode = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
+                        onTopUpWallet = {
+                            navHostController.navigateJustOnce(TOP_UP)
+                        }
+                    )
+                }
+            }
+            composable(REQUEST_MONEY) {
+                NighthawkReadableColumn {
+                    WrapRequest(goBack = { navHostController.popBackStackJustOnce(REQUEST_MONEY) })
+                }
+            }
+            composable(TOP_UP) {
+                AndroidTopUp(
+                    onBack = { navHostController.popBackStackJustOnce(TOP_UP) }
                 )
             }
-            removeScanSavedData(backStackEntry = backStackEntry)
-        }
-        composable(RECEIVE_MONEY) {
-            NighthawkReadableColumn {
-                AndroidReceive(
-                    onBack = { navHostController.popBackStackJustOnce(RECEIVE_MONEY) },
-                    onShowQrCode = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
-                    onTopUpWallet = {
+            composable(DAO_HUB) {
+                // Legacy stack entry — prefer DaoHub tab; keep for deep links.
+                AndroidDaoHub(
+                    onBack = { navHostController.popBackStackJustOnce(DAO_HUB) },
+                    onOpenDao = { name ->
+                        navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoDetail(name))
+                    },
+                )
+            }
+            composable(
+                route = DAO_DETAIL,
+                arguments =
+                    listOf(
+                        navArgument(DAO_NAME) {
+                            type = NavType.StringType
+                            nullable = false
+                        },
+                    ),
+            ) {
+                val daoName = Uri.decode(it.arguments?.getString(DAO_NAME).orEmpty())
+                AndroidDaoDetail(
+                    daoName = daoName,
+                    onBack = { navHostController.popBackStack() },
+                    onOpenProposal = { bulla ->
+                        navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoProposal(bulla))
+                    },
+                )
+            }
+            composable(
+                route = DAO_PROPOSAL,
+                arguments =
+                    listOf(
+                        navArgument(PROPOSAL_BULLA) {
+                            type = NavType.StringType
+                            nullable = false
+                        },
+                    ),
+            ) {
+                val proposalBulla = Uri.decode(it.arguments?.getString(PROPOSAL_BULLA).orEmpty())
+                AndroidDaoProposalDetail(
+                    proposalBullaB58 = proposalBulla,
+                    onBack = { navHostController.popBackStack() },
+                )
+            }
+            composable(
+                route = TRANSACTION_DETAILS,
+                arguments =
+                    listOf(
+                        navArgument(TRANSACTION_DETAILS_ID) {
+                            type = NavType.StringType
+                            nullable = false
+                        }
+                    )
+            ) {
+                AndroidTransactionDetails(
+                    transactionId = it.arguments?.getString(TRANSACTION_DETAILS_ID, "") ?: "",
+                    onBack = { navHostController.popBackStack() }
+                )
+            }
+            composable(RECEIVE_QR_CODES) {
+                AndroidReceiveQrCodes(
+                    onBack = { navHostController.popBackStackJustOnce(RECEIVE_QR_CODES) },
+                    onSeeMoreTopUpOption = {
                         navHostController.navigateJustOnce(TOP_UP)
                     }
                 )
             }
-        }
-        composable(REQUEST_MONEY) {
-            NighthawkReadableColumn {
-                WrapRequest(goBack = { navHostController.popBackStackJustOnce(REQUEST_MONEY) })
-            }
-        }
-        composable(TOP_UP) {
-            AndroidTopUp(
-                onBack = { navHostController.popBackStackJustOnce(TOP_UP) }
-            )
-        }
-        composable(DAO_HUB) {
-            // Legacy stack entry — prefer DaoHub tab; keep for deep links.
-            AndroidDaoHub(
-                onBack = { navHostController.popBackStackJustOnce(DAO_HUB) },
-                onOpenDao = { name ->
-                    navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoDetail(name))
-                },
-            )
-        }
-        composable(
-            route = DAO_DETAIL,
-            arguments =
-                listOf(
-                    navArgument(DAO_NAME) {
-                        type = NavType.StringType
-                        nullable = false
-                    },
-                ),
-        ) {
-            val daoName = Uri.decode(it.arguments?.getString(DAO_NAME).orEmpty())
-            AndroidDaoDetail(
-                daoName = daoName,
-                onBack = { navHostController.popBackStack() },
-                onOpenProposal = { bulla ->
-                    navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoProposal(bulla))
-                },
-            )
-        }
-        composable(
-            route = DAO_PROPOSAL,
-            arguments =
-                listOf(
-                    navArgument(PROPOSAL_BULLA) {
-                        type = NavType.StringType
-                        nullable = false
-                    },
-                ),
-        ) {
-            val proposalBulla = Uri.decode(it.arguments?.getString(PROPOSAL_BULLA).orEmpty())
-            AndroidDaoProposalDetail(
-                proposalBullaB58 = proposalBulla,
-                onBack = { navHostController.popBackStack() },
-            )
-        }
-        composable(
-            route = TRANSACTION_DETAILS,
-            arguments =
-                listOf(
-                    navArgument(TRANSACTION_DETAILS_ID) {
-                        type = NavType.StringType
-                        nullable = false
-                    }
-                )
-        ) {
-            AndroidTransactionDetails(
-                transactionId = it.arguments?.getString(TRANSACTION_DETAILS_ID, "") ?: "",
-                onBack = { navHostController.popBackStack() }
-            )
-        }
-        composable(RECEIVE_QR_CODES) {
-            AndroidReceiveQrCodes(
-                onBack = { navHostController.popBackStackJustOnce(RECEIVE_QR_CODES) },
-                onSeeMoreTopUpOption = {
-                    navHostController.navigateJustOnce(TOP_UP)
-                }
-            )
-        }
-        composable(SCAN) {
-            WrapScanValidator(
-                onScanValid = { address, amountDisplay, memo ->
-                    Twig.debug { "OnScanValid: $address" }
-                    navHostController.previousBackStackEntry?.savedStateHandle?.apply {
-                        set(NavigationArguments.SEND_RECIPIENT_ADDRESS, address)
-                        if (!amountDisplay.isNullOrBlank()) {
-                            set(NavigationArguments.SEND_AMOUNT, amountDisplay)
+            composable(SCAN) {
+                WrapScanValidator(
+                    onScanValid = { address, amountDisplay, memo ->
+                        Twig.debug { "OnScanValid: $address" }
+                        navHostController.previousBackStackEntry?.savedStateHandle?.apply {
+                            set(NavigationArguments.SEND_RECIPIENT_ADDRESS, address)
+                            if (!amountDisplay.isNullOrBlank()) {
+                                set(NavigationArguments.SEND_AMOUNT, amountDisplay)
+                            }
+                            if (memo != null) {
+                                set(NavigationArguments.SEND_MEMO, memo)
+                            }
                         }
-                        if (memo != null) {
-                            set(NavigationArguments.SEND_MEMO, memo)
-                        }
-                    }
-                    navHostController.popBackStackJustOnce(SCAN)
-                },
-                goBack = { navHostController.popBackStackJustOnce(SCAN) }
-            )
-        }
-        composable(TRANSACTION_HISTORY) {
-            AndroidTransactionHistory(
-                onBack = { navHostController.popBackStackJustOnce(TRANSACTION_HISTORY) },
-                onTransactionDetail = {
-                    navHostController.navigateJustOnce(
-                        NavigationTargets.navigationRouteTransactionDetails(transactionId = it)
-                    )
-                }
-            )
-        }
-
-        composable(
-            route = PIN,
-            arguments =
-                listOf(
-                    navArgument(IS_PIN_SETUP) {
-                        type = NavType.BoolType
-                        defaultValue = false
+                        navHostController.popBackStackJustOnce(SCAN)
                     },
-                    navArgument(VERIFY_PIN_TO_DISABLE) {
-                        type = NavType.BoolType
-                        defaultValue = false
-                    },
-                )
-        ) {
-            AndroidPin(
-                isPinSetup = it.arguments?.getBoolean(IS_PIN_SETUP, false) ?: false,
-                verifyPinToDisable = it.arguments?.getBoolean(VERIFY_PIN_TO_DISABLE, false) ?: false,
-                onBack = { navHostController.popBackStack() }
-            )
-        }
-        composable(SYNC_NOTIFICATION) {
-            AndroidSyncNotification(
-                onBack = { navHostController.popBackStackJustOnce(SYNC_NOTIFICATION) }
-            )
-        }
-        composable(FIAT_CURRENCY) {
-            AndroidFiatCurrency(
-                onBack = { navHostController.popBackStackJustOnce(FIAT_CURRENCY) }
-            )
-        }
-        composable(SECURITY) {
-            AndroidSecurity(
-                onBack = { navHostController.popBackStackJustOnce(SECURITY) },
-                onSetPin = { navHostController.navigateJustOnce(NavigationTargets.navigateToPinScreen(isPinSetUp = true)) },
-                onDisablePin = {
-                    navHostController.navigateJustOnce(
-                        NavigationTargets.navigateToPinScreen(verifyToDisable = true),
-                    )
-                },
-            )
-        }
-        composable(SETTING_BACK_UP_WALLET) {
-            NighthawkReadableColumn {
-                AndroidSettingBackUpWallet(
-                    onBack = { navHostController.popBackStackJustOnce(SETTING_BACK_UP_WALLET) }
+                    goBack = { navHostController.popBackStackJustOnce(SCAN) }
                 )
             }
-        }
-        composable(ABOUT) {
-            AndroidAboutView(
-                onBack = { navHostController.popBackStackJustOnce(ABOUT) }
-            )
-        }
-        composable(ADVANCED_SETTING) {
-            AndroidAdvancedSetting(
-                onBack = { navHostController.popBackStackJustOnce(ADVANCED_SETTING) }
-            )
-        }
+            composable(TRANSACTION_HISTORY) {
+                AndroidTransactionHistory(
+                    onBack = { navHostController.popBackStackJustOnce(TRANSACTION_HISTORY) },
+                    onTransactionDetail = {
+                        navHostController.navigateJustOnce(
+                            NavigationTargets.navigationRouteTransactionDetails(transactionId = it)
+                        )
+                    }
+                )
+            }
 
-        composable(CHANGE_SERVER) {
-            AndroidChangeServer(
-                onBack = { navHostController.popBackStackJustOnce(CHANGE_SERVER) }
-            )
-        }
-        composable(CHAT_SETTINGS) {
-            AndroidChatSettings(
-                onBack = { navHostController.popBackStackJustOnce(CHAT_SETTINGS) },
-            )
-        }
-        composable(TOR_NETWORK_SETTINGS) {
-            AndroidTorNetworkSettings(onBack = { navHostController.popBackStackJustOnce(TOR_NETWORK_SETTINGS) })
-        }
-        composable(MESH_SETTINGS) {
-            AndroidMeshSettings(onBack = { navHostController.popBackStackJustOnce(MESH_SETTINGS) })
-        }
+            composable(
+                route = PIN,
+                arguments =
+                    listOf(
+                        navArgument(IS_PIN_SETUP) {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        },
+                        navArgument(VERIFY_PIN_TO_DISABLE) {
+                            type = NavType.BoolType
+                            defaultValue = false
+                        },
+                    )
+            ) {
+                AndroidPin(
+                    isPinSetup = it.arguments?.getBoolean(IS_PIN_SETUP, false) ?: false,
+                    verifyPinToDisable = it.arguments?.getBoolean(VERIFY_PIN_TO_DISABLE, false) ?: false,
+                    onBack = { navHostController.popBackStack() }
+                )
+            }
+            composable(SYNC_NOTIFICATION) {
+                AndroidSyncNotification(
+                    onBack = { navHostController.popBackStackJustOnce(SYNC_NOTIFICATION) }
+                )
+            }
+            composable(FIAT_CURRENCY) {
+                AndroidFiatCurrency(
+                    onBack = { navHostController.popBackStackJustOnce(FIAT_CURRENCY) }
+                )
+            }
+            composable(SECURITY) {
+                AndroidSecurity(
+                    onBack = { navHostController.popBackStackJustOnce(SECURITY) },
+                    onSetPin = { navHostController.navigateJustOnce(NavigationTargets.navigateToPinScreen(isPinSetUp = true)) },
+                    onDisablePin = {
+                        navHostController.navigateJustOnce(
+                            NavigationTargets.navigateToPinScreen(verifyToDisable = true),
+                        )
+                    },
+                )
+            }
+            composable(SETTING_BACK_UP_WALLET) {
+                NighthawkReadableColumn {
+                    AndroidSettingBackUpWallet(
+                        onBack = { navHostController.popBackStackJustOnce(SETTING_BACK_UP_WALLET) }
+                    )
+                }
+            }
+            composable(ABOUT) {
+                AndroidAboutView(
+                    onBack = { navHostController.popBackStackJustOnce(ABOUT) }
+                )
+            }
+            composable(ADVANCED_SETTING) {
+                AndroidAdvancedSetting(
+                    onBack = { navHostController.popBackStackJustOnce(ADVANCED_SETTING) }
+                )
+            }
+
+            composable(CHANGE_SERVER) {
+                AndroidChangeServer(
+                    onBack = { navHostController.popBackStackJustOnce(CHANGE_SERVER) }
+                )
+            }
+            composable(CHAT_SETTINGS) {
+                AndroidChatSettings(
+                    onBack = { navHostController.popBackStackJustOnce(CHAT_SETTINGS) },
+                )
+            }
+            composable(TOR_NETWORK_SETTINGS) {
+                AndroidTorNetworkSettings(onBack = { navHostController.popBackStackJustOnce(TOR_NETWORK_SETTINGS) })
+            }
+            composable(MESH_SETTINGS) {
+                AndroidMeshSettings(onBack = { navHostController.popBackStackJustOnce(MESH_SETTINGS) })
+            }
         }
     }
 }
+
+private fun hasPermission(
+    context: android.content.Context,
+    permission: String,
+): Boolean =
+    androidx.core.content.ContextCompat
+        .checkSelfPermission(context, permission) ==
+        android.content.pm.PackageManager.PERMISSION_GRANTED
 
 private fun getScanSavedData(backStackEntry: NavBackStackEntry) =
     SendArgumentsWrapper(

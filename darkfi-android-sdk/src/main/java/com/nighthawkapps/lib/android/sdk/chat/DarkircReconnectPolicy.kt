@@ -10,8 +10,10 @@ object DarkircReconnectPolicy {
     private val BENIGN_PHASES =
         setOf("static_sync", "syncing_dag", "loading_history", "connected")
 
-    fun shouldNudgePeers(stallPolls: Int, every: Int = READ_JOB_NUDGE_INTERVAL_POLLS): Boolean =
-        stallPolls > 0 && stallPolls % every == 0
+    fun shouldNudgePeers(
+        stallPolls: Int,
+        every: Int = READ_JOB_NUDGE_INTERVAL_POLLS
+    ): Boolean = stallPolls > 0 && stallPolls % every == 0
 
     fun phaseStalled(phase: String): Boolean = phase == "waiting_for_peers"
 

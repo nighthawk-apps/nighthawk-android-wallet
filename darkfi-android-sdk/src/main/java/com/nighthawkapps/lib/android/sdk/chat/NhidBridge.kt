@@ -181,7 +181,8 @@ object NhidBridge {
                 .distinct()
                 .ifEmpty { DEFAULT_CAPABILITIES }
         if (nhidRoot != null && nhidRoot.isNotEmpty()) {
-            provider.formatContactCard(nhidRoot, nick, cleanCaps, personaIndex, dmEpoch, timestampUnix)
+            provider
+                .formatContactCard(nhidRoot, nick, cleanCaps, personaIndex, dmEpoch, timestampUnix)
                 ?.takeIf { it.isNotBlank() }
                 ?.let { return it }
         }
@@ -324,7 +325,8 @@ object NhidBridge {
     ): String {
         val cleanLocal = localNhid.trim()
         val cleanPeer = peerNhid.trim()
-        provider.safetyNumberForNhids(cleanLocal, cleanPeer)
+        provider
+            .safetyNumberForNhids(cleanLocal, cleanPeer)
             ?.takeIf { it.isNotBlank() }
             ?.let { return it }
 
@@ -453,11 +455,22 @@ object NhidBridge {
                 val value = urlDecode(pair.substring(idx + 1)).trim()
                 if (value.isEmpty()) continue
                 when (key) {
-                    "id", "nhid", "nh_id" -> nhId = value
-                    "k", "dm", "pubkey", "key", "dm_pubkey", "dmpublickey" ->
+                    "id", "nhid", "nh_id" -> {
+                        nhId = value
+                    }
+
+                    "k", "dm", "pubkey", "key", "dm_pubkey", "dmpublickey" -> {
                         if (DarkircBs58.isValidSecret32(value)) dmKey = value
-                    "e", "ep", "epoch", "dm_epoch", "dmepoch" -> epoch = value.toIntOrNull()
-                    "n", "nick", "nickname", "name", "label" -> nick = value
+                    }
+
+                    "e", "ep", "epoch", "dm_epoch", "dmepoch" -> {
+                        epoch = value.toIntOrNull()
+                    }
+
+                    "n", "nick", "nickname", "name", "label" -> {
+                        nick = value
+                    }
+
                     "cap", "caps", "capabilities" -> {
                         value
                             .split(',')
@@ -465,9 +478,18 @@ object NhidBridge {
                             .filter { it.isNotEmpty() }
                             .forEach { if (it !in capabilities) capabilities += it }
                     }
-                    "ts", "timestamp" -> timestampUnix = value.toLongOrNull()
-                    "sig" -> sigB64Url = value
-                    "dr" -> explicitDr = value == "1" || value.equals("true", ignoreCase = true)
+
+                    "ts", "timestamp" -> {
+                        timestampUnix = value.toLongOrNull()
+                    }
+
+                    "sig" -> {
+                        sigB64Url = value
+                    }
+
+                    "dr" -> {
+                        explicitDr = value == "1" || value.equals("true", ignoreCase = true)
+                    }
                 }
             }
 
@@ -519,11 +541,26 @@ object NhidBridge {
                 val value = urlDecode(pair.substring(idx + 1)).trim()
                 if (value.isEmpty()) continue
                 when (key) {
-                    "k", "pubkey", "key", "dm" -> if (DarkircBs58.isValidSecret32(value)) dmKey = value
-                    "n", "name", "nick", "nickname", "label" -> nick = value
-                    "dr" -> ratchet = value == "1" || value.equals("true", ignoreCase = true)
-                    "id", "nhid" -> nhId = value
-                    "e", "ep", "epoch", "dm_epoch" -> epoch = value.toIntOrNull()
+                    "k", "pubkey", "key", "dm" -> {
+                        if (DarkircBs58.isValidSecret32(value)) dmKey = value
+                    }
+
+                    "n", "name", "nick", "nickname", "label" -> {
+                        nick = value
+                    }
+
+                    "dr" -> {
+                        ratchet = value == "1" || value.equals("true", ignoreCase = true)
+                    }
+
+                    "id", "nhid" -> {
+                        nhId = value
+                    }
+
+                    "e", "ep", "epoch", "dm_epoch" -> {
+                        epoch = value.toIntOrNull()
+                    }
+
                     "cap", "caps", "capabilities" -> {
                         value
                             .split(',')
@@ -618,18 +655,28 @@ object NhidBridge {
     private fun JsonObject.readCapabilities(): List<String> {
         val raw = this["cap"] ?: this["capabilities"] ?: this["caps"] ?: return emptyList()
         return when (raw) {
-            is JsonArray ->
+            is JsonArray -> {
                 raw
-                    .mapNotNull { it.jsonPrimitive.contentOrNull?.trim()?.lowercase(Locale.ROOT)?.takeIf(String::isNotEmpty) }
-                    .distinct()
-            is JsonPrimitive ->
+                    .mapNotNull {
+                        it.jsonPrimitive.contentOrNull
+                            ?.trim()
+                            ?.lowercase(Locale.ROOT)
+                            ?.takeIf(String::isNotEmpty)
+                    }.distinct()
+            }
+
+            is JsonPrimitive -> {
                 raw.contentOrNull
                     .orEmpty()
                     .split(',')
                     .map { it.trim().lowercase(Locale.ROOT) }
                     .filter { it.isNotEmpty() }
                     .distinct()
-            else -> emptyList()
+            }
+
+            else -> {
+                emptyList()
+            }
         }
     }
 
@@ -649,6 +696,7 @@ object NhidBridge {
     ): Int {
         val gen = intArrayOf(0x3b6a57b2, 0x26508e6d, 0x1ea119fa, 0x3d4233dd, 0x2a1462b3)
         var chk = 1
+
         fun step(v: Int) {
             val top = chk ushr 25
             chk = ((chk and 0x1ffffff) shl 5) xor v
@@ -685,8 +733,7 @@ object NhidBridge {
         return if (qIdx >= 0 && qIdx + 1 < rawUri.length) rawUri.substring(qIdx + 1) else null
     }
 
-    private fun stripTrailingPunctuation(value: String): String =
-        value.replace(Regex("[.,;)>\\]\"']+$"), "")
+    private fun stripTrailingPunctuation(value: String): String = value.replace(Regex("[.,;)>\\]\"']+$"), "")
 
     private fun urlEncode(value: String): String = URLEncoder.encode(value, "UTF-8").replace("+", "%20")
 
@@ -795,8 +842,11 @@ object NhidBridge {
 
         private fun toByteArray(value: Any?): ByteArray? =
             when (value) {
-                is ByteArray -> value
-                is List<*> ->
+                is ByteArray -> {
+                    value
+                }
+
+                is List<*> -> {
                     ByteArray(value.size) { idx ->
                         when (val item = value[idx]) {
                             is UByte -> item.toByte()
@@ -804,7 +854,11 @@ object NhidBridge {
                             else -> 0
                         }
                     }
-                else -> null
+                }
+
+                else -> {
+                    null
+                }
             }
 
         private fun readProp(

@@ -16,14 +16,15 @@ class NhCallSignalTest {
 
     @Test
     fun goldenOfferMatchesRustVector() {
-        val frame = NhCallSignal.Frame(
-            kind = NhCallSignal.Kind.Offer,
-            callId = "aabbccddeeff0011",
-            unixS = 1_700_000_000L,
-            video = true,
-            iceUfrag = "Ab12cd34",
-            dtlsFpHex = "ab".repeat(32),
-        )
+        val frame =
+            NhCallSignal.Frame(
+                kind = NhCallSignal.Kind.Offer,
+                callId = "aabbccddeeff0011",
+                unixS = 1_700_000_000L,
+                video = true,
+                iceUfrag = "Ab12cd34",
+                dtlsFpHex = "ab".repeat(32),
+            )
         val wire = NhCallSignal.encode(frame)
         assertEquals(
             "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|abababababababababababababababababababababababababababababababab",
@@ -38,16 +39,17 @@ class NhCallSignalTest {
 
     @Test
     fun goldenIceCandidateMatchesRustVector() {
-        val cand = NhCallSignal.IceCandidate(
-            callId = "aabbccddeeff0011",
-            unixS = 1_700_000_000L,
-            candidateType = NhCallSignal.IceCandidateType.Relay,
-            transport = NhCallSignal.IceTransport.Udp,
-            address = "203.0.113.10",
-            port = 3478,
-            iceUfrag = "Ab12cd34",
-            icePwd = "PwdToken1234567890abcd",
-        )
+        val cand =
+            NhCallSignal.IceCandidate(
+                callId = "aabbccddeeff0011",
+                unixS = 1_700_000_000L,
+                candidateType = NhCallSignal.IceCandidateType.Relay,
+                transport = NhCallSignal.IceTransport.Udp,
+                address = "203.0.113.10",
+                port = 3478,
+                iceUfrag = "Ab12cd34",
+                icePwd = "PwdToken1234567890abcd",
+            )
         val wire = NhCallSignal.encodeCandidate(cand)
         assertEquals(
             "NHCALL1:C|aabbccddeeff0011|1700000000|r|u|203.0.113.10|3478|Ab12cd34|PwdToken1234567890abcd",
@@ -73,16 +75,18 @@ class NhCallSignalTest {
 
     @Test
     fun iceConfigPrefersTurnAndBlocksGoogleStunAndDirectWhenDisabled() {
-        val mixed = NhCallIceConfig(
-            icePolicy = NhCallIceConfig.IcePolicy.AllowDirectWithWarning,
-            iceServers = listOf(
-                "stun:stun.l.google.com:19302",
-                "stun:stun.nighthawkapps.com:3478",
-                "turn:turn.nighthawkapps.com:3478?transport=udp",
-                "turns:turn.nighthawkapps.com:443?transport=tcp",
-            ),
-            disableDirectConnection = false,
-        )
+        val mixed =
+            NhCallIceConfig(
+                icePolicy = NhCallIceConfig.IcePolicy.AllowDirectWithWarning,
+                iceServers =
+                    listOf(
+                        "stun:stun.l.google.com:19302",
+                        "stun:stun.nighthawkapps.com:3478",
+                        "turn:turn.nighthawkapps.com:3478?transport=udp",
+                        "turns:turn.nighthawkapps.com:443?transport=tcp",
+                    ),
+                disableDirectConnection = false,
+            )
         assertTrue(mixed.prefersTurnRelay)
         assertEquals(
             listOf(
@@ -108,19 +112,21 @@ class NhCallSignalTest {
 
     @Test
     fun callSessionLifecycleReplayGuardAndCandidateFiltering() {
-        val relayOnly = NhCallIceConfig(
-            icePolicy = NhCallIceConfig.IcePolicy.TurnRelayOnly,
-            iceServers = listOf("turns:turn.nighthawkapps.com:443?transport=tcp"),
-        )
+        val relayOnly =
+            NhCallIceConfig(
+                icePolicy = NhCallIceConfig.IcePolicy.TurnRelayOnly,
+                iceServers = listOf("turns:turn.nighthawkapps.com:443?transport=tcp"),
+            )
         val callId = "aabbccddeeff0011"
-        val offer = NhCallSignal.Frame(
-            kind = NhCallSignal.Kind.Offer,
-            callId = callId,
-            unixS = 1_700_000_000L,
-            video = true,
-            iceUfrag = "Peer1234",
-            dtlsFpHex = "ab".repeat(32),
-        )
+        val offer =
+            NhCallSignal.Frame(
+                kind = NhCallSignal.Kind.Offer,
+                callId = callId,
+                unixS = 1_700_000_000L,
+                video = true,
+                iceUfrag = "Peer1234",
+                dtlsFpHex = "ab".repeat(32),
+            )
         // Outgoing echo of offer is ignored.
         assertEquals(
             NhCallSession.Transition.Ignored,
@@ -134,22 +140,29 @@ class NhCallSignalTest {
         assertEquals(NhCallSession.Phase.Incoming, NhCallSession.snapshot.value?.phase)
 
         // Host candidate blocked under TurnRelayOnly; relay candidate accepted.
-        val hostCand = NhCallSignal.IceCandidate(
-            callId = callId,
-            unixS = 1_700_000_002L,
-            candidateType = NhCallSignal.IceCandidateType.Host,
-            transport = NhCallSignal.IceTransport.Udp,
-            address = "192.168.1.5",
-            port = 50000,
-        )
+        val hostCand =
+            NhCallSignal.IceCandidate(
+                callId = callId,
+                unixS = 1_700_000_002L,
+                candidateType = NhCallSignal.IceCandidateType.Host,
+                transport = NhCallSignal.IceTransport.Udp,
+                address = "192.168.1.5",
+                port = 50000,
+            )
         assertFalse(NhCallSession.applyCandidate("alice", hostCand, isOutgoing = false, iceConfig = relayOnly))
-        val relayCand = hostCand.copy(
-            candidateType = NhCallSignal.IceCandidateType.Relay,
-            address = "203.0.113.10",
-            port = 3478,
-        )
+        val relayCand =
+            hostCand.copy(
+                candidateType = NhCallSignal.IceCandidateType.Relay,
+                address = "203.0.113.10",
+                port = 3478,
+            )
         assertTrue(NhCallSession.applyCandidate("alice", relayCand, isOutgoing = false, iceConfig = relayOnly))
-        assertEquals(1, NhCallSession.snapshot.value?.remoteCandidates?.size)
+        assertEquals(
+            1,
+            NhCallSession.snapshot.value
+                ?.remoteCandidates
+                ?.size
+        )
 
         // Accept audio-only and compute SAS.
         NhCallSession.accept(withVideo = false, localDtlsFpHex = "cd".repeat(32))

@@ -19,27 +19,30 @@ class DarkfiChatIdentity(
 ) {
     private val app = appContext.applicationContext
 
-    fun hasIdentity(): Boolean =
-        !nhid().isNullOrBlank() || nhidRootBytes() != null
+    fun hasIdentity(): Boolean = !nhid().isNullOrBlank() || nhidRootBytes() != null
 
     fun nhid(): String? =
-        DarkfiChatSecureStore.getString(app, DarkfiChatSecureStore.KEY_NHID_DISPLAY)
+        DarkfiChatSecureStore
+            .getString(app, DarkfiChatSecureStore.KEY_NHID_DISPLAY)
             ?.trim()
             ?.takeIf { it.isNotEmpty() }
 
     fun dmEpoch(): Int =
-        DarkfiChatSecureStore.getString(app, DarkfiChatSecureStore.KEY_NHID_DM_EPOCH)
+        DarkfiChatSecureStore
+            .getString(app, DarkfiChatSecureStore.KEY_NHID_DM_EPOCH)
             ?.trim()
             ?.toIntOrNull()
             ?: 0
 
     fun isWalletBacked(): Boolean =
-        DarkfiChatSecureStore.getString(app, DarkfiChatSecureStore.KEY_NHID_WALLET_BACKED)
+        DarkfiChatSecureStore
+            .getString(app, DarkfiChatSecureStore.KEY_NHID_WALLET_BACKED)
             ?.equals("true", ignoreCase = true) == true
 
     fun nhidRootBytes(): ByteArray? {
         val raw =
-            DarkfiChatSecureStore.getString(app, DarkfiChatSecureStore.KEY_NHID_ROOT_B64)
+            DarkfiChatSecureStore
+                .getString(app, DarkfiChatSecureStore.KEY_NHID_ROOT_B64)
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
                 ?: return null
@@ -164,8 +167,9 @@ class DarkfiChatIdentity(
         val displayNhid = nhid()
         val fallbackDm =
             dmPublicKeyFallback?.trim()?.takeIf { it.isNotEmpty() }
-                ?: derivedDmKeypair()?.myDmChachaPublicBase58
+                // Stored keypair first: it is what the daemon decrypts with (may be legacy).
                 ?: DarkircCryptoManager.loadShareKeypair(app)?.myDmChachaPublicBase58
+                ?: derivedDmKeypair()?.myDmChachaPublicBase58
         if (root == null && displayNhid == null && fallbackDm == null) {
             return null
         }

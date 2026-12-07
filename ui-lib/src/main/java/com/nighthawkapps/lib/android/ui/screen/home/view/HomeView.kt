@@ -460,14 +460,17 @@ private fun Status(
 
                 Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingLarge))
 
-                if (walletDisplayValues.statusText.isNotEmpty()) {
+                val showFlowWave = shouldShowFlowSyncWave(walletSnapshot.status)
+                // While the wave runs, its caption below is the one status line.
+                val waveOwnsCaption = showFlowWave && walletSnapshot.syncStatusMessage.isNotEmpty()
+                if (walletDisplayValues.statusText.isNotEmpty() && !waveOwnsCaption) {
                     Body(
                         text = walletDisplayValues.statusText,
                         modifier = Modifier.testTag(HomeTag.SINGLE_LINE_TEXT)
                     )
                 }
 
-                if (shouldShowFlowSyncWave(walletSnapshot.status)) {
+                if (showFlowWave) {
                     Spacer(modifier = Modifier.height(6.dp))
                     FlowSyncWave(
                         scannedBlocks = walletSnapshot.processorInfo.scannedBlocks,
@@ -501,9 +504,9 @@ private fun Status(
                             }
                         Text(
                             text = blockText,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
                     }
                 }
 

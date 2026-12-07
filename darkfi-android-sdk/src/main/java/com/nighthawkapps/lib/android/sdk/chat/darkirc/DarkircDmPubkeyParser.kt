@@ -63,6 +63,5 @@ object DarkircDmPubkeyParser {
     }
 
     /** First valid 32-byte bs58 key in [text], preferring contact card / canonical prefix. */
-    fun extractFromText(text: String): String? =
-        parseCard(text)?.publicKeyBase58?.takeIf { it.isNotEmpty() }
+    fun extractFromText(text: String): String? = parseCard(text)?.publicKeyBase58?.takeIf { it.isNotEmpty() }
 }

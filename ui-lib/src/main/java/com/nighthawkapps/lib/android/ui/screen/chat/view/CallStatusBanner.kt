@@ -61,26 +61,34 @@ internal fun CallStatusBanner(
 ) {
     val statusText =
         when (snapshot.phase) {
-            NhCallSession.Phase.Outgoing ->
+            NhCallSession.Phase.Outgoing -> {
                 when {
                     snapshot.peerRinging && snapshot.video -> "Ringing (video)…"
                     snapshot.peerRinging -> "Ringing…"
                     snapshot.video -> "Calling (video)…"
                     else -> "Calling…"
                 }
+            }
 
-            NhCallSession.Phase.Incoming ->
+            NhCallSession.Phase.Incoming -> {
                 if (snapshot.video) "Incoming video call" else "Incoming audio call"
+            }
 
-            NhCallSession.Phase.Active ->
+            NhCallSession.Phase.Active -> {
                 if (snapshot.mediaLinked) {
                     "In call · ${snapshot.icePolicySummary}"
                 } else {
                     "In call · Connecting media (${snapshot.icePolicySummary})"
                 }
+            }
 
-            NhCallSession.Phase.Ended -> "Call ended"
-            NhCallSession.Phase.Idle -> return
+            NhCallSession.Phase.Ended -> {
+                "Call ended"
+            }
+
+            NhCallSession.Phase.Idle -> {
+                return
+            }
         }
 
     val cyberpunkChrome = LocalCyberpunkChrome.current
@@ -100,10 +108,17 @@ internal fun CallStatusBanner(
         }
     val statusDotColor =
         when (snapshot.phase) {
-            NhCallSession.Phase.Active ->
+            NhCallSession.Phase.Active -> {
                 if (snapshot.mediaLinked) StatusInk.live(isLight) else StatusInk.warning(isLight)
-            NhCallSession.Phase.Outgoing, NhCallSession.Phase.Incoming -> StatusInk.warning(isLight)
-            NhCallSession.Phase.Ended, NhCallSession.Phase.Idle -> StatusInk.danger(isLight)
+            }
+
+            NhCallSession.Phase.Outgoing, NhCallSession.Phase.Incoming -> {
+                StatusInk.warning(isLight)
+            }
+
+            NhCallSession.Phase.Ended, NhCallSession.Phase.Idle -> {
+                StatusInk.danger(isLight)
+            }
         }
 
     Surface(
@@ -158,15 +173,16 @@ internal fun CallStatusBanner(
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
-                    val metaParts = buildList {
-                        snapshot.sasCode?.let { add("SAS: $it") }
-                        if (snapshot.remoteCandidates.isNotEmpty()) {
-                            add("ICE: ${snapshot.remoteCandidates.size}")
+                    val metaParts =
+                        buildList {
+                            snapshot.sasCode?.let { add("SAS: $it") }
+                            if (snapshot.remoteCandidates.isNotEmpty()) {
+                                add("ICE: ${snapshot.remoteCandidates.size}")
+                            }
+                            if (snapshot.mediaLinked && (snapshot.audioTxFrames > 0L || snapshot.audioRxFrames > 0L)) {
+                                add("Audio ${snapshot.audioTxFrames}/${snapshot.audioRxFrames}")
+                            }
                         }
-                        if (snapshot.mediaLinked && (snapshot.audioTxFrames > 0L || snapshot.audioRxFrames > 0L)) {
-                            add("Audio ${snapshot.audioTxFrames}/${snapshot.audioRxFrames}")
-                        }
-                    }
                     if (metaParts.isNotEmpty()) {
                         Text(
                             text = metaParts.joinToString(" · "),
@@ -280,7 +296,9 @@ internal fun CallStatusBanner(
                         }
                     }
 
-                    NhCallSession.Phase.Idle -> Unit
+                    NhCallSession.Phase.Idle -> {
+                        Unit
+                    }
                 }
             }
         }

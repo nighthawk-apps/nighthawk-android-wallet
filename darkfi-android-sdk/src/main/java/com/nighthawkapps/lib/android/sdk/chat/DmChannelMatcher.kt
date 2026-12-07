@@ -21,9 +21,10 @@ object DmChannelMatcher {
         contacts.firstOrNull { it.dmChachaPublicBase58 == trimmed }?.let { return it.nick }
 
         storedContacts.firstOrNull { it.nickname.equals(trimmed, ignoreCase = true) }?.let { return it.nickname }
-        storedContacts.firstOrNull {
-            !it.nhId.isNullOrBlank() && it.nhId.equals(trimmed, ignoreCase = true)
-        }?.let { return it.nickname }
+        storedContacts
+            .firstOrNull {
+                !it.nhId.isNullOrBlank() && it.nhId.equals(trimmed, ignoreCase = true)
+            }?.let { return it.nickname }
         storedContacts.firstOrNull { it.dmPublicKey == trimmed }?.let { return it.nickname }
 
         return trimmed
@@ -40,6 +41,7 @@ object DmChannelMatcher {
     ): String? {
         if (tokenSubstring.isEmpty()) return null
         val cleanPeer = preferredPeer.trim()
+
         fun hasIncomingHit(msgs: List<ChatChannelMessage>): Boolean =
             msgs.any { !it.isOutgoing && it.nick != "System" && it.text.contains(tokenSubstring) }
 
