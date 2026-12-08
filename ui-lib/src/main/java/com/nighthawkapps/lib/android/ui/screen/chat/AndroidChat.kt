@@ -628,6 +628,10 @@ private fun ChatScreen(
                         val uri = fromDraft ?: fromHistory
                         if (uri != null && DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri)) != null) {
                             onPayInvoice(uri)
+                        } else {
+                            Toast
+                                .makeText(context, context.getString(R.string.ns_chat_pay_no_request), Toast.LENGTH_SHORT)
+                                .show()
                         }
                     },
                     enabled = activeThreadKey.isNotBlank(),

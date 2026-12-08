@@ -143,6 +143,7 @@
     <string name="ns_chat_mesh_on">Nighthawk Mesh on</string>
     <string name="ns_chat_attach_request">Request</string>
     <string name="ns_chat_pay_invoice">Pay</string>
+    <string name="ns_chat_pay_no_request">No payment request in this conversation yet.</string>
     <string name="ns_chat_payment_request">Payment request</string>
     <string name="ns_chat_clearnet_link_title">Open clearnet link?</string>
     <string name="ns_chat_clearnet_link_body">This opens http(s) outside Nym/Tor and can leak your IP. Open in the system browser, or copy the link instead.</string>
