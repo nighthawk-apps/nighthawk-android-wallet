@@ -6,9 +6,9 @@ Nighthawk Android holds wallet seed material, chat crypto keys, and optional PIN
 |-------|---------|--------|
 | Wallet seed | Encrypted prefs (`PERSISTABLE_DARKFI_WALLET`) | Backup extraction, malware with app UID |
 | Wallet PIN | PBKDF2 hash in encrypted prefs | Brute force, plaintext prefs |
-| Chat identity / IRC password | `DarkfiChatSecureStore` (AES prefs) | Legacy plaintext migration |
+| Chat identity / IRC password | `DarkfiChatSecureStore` (AES prefs) | Malware with app UID |
 | DM channel secrets | Encrypted prefs + generated `darkirc_config.toml` | On-disk TOML readable to app UID |
-| Offline chat queue | AES-GCM file (`darkfi_chat_outgoing_queue.enc`) | Cleartext JSON legacy |
+| Offline chat queue | AES-GCM file (`darkfi_chat_outgoing_queue.enc`) | Malware with app UID |
 | Deep links (`drk:`) | Intent → Send prefill | Malicious URIs, log leakage |
 
 ## Trust boundaries

@@ -24,6 +24,7 @@ import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrencyUi
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.screen.home.model.spendableBalanceAtomic
 import com.nighthawkapps.lib.android.ui.screen.home.model.totalBalanceAtomic
+import com.nighthawkapps.lib.android.ui.theme.isSystemInNightMode
 import com.nighthawkapps.lib.android.ui.theme.systemNightMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -68,16 +69,14 @@ class HomeViewModel(
             emitAll(
                 combine(
                     StandardPreferenceKeys.APP_THEME_VARIANT.observe(prefs),
-                    prefs.observe(StandardPreferenceKeys.IS_DARK_THEME_ENABLED.key),
                     application.systemNightMode(),
-                ) { stored, legacyDarkStored, systemDark ->
-                    AppThemeVariant.resolve(stored, legacyDarkStored, systemDark)
-                },
+                    AppThemeVariant::resolve,
+                ),
             )
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
-            AppThemeVariant.CYBERPUNK,
+            AppThemeVariant.resolve(null, application.isSystemInNightMode()),
         )
 
     private val intentDataUriForDeepLinkState = MutableStateFlow<Uri?>(null)

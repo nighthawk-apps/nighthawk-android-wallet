@@ -5,7 +5,6 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiNetwork
-import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPassStore
 import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPaths
 import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import org.junit.Assert.assertEquals
@@ -84,7 +83,6 @@ class DarkfiMobileFfiBootstrapConfigTest {
         assertTrue(config.walletDbPath.contains("wallet.db"))
         assertTrue(config.cachePath.endsWith("cache"))
         assertTrue(config.walletPass.isNotEmpty())
-        assertTrue(config.walletPass != DrkWalletPassStore.forMnemonic(wallet.seedPhrase))
     }
 
     @Test

@@ -1,0 +1,1 @@
+Wallet sync decrypts incoming notes more than twice as fast, and wallets reach testnet.lightwalletd.com again. With no theme chosen the app follows your system: Cyberpunk when dark, Paper when light. Calls that need a relay use only UDP relay servers and never send from your own address. DarkFi is rebased onto current upstream.

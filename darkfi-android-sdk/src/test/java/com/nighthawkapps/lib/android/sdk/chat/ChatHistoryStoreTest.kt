@@ -68,19 +68,4 @@ class ChatHistoryStoreTest {
         assertEquals(1, loaded["alice"]?.size)
         assertEquals(secretText, loaded["alice"]?.single()?.text)
     }
-
-    @Test
-    fun load_migratesAndDeletesLegacyPlaintextJson() {
-        val legacyFile = File(context.filesDir, "chat_history_v1.json")
-        legacyFile.writeText(
-            """{"lines":[{"eventId":"old-1","channel":"#dev","nick":"alice",""" +
-                """"text":"legacy message","timestampMs":42,"isOutgoing":false}]}""",
-        )
-
-        val loaded = ChatHistoryStore.load(context)
-        assertEquals(1, loaded["#dev"]?.size)
-        assertEquals("legacy message", loaded["#dev"]?.single()?.text)
-        assertFalse(legacyFile.exists())
-        assertTrue(File(context.filesDir, "chat_history_v1.enc").exists())
-    }
 }

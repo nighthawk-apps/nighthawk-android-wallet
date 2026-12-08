@@ -19,7 +19,7 @@ class MeshRadioScenarioTest {
     fun lostLinkDropsFrames() {
         val a = MeshRadioScenario.Phone("a")
         val r = MeshRadioScenario.Phone("r", meshOn = false)
-        val frame = MeshRadioScenario.chatFrame(ByteArray(8) { 1 }, "nope")
+        val frame = MeshRadioScenario.sealedChatFrame(ByteArray(8) { 1 }, "nope".toByteArray())
         assertFalse(MeshRadioScenario.deliver(a, r, frame, 1L))
         assertTrue(r.inbox.isEmpty())
     }

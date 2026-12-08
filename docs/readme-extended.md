@@ -105,7 +105,7 @@ Optional legacy binaries: `./scripts/build-darkirc-android.sh`, `./scripts/build
 
 ## Architecture & UniFFI bridge
 
-- **UI (`ui-lib` Compose):** Bottom nav **Chat · Wallet · DEX · DAO · Settings** (opens on Chat); Wallet actions **Request · Receive · Send**; themes Stealth (default dark), Light, Paper, Midnight, Cyberpunk.
+- **UI (`ui-lib` Compose):** Bottom nav **Chat · Wallet · DEX · DAO · Settings** (opens on Chat); Wallet actions **Request · Receive · Send**; themes System (Cyberpunk in dark mode, Paper in light mode), Stealth, Light, Paper, Midnight, Cyberpunk.
 - **SDK (`darkfi-android-sdk`):** `PersistableDarkfiWallet`, `DarkfiMnemonic` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
 - **RPC defaults:** Testnet defaults to `https://testnet.lightwalletd.com:443` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`); mainnet defaults to `http://127.0.0.1:9067`. Network identity is enforced via `GetLightInfo.chain_name`.
 

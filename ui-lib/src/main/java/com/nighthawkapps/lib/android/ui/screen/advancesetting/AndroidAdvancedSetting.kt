@@ -29,7 +29,7 @@ internal fun WrapAdvanceSetting(
     val isDirectConnectionDisabled = settingsViewModel.isDirectConnectionDisabled.collectAsStateWithLifecycle().value
     val isBanditAvailable = settingsViewModel.isBanditAvailable.collectAsStateWithLifecycle().value
     val preferredLogo = settingsViewModel.preferredLogo.collectAsStateWithLifecycle().value
-    val themeVariant = settingsViewModel.appThemeVariant.collectAsStateWithLifecycle().value
+    val themeVariant = settingsViewModel.themeSelection.collectAsStateWithLifecycle().value
     AdvanceSetting(
         isScreenOnEnabled = isScreenOnEnabled,
         soundsEnabled = soundsEnabled,

@@ -50,9 +50,7 @@ object StandardPreferenceKeys {
 
     val PREFERRED_LOGO = StringPreferenceDefault(PreferenceKey("preferred_logo"), "0")
 
-    val IS_DARK_THEME_ENABLED = BooleanPreferenceDefault(PreferenceKey("is_dark_theme_enabled"), true)
-
-    /** Stored theme mode. Blank, with no legacy flag, resolves to Cyberpunk. */
+    /** Stored theme. Blank follows the system: Cyberpunk when dark, Paper when light. */
     val APP_THEME_VARIANT = StringPreferenceDefault(PreferenceKey("app_theme_variant"), "")
 
     /**

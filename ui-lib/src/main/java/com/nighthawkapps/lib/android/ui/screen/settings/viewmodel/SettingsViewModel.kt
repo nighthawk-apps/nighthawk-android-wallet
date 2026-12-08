@@ -16,6 +16,7 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.AvailableLogo
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.OneLauncherAlias
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.TwoLauncherAlias
+import com.nighthawkapps.lib.android.ui.theme.isSystemInNightMode
 import com.nighthawkapps.lib.android.ui.theme.systemNightMode
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -84,16 +85,25 @@ class SettingsViewModel(
             emitAll(
                 combine(
                     StandardPreferenceKeys.APP_THEME_VARIANT.observe(prefs),
-                    prefs.observe(StandardPreferenceKeys.IS_DARK_THEME_ENABLED.key),
                     getApplication<Application>().systemNightMode(),
-                ) { stored, legacyDarkStored, systemDark ->
-                    AppThemeVariant.resolve(stored, legacyDarkStored, systemDark)
-                },
+                    AppThemeVariant::resolve,
+                ),
             )
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
-            AppThemeVariant.CYBERPUNK,
+            AppThemeVariant.resolve(null, getApplication<Application>().isSystemInNightMode()),
+        )
+
+    /** The stored choice; null is System. */
+    val themeSelection: StateFlow<AppThemeVariant?> =
+        flow {
+            val prefs = StandardPreferenceSingleton.getInstance(getApplication())
+            emitAll(StandardPreferenceKeys.APP_THEME_VARIANT.observe(prefs).map(AppThemeVariant::fromStorage))
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
+            null,
         )
 
     private fun booleanStateFlow(default: BooleanPreferenceDefault): StateFlow<Boolean?> =
@@ -155,31 +165,25 @@ class SettingsViewModel(
                     StandardPreferenceKeys.IS_BANDIT_AVAILABLE.getValue(prefs)
                 }
             // Wallet opens call this with the current flag. Only a real
-            // Bandit -> off transition should snap the theme back to Stealth.
+            // Bandit -> off transition restores the default logo and theme (System).
             if (wasEnabled == enabled) return@launch
             setBooleanPreference(StandardPreferenceKeys.IS_BANDIT_AVAILABLE, enabled)
             if (wasEnabled && !enabled) {
                 setPreferredLogo(availableLogo = AvailableLogo.DEFAULT)
-                setAppThemeVariant(AppThemeVariant.STEALTH_DEFAULT)
+                setAppThemeVariant(null)
             }
         }
     }
 
-    fun setAppThemeVariant(variant: AppThemeVariant) {
+    /** Null selects System. */
+    fun setAppThemeVariant(variant: AppThemeVariant?) {
         viewModelScope.launch {
             val prefs = StandardPreferenceSingleton.getInstance(getApplication())
             mutex.withLock {
-                StandardPreferenceKeys.APP_THEME_VARIANT.putValue(prefs, AppThemeVariant.storageValue(variant))
-                StandardPreferenceKeys.IS_DARK_THEME_ENABLED.putValue(
-                    prefs,
-                    variant != AppThemeVariant.LIGHT && variant != AppThemeVariant.PAPER,
-                )
+                val stored = variant?.let(AppThemeVariant::storageValue).orEmpty()
+                StandardPreferenceKeys.APP_THEME_VARIANT.putValue(prefs, stored)
             }
         }
-    }
-
-    fun setDarkTheme(enabled: Boolean) {
-        setAppThemeVariant(if (enabled) AppThemeVariant.STEALTH_DEFAULT else AppThemeVariant.LIGHT)
     }
 
     fun setPreferredLogo(availableLogo: AvailableLogo) {

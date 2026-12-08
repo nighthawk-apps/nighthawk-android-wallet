@@ -14,7 +14,6 @@ import java.io.File
 object ChatReceiptStore {
     val revision = MutableStateFlow(0)
     private const val ENC_FILE_NAME = "chat_receipts_v1.enc"
-    private const val LEGACY_FILE_NAME = "chat_receipts_v1.json"
     private const val KEYSET_NAME = "darkfi_chat_receipts"
     private val json = Json { ignoreUnknownKeys = true }
     private val lock = Any()
@@ -120,21 +119,6 @@ object ChatReceiptStore {
             } else {
                 null
             }
-        val legacy = legacyFile(context)
-        if (legacy.exists()) {
-            val legacyModel = runCatching { json.decodeFromString<FileModel>(legacy.readText()) }.getOrNull()
-            val merged =
-                FileModel(
-                    ((legacyModel?.items.orEmpty()) + (encModel?.items.orEmpty()))
-                        .associateBy { it.id }
-                        .values
-                        .toList(),
-                )
-            if (writeModel(context, merged) || legacyModel == null) {
-                runCatching { legacy.delete() }
-            }
-            return merged
-        }
         return encModel
     }
 
@@ -175,6 +159,4 @@ object ChatReceiptStore {
     }
 
     private fun encryptedFile(context: Context): File = File(context.applicationContext.filesDir, ENC_FILE_NAME)
-
-    private fun legacyFile(context: Context): File = File(context.applicationContext.filesDir, LEGACY_FILE_NAME)
 }

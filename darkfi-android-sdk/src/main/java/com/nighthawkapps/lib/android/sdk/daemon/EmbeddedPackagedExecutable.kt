@@ -31,7 +31,6 @@ internal object EmbeddedPackagedExecutable {
         jniLibFileName: String,
         assetSubdir: String,
         assetBinaryName: String,
-        legacyRelativePath: String,
     ): File? {
         val app = context.applicationContext
         val fromJni = File(app.applicationInfo.nativeLibraryDir, jniLibFileName)
@@ -39,17 +38,8 @@ internal object EmbeddedPackagedExecutable {
             return verifyOrNull(fromJni)
         }
 
-        val fromCodeCache = extractAssetOnce(app, assetSubdir, assetBinaryName, File(app.codeCacheDir, jniLibFileName))
-        if (fromCodeCache != null) {
-            return verifyOrNull(fromCodeCache)
-        }
-
-        return extractAssetOnce(
-            app,
-            assetSubdir,
-            assetBinaryName,
-            File(app.filesDir, legacyRelativePath),
-        )?.let { verifyOrNull(it) }
+        return extractAssetOnce(app, assetSubdir, assetBinaryName, File(app.codeCacheDir, jniLibFileName))
+            ?.let { verifyOrNull(it) }
     }
 
     private fun verifyOrNull(file: File): File? {

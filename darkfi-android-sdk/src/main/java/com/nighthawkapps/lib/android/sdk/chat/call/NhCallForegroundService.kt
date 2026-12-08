@@ -175,11 +175,8 @@ class NhCallForegroundService : Service() {
     }
 
     companion object {
-        // v2: channel sound settings are immutable once created; earlier builds created
-        // "nh_call_ring" with a system ringtone that ignored the later setSound(null).
+        // A channel's sound is fixed once it is created: change this id if the sound changes.
         internal const val CHANNEL_RING = "nh_call_ring_v3"
-        private const val LEGACY_CHANNEL_RING = "nh_call_ring"
-        private const val LEGACY_CHANNEL_RING_V2 = "nh_call_ring_v2"
         internal const val CHANNEL_ONGOING = "nh_call"
         internal const val NOTIFICATION_ID = 10043
         private const val EXTRA_VIDEO = "video"
@@ -221,8 +218,6 @@ class NhCallForegroundService : Service() {
                     setSound(null, null)
                     lockscreenVisibility = Notification.VISIBILITY_PRIVATE
                 }
-            runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_RING) }
-            runCatching { manager.deleteNotificationChannel(LEGACY_CHANNEL_RING_V2) }
             manager.createNotificationChannel(ring)
             manager.createNotificationChannel(ongoing)
         }

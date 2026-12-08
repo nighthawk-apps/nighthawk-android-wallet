@@ -369,7 +369,6 @@ internal fun MainActivity.MainNavigation(
                 )
             }
             composable(DAO_HUB) {
-                // Legacy stack entry — prefer DaoHub tab; keep for deep links.
                 AndroidDaoHub(
                     onBack = { navHostController.popBackStackJustOnce(DAO_HUB) },
                     onOpenDao = { name ->

@@ -37,7 +37,19 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.09 (this release)
+## 3.2.10 (this release)
+
+| Field | Value |
+|---|---|
+| `WALLET_VERSION_NAME` | `3.2.10` |
+| `WALLET_VERSION_CODE` | `30200810` |
+| `Suggested git tag` | `v3.2.10` |
+| Fastlane | `fastlane/metadata/android/en-US/changelogs/30200810.txt` |
+| Blackhawk FFI pin | `0.4.5` (`third_party/blackhawk` @ `7fb09311c0`, DarkFi `ad255f5f8`) |
+
+Calls that need a relay use only UDP TURN servers and never send from the device address when a relay is required. Call frames posted in public channels are ignored. DarkFi `nighthawk-testnet` is rebased onto git.dark.fi master. serde_json 1.0.157 fixes RUSTSEC-2026-0649 and 0650. Lockstep with iOS `3.2.10`. Desktop and Moonshine `3.2.10`. lightwalletd `0.3.21`. Blackhawk `0.4.5`.
+
+## 3.2.09
 
 | Field | Value |
 |---|---|

@@ -53,12 +53,6 @@ object MeshRadioScenario {
             ),
         ) ?: error("mesh frame encode")
 
-    /** Legacy helper name used by unit tests for a sealed chat-shaped frame. */
-    fun chatFrame(
-        from: ByteArray,
-        body: String,
-    ): ByteArray = sealedChatFrame(from, body.toByteArray())
-
     fun deliver(
         from: Phone,
         to: Phone,

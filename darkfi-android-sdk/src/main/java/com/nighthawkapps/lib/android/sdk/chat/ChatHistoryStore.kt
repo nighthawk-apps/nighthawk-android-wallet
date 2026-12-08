@@ -16,7 +16,6 @@ import java.io.File
  */
 object ChatHistoryStore {
     private const val ENC_FILE_NAME = "chat_history_v1.enc"
-    private const val LEGACY_PLAINTEXT_FILE_NAME = "chat_history_v1.json"
     private const val KEYSET_NAME = "darkfi_chat_history"
     private const val MAX_PER_THREAD = 200
     private val json =
@@ -102,48 +101,17 @@ object ChatHistoryStore {
     private fun read(context: Context): FileModel {
         val enc = encryptedFile(context)
         val aead = aeadFor(context)
-        val encryptedModel =
-            if (enc.exists() && aead != null) {
-                runCatching {
-                    val ciphertext = enc.readBytes()
-                    if (ciphertext.isEmpty()) {
-                        FileModel()
-                    } else {
-                        val plain = aead.decrypt(ciphertext, null).decodeToString()
-                        json.decodeFromString<FileModel>(plain)
-                    }
-                }.onFailure { error ->
-                    Twig.warn(error) { "ChatHistoryStore: failed to decrypt history; starting empty" }
-                }.getOrDefault(FileModel())
-            } else {
+        if (!enc.exists() || aead == null) return FileModel()
+        return runCatching {
+            val ciphertext = enc.readBytes()
+            if (ciphertext.isEmpty()) {
                 FileModel()
+            } else {
+                json.decodeFromString<FileModel>(aead.decrypt(ciphertext, null).decodeToString())
             }
-
-        val legacy = legacyPlaintextFile(context)
-        if (legacy.exists()) {
-            val legacyModel =
-                runCatching {
-                    json.decodeFromString<FileModel>(legacy.readText())
-                }.getOrDefault(FileModel())
-            val merged =
-                if (legacyModel.lines.isNotEmpty()) {
-                    val combined =
-                        (legacyModel.lines + encryptedModel.lines)
-                            .distinctBy { it.channel to it.eventId }
-                            .groupBy { it.channel }
-                            .flatMap { (_, rows) -> rows.takeLast(MAX_PER_THREAD) }
-                    val mergedModel = FileModel(combined)
-                    if (write(context, mergedModel)) {
-                        scrubAndDelete(legacy)
-                    }
-                    mergedModel
-                } else {
-                    scrubAndDelete(legacy)
-                    encryptedModel
-                }
-            return merged
-        }
-        return encryptedModel
+        }.onFailure { error ->
+            Twig.warn(error) { "ChatHistoryStore: failed to decrypt history; starting empty" }
+        }.getOrDefault(FileModel())
     }
 
     private fun write(
@@ -171,25 +139,7 @@ object ChatHistoryStore {
         return encryptedBytes != null
     }
 
-    private fun scrubAndDelete(file: File) {
-        runCatching {
-            if (file.isFile) {
-                val len = file.length().toInt().coerceAtLeast(0)
-                if (len > 0) {
-                    file.writeBytes(ByteArray(len))
-                }
-                file.delete()
-            }
-        }
-    }
-
     private fun encryptedFile(context: Context): File = File(context.applicationContext.filesDir, ENC_FILE_NAME)
-
-    private fun legacyPlaintextFile(context: Context): File =
-        File(
-            context.applicationContext.filesDir,
-            LEGACY_PLAINTEXT_FILE_NAME,
-        )
 
     private fun Line.toMessage() =
         ChatChannelMessage(

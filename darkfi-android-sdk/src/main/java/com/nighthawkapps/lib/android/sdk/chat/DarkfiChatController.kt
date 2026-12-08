@@ -179,7 +179,6 @@ class DarkfiChatController(
             }
         }
         scope.launch(Dispatchers.IO) {
-            DarkircCryptoManager.scrubLegacyBundleFiles(app)
             refreshDmStateFromDisk()
             refreshChatIdentity(DarkfiChatIdentity(app))
             val loaded = ChatHistoryStore.load(app)

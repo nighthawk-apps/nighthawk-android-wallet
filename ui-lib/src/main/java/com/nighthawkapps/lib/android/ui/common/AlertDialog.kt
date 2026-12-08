@@ -29,7 +29,8 @@ fun AlertDialog(
     dismissText: String,
     onConfirm: () -> Unit = {},
     onDismiss: () -> Unit = {},
-    onDismissRequest: () -> Unit = {}
+    // Back and outside taps act like the dismiss button.
+    onDismissRequest: () -> Unit = onDismiss,
 ) {
     AlertDialog(
         onDismissRequest = onDismissRequest,

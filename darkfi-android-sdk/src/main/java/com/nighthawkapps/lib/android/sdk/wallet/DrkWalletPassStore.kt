@@ -37,23 +37,7 @@ internal object DrkWalletPassStore {
         }
     }
 
-    /**
-     * Legacy database key derived from the mnemonic. New installs use [getOrCreate].
-     * Only existing `wallet.db` files that predate the independent pass still open
-     * with this, so a passphrase change does not wipe history.
-     */
-    fun forMnemonic(words: List<String>): String {
-        val mac = javax.crypto.Mac.getInstance("HmacSHA256")
-        mac.init(
-            javax.crypto.spec.SecretKeySpec(
-                "nighthawk-drk-wallet-pass-v1".toByteArray(Charsets.UTF_8),
-                "HmacSHA256",
-            ),
-        )
-        val phrase = words.joinToString(" ") { it.trim() }.toByteArray(Charsets.UTF_8)
-        return Base64.encodeToString(mac.doFinal(phrase), Base64.NO_WRAP)
-    }
-
+    /** Random SQLCipher pass for `wallet.db`, created once and kept in the encrypted DataStore. */
     fun getOrCreate(context: Context): String =
         runBlocking(Dispatchers.IO) {
             val ds = getDataStore(context)
@@ -69,29 +53,5 @@ internal object DrkWalletPassStore {
                 )
             ds.edit { it[KEY_PASS] = generated }
             generated
-        }
-
-    /**
-     * Independent keystore pass for new databases. An on-disk `wallet.db` with no
-     * stored pass was keyed by [forMnemonic] and must keep that key.
-     */
-    fun resolve(
-        context: Context,
-        seedPhrase: List<String>,
-    ): String {
-        val stored = runCatching { peek(context) }.getOrNull()
-        if (!stored.isNullOrEmpty()) {
-            return stored
-        }
-        val db = DrkWalletPaths.walletDb(context)
-        if (db.isFile && db.length() > 0L) {
-            return forMnemonic(seedPhrase)
-        }
-        return getOrCreate(context)
-    }
-
-    private fun peek(context: Context): String? =
-        runBlocking(Dispatchers.IO) {
-            getDataStore(context).data.first()[KEY_PASS]
         }
 }

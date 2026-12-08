@@ -37,13 +37,6 @@ data class DarkfiEndpoint(
         /** Public Nighthawk testnet lightwalletd (Cloudflare Tunnel → Mac Studio). */
         const val PUBLIC_TESTNET_LWD_HOST: String = "testnet.lightwalletd.com"
 
-        /** Retired Mac Studio ngrok host. Saved wallets migrate to [PUBLIC_TESTNET_LWD_HOST]. */
-        private const val RETIRED_NGROK_LWD_HOST: String = "epidermis-sandbox-marshland.ngrok-free.dev"
-
-        /** @deprecated Use [PUBLIC_TESTNET_LWD_HOST]. */
-        @Deprecated("Renamed to PUBLIC_TESTNET_LWD_HOST", ReplaceWith("PUBLIC_TESTNET_LWD_HOST"))
-        const val STUDIO_TESTNET_LWD_HOST: String = PUBLIC_TESTNET_LWD_HOST
-
         /**
          * Testnet defaults to the Mac Studio lightwalletd over TLS (with pinned cert).
          * Mainnet keeps an explicit local endpoint until a dedicated mainnet LWD is configured.
@@ -53,7 +46,7 @@ data class DarkfiEndpoint(
             when (network) {
                 DarkfiNetwork.Testnet -> {
                     DarkfiEndpoint(
-                        host = STUDIO_TESTNET_LWD_HOST,
+                        host = PUBLIC_TESTNET_LWD_HOST,
                         port = 443,
                         isTls = true,
                     )
@@ -68,21 +61,12 @@ data class DarkfiEndpoint(
                 }
             }
 
-        fun fromJson(obj: JSONObject): DarkfiEndpoint {
-            val host = obj.getString("host").trim()
-            if (host.equals(RETIRED_NGROK_LWD_HOST, ignoreCase = true)) {
-                return DarkfiEndpoint(
-                    host = PUBLIC_TESTNET_LWD_HOST,
-                    port = 443,
-                    isTls = true,
-                )
-            }
-            return DarkfiEndpoint(
-                host = host,
+        fun fromJson(obj: JSONObject): DarkfiEndpoint =
+            DarkfiEndpoint(
+                host = obj.getString("host").trim(),
                 port = obj.getInt("port"),
                 isTls = obj.getBoolean("tls"),
             )
-        }
     }
 }
 

@@ -68,9 +68,6 @@ object DarkfiMobileFfiApi {
     /** Semver of the Rust `darkfi-mobile-ffi` crate, or null if the native library is unavailable. */
     fun nativeCrateSemver(): String? = runCatching { ffiBridgeVersion() }.getOrNull()
 
-    /** Legacy no-arg constructor removed; use [openWallet]. */
-    fun newWalletHandleOrNull(): DarkfiWalletHandle? = null
-
     /**
      * Builds the UniFFI bootstrap record for upstream **`Drk::new`** without opening a session.
      * Useful for diagnostics and unit tests (no native library required).
@@ -91,7 +88,7 @@ object DarkfiMobileFfiApi {
             mnemonic = wallet.seedPhrase,
             walletDbPath = DrkWalletPaths.walletDb(context).absolutePath,
             cachePath = DrkWalletPaths.cacheDir(context).absolutePath,
-            walletPass = DrkWalletPassStore.resolve(context, wallet.seedPhrase),
+            walletPass = DrkWalletPassStore.getOrCreate(context),
             lightwalletServerUrl = TorDarkfidEndpoint.displayUrlForWallet(context, wallet.endpoint),
             birthdayHeight = wallet.birthdayHeight ?: -1L, // null → full history; 0 → tip seed
             lightwalletTlsPinSha256 = LightwalletTlsPin.pinBytesOrNull(context),

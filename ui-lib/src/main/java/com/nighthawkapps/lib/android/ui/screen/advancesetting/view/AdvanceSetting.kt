@@ -61,7 +61,7 @@ fun AdvanceSettingPreview() {
                 soundsEnabled = true,
                 isStrictOmrOnly = false,
                 isBanditAvailable = true,
-                themeVariant = AppThemeVariant.STEALTH_DEFAULT,
+                themeVariant = null,
                 preferredLogo = null,
                 allAvailableLogo = AvailableLogo.entries.toPersistentList(),
                 onScreenOnEnabledChanged = {},
@@ -83,7 +83,7 @@ fun AdvanceSetting(
     isStrictOmrOnly: Boolean,
     isBanditAvailable: Boolean,
     preferredLogo: AvailableLogo?,
-    themeVariant: AppThemeVariant,
+    themeVariant: AppThemeVariant?,
     allAvailableLogo: PersistentList<AvailableLogo>,
     onScreenOnEnabledChanged: (isEnabled: Boolean) -> Unit,
     onSoundsEnabledChanged: (isEnabled: Boolean) -> Unit,
@@ -91,7 +91,7 @@ fun AdvanceSetting(
     onBack: () -> Unit,
     onNukeWallet: () -> Unit,
     onLogoPreferenceChanged: (availableLogo: AvailableLogo) -> Unit,
-    onThemeVariantChanged: (AppThemeVariant) -> Unit,
+    onThemeVariantChanged: (AppThemeVariant?) -> Unit,
     isDirectConnectionDisabled: Boolean = false,
     onDirectConnectionDisabledChanged: (disabled: Boolean) -> Unit = {},
 ) {
@@ -275,6 +275,12 @@ fun AdvanceSetting(
                 WalletTheme.colors.secondaryTitleText
         )
         Spacer(modifier = Modifier.height(12.dp))
+        ThemeVariantRow(
+            label = stringResource(id = R.string.theme_variant_system),
+            detail = stringResource(id = R.string.theme_variant_system_detail),
+            selected = themeVariant == null,
+            onClick = { onThemeVariantChanged(null) },
+        )
         ThemeVariantRow(
             label = stringResource(id = R.string.theme_variant_stealth),
             detail = stringResource(id = R.string.theme_variant_stealth_detail),

@@ -6,12 +6,10 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatSecureStore
 import com.nighthawkapps.lib.uniffi.blackhawk.registerDmContactEx
 import com.nighthawkapps.lib.uniffi.blackhawk.unregisterDmContact
-import java.io.File
 
 object DarkircCryptoManager {
     private const val KEY_DM_SHARE_PUBLIC = "dm_share_public_b58"
     private const val KEY_DM_SHARE_SECRET = "dm_share_secret_b58"
-    private const val LEGACY_BUNDLE_FILE = "darkirc_crypto_bundle.json"
     private val nativeSyncLock = Any()
     private val registeredNativeNicks = LinkedHashSet<String>()
 
@@ -70,13 +68,11 @@ object DarkircCryptoManager {
     }
 
     /**
-     * Scrubs any legacy plaintext `darkirc_crypto_bundle.json` on disk and pushes all
-     * encrypted contacts into `darkirc_daemon`'s zeroized in-memory `DM_CONTACTS` map
-     * without clearing active Double Ratchet sessions.
+     * Pushes all encrypted contacts into `darkirc_daemon`'s zeroized in-memory
+     * `DM_CONTACTS` map without clearing active Double Ratchet sessions.
      */
     fun syncContactsToNative(context: Context) {
         val app = context.applicationContext
-        scrubLegacyBundleFiles(app)
         val contacts = loadContacts(app)
         synchronized(nativeSyncLock) {
             val activeLower = contacts.map { it.nick.lowercase(java.util.Locale.ROOT) }.toSet()
@@ -125,27 +121,6 @@ object DarkircCryptoManager {
         }
     }
 
-    fun scrubLegacyBundleFiles(context: Context) {
-        val app = context.applicationContext
-        val candidates =
-            listOf(
-                File(File(File(app.filesDir, "darkirc"), "darkirc_db"), LEGACY_BUNDLE_FILE),
-                File(File(app.filesDir, "darkirc"), LEGACY_BUNDLE_FILE),
-                File(app.filesDir, LEGACY_BUNDLE_FILE),
-            )
-        candidates.forEach { file ->
-            runCatching {
-                if (file.isFile) {
-                    val len = file.length().toInt().coerceAtLeast(0)
-                    if (len > 0) {
-                        file.writeBytes(ByteArray(len))
-                    }
-                    file.delete()
-                }
-            }
-        }
-    }
-
     fun removeChannel(
         context: Context,
         channel: String,
@@ -163,9 +138,9 @@ object DarkircCryptoManager {
     fun generateDmKeypair(context: Context): DarkircCliKeygen.DmKeypair? = DarkircCliKeygen.genChachaKeypair(context.applicationContext)
 
     /**
-     * Keypair whose public half is advertised in Nighthawk contact cards or share lines.
-     * Prefers the `nhid_root`-derived DM keypair when nothing (valid) is stored yet, so new
-     * cards match the NHID derivation. A stored legacy random keypair is kept as-is.
+     * Keypair whose public half is advertised in Nighthawk contact cards or share lines:
+     * the `nhid_root`-derived DM keypair, or the stored pair before the wallet phrase
+     * is available.
      */
     fun loadShareKeypair(
         context: Context,
@@ -180,10 +155,7 @@ object DarkircCryptoManager {
                 DarkircBs58.isValidSecret32(storedPub) &&
                 DarkircBs58.isValidSecret32(storedSec)
         val derived = DarkfiChatIdentity(app).derivedDmKeypair(nhidProvider)
-        // A legacy random keypair is what existing contacts encrypt to: never replace it.
-        // Persist the derived pair only into empty storage, or to repair a secret whose
-        // stored public key already is the derived one.
-        if (derived != null && (!storedValid || storedPub == derived.myDmChachaPublicBase58)) {
+        if (derived != null) {
             if (storedPub != derived.myDmChachaPublicBase58 || storedSec != derived.myDmChachaSecretBase58) {
                 saveShareKeypair(app, derived)
             }
@@ -191,8 +163,8 @@ object DarkircCryptoManager {
         }
         if (!storedValid) return null
         return DarkircCliKeygen.DmKeypair(
-            myDmChachaPublicBase58 = storedPub!!,
-            myDmChachaSecretBase58 = storedSec!!,
+            myDmChachaPublicBase58 = storedPub,
+            myDmChachaSecretBase58 = storedSec,
         )
     }
 

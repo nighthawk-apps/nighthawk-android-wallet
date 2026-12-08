@@ -51,7 +51,7 @@ object DarkfiEndpointCatalog {
                     DarkfiEndpointPreset(
                         "Nighthawk testnet (testnet.lightwalletd.com)",
                         DarkfiEndpoint(
-                            host = DarkfiEndpoint.STUDIO_TESTNET_LWD_HOST,
+                            host = DarkfiEndpoint.PUBLIC_TESTNET_LWD_HOST,
                             port = 443,
                             isTls = true,
                         ),

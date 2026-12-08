@@ -22,7 +22,6 @@ object DarkfidEmbeddedRunner {
     private const val ASSET_SUBDIR = "darkfid"
     private const val BINARY_NAME = "darkfid_exec"
     private const val JNI_LIB_NAME = "libdarkfid_embedded.so"
-    private const val LEGACY_BIN_PATH = "darkfid/bin/darkfid"
     private const val WORKING_SUBDIR = "darkfid"
     private val processRef = AtomicReference<Process?>()
 
@@ -42,7 +41,6 @@ object DarkfidEmbeddedRunner {
             JNI_LIB_NAME,
             ASSET_SUBDIR,
             BINARY_NAME,
-            LEGACY_BIN_PATH,
         )
 
     @JvmStatic
