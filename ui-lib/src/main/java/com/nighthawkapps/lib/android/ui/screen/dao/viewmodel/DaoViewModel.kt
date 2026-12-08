@@ -12,23 +12,34 @@ import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiMintAuthority
 import com.nighthawkapps.lib.android.sdk.uniffi.DarkfiNativeProbe
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSynchronizer
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferResult
+import com.nighthawkapps.lib.android.sdk.wallet.validateAddressStub
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoProposalPhase
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTokenChoice
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTokenNames
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTreasury
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowActions
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowState
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxKind
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxStep
+import com.nighthawkapps.lib.android.ui.screen.dao.model.plainAmount
+import com.nighthawkapps.lib.android.ui.screen.dao.model.positiveDaoAmount
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.math.BigDecimal
 
-data class DaoCreateRequest(
-    val name: String,
-    val proposerLimit: String,
-    val quorum: String,
-    val earlyExecQuorum: String,
-    val approvalRatio: Double,
-    val govTokenId: String,
-)
-
+/**
+ * DAO hub state: DAOs → one DAO (treasury, proposals) → one proposal.
+ * Every on-chain DAO action runs through [flow], which reviews before it broadcasts.
+ */
 class DaoViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -43,14 +54,33 @@ class DaoViewModel(
     private val _daos = MutableStateFlow<List<DarkfiDaoSummary>>(emptyList())
     val daos: StateFlow<List<DarkfiDaoSummary>> = _daos.asStateFlow()
 
+    private val _allProposals = MutableStateFlow<List<DarkfiDaoProposalSummary>>(emptyList())
+    val allProposals: StateFlow<List<DarkfiDaoProposalSummary>> = _allProposals.asStateFlow()
+
+    private val _chainTip = MutableStateFlow<Long?>(null)
+    val chainTip: StateFlow<Long?> = _chainTip.asStateFlow()
+
+    private val _tokenNames = MutableStateFlow(DaoTokenNames())
+    val tokenNames: StateFlow<DaoTokenNames> = _tokenNames.asStateFlow()
+
+    private val _mintAuthorities = MutableStateFlow<List<DarkfiMintAuthority>>(emptyList())
+    val mintAuthorities: StateFlow<List<DarkfiMintAuthority>> = _mintAuthorities.asStateFlow()
+
     private val _selectedDao = MutableStateFlow<DarkfiDaoSummary?>(null)
     val selectedDao: StateFlow<DarkfiDaoSummary?> = _selectedDao.asStateFlow()
 
     private val _proposals = MutableStateFlow<List<DarkfiDaoProposalSummary>>(emptyList())
     val proposals: StateFlow<List<DarkfiDaoProposalSummary>> = _proposals.asStateFlow()
 
+    /** Null while the treasury loads. */
+    private val _treasury = MutableStateFlow<DaoTreasury?>(null)
+    val treasury: StateFlow<DaoTreasury?> = _treasury.asStateFlow()
+
     private val _proposalDetail = MutableStateFlow<DarkfiDaoProposalDetail?>(null)
     val proposalDetail: StateFlow<DarkfiDaoProposalDetail?> = _proposalDetail.asStateFlow()
+
+    private val _flow = MutableStateFlow<DaoTxFlowState?>(null)
+    val flow: StateFlow<DaoTxFlowState?> = _flow.asStateFlow()
 
     private val _actionInProgress = MutableStateFlow(false)
     val actionInProgress: StateFlow<Boolean> = _actionInProgress.asStateFlow()
@@ -58,17 +88,10 @@ class DaoViewModel(
     private val _actionResult = MutableStateFlow<ActionResult?>(null)
     val actionResult: StateFlow<ActionResult?> = _actionResult.asStateFlow()
 
-    private val _openVotes = MutableStateFlow<Map<String, Int>>(emptyMap())
-    val openVotes: StateFlow<Map<String, Int>> = _openVotes.asStateFlow()
-
-    private val _treasury = MutableStateFlow(text(R.string.ns_dao_not_scanned))
-    val treasury: StateFlow<String> = _treasury.asStateFlow()
-
-    private val _mintAuthorities = MutableStateFlow<List<DarkfiMintAuthority>>(emptyList())
-    val mintAuthorities: StateFlow<List<DarkfiMintAuthority>> = _mintAuthorities.asStateFlow()
-
     private val _roleExport = MutableStateFlow<String?>(null)
     val roleExport: StateFlow<String?> = _roleExport.asStateFlow()
+
+    private var flowJob: Job? = null
 
     sealed class ActionResult {
         data class Success(
@@ -80,9 +103,13 @@ class DaoViewModel(
         ) : ActionResult()
     }
 
+    private fun phaseOf(proposal: DarkfiDaoProposalSummary) = DaoProposalPhase.of(proposal, _chainTip.value)
+
     fun clearActionResult() {
         _actionResult.value = null
     }
+
+    // ── Loading ──────────────────────────────────────────────────────────
 
     fun loadHub() {
         viewModelScope.launch {
@@ -90,7 +117,10 @@ class DaoViewModel(
             _error.value = null
             val sync = requireSync() ?: return@launch
             try {
-                refreshHub(sync)
+                sync.refreshNow()
+                _chainTip.value = chainTipOf(sync)
+                _daos.value = sync.listDaos()
+                refreshOverview(sync)
             } catch (e: Exception) {
                 _error.value = e.message ?: text(R.string.ns_dao_load_failed)
             }
@@ -102,16 +132,19 @@ class DaoViewModel(
         viewModelScope.launch {
             _loading.value = true
             _error.value = null
+            _treasury.value = null
+            _proposals.value = emptyList()
             val sync = requireSync() ?: return@launch
             try {
-                val daos = _daos.value.ifEmpty { sync.listDaos() }
+                _chainTip.value = chainTipOf(sync)
+                val daos = _daos.value.ifEmpty { sync.listDaos().also { _daos.value = it } }
                 _selectedDao.value = daos.find { it.name == daoName }
                 if (_selectedDao.value == null) {
                     _error.value = text(R.string.ns_dao_missing, daoName)
-                    _proposals.value = emptyList()
                 } else {
-                    refreshTreasuryAndProposals(sync, daoName)
-                    _mintAuthorities.value = mintAuthoritiesOf(sync)
+                    _proposals.value = sync.listProposals(daoName)
+                    _loading.value = false
+                    _treasury.value = treasuryOf(sync, daoName)
                 }
             } catch (e: Exception) {
                 _error.value = e.message ?: text(R.string.ns_dao_detail_load_failed)
@@ -126,6 +159,7 @@ class DaoViewModel(
             _error.value = null
             val sync = requireSync() ?: return@launch
             try {
+                _chainTip.value = chainTipOf(sync)
                 _proposalDetail.value = sync.getProposal(proposalBullaB58)
                 if (_proposalDetail.value == null) {
                     _error.value = text(R.string.ns_dao_proposal_missing)
@@ -137,140 +171,236 @@ class DaoViewModel(
         }
     }
 
-    fun proposeTransfer(
-        daoName: String,
-        durationBlockwindows: Long,
-        amount: String,
-        tokenId: String?,
-        recipientAddress: String,
-    ) {
-        if (_actionInProgress.value) return
-        _actionInProgress.value = true
-        viewModelScope.launch {
-            _actionResult.value = null
-            val sync = requireSync()
-            if (sync == null) {
-                _actionInProgress.value = false
-                return@launch
-            }
-            try {
-                when (
-                    val result =
-                        sync.daoProposeTransfer(
-                            daoName = daoName,
-                            durationBlockwindows = durationBlockwindows,
-                            amount = amount,
-                            tokenId = tokenId,
-                            recipientAddress = recipientAddress,
-                        )
-                ) {
-                    is DarkfiTransferResult.Success -> {
-                        _actionResult.value =
-                            ActionResult.Success(
-                                text(R.string.ns_dao_proposal_submitted, result.value.take(SHORT_ID)),
-                            )
-                        refreshTreasuryAndProposals(sync, daoName)
-                    }
+    // ── Transaction flow ─────────────────────────────────────────────────
 
-                    is DarkfiTransferResult.Failure -> {
-                        _actionResult.value = ActionResult.Error(result.message)
-                    }
-                }
-            } catch (e: Exception) {
-                _actionResult.value = ActionResult.Error(e.message ?: text(R.string.ns_dao_propose_failed))
-            }
-            _actionInProgress.value = false
-        }
+    fun startCreate() {
+        _flow.value = DaoTxFlowState(kind = DaoTxKind.Create, tokenNames = _tokenNames.value)
+        loadFlowTokens()
     }
 
-    fun voteOnProposal(
-        proposalBullaB58: String,
-        voteYes: Boolean,
-    ) {
-        if (_actionInProgress.value) return
-        _actionInProgress.value = true
-        viewModelScope.launch {
-            _actionResult.value = null
-            val sync = requireSync()
-            if (sync == null) {
-                _actionInProgress.value = false
-                return@launch
-            }
-            try {
-                when (
-                    val result =
-                        sync.daoVote(
-                            proposalBullaB58 = proposalBullaB58,
-                            voteYes = voteYes,
-                        )
-                ) {
-                    is DarkfiTransferResult.Success -> {
-                        val messageId =
-                            if (voteYes) {
-                                R.string.ns_dao_vote_yes_submitted
-                            } else {
-                                R.string.ns_dao_vote_no_submitted
-                            }
-                        _actionResult.value =
-                            ActionResult.Success(text(messageId, result.value.take(SHORT_ID)))
-                        daoNameFor(proposalBullaB58)?.let { refreshTreasuryAndProposals(sync, it) }
-                    }
-
-                    is DarkfiTransferResult.Failure -> {
-                        _actionResult.value = ActionResult.Error(result.message)
-                    }
-                }
-            } catch (e: Exception) {
-                _actionResult.value = ActionResult.Error(e.message ?: text(R.string.ns_dao_vote_failed))
-            }
-            _actionInProgress.value = false
-        }
-    }
-
-    fun execProposal(proposalBullaB58: String) {
-        runDaoAction(
-            success = text(R.string.ns_dao_payment_sent),
-            refresh = DaoRefresh.Treasury,
-            daoName = daoNameFor(proposalBullaB58),
-        ) { it.daoExec(proposalBullaB58) }
-    }
-
-    fun fundDao(
-        daoName: String,
-        amount: String,
-        tokenId: String?,
-    ) {
-        runDaoAction(
-            success = text(R.string.ns_dao_funds_sent),
-            refresh = DaoRefresh.Treasury,
-            daoName = daoName,
-        ) { it.daoFund(daoName, amount, tokenId) }
-    }
-
-    fun createGroup(request: DaoCreateRequest) {
-        runDaoAction(
-            success = text(R.string.ns_dao_group_submitted),
-            refresh = DaoRefresh.Hub,
-        ) {
-            it.daoCreate(
-                request.name,
-                request.proposerLimit,
-                request.quorum,
-                request.earlyExecQuorum,
-                request.approvalRatio,
-                request.govTokenId,
+    fun startPropose() {
+        val dao = _selectedDao.value?.takeIf { it.canPropose } ?: return
+        val treasury = _treasury.value ?: DaoTreasury()
+        _flow.value =
+            DaoTxFlowState(
+                kind = DaoTxKind.Propose,
+                dao = dao,
+                tokenNames = _tokenNames.value,
+                tokens = DaoTxFlowState.treasuryChoices(treasury, _tokenNames.value),
             )
+    }
+
+    fun startFund() {
+        val dao = _selectedDao.value ?: return
+        _flow.value = DaoTxFlowState(kind = DaoTxKind.Fund, dao = dao, tokenNames = _tokenNames.value)
+        loadFlowTokens()
+    }
+
+    fun startVote(yes: Boolean) {
+        val dao = _selectedDao.value?.takeIf { it.canVote } ?: return
+        val proposal = _proposalDetail.value?.summary ?: return
+        _flow.value =
+            DaoTxFlowState(
+                kind = DaoTxKind.Vote(yes),
+                dao = dao,
+                proposal = proposal,
+                phase = phaseOf(proposal),
+                tokenNames = _tokenNames.value,
+            )
+    }
+
+    fun startPayOut() {
+        val dao = _selectedDao.value?.takeIf { it.canExec } ?: return
+        val proposal = _proposalDetail.value?.summary ?: return
+        _flow.value =
+            DaoTxFlowState(
+                kind = DaoTxKind.Exec,
+                dao = dao,
+                proposal = proposal,
+                phase = phaseOf(proposal),
+                tokenNames = _tokenNames.value,
+            )
+    }
+
+    /** Callbacks for the flow screens. */
+    fun flowActions(): DaoTxFlowActions =
+        DaoTxFlowActions(
+            edit = ::editFlow,
+            setRecipient = ::setRecipient,
+            next = ::flowNext,
+            back = ::flowBack,
+            confirm = ::confirmFlow,
+            retry = ::retryFlow,
+            close = ::closeFlow,
+        )
+
+    /** Applies an input change to the open flow. */
+    fun editFlow(transform: (DaoTxFlowState) -> DaoTxFlowState) {
+        _flow.update { state -> state?.let(transform) }
+    }
+
+    fun setRecipient(value: String) {
+        _flow.update { it?.copy(recipient = value, recipientValid = false) }
+        val sync = walletCoordinator.synchronizer.value ?: return
+        viewModelScope.launch {
+            val valid = sync.validateAddressStub(value.trim()) != DarkfiAddressType.Invalid
+            // Typing may have moved on; only mark the text that was checked.
+            _flow.update { state ->
+                if (state != null && state.recipient == value) state.copy(recipientValid = valid) else state
+            }
         }
     }
+
+    fun flowNext() {
+        _flow.update { it?.next() }
+    }
+
+    fun flowBack() {
+        _flow.update { it?.back() }
+    }
+
+    fun closeFlow() {
+        if (_flow.value?.step == DaoTxStep.Sending) return
+        _flow.value = null
+    }
+
+    fun retryFlow() {
+        _flow.update { it?.copy(step = DaoTxStep.Review, errorMessage = null) }
+    }
+
+    fun confirmFlow() {
+        val state = _flow.value?.takeIf { it.step == DaoTxStep.Review } ?: return
+        if (flowJob?.isActive == true) return
+        _flow.value = state.copy(step = DaoTxStep.Sending, errorMessage = null)
+        flowJob =
+            viewModelScope.launch {
+                val sync = walletCoordinator.synchronizer.value
+                val result =
+                    if (sync == null) {
+                        DarkfiTransferResult.Failure(text(R.string.ns_dao_wallet_loading))
+                    } else {
+                        try {
+                            broadcast(sync, state)
+                        } catch (e: Exception) {
+                            DarkfiTransferResult.Failure(e.message ?: text(R.string.ns_dao_tx_failed))
+                        }
+                    }
+                when (result) {
+                    is DarkfiTransferResult.Success -> {
+                        _flow.update { it?.copy(step = DaoTxStep.Success, resultId = result.value) }
+                        sync?.let { refreshAfterTransaction(it) }
+                    }
+
+                    is DarkfiTransferResult.Failure -> {
+                        _flow.update { it?.copy(step = DaoTxStep.Failed, errorMessage = result.message) }
+                    }
+                }
+            }
+    }
+
+    private suspend fun broadcast(
+        sync: DarkfiSynchronizer,
+        state: DaoTxFlowState,
+    ): DarkfiTransferResult<String> {
+        val daoName = state.dao?.name.orEmpty()
+        val proposalId = state.proposal?.proposalBullaB58.orEmpty()
+        return when (val kind = state.kind) {
+            DaoTxKind.Propose -> {
+                sync.daoProposeTransfer(
+                    daoName = daoName,
+                    durationBlockwindows = state.durationWindows,
+                    amount = state.amount.orEmpty(),
+                    tokenId = state.selectedToken?.tokenArg,
+                    recipientAddress = state.recipient.trim(),
+                )
+            }
+
+            DaoTxKind.Fund -> {
+                sync.daoFund(daoName, state.amount.orEmpty(), state.selectedToken?.tokenArg)
+            }
+
+            is DaoTxKind.Vote -> {
+                sync.daoVote(proposalBullaB58 = proposalId, voteYes = kind.yes)
+            }
+
+            DaoTxKind.Exec -> {
+                sync.daoExec(proposalId)
+            }
+
+            DaoTxKind.Create -> {
+                sync.daoCreate(
+                    state.name.trim(),
+                    state.proposerValue.orEmpty(),
+                    state.quorumValue.orEmpty(),
+                    state.earlyValue.orEmpty(),
+                    state.yesShare ?: 0.0,
+                    state.governanceToken.trim(),
+                )
+            }
+        }
+    }
+
+    private fun loadFlowTokens() {
+        viewModelScope.launch {
+            val sync = walletCoordinator.synchronizer.value ?: return@launch
+            val balances = runCatching { sync.tokenBalances.first() }.getOrDefault(emptyList())
+            val authorities = mintAuthoritiesOf(sync)
+            val drkAtomic = runCatching { sync.confirmedBalanceAtomic.first() }.getOrNull()
+            val names = DaoTokenNames.from(balances, authorities)
+            _tokenNames.value = names
+            _flow.update { state ->
+                when (state?.kind) {
+                    DaoTxKind.Fund -> {
+                        val drk = DaoTokenChoice(null, DaoTokenNames.NATIVE, drkAtomic?.let(::formatAtomic))
+                        val others =
+                            balances
+                                .filter { !names.isNative(it.tokenId) && it.balanceAtomic > 0 }
+                                .map {
+                                    DaoTokenChoice(it.tokenId, names.label(it.tokenId), formatAtomic(it.balanceAtomic))
+                                }
+                        state.copy(tokenNames = names, tokens = listOf(drk) + others)
+                    }
+
+                    DaoTxKind.Create -> {
+                        val ids = (authorities.map { it.tokenId } + balances.map { it.tokenId }).distinct()
+                        state.copy(
+                            tokenNames = names,
+                            knownTokens = ids.map { DaoTokenChoice(it, names.label(it), null) },
+                        )
+                    }
+
+                    else -> {
+                        state
+                    }
+                }
+            }
+        }
+    }
+
+    /** Reload what a broadcast changed, without leaving the current screen. */
+    private suspend fun refreshAfterTransaction(sync: DarkfiSynchronizer) {
+        runCatching { sync.refreshNow() }
+        _chainTip.value = chainTipOf(sync)
+        runCatching { _daos.value = sync.listDaos() }
+        refreshOverview(sync)
+        val dao = _selectedDao.value ?: return
+        _selectedDao.value = _daos.value.find { it.bullaB58 == dao.bullaB58 } ?: dao
+        runCatching { _proposals.value = sync.listProposals(dao.name) }
+        _treasury.value = treasuryOf(sync, dao.name)
+        _proposalDetail.value?.summary?.proposalBullaB58?.let { id ->
+            runCatching { sync.getProposal(id) }.getOrNull()?.let { _proposalDetail.value = it }
+        }
+    }
+
+    // ── Import, tokens, sharing ──────────────────────────────────────────
 
     fun importGroup(
         name: String,
         toml: String,
     ) {
-        runDaoAction(
-            success = text(R.string.ns_dao_group_imported),
-            refresh = DaoRefresh.Hub,
-        ) { it.daoImport(name, toml) }
+        runDaoAction(success = text(R.string.ns_dao_group_imported), refreshHub = true) {
+            it.daoImport(name.trim(), toml.trim())
+        }
     }
 
     fun issueToken(
@@ -278,38 +408,12 @@ class DaoViewModel(
         amount: String,
         recipient: String,
     ) {
-        if (_actionInProgress.value) return
-        _actionInProgress.value = true
-        viewModelScope.launch {
-            _actionResult.value = null
-            val sync = requireSync()
-            if (sync == null) {
-                _actionInProgress.value = false
-                return@launch
+        val value = positiveDaoAmount(amount)?.plainAmount() ?: return
+        runDaoAction(success = text(R.string.ns_dao_token_issued), refreshHub = false) { sync ->
+            when (val created = sync.tokenGenerate(alias?.trim()?.takeIf { it.isNotEmpty() })) {
+                is DarkfiTransferResult.Failure -> created
+                is DarkfiTransferResult.Success -> sync.tokenMint(created.value, value, recipient.trim())
             }
-            try {
-                when (val created = sync.tokenGenerate(alias?.takeIf { it.isNotBlank() })) {
-                    is DarkfiTransferResult.Failure -> {
-                        _actionResult.value = ActionResult.Error(created.message)
-                    }
-
-                    is DarkfiTransferResult.Success -> {
-                        when (val minted = sync.tokenMint(created.value, amount, recipient)) {
-                            is DarkfiTransferResult.Failure -> {
-                                _actionResult.value = ActionResult.Error(minted.message)
-                            }
-
-                            is DarkfiTransferResult.Success -> {
-                                _actionResult.value = ActionResult.Success(text(R.string.ns_dao_token_issued))
-                            }
-                        }
-                        _mintAuthorities.value = mintAuthoritiesOf(sync)
-                    }
-                }
-            } catch (e: Exception) {
-                _actionResult.value = ActionResult.Error(e.message ?: text(R.string.ns_dao_token_failed))
-            }
-            _actionInProgress.value = false
         }
     }
 
@@ -318,35 +422,28 @@ class DaoViewModel(
         amount: String,
         recipient: String,
     ) {
-        runDaoAction(
-            success = text(R.string.ns_dao_tokens_minted),
-            refresh = DaoRefresh.Mints,
-        ) { it.tokenMint(tokenId, amount, recipient) }
+        val value = positiveDaoAmount(amount)?.plainAmount() ?: return
+        runDaoAction(success = text(R.string.ns_dao_tokens_minted), refreshHub = false) {
+            it.tokenMint(tokenId, value, recipient.trim())
+        }
     }
 
     fun freezeToken(tokenId: String) {
-        runDaoAction(
-            success = text(R.string.ns_dao_supply_frozen),
-            refresh = DaoRefresh.Mints,
-        ) { it.tokenFreeze(tokenId) }
+        runDaoAction(success = text(R.string.ns_dao_supply_frozen), refreshHub = false) { it.tokenFreeze(tokenId) }
     }
 
-    fun exportRole(
-        daoName: String,
-        role: String,
-    ) {
+    fun exportRole(role: String) {
+        val daoName = _selectedDao.value?.name ?: return
         if (_actionInProgress.value) return
         _actionInProgress.value = true
         viewModelScope.launch {
             val sync = requireSync()
-            if (sync == null) {
-                _actionInProgress.value = false
-                return@launch
-            }
-            _roleExport.value = null
-            when (val result = sync.daoExportRole(daoName, role)) {
-                is DarkfiTransferResult.Success -> _roleExport.value = result.value
-                is DarkfiTransferResult.Failure -> _actionResult.value = ActionResult.Error(result.message)
+            if (sync != null) {
+                _roleExport.value = null
+                when (val result = sync.daoExportRole(daoName, role)) {
+                    is DarkfiTransferResult.Success -> _roleExport.value = result.value
+                    is DarkfiTransferResult.Failure -> _actionResult.value = ActionResult.Error(result.message)
+                }
             }
             _actionInProgress.value = false
         }
@@ -358,8 +455,7 @@ class DaoViewModel(
 
     private fun runDaoAction(
         success: String,
-        refresh: DaoRefresh,
-        daoName: String? = null,
+        refreshHub: Boolean,
         block: suspend (DarkfiSynchronizer) -> DarkfiTransferResult<String>,
     ) {
         if (_actionInProgress.value) return
@@ -375,7 +471,8 @@ class DaoViewModel(
                 when (val result = block(sync)) {
                     is DarkfiTransferResult.Success -> {
                         _actionResult.value = ActionResult.Success(success)
-                        applyRefresh(sync, refresh, daoName)
+                        if (refreshHub) runCatching { _daos.value = sync.listDaos() }
+                        refreshOverview(sync)
                     }
 
                     is DarkfiTransferResult.Failure -> {
@@ -383,57 +480,34 @@ class DaoViewModel(
                     }
                 }
             } catch (e: Exception) {
-                _actionResult.value = ActionResult.Error(e.message ?: success)
+                _actionResult.value = ActionResult.Error(e.message ?: text(R.string.ns_dao_tx_failed))
             }
             _actionInProgress.value = false
         }
     }
 
-    private suspend fun applyRefresh(
-        sync: DarkfiSynchronizer,
-        refresh: DaoRefresh,
-        daoName: String?,
-    ) {
-        when (refresh) {
-            DaoRefresh.Hub -> refreshHub(sync)
-            DaoRefresh.Treasury -> daoName?.let { refreshTreasuryAndProposals(sync, it) }
-            DaoRefresh.Mints -> _mintAuthorities.value = mintAuthoritiesOf(sync)
-        }
+    // ── Helpers ──────────────────────────────────────────────────────────
+
+    private suspend fun refreshOverview(sync: DarkfiSynchronizer) {
+        _allProposals.value = runCatching { sync.listProposals(null) }.getOrDefault(emptyList())
+        _mintAuthorities.value = mintAuthoritiesOf(sync)
+        val balances = runCatching { sync.tokenBalances.first() }.getOrDefault(emptyList())
+        _tokenNames.value = DaoTokenNames.from(balances, _mintAuthorities.value)
     }
 
-    private suspend fun refreshHub(sync: DarkfiSynchronizer) {
-        _daos.value = sync.listDaos()
-        refreshOpenVotes(sync)
-    }
-
-    private suspend fun refreshTreasuryAndProposals(
+    private suspend fun treasuryOf(
         sync: DarkfiSynchronizer,
         daoName: String,
-    ) {
-        _proposals.value = sync.listProposals(daoName)
-        _treasury.value = sync.daoTreasury(daoName)
-        refreshOpenVotes(sync)
-    }
+    ): DaoTreasury =
+        DaoTreasury.parse(
+            runCatching { sync.daoTreasury(daoName) }.getOrDefault(text(R.string.ns_dao_not_scanned)),
+        )
 
-    private suspend fun refreshOpenVotes(sync: DarkfiSynchronizer) {
-        val proposals = runCatching { sync.listProposals(null) }.getOrDefault(emptyList())
-        _openVotes.value =
-            proposals
-                .filter { !it.isExecuted }
-                .groupingBy { it.daoName }
-                .eachCount()
-    }
+    private suspend fun chainTipOf(sync: DarkfiSynchronizer): Long? =
+        runCatching { sync.processorInfo.first().chainTip }.getOrNull()?.takeIf { it > 0L }
 
     private suspend fun mintAuthoritiesOf(sync: DarkfiSynchronizer): List<DarkfiMintAuthority> =
         runCatching { sync.listMintAuthorities() }.getOrDefault(emptyList())
-
-    private fun daoNameFor(proposalBullaB58: String): String? =
-        _selectedDao.value?.name
-            ?: _proposalDetail.value
-                ?.summary
-                ?.takeIf { it.proposalBullaB58 == proposalBullaB58 }
-                ?.daoName
-            ?: _proposals.value.firstOrNull { it.proposalBullaB58 == proposalBullaB58 }?.daoName
 
     private suspend fun requireSync(): DarkfiSynchronizer? {
         val sync = walletCoordinator.synchronizer.value
@@ -455,13 +529,12 @@ class DaoViewModel(
         vararg args: Any,
     ): String = getApplication<Application>().getString(id, *args)
 
-    private enum class DaoRefresh {
-        Hub,
-        Treasury,
-        Mints,
-    }
-
     private companion object {
-        const val SHORT_ID = 16
+        const val ATOMIC_DECIMALS = 8
+
+        fun formatAtomic(atomic: Long): String {
+            val value = BigDecimal(atomic).movePointLeft(ATOMIC_DECIMALS)
+            return value.stripTrailingZeros().toPlainString()
+        }
     }
 }

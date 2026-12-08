@@ -16,8 +16,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,11 +45,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.dimensionResource
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -74,6 +70,7 @@ import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import com.nighthawkapps.lib.android.sdk.tor.TorBootstrapUiState
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.BindCompLocalProvider
+import com.nighthawkapps.lib.android.ui.common.CyberpunkWallpaper
 import com.nighthawkapps.lib.android.ui.common.ShortcutAction
 import com.nighthawkapps.lib.android.ui.configuration.RemoteConfig
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
@@ -553,19 +550,7 @@ class MainActivity : FragmentActivity() {
                 }
                 WalletTheme(themeVariant = themeVariant) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        if (cyberpunk) {
-                            // Scale until the image covers the screen, pinned at the top-left
-                            // so the NIGHTHAWK title stays in frame.
-                            Box(Modifier.fillMaxSize().background(Color(0xFF05060A)))
-                            Image(
-                                painter = painterResource(R.drawable.cyberpunk_bg),
-                                contentDescription = null,
-                                alignment = Alignment.TopStart,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxSize(),
-                            )
-                            Box(Modifier.fillMaxSize().background(Color(0x80050810)))
-                        }
+                        if (cyberpunk) CyberpunkWallpaper()
                         Surface(
                             modifier =
                                 Modifier
