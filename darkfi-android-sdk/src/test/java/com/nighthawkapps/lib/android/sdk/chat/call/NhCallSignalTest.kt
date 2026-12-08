@@ -74,6 +74,24 @@ class NhCallSignalTest {
     }
 
     @Test
+    fun iceConfigDoesNotCountTlsOrTcpOnlyTurnAsRelay() {
+        val tlsOnly =
+            NhCallIceConfig(
+                iceServers =
+                    listOf(
+                        "turns:turn.nighthawkapps.com:443?transport=tcp",
+                        "turn:turn.nighthawkapps.com:3478?transport=tcp",
+                    ),
+            )
+        assertFalse(tlsOnly.hasTurnServer)
+        assertEquals(NhCallIceConfig.RELAY_MISSING, tlsOnly.policySummary())
+
+        val udp = tlsOnly.copy(iceServers = tlsOnly.iceServers + "turn:turn.nighthawkapps.com:3478")
+        assertTrue(udp.hasTurnServer)
+        assertEquals(NhCallIceConfig.RELAYED, udp.policySummary())
+    }
+
+    @Test
     fun iceConfigPrefersTurnAndBlocksGoogleStunAndDirectWhenDisabled() {
         val mixed =
             NhCallIceConfig(

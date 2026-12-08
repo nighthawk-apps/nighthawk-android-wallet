@@ -23,12 +23,16 @@ data class NhCallIceConfig(
     val requiresTurnRelay: Boolean
         get() = icePolicy == IcePolicy.TurnRelayOnly || disableDirectConnection
 
+    /**
+     * True when at least one relay the call engine can use is configured. blackhawk-rtc only
+     * speaks plain UDP TURN and skips `turns:` and `?transport=tcp` entries, so those alone
+     * must not report "Relayed".
+     */
     val hasTurnServer: Boolean
         get() =
             iceServers.any { raw ->
                 val lower = raw.trim().lowercase(Locale.ROOT)
-                (lower.startsWith("turn:") || lower.startsWith("turns:")) &&
-                    !isProhibitedGoogleHost(extractHost(lower))
+                isPlainUdpTurn(lower) && !isProhibitedGoogleHost(extractHost(lower))
             }
 
     /** True whenever TURN relay should be preferred over direct P2P candidates. */
@@ -87,6 +91,13 @@ data class NhCallIceConfig(
                 h.endsWith(".google.com") ||
                 h == "googleusercontent.com" ||
                 h.endsWith(".googleusercontent.com")
+        }
+
+        /** `turn:` without `transport=tcp`: the only relay form blackhawk-rtc dials. */
+        internal fun isPlainUdpTurn(uriLower: String): Boolean {
+            if (!uriLower.startsWith("turn:")) return false
+            val query = uriLower.substringAfter('?', "")
+            return query.split('&').none { it == "transport=tcp" }
         }
 
         internal fun extractHost(uriLower: String): String {
