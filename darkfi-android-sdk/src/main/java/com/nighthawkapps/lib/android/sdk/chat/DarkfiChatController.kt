@@ -886,6 +886,9 @@ class DarkfiChatController(
         if (com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal
                 .isCallFrame(msg.text)
         ) {
+            // Calls only ride a contact's encrypted DM. A public `#channel` line is
+            // unauthenticated (anyone can post it): never ring, never render.
+            if (msg.channel.trim().startsWith("#")) return
             val nowUnixS = System.currentTimeMillis() / 1000L
             val iceConfig = preferences.buildCallIceConfig()
             val candidate =
