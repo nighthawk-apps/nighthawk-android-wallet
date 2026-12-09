@@ -79,8 +79,11 @@ object ChatHistoryStore {
             return
         }
         synchronized(lock) {
-            val current = read(context).lines.toMutableList()
-            if (current.any { it.eventId == message.eventId && it.channel == message.channel }) return
+            val stored = read(context).lines
+            if (stored.any { it.eventId == message.eventId && it.channel == message.channel }) return
+            // The real echo of our own send replaces its optimistic "local-"/"queued-" line, as it
+            // does in memory; otherwise both come back after a restart.
+            val current = withoutOptimisticCopy(stored, message).toMutableList()
             current +=
                 Line(
                     eventId = message.eventId,
@@ -138,6 +141,19 @@ object ChatHistoryStore {
         }
         return encryptedBytes != null
     }
+
+    private fun withoutOptimisticCopy(
+        stored: List<Line>,
+        message: ChatChannelMessage,
+    ): List<Line> {
+        if (!message.isOutgoing || isOptimistic(message.eventId)) return stored
+        val inThread = stored.filter { it.channel == message.channel }.map { it.toMessage() }
+        val kept = pruneOptimisticMatch(inThread, message).map { it.eventId }.toSet()
+        return stored.filter { it.channel != message.channel || it.eventId in kept }
+    }
+
+    private fun isOptimistic(eventId: String) =
+        eventId.startsWith("local-") || eventId.startsWith("queued-") || eventId.startsWith("failed-")
 
     private fun encryptedFile(context: Context): File = File(context.applicationContext.filesDir, ENC_FILE_NAME)
 

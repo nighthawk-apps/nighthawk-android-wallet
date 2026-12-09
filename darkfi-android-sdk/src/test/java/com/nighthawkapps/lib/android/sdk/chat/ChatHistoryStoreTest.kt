@@ -42,6 +42,23 @@ class ChatHistoryStoreTest {
         File(context.filesDir, "chat_history_v1.json").delete()
     }
 
+    /** After a restart the thread must show one bubble per sent DM, not "Sending" plus "Delivered". */
+    @Test
+    fun realEchoReplacesTheOptimisticLineOnDisk() {
+        fun msg(
+            id: String,
+            text: String = "hello",
+            ts: Long = 1_000L,
+        ) = ChatChannelMessage(eventId = id, channel = "alice", nick = "me", text = text, timestampMs = ts, isOutgoing = true)
+
+        ChatHistoryStore.append(context, msg("local-1"))
+        ChatHistoryStore.append(context, msg("local-2", text = "other"))
+        ChatHistoryStore.append(context, msg("nhmsg:0123456789abcdef", ts = 1_500L))
+
+        val thread = ChatHistoryStore.load(context).getValue("alice")
+        assertEquals(listOf("local-2", "nhmsg:0123456789abcdef"), thread.map { it.eventId })
+    }
+
     @Test
     fun appendAndLoad_encryptsOnDisk_andNeverWritesPlaintextJson() {
         val secretText = "ultra_secret_dm_payload_987654"
