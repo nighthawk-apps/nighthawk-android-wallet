@@ -156,6 +156,7 @@ private fun deliveryLabel(state: ChatDeliveryState): Int =
         ChatDeliveryState.Queued -> R.string.ns_chat_delivery_queued
         ChatDeliveryState.Sending -> R.string.ns_chat_delivery_sending
         ChatDeliveryState.Relayed -> R.string.ns_chat_delivery_relayed
+        ChatDeliveryState.Delivered -> R.string.ns_chat_delivery_delivered
         ChatDeliveryState.Failed -> R.string.ns_chat_delivery_retry
     }
 
@@ -1532,6 +1533,8 @@ private fun ChatMessageLine(
 ) {
     // Trust FFI isOutgoing only — nick string compare is spoofable (Fable 5.1 Fix 3).
     val isOwn = line.isOutgoing
+    val deliveredIds by com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryStore.delivered
+        .collectAsState()
     val surfaceColor = MaterialTheme.colorScheme.surface
     val isDarkSurface =
         (surfaceColor.red * 0.299f + surfaceColor.green * 0.587f + surfaceColor.blue * 0.114f) < 0.5f
@@ -1752,7 +1755,7 @@ private fun ChatMessageLine(
                     )
                 }
             }
-            ChatDeliveryLabel.from(line.eventId, line.isOutgoing)?.let { delivery ->
+            ChatDeliveryLabel.from(line.eventId, line.isOutgoing, deliveredIds)?.let { delivery ->
                 Text(
                     text = stringResource(deliveryLabel(delivery)),
                     style = chatMeta,

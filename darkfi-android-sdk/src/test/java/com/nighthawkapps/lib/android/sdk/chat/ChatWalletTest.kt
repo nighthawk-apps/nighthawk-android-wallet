@@ -116,5 +116,11 @@ class ChatWalletTest {
         assertEquals(ChatDeliveryState.Failed, ChatDeliveryLabel.from("failed-1", true))
         assertEquals(ChatDeliveryState.Relayed, ChatDeliveryLabel.from("evt", true))
         assertNull(ChatDeliveryLabel.from("evt", false))
+        assertEquals(ChatDeliveryState.Relayed, ChatDeliveryLabel.from("nhmsg:0123456789abcdef", true))
+        assertEquals(
+            ChatDeliveryState.Delivered,
+            ChatDeliveryLabel.from("nhmsg:0123456789abcdef", true, setOf("0123456789abcdef")),
+        )
+        assertNull(ChatDeliveryLabel.from("nhmsg:0123456789abcdef", false, setOf("0123456789abcdef")))
     }
 }

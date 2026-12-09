@@ -164,6 +164,7 @@
     <string name="ns_chat_delivery_queued">Queued offline</string>
     <string name="ns_chat_delivery_sending">Sending</string>
     <string name="ns_chat_delivery_relayed">Relayed</string>
+    <string name="ns_chat_delivery_delivered">Delivered</string>
     <string name="ns_chat_delivery_retry">Failed — tap to retry</string>
     <string name="ns_chat_diag_route">Privacy route: %1$s</string>
     <string name="ns_chat_diag_height">Lightwalletd height %1$d</string>

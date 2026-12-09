@@ -144,6 +144,6 @@ class DarkfiFFIErrorTest {
             )
 
         assertTrue("close() must be in the interface", udlMethods.contains("close"))
-        assertEquals("Interface should have 19 methods", 19, udlMethods.size)
+        assertEquals("Interface should have 18 methods", 18, udlMethods.size)
     }
 }

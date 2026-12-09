@@ -7,7 +7,8 @@ import kotlinx.serialization.json.Json
 import java.io.File
 
 /**
- * Persist messages typed while offline; drained after the next successful connect.
+ * Persist outgoing messages: typed while offline (drained after the next connect), and
+ * DMs to Nighthawk contacts until the contact acknowledges them.
  *
  * Serialization uses **`kotlinx.serialization`** JSON (`PendingOutgoingChatFile`). A future **Room** layer
  * can mirror [PendingOutgoingChatRecord] as `@Entity` once KSP/Room is added to the project.
@@ -49,6 +50,25 @@ class DarkfiChatOutgoingQueueStore internal constructor(
             writeAllUnlocked(cur.map { if (it.id == id) it.copy(delivery = delivery) else it })
         }
     }
+
+    fun update(
+        id: String,
+        transform: (PendingOutgoingChatRecord) -> PendingOutgoingChatRecord,
+    ) {
+        synchronized(lock) {
+            val cur = loadAllUnlocked()
+            writeAllUnlocked(cur.map { if (it.id == id) transform(it) else it })
+        }
+    }
+
+    /** Drop the message the contact acknowledged; true if it was queued. */
+    fun removeByDeliveryId(deliveryId: String): Boolean =
+        synchronized(lock) {
+            val cur = loadAllUnlocked()
+            val next = cur.filterNot { it.deliveryId == deliveryId }
+            if (next.size != cur.size) writeAllUnlocked(next)
+            next.size != cur.size
+        }
 
     fun remove(id: String) {
         synchronized(lock) {

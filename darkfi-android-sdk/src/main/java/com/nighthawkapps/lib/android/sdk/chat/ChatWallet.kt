@@ -10,6 +10,9 @@ enum class ChatDeliveryState {
     Queued,
     Sending,
     Relayed,
+
+    /** The contact acknowledged it (Nighthawk contacts only). */
+    Delivered,
     Failed,
 }
 
@@ -204,17 +207,24 @@ object ChatLinkGuard {
 }
 
 object ChatDeliveryLabel {
+    /** Event-id prefix blackhawk gives every copy of an acknowledged DM. */
+    const val ACKED_PREFIX = "nhmsg:"
+
     fun from(
         eventId: String,
         isOutgoing: Boolean,
-    ): ChatDeliveryState? =
-        when {
+        deliveredIds: Set<String> = emptySet(),
+    ): ChatDeliveryState? {
+        val acknowledged = eventId.startsWith(ACKED_PREFIX) && eventId.removePrefix(ACKED_PREFIX) in deliveredIds
+        return when {
             eventId.startsWith("failed-") -> ChatDeliveryState.Failed
             eventId.startsWith("queued-") -> ChatDeliveryState.Queued
             eventId.startsWith("local-") -> ChatDeliveryState.Sending
+            isOutgoing && acknowledged -> ChatDeliveryState.Delivered
             isOutgoing -> ChatDeliveryState.Relayed
             else -> null
         }
+    }
 }
 
 object NighthawkContacts {

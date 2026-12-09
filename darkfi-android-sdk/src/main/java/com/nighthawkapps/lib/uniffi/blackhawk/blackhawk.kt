@@ -653,25 +653,31 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 internal interface UniffiCallbackInterfaceDarkircEventCallbackMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`eventId`: RustBuffer.ByValue,`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`timestamp`: Long,`isOutgoing`: Byte,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
+internal interface UniffiCallbackInterfaceDarkircEventCallbackMethod1 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`channel`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceReorgEventCallbackMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,)
 }
-@Structure.FieldOrder("uniffiFree", "uniffiClone", "onMessage")
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onMessage", "onDelivered")
 internal open class UniffiVTableCallbackInterfaceDarkircEventCallback(
     @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
     @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
     @JvmField internal var `onMessage`: UniffiCallbackInterfaceDarkircEventCallbackMethod0? = null,
+    @JvmField internal var `onDelivered`: UniffiCallbackInterfaceDarkircEventCallbackMethod1? = null,
 ) : Structure() {
     class UniffiByValue(
         `uniffiFree`: UniffiCallbackInterfaceFree? = null,
         `uniffiClone`: UniffiCallbackInterfaceClone? = null,
         `onMessage`: UniffiCallbackInterfaceDarkircEventCallbackMethod0? = null,
-    ): UniffiVTableCallbackInterfaceDarkircEventCallback(`uniffiFree`,`uniffiClone`,`onMessage`,), Structure.ByValue
+        `onDelivered`: UniffiCallbackInterfaceDarkircEventCallbackMethod1? = null,
+    ): UniffiVTableCallbackInterfaceDarkircEventCallback(`uniffiFree`,`uniffiClone`,`onMessage`,`onDelivered`,), Structure.ByValue
 
    internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceDarkircEventCallback) {
         `uniffiFree` = other.`uniffiFree`
         `uniffiClone` = other.`uniffiClone`
         `onMessage` = other.`onMessage`
+        `onDelivered` = other.`onDelivered`
     }
 
 }
@@ -743,6 +749,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_checksum_func_derive_nh_identity(
     ): Int
+    external fun uniffi_blackhawk_checksum_func_dm_retry_delay_secs(
+    ): Int
     external fun uniffi_blackhawk_checksum_func_format_contact_card(
     ): Int
     external fun uniffi_blackhawk_checksum_func_generate_bip39_chat_mnemonic(
@@ -774,6 +782,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_blackhawk_checksum_func_register_dm_contact(
     ): Int
     external fun uniffi_blackhawk_checksum_func_register_dm_contact_ex(
+    ): Int
+    external fun uniffi_blackhawk_checksum_func_resend_chat_message(
     ): Int
     external fun uniffi_blackhawk_checksum_func_safety_number_for_nhids(
     ): Int
@@ -884,6 +894,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkirceventcallback_on_message(
+    ): Int
+    external fun uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered(
     ): Int
     external fun uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg(
     ): Int
@@ -1007,6 +1019,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_func_derive_nh_identity(`nhidRoot`: RustBuffer.ByValue,`personaIndex`: Int,`dmEpoch`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_fn_func_dm_retry_delay_secs(`attempt`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_func_format_contact_card(`nhidRoot`: RustBuffer.ByValue,`personaIndex`: Int,`dmEpoch`: Long,`nick`: RustBuffer.ByValue,`capabilities`: RustBuffer.ByValue,`timestampUnix`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_func_generate_bip39_chat_mnemonic(uniffi_out_err: UniffiRustCallStatus, 
@@ -1039,10 +1053,12 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_blackhawk_fn_func_register_dm_contact_ex(`nick`: RustBuffer.ByValue,`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`ratchetCapable`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_blackhawk_fn_func_resend_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_blackhawk_fn_func_safety_number_for_nhids(`localNhid`: RustBuffer.ByValue,`peerNhid`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_func_send_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
+    ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_func_set_network_storage_dir(`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_blackhawk_fn_func_start_arti_proxy(`socksListen`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1236,6 +1252,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_derive_nh_identity() and 0xFFFF) != 44036) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_blackhawk_checksum_func_dm_retry_delay_secs() and 0xFFFF) != 62245) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_blackhawk_checksum_func_format_contact_card() and 0xFFFF) != 54791) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1284,10 +1303,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_register_dm_contact_ex() and 0xFFFF) != 24416) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_blackhawk_checksum_func_resend_chat_message() and 0xFFFF) != 15630) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_blackhawk_checksum_func_safety_number_for_nhids() and 0xFFFF) != 6386) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_send_chat_message() and 0xFFFF) != 14785) {
+    if ((lib.uniffi_blackhawk_checksum_func_send_chat_message() and 0xFFFF) != 56301) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_set_network_storage_dir() and 0xFFFF) != 27872) {
@@ -1447,6 +1469,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkirceventcallback_on_message() and 0xFFFF) != 41091) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered() and 0xFFFF) != 26480) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg() and 0xFFFF) != 45537) {
@@ -3897,6 +3922,8 @@ public interface DarkircEventCallback {
     
     fun `onMessage`(`eventId`: kotlin.String, `channel`: kotlin.String, `nick`: kotlin.String, `message`: kotlin.String, `timestamp`: kotlin.ULong, `isOutgoing`: kotlin.Boolean)
     
+    fun `onDelivered`(`channel`: kotlin.String, `messageId`: kotlin.String)
+    
     companion object
 }
 
@@ -3921,6 +3948,19 @@ internal object uniffiCallbackInterfaceDarkircEventCallback {
             uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
         }
     }
+    internal object `onDelivered`: UniffiCallbackInterfaceDarkircEventCallbackMethod1 {
+        override fun callback(`uniffiHandle`: Long,`channel`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`uniffiOutReturn`: Pointer,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeDarkircEventCallback.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onDelivered`(
+                    FfiConverterString.lift(`channel`),
+                    FfiConverterString.lift(`messageId`),
+                )
+            }
+            val writeReturn = { _: Unit -> Unit }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
 
     internal object uniffiFree: UniffiCallbackInterfaceFree {
         override fun callback(handle: Long) {
@@ -3938,6 +3978,7 @@ internal object uniffiCallbackInterfaceDarkircEventCallback {
         uniffiFree,
         uniffiClone,
         `onMessage`,
+        `onDelivered`,
     )
 
     // Registers the foreign callback with the Rust side.
@@ -4506,6 +4547,17 @@ fun `bridgePing`(): kotlin.String {
     )
     }
     
+ fun `dmRetryDelaySecs`(`attempt`: kotlin.UInt): kotlin.ULong? {
+            return FfiConverterOptionalULong.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_blackhawk_fn_func_dm_retry_delay_secs(
+    
+        
+        FfiConverterUInt.lower(`attempt`),_status)
+}
+    )
+    }
+    
 
     @Throws(DarkfiWalletNativeException::class) fun `formatContactCard`(`nhidRoot`: List<kotlin.UByte>, `personaIndex`: kotlin.UInt, `dmEpoch`: kotlin.ULong, `nick`: kotlin.String?, `capabilities`: List<kotlin.String>, `timestampUnix`: kotlin.ULong): ContactCardExport {
             return FfiConverterTypeContactCardExport.lift(
@@ -4698,6 +4750,20 @@ fun `bridgePing`(): kotlin.String {
     
     
 
+    @Throws(DarkfiWalletNativeException::class) fun `resendChatMessage`(`channel`: kotlin.String, `nick`: kotlin.String, `message`: kotlin.String, `messageId`: kotlin.String)
+        = 
+    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
+    UniffiLib.uniffi_blackhawk_fn_func_resend_chat_message(
+    
+        
+        FfiConverterString.lower(`channel`),
+        FfiConverterString.lower(`nick`),
+        FfiConverterString.lower(`message`),
+        FfiConverterString.lower(`messageId`),_status)
+}
+    
+    
+
     @Throws(DarkfiWalletNativeException::class) fun `safetyNumberForNhids`(`localNhid`: kotlin.String, `peerNhid`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
@@ -4711,8 +4777,8 @@ fun `bridgePing`(): kotlin.String {
     }
     
 
-    @Throws(DarkfiWalletNativeException::class) fun `sendChatMessage`(`channel`: kotlin.String, `nick`: kotlin.String, `message`: kotlin.String)
-        = 
+    @Throws(DarkfiWalletNativeException::class) fun `sendChatMessage`(`channel`: kotlin.String, `nick`: kotlin.String, `message`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
     uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
     UniffiLib.uniffi_blackhawk_fn_func_send_chat_message(
     
@@ -4721,7 +4787,8 @@ fun `bridgePing`(): kotlin.String {
         FfiConverterString.lower(`nick`),
         FfiConverterString.lower(`message`),_status)
 }
-    
+    )
+    }
     
  fun `setNetworkStorageDir`(`path`: kotlin.String)
         = 

@@ -27,6 +27,8 @@ import com.nighthawkapps.lib.uniffi.blackhawk.darkircConnectionPhase
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircNudgePeers
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircOutboundSlots
 import com.nighthawkapps.lib.uniffi.blackhawk.darkircStatus
+import com.nighthawkapps.lib.uniffi.blackhawk.dmRetryDelaySecs
+import com.nighthawkapps.lib.uniffi.blackhawk.resendChatMessage
 import com.nighthawkapps.lib.uniffi.blackhawk.sendChatMessage
 import com.nighthawkapps.lib.uniffi.blackhawk.startDarkirc
 import com.nighthawkapps.lib.uniffi.blackhawk.stopDarkirc
@@ -68,6 +70,12 @@ class DarkfiChatController(
     private val app = appContext.applicationContext
     private val preferences = DarkfiChatPreferences(app)
     private val outgoingQueue = DarkfiChatOutgoingQueueStore.create(app)
+    private var resendTicker: kotlinx.coroutines.Job? = null
+
+    init {
+        ChatDeliveryStore.load(app)
+    }
+
     private val pendingCallSignals =
         com.nighthawkapps.lib.android.sdk.chat.call
             .PendingCallSignalQueue()
@@ -249,6 +257,7 @@ class DarkfiChatController(
             val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
             if (isReadyForImmediateSend(status, phase)) {
                 drainOutgoingQueue()
+                startResendTicker()
                 drainPendingCallSignals()
                 val snap = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value
                 if (snap != null && !snap.mediaLinked) {
@@ -454,6 +463,17 @@ class DarkfiChatController(
                             )
                         ingestIncomingMessage(rawMsg)
                     }
+
+                    override fun onDelivered(
+                        channel: String,
+                        messageId: String,
+                    ) {
+                        ChatDeliveryStore.markDelivered(app, messageId)
+                        outgoingQueue.removeByDeliveryId(messageId)
+                        if (outgoingQueue.loadAll().isEmpty()) {
+                            WorkManager.getInstance(app).cancelUniqueWork(OutgoingChatReconnectWorker.UNIQUE_WORK_NAME)
+                        }
+                    }
                 }
 
             // Register DM contacts in native daemon memory without writing secrets to disk,
@@ -570,6 +590,7 @@ class DarkfiChatController(
                             val nowConnected = _connectionState.value.isConnected
                             if (nowConnected && (!wasConnected || outgoingQueue.loadAll().any { it.delivery == "queued" })) {
                                 drainOutgoingQueue()
+                                startResendTicker()
                             }
                             if (nowConnected && (!wasConnected || !pendingCallSignals.isEmpty())) {
                                 drainPendingCallSignals()
@@ -710,10 +731,16 @@ class DarkfiChatController(
             }
 
             val drained = drainOutgoingQueue()
+            // Give contacts who are online a moment to acknowledge before stopping.
+            if (outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }) {
+                delay(HEADLESS_ACK_WAIT_MS)
+            }
+            val awaitingAck = outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }
             if (drained && !isAppInForeground()) {
                 stop()
             }
-            drained
+            // Unacknowledged DMs keep the worker scheduled, so they are resent later.
+            drained && !awaitingAck
         }
 
     /**
@@ -1179,6 +1206,20 @@ class DarkfiChatController(
         }
     }
 
+    /** While the app runs, resend unacknowledged DMs as they fall due. */
+    private fun startResendTicker() {
+        if (resendTicker?.isActive == true) return
+        resendTicker =
+            scope.launch(Dispatchers.IO) {
+                while (true) {
+                    delay(RESEND_TICK_MS)
+                    if (outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }) {
+                        drainOutgoingQueue()
+                    }
+                }
+            }
+    }
+
     private fun drainOutgoingQueue(): Boolean {
         val pending = outgoingQueue.loadAll().filter { it.delivery != "failed" }
         val status = runCatching { darkircStatus() }.getOrDefault("not_running")
@@ -1192,7 +1233,8 @@ class DarkfiChatController(
         if (remaining.isEmpty()) {
             WorkManager.getInstance(app).cancelUniqueWork(OutgoingChatReconnectWorker.UNIQUE_WORK_NAME)
         }
-        return remaining.none { it.delivery != "failed" }
+        // Sent and awaiting acknowledgement counts as drained; resends follow their schedule.
+        return remaining.none { it.delivery == "queued" || it.delivery == "sending" }
     }
 
     private fun trySendQueuedRecord(rec: PendingOutgoingChatRecord): Boolean {
@@ -1201,6 +1243,7 @@ class DarkfiChatController(
         if (!isReadyForImmediateSend(currentStatus, currentPhase)) {
             return false
         }
+        if (rec.deliveryId != null) return resendIfDue(rec)
         outgoingQueue.updateDelivery(rec.id, "sending")
         return try {
             val targetChan = resolveContactTarget(rec.channelNormalized)
@@ -1212,8 +1255,12 @@ class DarkfiChatController(
                     delegateWireCryptoToDaemon = true,
                 )
             val nick = preferences.ensureIrcNickname()
-            sendRegisteringContacts(targetChan, nick, body)
-            outgoingQueue.remove(rec.id)
+            val deliveryId = sendRegisteringContacts(targetChan, nick, body)
+            if (deliveryId.isEmpty()) {
+                outgoingQueue.remove(rec.id)
+            } else {
+                outgoingQueue.update(rec.id) { awaitingAck(it, deliveryId) }
+            }
             retagFirstQueuedOutgoing(rec.channelNormalized, rec.textSanitized, "local")
             true
         } catch (e: Exception) {
@@ -1224,6 +1271,51 @@ class DarkfiChatController(
                 )
             outgoingQueue.updateDelivery(rec.id, if (retryable) "queued" else "failed")
             Twig.warn(e) { "Stopping drain at ${rec.id}" }
+            false
+        }
+    }
+
+    /** Sent and waiting for the contact's acknowledgement; first resend per blackhawk's schedule. */
+    private fun awaitingAck(
+        rec: PendingOutgoingChatRecord,
+        deliveryId: String,
+    ): PendingOutgoingChatRecord =
+        rec.copy(
+            delivery = "awaiting_ack",
+            deliveryId = deliveryId,
+            attempts = 0,
+            nextAttemptAtMs = System.currentTimeMillis() + retryDelayMs(0),
+        )
+
+    private fun retryDelayMs(attempt: Int): Long =
+        (dmRetryDelaySecs(attempt.toUInt())?.toLong() ?: -1L).let { if (it < 0) -1L else it * MILLIS_PER_SECOND }
+
+    /**
+     * Resend an unacknowledged DM under its delivery id once it is due. The contact
+     * shows one message however many copies arrive. Gives up (failed) after a week.
+     * Returns false only when the daemon refused, so the drain stops.
+     */
+    private fun resendIfDue(rec: PendingOutgoingChatRecord): Boolean {
+        val deliveryId = rec.deliveryId ?: return true
+        if (System.currentTimeMillis() < rec.nextAttemptAtMs) return true
+        val nextDelay = retryDelayMs(rec.attempts + 1)
+        return try {
+            val targetChan = resolveContactTarget(rec.channelNormalized)
+            val nick = preferences.ensureIrcNickname()
+            resendChatMessage(targetChan, nick, rec.textSanitized, deliveryId)
+            outgoingQueue.update(rec.id) {
+                if (nextDelay < 0) {
+                    it.copy(delivery = "failed", attempts = it.attempts + 1)
+                } else {
+                    it.copy(attempts = it.attempts + 1, nextAttemptAtMs = System.currentTimeMillis() + nextDelay)
+                }
+            }
+            if (nextDelay < 0) {
+                retagOutgoing(rec.channelNormalized, ChatDeliveryLabel.ACKED_PREFIX + deliveryId, "failed")
+            }
+            true
+        } catch (e: Exception) {
+            Twig.warn(e) { "Resend of ${rec.id} failed; retrying on the next drain" }
             false
         }
     }
@@ -1319,7 +1411,7 @@ class DarkfiChatController(
         target: String,
         nick: String,
         body: String,
-    ) {
+    ): String =
         try {
             sendChatMessage(target, nick, body)
         } catch (e: Exception) {
@@ -1327,7 +1419,6 @@ class DarkfiChatController(
             DarkircCryptoManager.syncContactsToNative(app)
             sendChatMessage(target, nick, body)
         }
-    }
 
     private suspend fun drainPendingCallSignals() {
         callSignalSendMutex.withLock {
@@ -1745,7 +1836,19 @@ class DarkfiChatController(
                 val localId = recordLocalOutgoing(normalized, body)
                 try {
                     val nick = preferences.ensureIrcNickname()
-                    sendRegisteringContacts(normalized, nick, wireBody)
+                    val deliveryId = sendRegisteringContacts(normalized, nick, wireBody)
+                    if (deliveryId.isNotEmpty()) {
+                        // Keep it until the contact acknowledges it; resent on blackhawk's schedule.
+                        val queued =
+                            PendingOutgoingChatRecord(
+                                channelNormalized = normalized,
+                                textSanitized = body,
+                                queuedAtEpochMs = System.currentTimeMillis(),
+                            )
+                        outgoingQueue.enqueue(awaitingAck(queued, deliveryId))
+                        OutgoingChatReconnectWorker.schedule(app)
+                        startResendTicker()
+                    }
                 } catch (e: Exception) {
                     retagOutgoing(normalized, localId, "failed")
                     Twig.error(e) { "FFI send failed" }
@@ -1867,6 +1970,12 @@ class DarkfiChatController(
         private const val DM_CONTACT_NOT_REGISTERED = "DM contact is not registered"
 
         private const val MILLIS_PER_SECOND = 1000L
+
+        /** How long a background drain waits for acknowledgements before stopping DarkIRC. */
+        private const val HEADLESS_ACK_WAIT_MS = 20_000L
+
+        /** How often a running app checks for unacknowledged DMs that are due a resend. */
+        private const val RESEND_TICK_MS = 30_000L
 
         @Volatile
         private var instance: DarkfiChatController? = null
