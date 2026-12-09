@@ -12,6 +12,8 @@ data class ParsedDmCard(
     val capabilities: List<String> = emptyList(),
     val signatureVerified: Boolean = false,
     val sourceKind: String = "",
+    /** ML-KEM-768 key from a signed card; present means post-quantum DMs. */
+    val pqPublicB64: String? = null,
 )
 
 /**
@@ -53,7 +55,8 @@ object DarkircDmPubkeyParser {
         return ParsedDmCard(
             publicKeyBase58 = parsed.dmPublicKeyBase58,
             nick = parsed.nick,
-            ratchetCapable = parsed.ratchetCapable,
+            ratchetCapable = parsed.pqPublicB64 != null,
+            pqPublicB64 = parsed.pqPublicB64,
             nhId = parsed.nhId,
             dmEpoch = parsed.dmEpoch,
             capabilities = parsed.capabilities,

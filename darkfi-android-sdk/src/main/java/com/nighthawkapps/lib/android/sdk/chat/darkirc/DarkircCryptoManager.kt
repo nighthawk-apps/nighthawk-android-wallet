@@ -4,7 +4,7 @@ import android.content.Context
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatSecureStore
-import com.nighthawkapps.lib.uniffi.blackhawk.registerDmContactEx
+import com.nighthawkapps.lib.uniffi.blackhawk.registerDmContact
 import com.nighthawkapps.lib.uniffi.blackhawk.unregisterDmContact
 
 object DarkircCryptoManager {
@@ -106,11 +106,11 @@ object DarkircCryptoManager {
             return false
         }
         return try {
-            registerDmContactEx(
+            registerDmContact(
                 nick = config.nick,
                 mySecret = mySecret.map { it.toUByte() },
                 theirPublic = theirPublic.map { it.toUByte() },
-                ratchetCapable = config.ratchetCapable,
+                theirPqPublic = config.pqPublicB64?.let(::decodePqKey),
             )
             true
         } catch (_: Exception) {
@@ -208,4 +208,13 @@ object DarkircCryptoManager {
         DarkfiChatConnectionBridge.requestReconnect()
         return true
     }
+
+    /** Base64url (no padding) ML-KEM-768 card key to the bytes blackhawk expects. */
+    private fun decodePqKey(b64: String): List<UByte>? =
+        runCatching {
+            java.util.Base64
+                .getUrlDecoder()
+                .decode(b64.trim())
+                .map { it.toUByte() }
+        }.getOrNull()
 }

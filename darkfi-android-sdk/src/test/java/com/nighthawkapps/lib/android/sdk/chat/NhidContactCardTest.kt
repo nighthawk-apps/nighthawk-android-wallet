@@ -15,7 +15,7 @@ class NhidContactCardTest {
     private val sampleNhidBob = "nhid1bob0z9y8x7w6v5u4t3s2r1q0ponmlkjihgfedcba"
 
     @Test
-    fun formatAndParseContactCard_roundTripsWithCapabilitiesAndNoDrkAddress() {
+    fun formatContactCard_withoutRoot_sharesAnUnsignedLegacyContact() {
         val card =
             NhidBridge.formatContactCard(
                 nhId = sampleNhidAlice,
@@ -24,60 +24,26 @@ class NhidContactCardTest {
                 dmEpoch = 2,
             )
 
-        assertTrue(card.startsWith("nighthawk://card?"))
+        // Nothing to sign without an NHID root: never an unsigned nighthawk://card.
+        assertTrue(card.startsWith("nighthawk://contact?"))
         assertFalse(card.contains("drk:", ignoreCase = true))
-        assertFalse(card.contains("darkfi:", ignoreCase = true))
-        assertTrue(card.contains("rtc-audio"))
-        assertTrue(card.contains("rtc-video"))
 
         val parsed = NhidBridge.parseContactCard(card)
         assertNotNull(parsed)
-        assertEquals("card_uri", parsed.sourceKind)
-        assertEquals(sampleNhidAlice, parsed.nhId)
+        assertEquals("legacy_contact_uri", parsed.sourceKind)
         assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
-        assertEquals(2, parsed.dmEpoch)
         assertEquals("Alice", parsed.nick)
-        assertTrue(parsed.capabilities.containsAll(listOf("dm", "dr", "rtc-audio", "rtc-video")))
-        assertTrue(parsed.ratchetCapable)
-        assertNull(parsed.walletAddress)
-
-        val dmParsed = DarkircDmPubkeyParser.parseCard(card)
-        assertNotNull(dmParsed)
-        assertEquals(sampleNhidAlice, dmParsed.nhId)
-        assertEquals(sampleDmPubkey, dmParsed.publicKeyBase58)
-        assertEquals(2, dmParsed.dmEpoch)
-        assertEquals("Alice", dmParsed.nick)
-        assertTrue(dmParsed.capabilities.contains("rtc-audio"))
-        assertTrue(dmParsed.capabilities.contains("rtc-video"))
+        assertFalse(parsed.signatureVerified)
+        assertNull(parsed.pqPublicB64)
     }
 
+    /** Signed cards (URI or JSON) are blackhawk's call alone; without it they never parse. */
     @Test
-    fun parseContactCard_parsesJsonCard() {
-        val jsonCard =
-            """
-            {
-              "id": "$sampleNhidBob",
-              "dm": "$sampleDmPubkey",
-              "epoch": 3,
-              "nick": "Bob",
-              "capabilities": ["dm", "dr", "rtc-audio", "rtc-video"]
-            }
-            """.trimIndent()
-
-        val parsed = NhidBridge.parseContactCard(jsonCard)
-        assertNotNull(parsed)
-        assertEquals("json_card", parsed.sourceKind)
-        assertEquals(sampleNhidBob, parsed.nhId)
-        assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
-        assertEquals(3, parsed.dmEpoch)
-        assertEquals("Bob", parsed.nick)
-        assertTrue(parsed.capabilities.containsAll(listOf("dm", "dr", "rtc-audio", "rtc-video")))
-        assertTrue(parsed.ratchetCapable)
-
-        val dmParsed = DarkircDmPubkeyParser.parseCard(jsonCard)
-        assertNotNull(dmParsed)
-        assertEquals(sampleNhidBob, dmParsed.nhId)
-        assertEquals(sampleDmPubkey, dmParsed.publicKeyBase58)
+    fun signedCards_areRejectedWithoutTheNativeVerifier() {
+        val unsignedCardUri = "nighthawk://card?id=$sampleNhidBob&k=$sampleDmPubkey&e=3&cap=dm&ts=1&n=Bob"
+        assertNull(NhidBridge.parseContactCard(unsignedCardUri))
+        val jsonCard = """{"id":"$sampleNhidBob","k":"$sampleDmPubkey","e":3,"cap":["dm"],"ts":1,"sig":"AA"}"""
+        assertNull(NhidBridge.parseContactCard(jsonCard))
     }
 
     @Test
@@ -88,14 +54,15 @@ class NhidContactCardTest {
         assertEquals("legacy_contact_uri", parsedContact.sourceKind)
         assertEquals(sampleDmPubkey, parsedContact.dmPublicKeyBase58)
         assertEquals("Carol", parsedContact.nick)
-        assertTrue(parsedContact.ratchetCapable)
+        // Unsigned imports carry no ML-KEM key, so they are plain saltbox contacts.
+        assertNull(parsedContact.pqPublicB64)
 
         val shareLine = DarkircDmPubkeyParser.formatShareLine(sampleDmPubkey)
         val parsedShare = NhidBridge.parseContactCard(shareLine)
         assertNotNull(parsedShare)
         assertEquals("share_line", parsedShare.sourceKind)
         assertEquals(sampleDmPubkey, parsedShare.dmPublicKeyBase58)
-        assertFalse(parsedShare.ratchetCapable)
+        assertNull(parsedShare.pqPublicB64)
 
         val parsedRaw = NhidBridge.parseContactCard(sampleDmPubkey)
         assertNotNull(parsedRaw)
@@ -131,53 +98,64 @@ class NhidContactCardTest {
 
     @Test
     fun defaultCapabilities_includeAudioAndVideo() {
-        assertTrue(NhidBridge.DEFAULT_CAPABILITIES.containsAll(listOf("dm", "dr", "rtc-audio", "rtc-video")))
+        assertTrue(NhidBridge.DEFAULT_CAPABILITIES.containsAll(listOf("dm", "dr", "pq", "rtc-audio", "rtc-video")))
     }
 
+    /**
+     * A signed card the native verifier rejects (here: an old v1 card without an ML-KEM key) must
+     * not be accepted by any fallback, or it would become a verified non-post-quantum contact.
+     */
     @Test
-    fun rustGoldenSignedContactCard_verifiesEd25519AndRejectsTampering() {
+    fun nativeVerdictOnSignedCardsIsFinal() {
         val rustNhid = "nhid1qyupvxfsu2zhgqck7htzn9ast94qllh84capzje2uz9g53p4cy2vuj6z4w9"
         val rustDmPub = "Edhj23NJGsp7VhWuBWvhr28ALakgFoeyDvPFS4MsyHR6"
-        val rustSig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
-        val goldenUri =
-            "nighthawk://card?id=$rustNhid&k=$rustDmPub&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=$rustSig&n=Alice"
+        val v1Sig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
+        val v1Card = "nighthawk://card?id=$rustNhid&k=$rustDmPub&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=$v1Sig&n=Alice"
+        val rejecting = FakeProvider(parsed = null)
+        assertNull(NhidBridge.parseContactCard(v1Card, rejecting))
+        assertNull(NhidBridge.parseContactCard("Hey! Add me ($v1Card) thanks", rejecting))
 
-        val parsed = NhidBridge.parseContactCard(goldenUri)
-        assertNotNull(parsed)
-        assertEquals("card_uri", parsed.sourceKind)
-        assertEquals(rustNhid, parsed.nhId)
-        assertEquals(rustDmPub, parsed.dmPublicKeyBase58)
-        assertEquals(1, parsed.dmEpoch)
-        assertEquals("Alice", parsed.nick)
-        assertEquals(1_700_000_000L, parsed.timestampUnix)
-        assertTrue(parsed.signatureVerified)
-        assertTrue(parsed.ratchetCapable)
-        assertNull(NhidBridge.diagnoseCardError(goldenUri))
+        val verified =
+            NhidParsedCard(
+                sourceKind = "card_uri",
+                nhId = rustNhid,
+                dmPublicKeyBase58 = rustDmPub,
+                dmEpoch = 1,
+                nick = "Alice",
+                capabilities = listOf("dm", "dr", "pq"),
+                walletAddress = null,
+                timestampUnix = 1_700_000_000L,
+                signatureVerified = true,
+                pqPublicB64 = "q-key",
+            )
+        assertEquals(verified, NhidBridge.parseContactCard(v1Card, FakeProvider(parsed = verified)))
+    }
 
-        // Embedded inside a chat sentence still verifies.
-        val embedded = NhidBridge.parseContactCard("Hey! Add me ($goldenUri) thanks")
-        assertNotNull(embedded)
-        assertTrue(embedded.signatureVerified)
+    private class FakeProvider(
+        private val parsed: NhidParsedCard?,
+    ) : NhidBridge.Provider {
+        override fun nhidRootFromWalletMnemonic(words: List<String>): ByteArray? = null
 
-        // JSON mirror with Rust canonical short keys verifies.
-        val goldenJson =
-            """{"id":"$rustNhid","k":"$rustDmPub","e":1,"cap":["dm","dr","rtc-audio","rtc-video"],"ts":1700000000,"sig":"$rustSig","n":"Alice"}"""
-        val parsedJson = NhidBridge.parseContactCard(goldenJson)
-        assertNotNull(parsedJson)
-        assertTrue(parsedJson.signatureVerified)
+        override fun deriveNhIdentity(
+            nhidRoot: ByteArray,
+            personaIndex: Int,
+            dmEpoch: Int,
+        ): NhidDerivedIdentity? = null
 
-        // Tampering epoch, nick, capabilities, or signature MUST fail closed.
-        val tamperedEpoch = goldenUri.replace("&e=1&", "&e=2&")
-        assertNull(NhidBridge.parseContactCard(tamperedEpoch))
-        assertNotNull(NhidBridge.diagnoseCardError(tamperedEpoch))
+        override fun formatContactCard(
+            nhidRoot: ByteArray,
+            nick: String?,
+            capabilities: List<String>,
+            personaIndex: Int,
+            dmEpoch: Int,
+            timestampUnix: Long,
+        ): String? = null
 
-        val tamperedNick = goldenUri.replace("&n=Alice", "&n=Mallory")
-        assertNull(NhidBridge.parseContactCard(tamperedNick))
+        override fun parseContactCard(raw: String): NhidParsedCard? = parsed
 
-        val tamperedCap = goldenUri.replace("rtc-video", "rtc-screen")
-        assertNull(NhidBridge.parseContactCard(tamperedCap))
-
-        val tamperedSig = goldenUri.replace(rustSig, "A" + rustSig.drop(1))
-        assertNull(NhidBridge.parseContactCard(tamperedSig))
+        override fun safetyNumberForNhids(
+            localNhid: String,
+            peerNhid: String,
+        ): String? = null
     }
 }

@@ -358,7 +358,7 @@ internal fun ChatNewDmSheet(
                                 theirPublicBase58 = peerKey,
                                 generateMySecret = mySecret.isBlank(),
                                 mySecretBase58 = mySecret.ifBlank { null },
-                                ratchetCapable = card.ratchetCapable,
+                                pqPublicB64 = card.pqPublicB64,
                                 nhId = card.nhId,
                                 dmEpoch = card.dmEpoch,
                                 capabilities = card.capabilities,

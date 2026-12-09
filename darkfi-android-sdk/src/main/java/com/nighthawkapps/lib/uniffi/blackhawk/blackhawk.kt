@@ -781,8 +781,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_checksum_func_register_dm_contact(
     ): Int
-    external fun uniffi_blackhawk_checksum_func_register_dm_contact_ex(
-    ): Int
     external fun uniffi_blackhawk_checksum_func_resend_chat_message(
     ): Int
     external fun uniffi_blackhawk_checksum_func_safety_number_for_nhids(
@@ -1049,9 +1047,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_func_parse_contact_card(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_register_dm_contact(`nick`: RustBuffer.ByValue,`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    external fun uniffi_blackhawk_fn_func_register_dm_contact_ex(`nick`: RustBuffer.ByValue,`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`ratchetCapable`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_register_dm_contact(`nick`: RustBuffer.ByValue,`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`theirPqPublic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_blackhawk_fn_func_resend_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1297,10 +1293,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_parse_contact_card() and 0xFFFF) != 14676) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_register_dm_contact() and 0xFFFF) != 39597) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_blackhawk_checksum_func_register_dm_contact_ex() and 0xFFFF) != 24416) {
+    if ((lib.uniffi_blackhawk_checksum_func_register_dm_contact() and 0xFFFF) != 56961) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_resend_chat_message() and 0xFFFF) != 15630) {
@@ -2732,6 +2725,8 @@ data class ContactCardExport (
     , 
     var `dmPublicB58`: kotlin.String
     , 
+    var `pqPublicB64`: kotlin.String
+    , 
     var `dmEpoch`: kotlin.ULong
     , 
     var `capabilities`: List<kotlin.String>
@@ -2759,6 +2754,7 @@ public object FfiConverterTypeContactCardExport: FfiConverterRustBuffer<ContactC
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterULong.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterULong.read(buf),
@@ -2771,6 +2767,7 @@ public object FfiConverterTypeContactCardExport: FfiConverterRustBuffer<ContactC
             FfiConverterString.allocationSize(value.`json`) +
             FfiConverterString.allocationSize(value.`nhid`) +
             FfiConverterString.allocationSize(value.`dmPublicB58`) +
+            FfiConverterString.allocationSize(value.`pqPublicB64`) +
             FfiConverterULong.allocationSize(value.`dmEpoch`) +
             FfiConverterSequenceString.allocationSize(value.`capabilities`) +
             FfiConverterULong.allocationSize(value.`timestampUnix`) +
@@ -2782,6 +2779,7 @@ public object FfiConverterTypeContactCardExport: FfiConverterRustBuffer<ContactC
             FfiConverterString.write(value.`json`, buf)
             FfiConverterString.write(value.`nhid`, buf)
             FfiConverterString.write(value.`dmPublicB58`, buf)
+            FfiConverterString.write(value.`pqPublicB64`, buf)
             FfiConverterULong.write(value.`dmEpoch`, buf)
             FfiConverterSequenceString.write(value.`capabilities`, buf)
             FfiConverterULong.write(value.`timestampUnix`, buf)
@@ -3480,6 +3478,8 @@ data class NhIdentity (
     , 
     var `dmPublicB58`: kotlin.String
     , 
+    var `pqPublicB64`: kotlin.String
+    , 
     var `personaIndex`: kotlin.UInt
     , 
     var `dmEpoch`: kotlin.ULong
@@ -3503,6 +3503,7 @@ public object FfiConverterTypeNhIdentity: FfiConverterRustBuffer<NhIdentity> {
             FfiConverterSequenceUByte.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterULong.read(buf),
         )
@@ -3513,6 +3514,7 @@ public object FfiConverterTypeNhIdentity: FfiConverterRustBuffer<NhIdentity> {
             FfiConverterSequenceUByte.allocationSize(value.`ed25519Public`) +
             FfiConverterString.allocationSize(value.`dmSecretB58`) +
             FfiConverterString.allocationSize(value.`dmPublicB58`) +
+            FfiConverterString.allocationSize(value.`pqPublicB64`) +
             FfiConverterUInt.allocationSize(value.`personaIndex`) +
             FfiConverterULong.allocationSize(value.`dmEpoch`)
     )
@@ -3522,6 +3524,7 @@ public object FfiConverterTypeNhIdentity: FfiConverterRustBuffer<NhIdentity> {
             FfiConverterSequenceUByte.write(value.`ed25519Public`, buf)
             FfiConverterString.write(value.`dmSecretB58`, buf)
             FfiConverterString.write(value.`dmPublicB58`, buf)
+            FfiConverterString.write(value.`pqPublicB64`, buf)
             FfiConverterUInt.write(value.`personaIndex`, buf)
             FfiConverterULong.write(value.`dmEpoch`, buf)
     }
@@ -3535,6 +3538,8 @@ data class ParsedContactCard (
     var `nhid`: kotlin.String?
     , 
     var `dmPublicB58`: kotlin.String?
+    , 
+    var `pqPublicB64`: kotlin.String?
     , 
     var `dmEpoch`: kotlin.ULong?
     , 
@@ -3566,6 +3571,7 @@ public object FfiConverterTypeParsedContactCard: FfiConverterRustBuffer<ParsedCo
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
             FfiConverterOptionalULong.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterSequenceString.read(buf),
@@ -3579,6 +3585,7 @@ public object FfiConverterTypeParsedContactCard: FfiConverterRustBuffer<ParsedCo
             FfiConverterString.allocationSize(value.`sourceKind`) +
             FfiConverterOptionalString.allocationSize(value.`nhid`) +
             FfiConverterOptionalString.allocationSize(value.`dmPublicB58`) +
+            FfiConverterOptionalString.allocationSize(value.`pqPublicB64`) +
             FfiConverterOptionalULong.allocationSize(value.`dmEpoch`) +
             FfiConverterOptionalString.allocationSize(value.`nick`) +
             FfiConverterSequenceString.allocationSize(value.`capabilities`) +
@@ -3591,6 +3598,7 @@ public object FfiConverterTypeParsedContactCard: FfiConverterRustBuffer<ParsedCo
             FfiConverterString.write(value.`sourceKind`, buf)
             FfiConverterOptionalString.write(value.`nhid`, buf)
             FfiConverterOptionalString.write(value.`dmPublicB58`, buf)
+            FfiConverterOptionalString.write(value.`pqPublicB64`, buf)
             FfiConverterOptionalULong.write(value.`dmEpoch`, buf)
             FfiConverterOptionalString.write(value.`nick`, buf)
             FfiConverterSequenceString.write(value.`capabilities`, buf)
@@ -4723,7 +4731,7 @@ fun `bridgePing`(): kotlin.String {
     }
     
 
-    @Throws(DarkfiWalletNativeException::class) fun `registerDmContact`(`nick`: kotlin.String, `mySecret`: List<kotlin.UByte>, `theirPublic`: List<kotlin.UByte>)
+    @Throws(DarkfiWalletNativeException::class) fun `registerDmContact`(`nick`: kotlin.String, `mySecret`: List<kotlin.UByte>, `theirPublic`: List<kotlin.UByte>, `theirPqPublic`: List<kotlin.UByte>?)
         = 
     uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
     UniffiLib.uniffi_blackhawk_fn_func_register_dm_contact(
@@ -4731,21 +4739,8 @@ fun `bridgePing`(): kotlin.String {
         
         FfiConverterString.lower(`nick`),
         FfiConverterSequenceUByte.lower(`mySecret`),
-        FfiConverterSequenceUByte.lower(`theirPublic`),_status)
-}
-    
-    
-
-    @Throws(DarkfiWalletNativeException::class) fun `registerDmContactEx`(`nick`: kotlin.String, `mySecret`: List<kotlin.UByte>, `theirPublic`: List<kotlin.UByte>, `ratchetCapable`: kotlin.Boolean)
-        = 
-    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
-    UniffiLib.uniffi_blackhawk_fn_func_register_dm_contact_ex(
-    
-        
-        FfiConverterString.lower(`nick`),
-        FfiConverterSequenceUByte.lower(`mySecret`),
         FfiConverterSequenceUByte.lower(`theirPublic`),
-        FfiConverterBoolean.lower(`ratchetCapable`),_status)
+        FfiConverterOptionalSequenceUByte.lower(`theirPqPublic`),_status)
 }
     
     

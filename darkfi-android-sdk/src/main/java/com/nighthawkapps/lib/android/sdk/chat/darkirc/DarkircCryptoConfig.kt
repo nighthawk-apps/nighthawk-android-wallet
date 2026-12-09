@@ -15,13 +15,17 @@ data class DarkircChannelCryptoConfig(
     }
 }
 
-/** Upstream `[contact."nick"]` DM encryption (pairwise ChaChaBox keys + optional Double Ratchet). */
+/**
+ * Upstream `[contact."nick"]` DM encryption (pairwise ChaChaBox keys). [pqPublicB64] is the ML-KEM-768
+ * key from a Nighthawk contact's signed card: present means post-quantum Double Ratchet DMs, absent
+ * a stock DarkIRC contact with plain saltbox DMs.
+ */
 @Serializable
 data class DarkircContactCryptoConfig(
     val nick: String,
     val dmChachaPublicBase58: String,
     val myDmChachaSecretBase58: String,
-    val ratchetCapable: Boolean = false,
+    val pqPublicB64: String? = null,
 ) {
     init {
         require(nick.isNotBlank()) { "contact nick required" }

@@ -1890,7 +1890,8 @@ class DarkfiChatController(
         generateMySecret: Boolean = true,
         /** When sharing a pubkey first, pass the same secret so the contact matches. */
         mySecretBase58: String? = null,
-        ratchetCapable: Boolean = false,
+        /** ML-KEM-768 key from the contact's signed card; null for a stock DarkIRC contact. */
+        pqPublicB64: String? = null,
         nhId: String? = null,
         dmEpoch: Int? = null,
         capabilities: List<String> = emptyList(),
@@ -1915,7 +1916,7 @@ class DarkfiChatController(
                         nick = label,
                         dmChachaPublicBase58 = theirPublic,
                         myDmChachaSecretBase58 = mySecret,
-                        ratchetCapable = ratchetCapable,
+                        pqPublicB64 = pqPublicB64,
                     )
                 DarkircCryptoManager.saveContact(app, config)
                 val existingContact = NighthawkContactStore.findByNick(app, label)

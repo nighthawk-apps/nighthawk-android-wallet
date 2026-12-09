@@ -171,7 +171,10 @@ internal fun ChatE2eCryptoSettings(
                                     nick = nick.trim(),
                                     dmChachaPublicBase58 = (card?.publicKeyBase58 ?: theirPublic).trim(),
                                     myDmChachaSecretBase58 = mySecret.trim(),
-                                    ratchetCapable = card?.ratchetCapable == true,
+                                    pqPublicB64 =
+                                        com.nighthawkapps.lib.android.sdk.chat.NhidBridge
+                                            .parseContactCard(theirPublic)
+                                            ?.pqPublicB64,
                                 ),
                             )
                         }.isSuccess
