@@ -470,9 +470,14 @@ fun DaoProposalDetailScreen(
 
             else -> {
                 val phase = DaoProposalPhase.of(current.summary, tip)
-                ProposalHeader(current.summary, phase, names)
+                ProposalHeader(current.summary, phase, names, current.hasPlaintextData)
                 ProposalActions(
-                    roles = ProposalRoles(canVote = dao?.canVote == true, canExec = dao?.canExec == true),
+                    roles =
+                        ProposalRoles(
+                            canVote = dao?.canVote == true,
+                            canExec = dao?.canExec == true,
+                            hasPaymentDetails = current.hasPlaintextData,
+                        ),
                     phase = phase,
                     onVote = viewModel::startVote,
                     onPayOut = viewModel::startPayOut,
@@ -489,11 +494,15 @@ private fun ProposalHeader(
     proposal: DarkfiDaoProposalSummary,
     phase: DaoProposalPhase,
     names: DaoTokenNames,
+    hasPaymentDetails: Boolean,
 ) {
     Column {
         TitleLarge(text = paymentTitle(proposal, names))
         DaoPayment.parse(proposal.summaryLine)?.let {
             DaoHint(stringResource(R.string.ns_dao_to_recipient, it.recipientShort))
+        }
+        if (!hasPaymentDetails) {
+            DaoHint(stringResource(R.string.ns_dao_no_payment_details))
         }
         DaoHint(proposal.daoName)
         Spacer(modifier = Modifier.height(16.dp))
@@ -509,6 +518,8 @@ private fun ProposalHeader(
 private data class ProposalRoles(
     val canVote: Boolean,
     val canExec: Boolean,
+    /** Paying out needs the proposal's plaintext calls, which only some wallets hold. */
+    val hasPaymentDetails: Boolean,
 )
 
 @Composable
@@ -529,15 +540,34 @@ private fun ProposalActions(
             DaoHint(stringResource(R.string.ns_dao_vote_hint))
         }
         if (roles.canExec && (voting || ended)) {
-            if (ended) {
-                PrimaryButton(onClick = onPayOut, text = stringResource(R.string.ns_dao_pay_out))
-            } else {
-                SecondaryButton(onClick = onPayOut, text = stringResource(R.string.ns_dao_pay_out_early))
-            }
-            DaoHint(stringResource(if (ended) R.string.ns_dao_pay_out_hint else R.string.ns_dao_pay_out_early_hint))
+            PayOutAction(hasPaymentDetails = roles.hasPaymentDetails, ended = ended, onPayOut = onPayOut)
         }
         if (!roles.canVote && !roles.canExec && phase != DaoProposalPhase.Paid) {
             DaoHint(stringResource(R.string.ns_dao_follow_only))
+        }
+    }
+}
+
+/** Pay out once voting ends, or early with the early key. Needs the proposal's payment details. */
+@Composable
+private fun PayOutAction(
+    hasPaymentDetails: Boolean,
+    ended: Boolean,
+    onPayOut: () -> Unit,
+) {
+    when {
+        !hasPaymentDetails -> {
+            DaoHint(stringResource(R.string.ns_dao_pay_out_needs_details))
+        }
+
+        ended -> {
+            PrimaryButton(onClick = onPayOut, text = stringResource(R.string.ns_dao_pay_out))
+            DaoHint(stringResource(R.string.ns_dao_pay_out_hint))
+        }
+
+        else -> {
+            SecondaryButton(onClick = onPayOut, text = stringResource(R.string.ns_dao_pay_out_early))
+            DaoHint(stringResource(R.string.ns_dao_pay_out_early_hint))
         }
     }
 }

@@ -299,7 +299,7 @@
     <string name="ns_dao_recipient_invalid">This is not a DarkFi address.</string>
     <string name="ns_dao_paste">Paste</string>
     <string name="ns_dao_custom_duration">Custom: %1$s</string>
-    <string name="ns_dao_duration_hint">Members vote during this time. When it ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.</string>
+    <string name="ns_dao_duration_hint">The network counts voting time in 4-hour blocks from the start of the current one, so a vote can close sooner than the option says. Each option shows when it really closes. When voting ends, a member with the pay-out key pays the proposal if it passed. Times are estimates from block height.</string>
     <string name="ns_dao_name">Name</string>
     <string name="ns_dao_name_placeholder">Garden club</string>
     <string name="ns_dao_token_id">Token ID</string>
@@ -349,6 +349,11 @@
     <string name="ns_dao_success_create_body">It opens for funding once the network confirms it. Share access with members from the DAO page.</string>
     <string name="ns_dao_result_proposal">Proposal ID: %1$s</string>
     <string name="ns_dao_result_tx">Transaction: %1$s</string>
+    <string name="ns_dao_result_dao">DAO: %1$s</string>
+    <string name="ns_dao_no_payment_details">This wallet sees that a payment was proposed. The amount and recipient stay with the wallet that proposed it.</string>
+    <string name="ns_dao_pay_out_needs_details">Only a wallet with this proposal\'s payment details can pay it out, usually the one that proposed it.</string>
+    <string name="ns_dao_closes_in">Closes in about %1$s, at block %2$s</string>
+    <string name="ns_dao_closes_soon">Closes in under an hour, at block %1$s</string>
     <string name="ns_dao_done">Done</string>
     <string name="ns_dao_try_again">Try again</string>
     <string name="ns_dao_failed_title">Didn\'t go through</string>

@@ -29,9 +29,11 @@ import com.nighthawkapps.lib.android.ui.screen.dao.model.plainAmount
 import com.nighthawkapps.lib.android.ui.screen.dao.model.positiveDaoAmount
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
@@ -98,8 +100,64 @@ class DaoViewModel(
 
     private var flowJob: Job? = null
 
+    /** DAO and proposal pages on screen; only these are reloaded as blocks arrive. */
+    private val openPages = MutableStateFlow(OpenPages())
+
+    private data class OpenPages(
+        val dao: Boolean = false,
+        val proposal: Boolean = false,
+    ) {
+        val any: Boolean get() = dao || proposal
+    }
+
     init {
         refreshPendingAsSyncAdvances()
+        refreshOpenPagesAsSyncAdvances()
+    }
+
+    fun onDaoPageVisible(visible: Boolean) {
+        openPages.update { it.copy(dao = visible) }
+    }
+
+    fun onProposalPageVisible(visible: Boolean) {
+        openPages.update { it.copy(proposal = visible) }
+    }
+
+    /**
+     * A vote or pay-out confirms a block or more after its broadcast, and a
+     * vote closes when the chain crosses a window. Reload the page on screen as
+     * blocks arrive so its phase and actions follow the chain. Conflated and
+     * spaced out so catching up a long sync does not reload on every block.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun refreshOpenPagesAsSyncAdvances() {
+        viewModelScope.launch {
+            walletCoordinator.synchronizer
+                .filterNotNull()
+                .flatMapLatest { sync -> sync.processorInfo.map { info -> sync to info.scannedBlocks } }
+                .distinctUntilChanged { old, new -> old.first === new.first && old.second == new.second }
+                .conflate()
+                .collect { (sync, _) ->
+                    if (!openPages.value.any) return@collect
+                    refreshOpenPages(sync)
+                    delay(OPEN_PAGE_REFRESH_SPACING_MS)
+                }
+        }
+    }
+
+    private suspend fun refreshOpenPages(sync: DarkfiSynchronizer) {
+        val pages = openPages.value
+        chainTipOf(sync)?.let { _chainTip.value = it }
+        val dao = _selectedDao.value
+        if (pages.dao && dao != null) {
+            runCatching { sync.listProposals(dao.name) }.onSuccess { _proposals.value = it }
+            _treasury.value = treasuryOf(sync, dao.name)
+        }
+        if (pages.proposal) {
+            _proposalDetail.value?.summary?.proposalBullaB58?.let { id ->
+                runCatching { sync.getProposal(id) }.getOrNull()?.let { _proposalDetail.value = it }
+            }
+        }
     }
 
     /**
@@ -227,7 +285,13 @@ class DaoViewModel(
                 dao = dao,
                 tokenNames = _tokenNames.value,
                 tokens = DaoTxFlowState.treasuryChoices(treasury, _tokenNames.value),
+                chainTip = _chainTip.value,
             )
+        viewModelScope.launch {
+            val tip = walletCoordinator.synchronizer.value?.let { chainTipOf(it) } ?: return@launch
+            _chainTip.value = tip
+            _flow.update { flow -> flow?.takeIf { it.kind == DaoTxKind.Propose }?.copy(chainTip = tip) ?: flow }
+        }
     }
 
     fun startFund() {
@@ -571,6 +635,7 @@ class DaoViewModel(
 
     private companion object {
         const val ATOMIC_DECIMALS = 8
+        const val OPEN_PAGE_REFRESH_SPACING_MS = 2_000L
 
         fun formatAtomic(atomic: Long): String {
             val value = BigDecimal(atomic).movePointLeft(ATOMIC_DECIMALS)

@@ -57,6 +57,8 @@ data class DaoTxFlowState(
     val recipient: String = "",
     val recipientValid: Boolean = false,
     val durationWindows: Long = DaoVotingClock.DEFAULT_WINDOWS,
+    /** Wallet's chain tip when the flow opened, for real voting close times. */
+    val chainTip: Long? = null,
     val name: String = "",
     val governanceToken: String = "",
     val knownTokens: List<DaoTokenChoice> = emptyList(),

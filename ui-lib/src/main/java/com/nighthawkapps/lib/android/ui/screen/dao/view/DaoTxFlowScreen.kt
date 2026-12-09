@@ -399,12 +399,16 @@ private fun DurationStep(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         DaoVotingClock.presets.forEach { windows ->
-            ChoiceRow(windowsText(windows), flow.durationWindows == windows) {
+            ChoiceRow(windowsText(windows), flow.durationWindows == windows, closesText(flow.chainTip, windows)) {
                 actions.edit { it.copy(durationWindows = windows) }
             }
         }
         if (flow.durationWindows !in DaoVotingClock.presets) {
-            ChoiceRow(stringResource(R.string.ns_dao_custom_duration, windowsText(flow.durationWindows)), true) {}
+            ChoiceRow(
+                stringResource(R.string.ns_dao_custom_duration, windowsText(flow.durationWindows)),
+                true,
+                closesText(flow.chainTip, flow.durationWindows),
+            ) {}
         }
         DaoHint(stringResource(R.string.ns_dao_duration_hint))
     }
@@ -501,6 +505,7 @@ private fun RuleField(
 private fun ChoiceRow(
     title: String,
     selected: Boolean,
+    detail: String? = null,
     onClick: () -> Unit,
 ) {
     Surface(
@@ -517,7 +522,10 @@ private fun ChoiceRow(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
         ) {
-            BodyMedium(text = title, modifier = Modifier.weight(1f))
+            Column(modifier = Modifier.weight(1f).padding(vertical = 6.dp)) {
+                BodyMedium(text = title)
+                detail?.let { DaoHint(it) }
+            }
             RadioButton(selected = selected, onClick = onClick)
         }
     }
@@ -578,7 +586,9 @@ private fun reviewLines(flow: DaoTxFlowState): List<Pair<String, String>> {
             listOfNotNull(
                 stringResource(R.string.ns_dao_dao) to daoName,
                 stringResource(R.string.ns_dao_pay_to) to flow.recipient.trim(),
-                stringResource(R.string.ns_dao_voting_time) to windowsText(flow.durationWindows),
+                stringResource(R.string.ns_dao_voting_time) to
+                    listOfNotNull(windowsText(flow.durationWindows), closesText(flow.chainTip, flow.durationWindows))
+                        .joinToString(" · "),
                 flow.dao?.let { stringResource(R.string.ns_dao_passes_when) to it.rulesSummary() },
                 fee,
             )
@@ -752,7 +762,30 @@ private fun successBody(kind: DaoTxKind): String =
 private fun resultLine(flow: DaoTxFlowState): String? {
     val id = flow.resultId?.takeIf { it.isNotBlank() } ?: return null
     return stringResource(
-        if (flow.kind == DaoTxKind.Propose) R.string.ns_dao_result_proposal else R.string.ns_dao_result_tx,
+        when (flow.kind) {
+            DaoTxKind.Propose -> R.string.ns_dao_result_proposal
+
+            // Creating a DAO returns its name; the mint transaction id is not exposed.
+            DaoTxKind.Create -> R.string.ns_dao_result_dao
+
+            else -> R.string.ns_dao_result_tx
+        },
         id,
     )
+}
+
+/** "Closes in about 23 hours, at block 840" for a proposal sent now, or null without a chain tip. */
+@Composable
+private fun closesText(
+    tip: Long?,
+    windows: Long,
+): String? {
+    val chainTip = tip?.takeIf { it > 0L } ?: return null
+    val left = DaoVotingClock.votingTimeIfProposedAfter(chainTip, windows)
+    val block = DaoVotingClock.closeHeightIfProposedAfter(chainTip, windows).toString()
+    return if (left.days == 0L && left.hours == 0L) {
+        stringResource(R.string.ns_dao_closes_soon, block)
+    } else {
+        stringResource(R.string.ns_dao_closes_in, durationText(left), block)
+    }
 }

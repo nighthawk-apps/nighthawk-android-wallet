@@ -108,6 +108,26 @@ class DaoGovernanceTest {
     }
 }
 
+class DaoVotingClockTest {
+    @Test
+    fun closeHeight_countsFromTheStartOfTheProposalWindow() {
+        // Mined at 119 (window 0): one window closes at 120, a block later.
+        assertEquals(120L, DaoVotingClock.closeHeightIfProposedAfter(118, 1))
+        // Mined at 120 (window 1): one window closes at 240.
+        assertEquals(240L, DaoVotingClock.closeHeightIfProposedAfter(119, 1))
+        assertEquals(840L, DaoVotingClock.closeHeightIfProposedAfter(123, 6))
+    }
+
+    @Test
+    fun votingTime_isShortenedByTheElapsedPartOfTheWindow() {
+        // Late in a window, "4 hours" gives almost nothing.
+        assertEquals(DaoDuration(0, 0), DaoVotingClock.votingTimeIfProposedAfter(118, 1))
+        // At the start of a window it gives the full 4 hours.
+        assertEquals(DaoDuration(0, 4), DaoVotingClock.votingTimeIfProposedAfter(119, 1))
+        assertEquals(DaoDuration(0, 23), DaoVotingClock.votingTimeIfProposedAfter(123, 6))
+    }
+}
+
 class DaoTxFlowStateTest {
     @Test
     fun propose_walksStepsOnlyWithValidInput() {

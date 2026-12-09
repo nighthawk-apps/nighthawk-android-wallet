@@ -23,6 +23,7 @@ import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptStore
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
+import com.nighthawkapps.lib.android.sdk.wallet.isNativeDrkToken
 import com.nighthawkapps.lib.android.sdk.wallet.maxSpendableAtomic
 import com.nighthawkapps.lib.android.sdk.wallet.resolveSelectedAsset
 import com.nighthawkapps.lib.android.ui.MainActivity
@@ -122,8 +123,12 @@ private fun NighthawkSendFlow(
     }
 
     LaunchedEffect(tokenBalances) {
-        val firstToken = tokenBalances.firstOrNull()?.tokenId ?: return@LaunchedEffect
-        sendViewModel.selectTokenIfUnset(firstToken)
+        // Start on DRK: the balance list is not ordered, and a governance token
+        // first in it must not become the default asset.
+        val defaultToken =
+            tokenBalances.firstOrNull { isNativeDrkToken(it.tokenId, tokenBalances) }
+                ?: tokenBalances.firstOrNull()
+        sendViewModel.selectTokenIfUnset(defaultToken?.tokenId ?: return@LaunchedEffect)
     }
 
     val amountOk = DarkfiAmountParser.parseDisplayAmountToDrkString(amountText) != null

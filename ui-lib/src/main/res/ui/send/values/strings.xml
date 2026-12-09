@@ -8,7 +8,7 @@
     <string name="send_scheduled_fee_label">Scheduled fee (fixed)</string>
     <string name="send_recipient_label">Recipient address</string>
     <string name="send_token_label">Token</string>
-    <string name="send_amount_label">Amount (DRK)</string>
+    <string name="send_amount_label">Amount</string>
     <string name="send_max">MAX</string>
     <string name="send_memo">Memo (optional)</string>
     <string name="send_confirmation_memo_format" formatted="true">Memo: %1$s</string>

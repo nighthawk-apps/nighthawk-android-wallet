@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.screen.dao.view.DaoDetailScreen
@@ -33,6 +34,10 @@ internal fun MainActivity.AndroidDaoDetail(
     val viewModel by viewModels<DaoViewModel>()
     BackHandler(onBack = onBack)
     LaunchedEffect(daoName) { viewModel.loadDaoDetail(daoName) }
+    DisposableEffect(viewModel) {
+        viewModel.onDaoPageVisible(true)
+        onDispose { viewModel.onDaoPageVisible(false) }
+    }
     DaoDetailScreen(
         viewModel = viewModel,
         onBack = onBack,
@@ -48,5 +53,9 @@ internal fun MainActivity.AndroidDaoProposalDetail(
     val viewModel by viewModels<DaoViewModel>()
     BackHandler(onBack = onBack)
     LaunchedEffect(proposalBullaB58) { viewModel.loadProposalDetail(proposalBullaB58) }
+    DisposableEffect(viewModel) {
+        viewModel.onProposalPageVisible(true)
+        onDispose { viewModel.onProposalPageVisible(false) }
+    }
     DaoProposalDetailScreen(viewModel = viewModel, onBack = onBack)
 }

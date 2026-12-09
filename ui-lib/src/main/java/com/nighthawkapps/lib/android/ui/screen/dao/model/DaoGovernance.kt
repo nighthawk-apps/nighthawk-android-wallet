@@ -33,6 +33,28 @@ object DaoVotingClock {
         (proposal.creationBlockwindow + proposal.durationBlockwindows) * BLOCKS_PER_WINDOW
 
     fun duration(windows: Long): DaoDuration = DaoDuration.ofSeconds(windows * WINDOW_SECONDS)
+
+    /**
+     * First block height after voting closes for a proposal mined in the block
+     * after [tip]. The chain counts [windows] from the start of the window that
+     * block falls in, not from the block itself.
+     */
+    fun closeHeightIfProposedAfter(
+        tip: Long,
+        windows: Long,
+    ): Long = (window(tip + 1) + windows) * BLOCKS_PER_WINDOW
+
+    /**
+     * Voting time a proposal mined in the block after [tip] really gets. It is
+     * shorter than [duration] by however much of the current window has passed.
+     */
+    fun votingTimeIfProposedAfter(
+        tip: Long,
+        windows: Long,
+    ): DaoDuration {
+        val blocks = (closeHeightIfProposedAfter(tip, windows) - (tip + 1)).coerceAtLeast(0L)
+        return DaoDuration.ofSeconds(blocks * BLOCK_TARGET_SECONDS)
+    }
 }
 
 /** Whole days and leftover hours, for "3 days", "1 day 4 hours", "8 hours". */
