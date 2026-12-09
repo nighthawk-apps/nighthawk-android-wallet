@@ -319,6 +319,10 @@ internal val DarkExtendedColorPalette =
         navigationContainer = Dark.navigationContainer,
         selectedPageIndicator = Dark.selectedPageIndicator,
         secondaryTitleText = Dark.secondaryTitleText,
+        flowNetwork = Color(0xFF5E9BAF),
+        flowDecrypt = Color(0xFFB48EAD),
+        flowTree = Color(0xFF7FC4A0),
+        flowOmr = Color(0xFFE6C07B),
     )
 
 internal val CyberpunkExtendedColorPalette =
@@ -338,6 +342,10 @@ internal val CyberpunkExtendedColorPalette =
         addressHighlightBorder = Color(0xFF3D4C5C),
         addressHighlightUnified = Color(0xFF5CE1FF),
         addressHighlightPublic = Color(0xFFC94BB8),
+        flowNetwork = Color(0xFF5CE1FF),
+        flowDecrypt = Color(0xFFC94BB8),
+        flowTree = Color(0xFF39FF88),
+        flowOmr = Color(0xFFFFD6F6),
     )
 
 internal val MidnightExtendedColorPalette =
@@ -353,6 +361,10 @@ internal val MidnightExtendedColorPalette =
         addressHighlightUnified = Color(0xFFB8A8FF),
         addressHighlightConfidential = Color(0xFF939AAF),
         addressHighlightPublic = Color(0xFF9B87F5),
+        flowNetwork = Color(0xFF9B87F5),
+        flowDecrypt = Color(0xFFF58AC7),
+        flowTree = Color(0xFF6FD3C1),
+        flowOmr = Color(0xFFFFD37A),
     )
 
 private object PaperTokens {
@@ -468,6 +480,10 @@ internal val PaperExtendedColorPalette =
         navigationContainer = Paper.navigationContainer,
         selectedPageIndicator = Paper.selectedPageIndicator,
         secondaryTitleText = Paper.secondaryTitleText,
+        flowNetwork = Color(0xFF2C5F7A),
+        flowDecrypt = Color(0xFF7A3E65),
+        flowTree = Color(0xFF4F6B2C),
+        flowOmr = Color(0xFF9A5B12),
     )
 
 internal val LightExtendedColorPalette =
@@ -496,6 +512,10 @@ internal val LightExtendedColorPalette =
         navigationContainer = Light.navigationContainer,
         selectedPageIndicator = Light.selectedPageIndicator,
         secondaryTitleText = Light.secondaryTitleText,
+        flowNetwork = Color(0xFF1F6F8B),
+        flowDecrypt = Color(0xFF8E3B8C),
+        flowTree = Color(0xFF2F7D4F),
+        flowOmr = Color(0xFFA86A00),
     )
 
 @Suppress("CompositionLocalAllowlist")
@@ -526,5 +546,9 @@ internal val LocalExtendedColors =
             navigationContainer = Color.Unspecified,
             selectedPageIndicator = Color.Unspecified,
             secondaryTitleText = Color.Unspecified,
+            flowNetwork = Color.Unspecified,
+            flowDecrypt = Color.Unspecified,
+            flowTree = Color.Unspecified,
+            flowOmr = Color.Unspecified,
         )
     }

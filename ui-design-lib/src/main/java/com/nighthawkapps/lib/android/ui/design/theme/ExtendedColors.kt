@@ -32,6 +32,11 @@ data class ExtendedColors(
     val navigationContainer: Color,
     val selectedPageIndicator: Color,
     val secondaryTitleText: Color,
+    /** Sync flow grid rows: network, decrypt, Merkle tree, UnifOMR. Same per-theme sets as desktop. */
+    val flowNetwork: Color,
+    val flowDecrypt: Color,
+    val flowTree: Color,
+    val flowOmr: Color,
 ) {
     @Composable
     fun surfaceGradient() =

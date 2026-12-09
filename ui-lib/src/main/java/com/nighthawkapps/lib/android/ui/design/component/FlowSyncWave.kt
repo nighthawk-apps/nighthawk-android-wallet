@@ -4,7 +4,6 @@ import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -118,25 +117,19 @@ data class FlowSyncWaveColors(
         }
 }
 
-/** Four theme roles, so every Nighthawk theme gets its own set of row colors. */
+/** The active theme's four flow colors: distinct, and readable on light and paper themes. */
 @Composable
 fun defaultFlowSyncWaveColors(): FlowSyncWaveColors =
     FlowSyncWaveColors(
-        networkColor = MaterialTheme.colorScheme.primary,
-        decryptColor = MaterialTheme.colorScheme.tertiary,
-        treeColor = WalletTheme.colors.reference,
-        omrColor = MaterialTheme.colorScheme.secondary,
+        networkColor = WalletTheme.colors.flowNetwork,
+        decryptColor = WalletTheme.colors.flowDecrypt,
+        treeColor = WalletTheme.colors.flowTree,
+        omrColor = WalletTheme.colors.flowOmr,
     )
 
-/** Warmer order while DarkIRC is still handshaking (peers / DAG / history). */
+/** Same palette while DarkIRC is still handshaking; the startup scan is tinted, never filled. */
 @Composable
-fun connectingFlowSyncWaveColors(): FlowSyncWaveColors =
-    FlowSyncWaveColors(
-        networkColor = WalletTheme.colors.reference,
-        decryptColor = MaterialTheme.colorScheme.tertiary,
-        treeColor = MaterialTheme.colorScheme.primary,
-        omrColor = MaterialTheme.colorScheme.secondary,
-    )
+fun connectingFlowSyncWaveColors(): FlowSyncWaveColors = defaultFlowSyncWaveColors()
 
 /**
  * Sync flow grid in the active Nighthawk theme: four rows (network, decrypt,
