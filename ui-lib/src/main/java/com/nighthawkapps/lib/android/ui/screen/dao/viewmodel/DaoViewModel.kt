@@ -27,11 +27,16 @@ import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxKind
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxStep
 import com.nighthawkapps.lib.android.ui.screen.dao.model.plainAmount
 import com.nighthawkapps.lib.android.ui.screen.dao.model.positiveDaoAmount
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.math.BigDecimal
@@ -92,6 +97,41 @@ class DaoViewModel(
     val roleExport: StateFlow<String?> = _roleExport.asStateFlow()
 
     private var flowJob: Job? = null
+
+    init {
+        refreshPendingAsSyncAdvances()
+    }
+
+    /**
+     * Sync confirms a DAO or proposal after the hub has loaded. Re-list on each
+     * new scanned height while anything is still pending, so its card leaves
+     * "Waiting for the network" without leaving the screen.
+     */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun refreshPendingAsSyncAdvances() {
+        viewModelScope.launch {
+            walletCoordinator.synchronizer
+                .filterNotNull()
+                .flatMapLatest { sync -> sync.processorInfo.map { info -> sync to info.scannedBlocks } }
+                .distinctUntilChanged { old, new -> old.first === new.first && old.second == new.second }
+                .collect { (sync, _) -> refreshPending(sync) }
+        }
+    }
+
+    private suspend fun refreshPending(sync: DarkfiSynchronizer) {
+        val hasPending =
+            _daos.value.any { it.mintHeight == null } ||
+                _allProposals.value.any { phaseOf(it) == DaoProposalPhase.Pending } ||
+                _proposals.value.any { phaseOf(it) == DaoProposalPhase.Pending }
+        if (!hasPending) return
+        chainTipOf(sync)?.let { _chainTip.value = it }
+        val daos = runCatching { sync.listDaos() }.getOrNull() ?: return
+        _daos.value = daos
+        _allProposals.value = runCatching { sync.listProposals(null) }.getOrDefault(_allProposals.value)
+        val selected = _selectedDao.value ?: return
+        _selectedDao.value = daos.find { it.name == selected.name } ?: selected
+        _proposals.value = runCatching { sync.listProposals(selected.name) }.getOrDefault(_proposals.value)
+    }
 
     sealed class ActionResult {
         data class Success(
