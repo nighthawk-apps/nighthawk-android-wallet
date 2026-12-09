@@ -2111,8 +2111,7 @@ public object FfiConverterTypeRtcEngineIcePolicy: FfiConverterRustBuffer<RtcEngi
 
 enum class RtcVideoCodec {
     
-    H264,
-    VP8;
+    H264;
 
     
 
