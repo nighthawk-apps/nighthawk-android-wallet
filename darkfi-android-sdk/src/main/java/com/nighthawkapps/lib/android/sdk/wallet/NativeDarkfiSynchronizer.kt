@@ -305,7 +305,7 @@ class NativeDarkfiSynchronizer internal constructor(
     override suspend fun refreshNow() {
         withContext(Dispatchers.IO) {
             _status.value = DarkfiSyncStatus.SYNCING
-            runCatching { handle.refreshNow() }
+            runCatching { handle.syncSnapshot() }
                 .onSuccess {
                     applySyncSnapshot(it)
                     _walletErrors.value = null

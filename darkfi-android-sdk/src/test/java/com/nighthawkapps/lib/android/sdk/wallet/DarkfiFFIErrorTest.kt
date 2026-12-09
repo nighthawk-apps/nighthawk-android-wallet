@@ -126,7 +126,6 @@ class DarkfiFFIErrorTest {
                 "constructor",
                 "confirmed_balance_atomic",
                 "primary_deposit_address",
-                "refresh_now",
                 "sync_snapshot",
                 "light_sync_snapshot",
                 "build_transfer",

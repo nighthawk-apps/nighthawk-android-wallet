@@ -863,8 +863,6 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address(
     ): Int
-    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_refresh_now(
-    ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only(
@@ -962,8 +960,6 @@ internal object UniffiLib {
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_transactions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_refresh_now(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_reorg_callback(`ptr`: Long,`callback`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1418,9 +1414,6 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() and 0xFFFF) != 16707) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_refresh_now() and 0xFFFF) != 58100) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() and 0xFFFF) != 25726) {
@@ -2022,8 +2015,6 @@ public interface DarkfiWalletHandleInterface {
     
     fun `primaryDepositAddress`(): kotlin.String
     
-    fun `refreshNow`(): DrkSyncSnapshot
-    
     /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
@@ -2519,20 +2510,6 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
     callWithHandle {
     uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
     UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    
-    @Throws(DarkfiWalletNativeException::class)override fun `refreshNow`(): DrkSyncSnapshot {
-            return FfiConverterTypeDrkSyncSnapshot.lift(
-    callWithHandle {
-    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
-    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_refresh_now(
         it,
         _status)
 }
