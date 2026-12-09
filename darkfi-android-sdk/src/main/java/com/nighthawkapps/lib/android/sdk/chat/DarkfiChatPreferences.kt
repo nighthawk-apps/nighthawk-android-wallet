@@ -240,6 +240,35 @@ class DarkfiChatPreferences(
             sp.edit().putBoolean(KEY_RTC_ALLOW_DIRECT_P2P, value).apply()
         }
 
+    /**
+     * Opt-in: reach the call's TURN relay over TCP/TLS through the Nym or Tor SOCKS proxy, so
+     * the relay never sees this device's IP. Needs a `turns:` or `?transport=tcp` server and
+     * adds latency (most on Nym). Default false.
+     */
+    var rtcRelayOverPrivacyNetwork: Boolean
+        get() = sp.getBoolean(KEY_RTC_RELAY_OVER_PRIVACY_NETWORK, false)
+        set(value) {
+            sp.edit().putBoolean(KEY_RTC_RELAY_OVER_PRIVACY_NETWORK, value).apply()
+        }
+
+    /**
+     * Local SOCKS port the call relay goes through, or null for plain UDP TURN: the setting is
+     * off, chat runs Direct, or the Tor proxy is not on this device (the call engine only dials
+     * 127.0.0.1).
+     */
+    fun callRelaySocksPort(): Int? {
+        if (!rtcRelayOverPrivacyNetwork) return null
+        val network =
+            com.nighthawkapps.lib.android.sdk.net.SessionTransport
+                .effective(this)
+        val torIsLocal = socksHost.isBlank() || socksHost.trim() in LOOPBACK_SOCKS_HOSTS
+        return when (network) {
+            com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Nym -> nymSocksPort
+            com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Tor -> socksPort.takeIf { torIsLocal }
+            com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Direct -> null
+        }
+    }
+
     fun buildCallIceConfig(): com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig {
         val policy =
             if (rtcAllowDirectP2p && !disableDirectConnection) {
@@ -251,6 +280,7 @@ class DarkfiChatPreferences(
             icePolicy = policy,
             iceServers = rtcIceServers,
             disableDirectConnection = disableDirectConnection,
+            relaySocksPort = callRelaySocksPort(),
         )
     }
 
@@ -299,6 +329,8 @@ class DarkfiChatPreferences(
         private const val KEY_FUD_TRANSFERS = "darkfi_allow_fud_transfers"
         private const val KEY_RTC_ICE_SERVERS = "darkfi_rtc_ice_servers"
         private const val KEY_RTC_ALLOW_DIRECT_P2P = "darkfi_rtc_allow_direct_p2p"
+        private const val KEY_RTC_RELAY_OVER_PRIVACY_NETWORK = "darkfi_rtc_relay_over_privacy_network"
+        private val LOOPBACK_SOCKS_HOSTS = setOf("127.0.0.1", "localhost")
 
         private const val DEFAULT_HOST = "127.0.0.1"
         private const val DEFAULT_PORT = 6667

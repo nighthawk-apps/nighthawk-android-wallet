@@ -1097,6 +1097,33 @@ private class JavaLangRefCleanable(
 /**
  * @suppress
  */
+public object FfiConverterUShort: FfiConverter<UShort, Short> {
+    override fun lift(value: Short): UShort {
+        return value.toUShort()
+    }
+
+    fun lift(value: Int): UShort {
+        return value.toUShort()
+    }
+
+    override fun read(buf: ByteBuffer): UShort {
+        return lift(buf.getShort())
+    }
+
+    override fun lower(value: UShort): Short {
+        return value.toShort()
+    }
+
+    override fun allocationSize(value: UShort) = 2UL
+
+    override fun write(value: UShort, buf: ByteBuffer) {
+        buf.putShort(value.toShort())
+    }
+}
+
+/**
+ * @suppress
+ */
 public object FfiConverterShort: FfiConverter<Short, Short> {
     override fun lift(value: Short): Short {
         return value
@@ -1749,6 +1776,8 @@ data class RtcEngineConfig (
     var `disableDirectConnection`: kotlin.Boolean
     , 
     var `turnCredentials`: RtcTurnCredentials?
+    , 
+    var `relaySocksPort`: kotlin.UShort?
     
 ){
     
@@ -1770,6 +1799,7 @@ public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineC
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalTypeRtcTurnCredentials.read(buf),
+            FfiConverterOptionalUShort.read(buf),
         )
     }
 
@@ -1778,7 +1808,8 @@ public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineC
             FfiConverterTypeRtcEngineIcePolicy.allocationSize(value.`icePolicy`) +
             FfiConverterSequenceString.allocationSize(value.`iceServers`) +
             FfiConverterBoolean.allocationSize(value.`disableDirectConnection`) +
-            FfiConverterOptionalTypeRtcTurnCredentials.allocationSize(value.`turnCredentials`)
+            FfiConverterOptionalTypeRtcTurnCredentials.allocationSize(value.`turnCredentials`) +
+            FfiConverterOptionalUShort.allocationSize(value.`relaySocksPort`)
     )
 
     override fun write(value: RtcEngineConfig, buf: ByteBuffer) {
@@ -1787,6 +1818,7 @@ public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineC
             FfiConverterSequenceString.write(value.`iceServers`, buf)
             FfiConverterBoolean.write(value.`disableDirectConnection`, buf)
             FfiConverterOptionalTypeRtcTurnCredentials.write(value.`turnCredentials`, buf)
+            FfiConverterOptionalUShort.write(value.`relaySocksPort`, buf)
     }
 }
 
@@ -2138,6 +2170,38 @@ public object FfiConverterTypeRtcVideoCodec: FfiConverterRustBuffer<RtcVideoCode
 }
 
 
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalUShort: FfiConverterRustBuffer<kotlin.UShort?> {
+    override fun read(buf: ByteBuffer): kotlin.UShort? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUShort.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UShort?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUShort.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UShort?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUShort.write(value, buf)
+        }
+    }
+}
 
 
 

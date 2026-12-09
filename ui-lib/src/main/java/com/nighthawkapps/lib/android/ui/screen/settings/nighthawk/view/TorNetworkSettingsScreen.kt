@@ -62,6 +62,7 @@ internal fun TorNetworkSettingsScreen(onBack: () -> Unit) {
     var useEmbeddedTor by remember { mutableStateOf(prefs.useEmbeddedTor) }
     var socksHost by remember { mutableStateOf(prefs.socksHost) }
     var socksPortText by remember { mutableStateOf(prefs.socksPort.toString()) }
+    var callRelayViaNetwork by remember { mutableStateOf(prefs.rtcRelayOverPrivacyNetwork) }
 
     fun applyProfileChange() {
         scope.launch {
@@ -104,6 +105,17 @@ internal fun TorNetworkSettingsScreen(onBack: () -> Unit) {
             BodyMedium(
                 text = stringResource(R.string.disable_direct_connection_active_banner),
                 color = WalletTheme.colors.secondaryTitleText,
+            )
+        }
+        if (privacyNetwork != PrivacyNetwork.Direct) {
+            TorSectionDivider()
+            CallRelayViaNetworkSwitchRow(
+                network = privacyNetwork,
+                checked = callRelayViaNetwork,
+                onCheckedChange = { enabled ->
+                    callRelayViaNetwork = enabled
+                    prefs.rtcRelayOverPrivacyNetwork = enabled
+                },
             )
         }
         if (privacyNetwork == PrivacyNetwork.Tor) {
@@ -268,6 +280,29 @@ private fun PrivacyNetworkOption(
             Text(text = title)
             BodyMedium(text = description, color = WalletTheme.colors.secondaryTitleText)
         }
+    }
+}
+
+/** Calls: reach the TURN relay through the selected privacy network instead of plain UDP. */
+@Composable
+private fun CallRelayViaNetworkSwitchRow(
+    network: PrivacyNetwork,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val networkName = if (network == PrivacyNetwork.Tor) "Tor" else "Nym"
+    Column {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.ns_call_relay_via_network, networkName),
+                modifier = Modifier.weight(1f),
+            )
+            Switch(checked = checked, onCheckedChange = onCheckedChange)
+        }
+        BodyMedium(
+            text = stringResource(R.string.ns_call_relay_via_network_desc, networkName),
+            color = WalletTheme.colors.secondaryTitleText,
+        )
     }
 }
 

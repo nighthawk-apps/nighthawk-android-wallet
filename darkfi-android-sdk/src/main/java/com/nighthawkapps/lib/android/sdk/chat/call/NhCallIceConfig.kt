@@ -14,6 +14,8 @@ data class NhCallIceConfig(
     val icePolicy: IcePolicy = IcePolicy.TurnRelayOnly,
     val iceServers: List<String> = emptyList(),
     val disableDirectConnection: Boolean = false,
+    /** Local Nym/Tor SOCKS port: TURN goes over TCP/TLS through it. Forces relay-only. */
+    val relaySocksPort: Int? = null,
 ) {
     enum class IcePolicy {
         TurnRelayOnly,
@@ -21,18 +23,19 @@ data class NhCallIceConfig(
     }
 
     val requiresTurnRelay: Boolean
-        get() = icePolicy == IcePolicy.TurnRelayOnly || disableDirectConnection
+        get() = icePolicy == IcePolicy.TurnRelayOnly || disableDirectConnection || relaySocksPort != null
 
     /**
-     * True when at least one relay the call engine can use is configured. blackhawk-rtc only
-     * speaks plain UDP TURN and skips `turns:` and `?transport=tcp` entries, so those alone
-     * must not report "Relayed".
+     * True when at least one relay the call engine can use is configured: a plain UDP `turn:`
+     * entry normally, or a `turns:` / `?transport=tcp` entry when the relay goes through
+     * [relaySocksPort]. Anything else must not report "Relayed".
      */
     val hasTurnServer: Boolean
         get() =
             iceServers.any { raw ->
                 val lower = raw.trim().lowercase(Locale.ROOT)
-                isPlainUdpTurn(lower) && !isProhibitedGoogleHost(extractHost(lower))
+                val usable = if (relaySocksPort != null) isStreamTurn(lower) else isPlainUdpTurn(lower)
+                usable && !isProhibitedGoogleHost(extractHost(lower))
             }
 
     /** True whenever TURN relay should be preferred over direct P2P candidates. */
@@ -99,6 +102,10 @@ data class NhCallIceConfig(
             val query = uriLower.substringAfter('?', "")
             return query.split('&').none { it == "transport=tcp" }
         }
+
+        /** `turns:` or `turn:...?transport=tcp`: what the engine dials through a SOCKS proxy. */
+        internal fun isStreamTurn(uriLower: String): Boolean =
+            uriLower.startsWith("turns:") || (uriLower.startsWith("turn:") && !isPlainUdpTurn(uriLower))
 
         internal fun extractHost(uriLower: String): String {
             val idx = uriLower.indexOf(':')

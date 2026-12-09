@@ -92,6 +92,22 @@ class NhCallSignalTest {
     }
 
     @Test
+    fun relayOverPrivacyNetworkCountsOnlyStreamTurnAndForcesRelayOnly() {
+        val viaNym =
+            NhCallIceConfig(
+                icePolicy = NhCallIceConfig.IcePolicy.AllowDirectWithWarning,
+                iceServers = listOf("turn:turn.nighthawkapps.com:3478"),
+                relaySocksPort = 1080,
+            )
+        assertTrue(viaNym.requiresTurnRelay)
+        assertFalse(viaNym.hasTurnServer)
+
+        val withTls = viaNym.copy(iceServers = viaNym.iceServers + "turns:turn.nighthawkapps.com:443?transport=tcp")
+        assertTrue(withTls.hasTurnServer)
+        assertEquals(NhCallIceConfig.RELAYED, withTls.policySummary())
+    }
+
+    @Test
     fun iceConfigPrefersTurnAndBlocksGoogleStunAndDirectWhenDisabled() {
         val mixed =
             NhCallIceConfig(

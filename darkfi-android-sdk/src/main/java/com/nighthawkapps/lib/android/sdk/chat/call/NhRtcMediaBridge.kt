@@ -226,6 +226,7 @@ class NhRtcMediaBridge(
                     iceServers = iceConfig.preferredIceServers(),
                     disableDirectConnection = iceConfig.disableDirectConnection,
                     turnCredentials = null,
+                    relaySocksPort = iceConfig.relaySocksPort?.toUShort(),
                 ),
             )
         } catch (err: UnsatisfiedLinkError) {

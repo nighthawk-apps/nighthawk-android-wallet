@@ -165,6 +165,8 @@
     <string name="ns_chat_delivery_sending">Sending</string>
     <string name="ns_chat_delivery_relayed">Relayed</string>
     <string name="ns_chat_delivery_delivered">Delivered</string>
+    <string name="ns_call_relay_via_network">Route call relay through %1$s</string>
+    <string name="ns_call_relay_via_network_desc">Calls reach the relay server over %1$s instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in call settings.</string>
     <string name="ns_chat_delivery_retry">Failed — tap to retry</string>
     <string name="ns_chat_diag_route">Privacy route: %1$s</string>
     <string name="ns_chat_diag_height">Lightwalletd height %1$d</string>
