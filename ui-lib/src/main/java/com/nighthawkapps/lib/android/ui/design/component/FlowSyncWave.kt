@@ -24,69 +24,129 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.exp
+import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
+
+/** Dots per row. */
+const val FLOW_DOTS = 8
+
+/** Seconds of history each row is normalized against. */
+const val FLOW_WINDOW = 30
+
+/** Samples a peak stays tinted. */
+const val FLOW_PEAK_HOLD = 3
 
 private const val SAMPLE_POLL_INTERVAL_MS = 1000L
-private const val FLOW_WAVE_HEIGHT_DP = 59
-private const val FLOW_DOT_COLS = 2
-private const val FLOW_DOT_ROWS = 8
-private const val FLOW_HALF_ROWS = 4
-private const val FLOW_LEVELS = 8
+private const val FLOW_GRID_HEIGHT_DP = 64
 private const val FLOW_STEP_NS = 1_000_000_000L
-private const val DOT_CENTER_OFFSET = 0.5f
+private const val NS_PER_SECOND = 1e9
 private const val MIN_DELTA_SECONDS = 0.05
 private const val MS_PER_SECOND = 1000.0
-private const val MAX_DRAIN_FRACTION = 0.45
-private const val DRAIN_WINDOW_SECONDS = 0.9
+private const val MAX_HASH_DRAIN = 0.45
+private const val HASH_DRAIN_WINDOW_SECONDS = 0.9
+private const val MAX_DECRYPT_DRAIN = 0.6
+private const val DECRYPT_DRAIN_WINDOW_SECONDS = 0.7
 private const val OMR_ACTIVE_WEIGHT = 0.75
 private const val OMR_IDLE_WEIGHT = 0.4
-private const val NORMALIZE_EPSILON = 1e-6
+private const val OMR_DECRYPT_SHARE = 0.6
+private const val NORMALIZE_EPSILON = 1e-9
+private const val ESTIMATED_COMPACT_BLOCK_BYTES = 768.0
+private const val PEDERSEN_HASHES_PER_BLOCK = 8
+private const val OUTPUTS_PER_BLOCK = 2
 
-/** Light "in flight" fill (out of 8 dots) while only the handshake is running. */
-private val STARTUP_FLIGHT_LEVELS = intArrayOf(1, 2, 3, 2)
+private const val EMPTY_ALPHA = 0.28f
+private const val PEAK_ALPHA = 0.38f
+private const val SCAN_ALPHA = 0.6f
+private const val GROWING_MIN = 0.05f
+private const val GROWING_GAIN = 0.6f
+private const val EASE_SECONDS = 0.25
+private const val BREATH_SECONDS = 1.6
+private const val BREATH_DEPTH = 0.12f
+private const val MAX_FRAME_SECONDS = 0.25
+private const val MAX_PITCH_DP = 18
+private const val PITCH_ASPECT = 1.35f
+private const val DOT_FILL = 0.3f
+private const val MIN_RADIUS_DP = 1.5f
 
 private val OMR_STATUS_KEYWORDS =
     listOf("digest", "pir", "clue", "2/2", "det-key", "unifomr")
 
-data class FlowSyncWaveColors(
-    val downloadColor: Color,
-    val decryptColor: Color,
-    val omrColor: Color,
-    val axisColor: Color,
+/** One row per sync stage, top to bottom. */
+enum class FlowRowName {
+    /** Bytes per second of compact blocks. */
+    Network,
+
+    /** Trial decryption of new outputs. */
+    Decrypt,
+
+    /** Merkle (Pedersen) hashing of new commitments. */
+    Tree,
+
+    /** UnifOMR clue and PIR work; empty in trial-decrypt sync. */
+    Omr,
+}
+
+/** A row's current rate and held peak, both 0..1 of its recent peak. */
+data class FlowRow(
+    val level: Float,
+    val peak: Float,
 )
 
+/** One frame of the grid. [flight] is the startup scan position, null once real progress arrives. */
+data class FlowGrid(
+    val rows: Map<FlowRowName, FlowRow>,
+    val flight: Int?,
+)
+
+data class FlowSyncWaveColors(
+    val networkColor: Color,
+    val decryptColor: Color,
+    val treeColor: Color,
+    val omrColor: Color,
+) {
+    fun of(row: FlowRowName): Color =
+        when (row) {
+            FlowRowName.Network -> networkColor
+            FlowRowName.Decrypt -> decryptColor
+            FlowRowName.Tree -> treeColor
+            FlowRowName.Omr -> omrColor
+        }
+}
+
+/** Four theme roles, so every Nighthawk theme gets its own set of row colors. */
 @Composable
 fun defaultFlowSyncWaveColors(): FlowSyncWaveColors =
     FlowSyncWaveColors(
-        downloadColor = MaterialTheme.colorScheme.primary,
-        decryptColor = WalletTheme.colors.reference,
-        omrColor = MaterialTheme.colorScheme.onSecondaryContainer,
-        axisColor = WalletTheme.colors.secondaryTitleText,
+        networkColor = MaterialTheme.colorScheme.primary,
+        decryptColor = MaterialTheme.colorScheme.tertiary,
+        treeColor = WalletTheme.colors.reference,
+        omrColor = MaterialTheme.colorScheme.secondary,
     )
 
-/** Warmer theme tint while DarkIRC is still handshaking (peers / DAG / history). */
+/** Warmer order while DarkIRC is still handshaking (peers / DAG / history). */
 @Composable
 fun connectingFlowSyncWaveColors(): FlowSyncWaveColors =
     FlowSyncWaveColors(
-        downloadColor = WalletTheme.colors.reference,
+        networkColor = WalletTheme.colors.reference,
         decryptColor = MaterialTheme.colorScheme.tertiary,
+        treeColor = MaterialTheme.colorScheme.primary,
         omrColor = MaterialTheme.colorScheme.secondary,
-        axisColor = WalletTheme.colors.secondaryTitleText,
     )
 
 /**
- * Flow graph in the active Nighthawk theme. Every dot starts as a light
- * outline. Columns that have stepped left are a solid darker shade of the
- * theme color, at the same size. The newest column is
- * solid, and how many dots are solid follows bytes per second. The strip
- * glides left once a second.
+ * Sync flow grid in the active Nighthawk theme: four rows (network, decrypt,
+ * tree, UnifOMR) of eight dots, each row in its theme color. A dot is empty (a
+ * light outline), tinted (the row's held peak) or filled (its current rate).
+ * Levels ease between the once-a-second samples, the next dot fades in as a row
+ * climbs, and the leading filled dot breathes.
  *
- * [startupFlight]: while a connection is coming up and [scannedBlocks] has not
- * moved yet, the upper half steps through a light "in flight" fill so the strip
- * never sits blank. The lower (work) half stays empty, so it never looks like
- * chain height moved. The first real progress switches to rate-following.
+ * [startupFlight]: until [scannedBlocks] moves, a tinted scan sweeps the rows. It
+ * is never filled, so it cannot be mistaken for work.
  */
 @Composable
 fun FlowSyncWave(
@@ -99,8 +159,10 @@ fun FlowSyncWave(
     startupFlight: Boolean = true,
 ) {
     val sampler = remember { FlowStreamSampler() }
-    var columns by remember { mutableStateOf(sampler.snapshot()) }
-    var spinNs by remember { mutableLongStateOf(0L) }
+    val shown = remember { FlowRowName.entries.associateWith { floatArrayOf(0f, 0f) } }
+    var grid by remember { mutableStateOf(sampler.snapshot()) }
+    var frameNs by remember { mutableLongStateOf(0L) }
+    var lastFrameNs by remember { mutableLongStateOf(0L) }
     val latestHeight by rememberUpdatedState(scannedBlocks)
     val latestUnifomr by rememberUpdatedState(unifomr)
     val latestMessage by rememberUpdatedState(statusMessage)
@@ -112,23 +174,26 @@ fun FlowSyncWave(
             1f,
         ) == 0f
 
+    fun sample() {
+        grid =
+            sampler.ingest(
+                scannedHeight = latestHeight,
+                unifomr = latestUnifomr,
+                statusMessage = latestMessage,
+                nowMs = System.currentTimeMillis().toDouble(),
+                startupFlight = latestFlight,
+            )
+    }
+
     LaunchedEffect(isActive, reduceMotion) {
         if (!isActive) {
             sampler.reset()
-            columns = sampler.snapshot()
-            spinNs = 0L
+            grid = sampler.snapshot()
             return@LaunchedEffect
         }
         if (reduceMotion) {
             while (true) {
-                columns =
-                    sampler.ingest(
-                        scannedHeight = latestHeight,
-                        unifomr = latestUnifomr,
-                        statusMessage = latestMessage,
-                        nowMs = System.currentTimeMillis().toDouble(),
-                        startupFlight = latestFlight,
-                    )
+                sample()
                 delay(SAMPLE_POLL_INTERVAL_MS)
             }
         }
@@ -136,19 +201,11 @@ fun FlowSyncWave(
         var lastSecond = -1L
         while (true) {
             withFrameNanos { frame ->
-                val elapsed = frame - start
-                spinNs = elapsed
-                val second = elapsed / FLOW_STEP_NS
+                frameNs = frame - start
+                val second = frameNs / FLOW_STEP_NS
                 if (second != lastSecond) {
                     lastSecond = second
-                    columns =
-                        sampler.ingest(
-                            scannedHeight = latestHeight,
-                            unifomr = latestUnifomr,
-                            statusMessage = latestMessage,
-                            nowMs = System.currentTimeMillis().toDouble(),
-                            startupFlight = latestFlight,
-                        )
+                    sample()
                 }
             }
         }
@@ -159,101 +216,124 @@ fun FlowSyncWave(
             Modifier
                 .semantics {
                     contentDescription =
-                        "Sync graph in the current theme. Light outlines, a darker fill on columns that have moved left, and the theme color on the live byte rate."
+                        "Sync activity: four rows for network, decryption, Merkle tree and UnifOMR work. " +
+                        "Filled dots show the current rate, tinted dots the recent peak."
                 }.then(modifier)
                 .fillMaxWidth()
-                .height(FLOW_WAVE_HEIGHT_DP.dp),
+                .height(FLOW_GRID_HEIGHT_DP.dp),
     ) {
         val w = size.width
         val h = size.height
-        if (w <= 0f || h <= 0f || columns.isEmpty()) return@Canvas
-        val inset = 2.dp.toPx()
-        val pitchX = w / columns.size
-        val cellW = max(8f, pitchX - 2.dp.toPx())
-        val cellH = h - inset * 2f
-        val radius = min(1.6.dp.toPx(), min(cellW * 0.14f, cellH / FLOW_DOT_ROWS * 0.32f))
+        if (w <= 0f || h <= 0f) return@Canvas
+        val dt =
+            if (lastFrameNs == 0L) 1.0 else min(MAX_FRAME_SECONDS, (frameNs - lastFrameNs) / NS_PER_SECOND)
+        lastFrameNs = frameNs
+        val ease = if (reduceMotion) 1f else (1.0 - exp(-max(0.0, dt) / EASE_SECONDS)).toFloat()
+        val rows = FlowRowName.entries
+        val pitchY = h / rows.size
+        val pitchX = min(MAX_PITCH_DP.dp.toPx(), min(w / FLOW_DOTS, pitchY * PITCH_ASPECT))
+        val x0 = (w - pitchX * FLOW_DOTS) / 2f + pitchX / 2f
+        val radius = max(MIN_RADIUS_DP.dp.toPx(), min(pitchX, pitchY) * DOT_FILL)
         val stroke = Stroke(width = 1.dp.toPx())
-        val frac = if (reduceMotion) 0f else (spinNs % FLOW_STEP_NS) / FLOW_STEP_NS.toFloat()
-        val liveIndex = columns.lastIndex
-        columns.forEachIndexed { index, column ->
-            val x = (index + DOT_CENTER_OFFSET - frac) * pitchX
-            if (x < -cellW || x > w + cellW) return@forEachIndexed
-            val downloadFilled = (column.download * FLOW_LEVELS).roundToInt().coerceIn(0, FLOW_LEVELS)
-            val work = min(1f, column.pedersen + column.unifomr)
-            val workFilled = (work * FLOW_LEVELS).roundToInt().coerceIn(0, FLOW_LEVELS)
-            val workColor = if (column.unifomr > column.pedersen) colors.omrColor else colors.decryptColor
-            val live = index == liveIndex
-            for (row in 0 until FLOW_DOT_ROWS) {
-                for (col in 0 until FLOW_DOT_COLS) {
-                    val downloadHalf = row < FLOW_HALF_ROWS
-                    val localRow = row % FLOW_HALF_ROWS
-                    val outward = if (downloadHalf) FLOW_HALF_ROWS - 1 - localRow else localRow
-                    val level = outward * 2 + col
-                    val filledCount = if (downloadHalf) downloadFilled else workFilled
-                    val color = if (downloadHalf) colors.downloadColor else workColor
-                    val cx = x + cellW * if (col == 0) -0.18f else 0.18f
-                    val cy = inset + cellH * (row + 0.5f) / FLOW_DOT_ROWS
-                    if (level < filledCount) {
-                        drawCircle(
-                            color = if (live) color else color.deepened(),
-                            radius = radius,
-                            center = Offset(cx, cy),
-                        )
-                    } else {
-                        drawCircle(
-                            color = color.copy(alpha = 0.28f),
-                            radius = radius,
-                            center = Offset(cx, cy),
-                            style = stroke,
-                        )
+        val seconds = frameNs / NS_PER_SECOND
+        val flight = grid.flight
+
+        rows.forEachIndexed { row, name ->
+            val color = colors.of(name)
+            val target = grid.rows.getValue(name)
+            val state = shown.getValue(name)
+            state[0] += (target.level - state[0]) * ease
+            state[1] += (max(target.peak, target.level) - state[1]) * ease
+            val filled = state[0] * FLOW_DOTS
+            val full = floor(filled + 1e-4f).toInt()
+            val growing = filled - full
+            val peakDots = (state[1] * FLOW_DOTS).roundToInt()
+            val cy = pitchY * (row + 0.5f)
+            for (dot in 0 until FLOW_DOTS) {
+                val center = Offset(x0 + dot * pitchX, cy)
+                var r = radius
+                var alpha = EMPTY_ALPHA
+                var solid = false
+                if (flight != null) {
+                    val head = (flight + row * 2) % FLOW_DOTS
+                    val tail = (head + FLOW_DOTS - 1) % FLOW_DOTS
+                    if (dot == head) {
+                        alpha = SCAN_ALPHA
+                        solid = true
+                    } else if (dot == tail) {
+                        alpha = SCAN_ALPHA / 2f
+                        solid = true
                     }
+                } else if (dot < full) {
+                    alpha = 1f
+                    solid = true
+                    if (dot == full - 1 && !reduceMotion) {
+                        r *= 1f + BREATH_DEPTH * sin((seconds / BREATH_SECONDS + row / 4.0) * 2 * PI).toFloat()
+                    }
+                } else if (dot == full && growing > GROWING_MIN) {
+                    alpha = PEAK_ALPHA + (1f - PEAK_ALPHA) * growing * GROWING_GAIN
+                    solid = true
+                } else if (dot < peakDots) {
+                    alpha = PEAK_ALPHA
+                    solid = true
+                }
+                if (solid) {
+                    drawCircle(color = color.copy(alpha = alpha), radius = r, center = center)
+                } else {
+                    drawCircle(color = color.copy(alpha = alpha), radius = r, center = center, style = stroke)
                 }
             }
         }
     }
 }
 
-private fun Color.deepened(amount: Float = 0.55f): Color =
-    copy(
-        red = red * (1f - amount),
-        green = green * (1f - amount),
-        blue = blue * (1f - amount),
-        alpha = 1f,
-    )
-
-data class FlowStreamColumn(
-    val download: Float,
-    val pedersen: Float,
-    val unifomr: Float,
-)
-
+/**
+ * Turns the wallet's scanned height, sampled about once a second, into per-row
+ * rates. Work rows drain a backlog so decryption and hashing trail a download
+ * burst; each row is normalized against its own peak over [FLOW_WINDOW] samples.
+ */
 class FlowStreamSampler {
-    private val history = ArrayList<Sample>(COLUMN_COUNT)
+    private var history = ArrayDeque(List(FLOW_WINDOW) { Sample.ZERO })
     private var lastHeight: Long? = null
     private var lastMs: Double? = null
     private var pendingHashes = 0.0
+    private var pendingDecrypts = 0.0
     private var sawProgress = false
     private var flightStep = 0
 
-    init {
-        repeat(COLUMN_COUNT) { history.add(Sample.ZERO) }
-    }
+    /** True while the grid shows the startup scan instead of measured rates. */
+    val inStartupFlight: Boolean
+        get() = !sawProgress
 
     fun reset() {
-        history.clear()
-        repeat(COLUMN_COUNT) { history.add(Sample.ZERO) }
+        history = ArrayDeque(List(FLOW_WINDOW) { Sample.ZERO })
         lastHeight = null
         lastMs = null
         pendingHashes = 0.0
+        pendingDecrypts = 0.0
         sawProgress = false
         flightStep = 0
     }
 
-    /** True while the strip shows the startup "in flight" fill instead of a measured rate. */
-    val inStartupFlight: Boolean
-        get() = !sawProgress
+    /**
+     * Re-anchor the height baseline without touching the scan or history, e.g. when the first
+     * real wallet snapshot replaces a placeholder height, so the hand-off is not progress.
+     */
+    fun rebase(
+        scannedHeight: Long,
+        nowMs: Double,
+    ) {
+        lastHeight = scannedHeight
+        lastMs = nowMs
+    }
 
-    fun snapshot(): List<FlowStreamColumn> = normalize(history)
+    fun snapshot(flight: Int? = null): FlowGrid = gridFromHistory(history, flight)
+
+    private fun nextFlight(): FlowGrid {
+        val position = flightStep % FLOW_DOTS
+        flightStep += 1
+        return snapshot(position)
+    }
 
     fun ingest(
         scannedHeight: Long,
@@ -261,90 +341,81 @@ class FlowStreamSampler {
         statusMessage: String,
         nowMs: Double,
         startupFlight: Boolean = false,
-    ): List<FlowStreamColumn> {
+    ): FlowGrid {
         val previousHeight = lastHeight
         val previousMs = lastMs
         lastHeight = scannedHeight
         lastMs = nowMs
         if (previousHeight == null || previousMs == null) {
-            if (startupFlight) pushFlight()
-            return snapshot()
+            return if (startupFlight) nextFlight() else snapshot()
         }
         val dt = max(MIN_DELTA_SECONDS, (nowMs - previousMs) / MS_PER_SECOND)
-        val blocks = max(0L, scannedHeight - previousHeight).toDouble()
+        val blocks = max(0L, scannedHeight - previousHeight)
         if (blocks > 0) sawProgress = true
-        if (startupFlight && !sawProgress) {
-            pushFlight()
-            return snapshot()
-        }
-        val download = blocks * ESTIMATED_COMPACT_BLOCK_BYTES / dt
+        if (startupFlight && !sawProgress) return nextFlight()
+
         pendingHashes += blocks * PEDERSEN_HASHES_PER_BLOCK
-        val drainFrac = min(MAX_DRAIN_FRACTION, dt / DRAIN_WINDOW_SECONDS)
-        val drained = pendingHashes * drainFrac
-        pendingHashes -= drained
-        val hashRate = drained / dt
-        val omrWeight = omrWeight(unifomr, statusMessage)
-        if (history.isNotEmpty()) history.removeAt(0)
-        history.add(
+        pendingDecrypts += blocks * OUTPUTS_PER_BLOCK
+        val hashes = pendingHashes * min(MAX_HASH_DRAIN, dt / HASH_DRAIN_WINDOW_SECONDS)
+        val decrypts = pendingDecrypts * min(MAX_DECRYPT_DRAIN, dt / DECRYPT_DRAIN_WINDOW_SECONDS)
+        pendingHashes -= hashes
+        pendingDecrypts -= decrypts
+        val weight = omrWeight(unifomr, statusMessage)
+        history.removeFirst()
+        history.addLast(
             Sample(
-                download = download,
-                pedersen = hashRate * (1 - omrWeight),
-                unifomr = hashRate * omrWeight,
+                network = blocks * ESTIMATED_COMPACT_BLOCK_BYTES / dt,
+                // UnifOMR only trial-decrypts the heights its clues match.
+                decrypt = decrypts / dt * (1 - weight * OMR_DECRYPT_SHARE),
+                tree = hashes / dt,
+                omr = hashes / dt * weight,
             ),
         )
         return snapshot()
     }
 
-    private fun pushFlight() {
-        val level = STARTUP_FLIGHT_LEVELS[flightStep % STARTUP_FLIGHT_LEVELS.size]
-        flightStep += 1
-        if (history.isNotEmpty()) history.removeAt(0)
-        history.add(Sample.ZERO.copy(flight = level.toDouble() / FLOW_LEVELS))
+    data class Sample(
+        val network: Double,
+        val decrypt: Double,
+        val tree: Double,
+        val omr: Double,
+    ) {
+        fun of(row: FlowRowName): Double =
+            when (row) {
+                FlowRowName.Network -> network
+                FlowRowName.Decrypt -> decrypt
+                FlowRowName.Tree -> tree
+                FlowRowName.Omr -> omr
+            }
+
+        companion object {
+            val ZERO = Sample(0.0, 0.0, 0.0, 0.0)
+        }
     }
 
     companion object {
-        const val COLUMN_COUNT = 27
-        const val ESTIMATED_COMPACT_BLOCK_BYTES = 768.0
-        const val PEDERSEN_HASHES_PER_BLOCK = 8.0
-
         fun omrWeight(
             unifomr: Boolean,
             statusMessage: String,
         ): Double {
             if (!unifomr) return 0.0
             val message = statusMessage.lowercase()
-            return if (OMR_STATUS_KEYWORDS.any { message.contains(it) }) {
-                OMR_ACTIVE_WEIGHT
-            } else {
-                OMR_IDLE_WEIGHT
-            }
+            return if (OMR_STATUS_KEYWORDS.any { message.contains(it) }) OMR_ACTIVE_WEIGHT else OMR_IDLE_WEIGHT
         }
 
-        fun normalize(samples: List<Sample>): List<FlowStreamColumn> {
-            val downloadPeak = max(samples.maxOfOrNull { it.download } ?: 0.0, NORMALIZE_EPSILON)
-            val lowerPeak = max(samples.maxOfOrNull { it.pedersen + it.unifomr } ?: 0.0, NORMALIZE_EPSILON)
-            return samples.map { sample ->
-                val lower = sample.pedersen + sample.unifomr
-                val height = lower / lowerPeak
-                val omrShare = if (lower > 0) sample.unifomr / lower else 0.0
-                FlowStreamColumn(
-                    download = max(sample.flight, min(1.0, sample.download / downloadPeak)).toFloat(),
-                    pedersen = min(1.0, height * (1 - omrShare)).toFloat(),
-                    unifomr = min(1.0, height * omrShare).toFloat(),
-                )
-            }
-        }
-    }
-
-    data class Sample(
-        val download: Double,
-        val pedersen: Double,
-        val unifomr: Double,
-        /** Absolute startup-flight fill (0..1); not normalized against measured peaks. */
-        val flight: Double = 0.0,
-    ) {
-        companion object {
-            val ZERO = Sample(0.0, 0.0, 0.0)
+        /** Normalize the newest sample of each row against that row's window peak. */
+        fun gridFromHistory(
+            history: List<Sample>,
+            flight: Int?,
+        ): FlowGrid {
+            val rows =
+                FlowRowName.entries.associateWith { name ->
+                    val peak = max(history.maxOfOrNull { it.of(name) } ?: 0.0, NORMALIZE_EPSILON)
+                    val recent = history.takeLast(FLOW_PEAK_HOLD).map { min(1.0, it.of(name) / peak).toFloat() }
+                    val level = recent.lastOrNull() ?: 0f
+                    FlowRow(level = level, peak = max(level, recent.maxOrNull() ?: 0f))
+                }
+            return FlowGrid(rows = rows, flight = flight)
         }
     }
 }
