@@ -27,6 +27,7 @@ Detailed privacy architecture, prerequisites, native build options, Chat & Mesh 
 - Sound and picture are encrypted on the two phones (DTLS, then SRTP). Voice is Opus. Video is H.264.
 - The default path sends those encrypted packets through a **TURN relay**. The other phone does not see your IP. The relay sees IP addresses, packet sizes, and timing. It does not get the call keys.
 - Direct phone-to-phone media is opt-in. That path shows your IP to the peer. Google STUN/TURN hosts are rejected.
+- Set the relay in **Chat settings → Call relay (TURN)**, one address per line with the username and password in it, for example `turns:user:password@turn.example.com:443?transport=tcp`. A plain `turn:` server is used for direct calls. A `turns:` or `?transport=tcp` server is used when **Route call relay through Nym/Tor** is on in Network settings. No relay is built in, so calls cannot connect until one is set.
 - The lock-screen call notification uses a generic title. The peer name stays off the lock screen.
 
 ### Who sees your IP during a call, including unanswered calls

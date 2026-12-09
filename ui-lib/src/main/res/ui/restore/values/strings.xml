@@ -167,6 +167,19 @@
     <string name="ns_chat_delivery_delivered">Delivered</string>
     <string name="ns_call_relay_via_network">Route call relay through %1$s</string>
     <string name="ns_call_relay_via_network_desc">Calls reach the relay server over %1$s instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in call settings.</string>
+    <string name="ns_chat_call_relay_section">Call relay (TURN)</string>
+    <string name="ns_chat_call_relay_desc">Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.</string>
+    <string name="ns_chat_call_relay_field">TURN server</string>
+    <string name="ns_chat_call_relay_placeholder" translatable="false">turns:user:password@turn.example.com:443?transport=tcp</string>
+    <string name="ns_chat_call_relay_invalid">Each line needs turns:, turn:, stuns: or stun: and a host, with a port from 1 to 65535 if you give one. Google servers are not allowed.</string>
+    <string name="ns_chat_call_relay_none">No relay set. Calls cannot connect until you add one.</string>
+    <string name="ns_chat_call_relay_stun_only">STUN servers cannot relay calls. Add a turn: or turns: server.</string>
+    <string name="ns_chat_call_relay_direct_only">Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.</string>
+    <string name="ns_chat_call_relay_network_only">Used when \"Route call relay\" is on in Network settings. For direct calls, also add a turn: server.</string>
+    <string name="ns_chat_call_relay_both">Ready for calls, direct or through Nym or Tor.</string>
+    <string name="ns_chat_call_relay_save">Save relay server</string>
+    <string name="ns_chat_call_relay_saved">Relay server saved. It applies to your next call.</string>
+    <string name="ns_chat_call_relay_cleared">Relay server removed.</string>
     <string name="ns_chat_delivery_retry">Failed — tap to retry</string>
     <string name="ns_chat_diag_route">Privacy route: %1$s</string>
     <string name="ns_chat_diag_height">Lightwalletd height %1$d</string>

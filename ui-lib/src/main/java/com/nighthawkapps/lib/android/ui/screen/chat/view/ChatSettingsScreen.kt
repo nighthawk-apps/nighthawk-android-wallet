@@ -359,6 +359,8 @@ internal fun ChatSettingsScreen(
             )
         }
 
+        CallRelaySettingsSection(chatPrefs)
+
         MeshSettingsSection()
 
         Spacer(modifier = Modifier.height(24.dp))

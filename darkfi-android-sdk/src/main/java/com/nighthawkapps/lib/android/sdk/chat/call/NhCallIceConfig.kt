@@ -77,7 +77,86 @@ data class NhCallIceConfig(
             else -> DIRECT
         }
 
+    /** Which calls the configured servers can relay (shown under the server field in Chat settings). */
+    enum class RelayCoverage {
+        /** No server entered. */
+        None,
+
+        /** Only `stun:`/`stuns:`, which cannot relay media. */
+        StunOnly,
+
+        /** A plain UDP `turn:` server: calls that go direct to the relay. */
+        DirectOnly,
+
+        /** A `turns:` or `?transport=tcp` server: calls whose relay goes through Nym or Tor. */
+        PrivacyNetworkOnly,
+
+        /** Both kinds. */
+        Both,
+    }
+
     companion object {
+        private val SERVER_SCHEMES = listOf("turns:", "turn:", "stuns:", "stun:")
+        private const val MAX_PORT = 65535
+
+        /** Server entries from the settings field: one per line (commas also split, as stored). */
+        fun parseServerList(text: String): List<String> =
+            text
+                .split('\n', ',')
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+
+        /**
+         * A `turns:`, `turn:`, `stuns:` or `stun:` URI the call engine can dial: a host, an
+         * optional numeric port, and no Google host. Credentials go in the URI, as
+         * `turns:user:password@host:443?transport=tcp`.
+         */
+        fun isSupportedServerUri(raw: String): Boolean {
+            val lower = raw.trim().lowercase(Locale.ROOT)
+            val host = extractHost(lower)
+            val port = extractPort(lower)
+            return lower.isNotEmpty() &&
+                lower.none { it.isWhitespace() } &&
+                SERVER_SCHEMES.any { lower.startsWith(it) } &&
+                host.isNotEmpty() &&
+                !isProhibitedGoogleHost(host) &&
+                (port == null || port.toIntOrNull() in 1..MAX_PORT)
+        }
+
+        fun relayCoverage(servers: List<String>): RelayCoverage {
+            val usable =
+                servers
+                    .map { it.trim().lowercase(Locale.ROOT) }
+                    .filter { isSupportedServerUri(it) }
+            val udp = usable.any { isPlainUdpTurn(it) }
+            val stream = usable.any { isStreamTurn(it) }
+            return when {
+                udp && stream -> RelayCoverage.Both
+                udp -> RelayCoverage.DirectOnly
+                stream -> RelayCoverage.PrivacyNetworkOnly
+                usable.isNotEmpty() -> RelayCoverage.StunOnly
+                else -> RelayCoverage.None
+            }
+        }
+
+        /** The port text after the host, or null when the URI has none. */
+        private fun extractPort(uriLower: String): String? {
+            val withoutScheme = uriLower.substringAfter(':').removePrefix("//")
+            val authority =
+                withoutScheme
+                    .substringAfterLast('@')
+                    .substringBefore('/')
+                    .substringBefore('?')
+                    .substringBefore('#')
+            val portText =
+                if (authority.startsWith("[")) {
+                    authority.substringAfter(']', "").removePrefix(":")
+                } else {
+                    authority.substringAfter(':', "")
+                }
+            return portText.ifEmpty { null }
+        }
+
         /** Media goes through the relay; the contact never sees this phone's IP. */
         const val RELAYED = "Relayed · IP hidden"
         const val RELAY_PREFERRED = "Relay preferred · direct allowed"
