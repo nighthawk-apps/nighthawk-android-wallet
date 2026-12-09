@@ -47,7 +47,7 @@ Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is b
 | Fastlane | `fastlane/metadata/android/en-US/changelogs/30200810.txt` |
 | Blackhawk FFI pin | `0.4.5` (`third_party/blackhawk` @ `3296421`, DarkFi `8d2a24c48`) |
 
-Calls that need a relay use only UDP TURN servers and never send from the device address when a relay is required. Call frames posted in public channels are ignored. DarkFi `nighthawk-testnet` is rebased onto git.dark.fi master. serde_json 1.0.157 fixes RUSTSEC-2026-0649 and 0650. Lockstep with iOS `3.2.10`. Desktop and Moonshine `3.2.10`. lightwalletd `0.3.21`. Blackhawk `0.4.5`.
+DMs between Nighthawk users use a post-quantum Double Ratchet (ML-KEM-768 + X25519 from the signed contact card), padded to one size and resent until acknowledged; DMs with stock DarkIRC clients stay plain saltbox. Cards from earlier builds no longer verify, so contacts re-share them. TLS to lightwalletd and TURN offers X25519MLKEM768 in pure Rust (no aws-lc-rs; the build stays reproducible). Calls can reach their TURN relay over TCP/TLS through Nym or Tor (opt-in). Call frames posted in public channels are ignored. DarkFi `nighthawk-testnet` sits on git.dark.fi master with Arti 0.49. serde_json 1.0.157 fixes RUSTSEC-2026-0649 and 0650. Lockstep with iOS `3.2.10`. Desktop and Moonshine `3.2.10`. lightwalletd `0.3.21`. Blackhawk `0.4.5`.
 
 ## 3.2.09
 
