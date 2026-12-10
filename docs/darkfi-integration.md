@@ -136,7 +136,7 @@ GitHub Actions workflow **[`.github/workflows/darkfi-upstream-pin.yml`](../.gith
 
 See **[Wallet roadmap](wallet-roadmap.md)** for the adopted direction (**embedded `drk`-equivalent wallet logic via UniFFI** vs thin-client alternatives) and how it constrains the FFI boundary.
 
-The in-app **Change server** flow edits presets (`DarkfiEndpointCatalog`) plus optional custom host/port and persists them independently from wallet seed JSON where configured. For alpha testnet, point at a running **`darkfid` JSON-RPC** on port **18345** — see **[Alpha testnet connection](alpha-testnet-connection.md)** and **[upstream endpoint snapshot](upstream/alpha-testnet-endpoints.md)**. To ship the node inside the APK (upstream still expects loopback RPC; chat P2P is in-process upstream but **`darkfid` is not**), see **[Packaging darkfid](darkfid-embedded-android.md)**.
+The **Server** section at the top of **Settings → Network** edits presets (`DarkfiEndpointCatalog`) plus optional custom host/port and persists them independently from wallet seed JSON where configured. For alpha testnet, point at a running **`darkfid` JSON-RPC** on port **18345** — see **[Alpha testnet connection](alpha-testnet-connection.md)** and **[upstream endpoint snapshot](upstream/alpha-testnet-endpoints.md)**. To ship the node inside the APK (upstream still expects loopback RPC; chat P2P is in-process upstream but **`darkfid` is not**), see **[Packaging darkfid](darkfid-embedded-android.md)**.
 
 ### Error handling
 

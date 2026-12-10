@@ -50,8 +50,15 @@ import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import kotlinx.coroutines.launch
 
+/**
+ * Settings → Network: the sync server, the call relay (TURN), then the privacy network (Nym by
+ * default, Tor, or Direct) and its Tor options.
+ */
 @Composable
-internal fun TorNetworkSettingsScreen(onBack: () -> Unit) {
+internal fun TorNetworkSettingsScreen(
+    onBack: () -> Unit,
+    serverSection: @Composable () -> Unit,
+) {
     val context = LocalContext.current.applicationContext
     val prefs = remember { DarkfiChatPreferences(context) }
     val scope = rememberCoroutineScope()
@@ -79,8 +86,12 @@ internal fun TorNetworkSettingsScreen(onBack: () -> Unit) {
                 .padding(vertical = dimensionResource(id = R.dimen.screen_standard_margin)),
     ) {
         TorNetworkSettingsTopBar(onBack)
-        TorNetworkSettingsIntro()
+        serverSection()
+        TorSectionDivider()
+        CallRelaySettingsSection(prefs)
+        TorSectionDivider()
         TorSectionHeading(stringResource(R.string.ns_privacy_network_section_wallet))
+        TorNetworkSettingsIntro()
         BodyMedium(
             text = stringResource(R.string.ns_privacy_network_section_wallet_desc),
             color = WalletTheme.colors.secondaryTitleText,
@@ -209,7 +220,7 @@ private fun TorNetworkSettingsIntro() {
             text = stringResource(R.string.ns_tor_network_screen_body),
             color = WalletTheme.colors.secondaryTitleText,
         )
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }
 

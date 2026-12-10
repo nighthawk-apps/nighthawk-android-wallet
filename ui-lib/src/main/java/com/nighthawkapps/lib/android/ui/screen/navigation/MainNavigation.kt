@@ -50,14 +50,13 @@ import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.about.nighthawk.AndroidAboutView
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.AndroidAdvancedSetting
-import com.nighthawkapps.lib.android.ui.screen.changeserver.AndroidChangeServer
 import com.nighthawkapps.lib.android.ui.screen.chat.AndroidChat
 import com.nighthawkapps.lib.android.ui.screen.chat.AndroidChatSettings
 import com.nighthawkapps.lib.android.ui.screen.dao.AndroidDaoDetail
 import com.nighthawkapps.lib.android.ui.screen.dao.AndroidDaoHub
 import com.nighthawkapps.lib.android.ui.screen.dao.AndroidDaoProposalDetail
 import com.nighthawkapps.lib.android.ui.screen.dex.DexComingSoonView
-import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.AndroidFiatCurrency
+import com.nighthawkapps.lib.android.ui.screen.display.AndroidDisplaySettings
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.ArgumentKeys.DAO_NAME
 import com.nighthawkapps.lib.android.ui.screen.navigation.ArgumentKeys.IS_PIN_SETUP
@@ -66,13 +65,11 @@ import com.nighthawkapps.lib.android.ui.screen.navigation.ArgumentKeys.TRANSACTI
 import com.nighthawkapps.lib.android.ui.screen.navigation.ArgumentKeys.VERIFY_PIN_TO_DISABLE
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.ABOUT
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.ADVANCED_SETTING
-import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.CHANGE_SERVER
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.CHAT_SETTINGS
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.DAO_DETAIL
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.DAO_HUB
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.DAO_PROPOSAL
-import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.FIAT_CURRENCY
-import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.MESH_SETTINGS
+import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.DISPLAY_SETTINGS
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.PIN
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.RECEIVE_MONEY
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.RECEIVE_QR_CODES
@@ -95,7 +92,6 @@ import com.nighthawkapps.lib.android.ui.screen.security.AndroidSecurity
 import com.nighthawkapps.lib.android.ui.screen.send.model.SendArgumentsWrapper
 import com.nighthawkapps.lib.android.ui.screen.send.nighthawk.AndroidSend
 import com.nighthawkapps.lib.android.ui.screen.settingbackupwallet.AndroidSettingBackUpWallet
-import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.AndroidMeshSettings
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.AndroidSettings
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.AndroidTorNetworkSettings
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.NighthawkSettingsNavigationCallbacks
@@ -307,17 +303,14 @@ internal fun MainActivity.MainNavigation(
                 AndroidSettings(
                     navigation =
                         NighthawkSettingsNavigationCallbacks(
-                            onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
-                            onMeshSettings = { navHostController.navigateJustOnce(MESH_SETTINGS) },
-                            onTorNetworkSettings = { navHostController.navigateJustOnce(TOR_NETWORK_SETTINGS) },
                             onSyncNotifications = { navHostController.navigateJustOnce(SYNC_NOTIFICATION) },
-                            onFiatCurrency = { navHostController.navigateJustOnce(FIAT_CURRENCY) },
+                            onDisplaySettings = { navHostController.navigateJustOnce(DISPLAY_SETTINGS) },
+                            onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
                             onSecurity = { navHostController.navigateJustOnce(SECURITY) },
                             onBackupWallet = { navHostController.navigateJustOnce(SETTING_BACK_UP_WALLET) },
+                            onTorNetworkSettings = { navHostController.navigateJustOnce(TOR_NETWORK_SETTINGS) },
                             onAdvancedSetting = { navHostController.navigateJustOnce(ADVANCED_SETTING) },
-                            onChangeServer = { navHostController.navigateJustOnce(CHANGE_SERVER) },
                             onAbout = { navHostController.navigateJustOnce(ABOUT) },
-                            onTopUp = { navHostController.navigateJustOnce(TOP_UP) },
                         ),
                     onSetPin = {
                         navHostController.navigateJustOnce(NavigationTargets.navigateToPinScreen(isPinSetUp = true))
@@ -488,9 +481,9 @@ internal fun MainActivity.MainNavigation(
                     onBack = { navHostController.popBackStackJustOnce(SYNC_NOTIFICATION) }
                 )
             }
-            composable(FIAT_CURRENCY) {
-                AndroidFiatCurrency(
-                    onBack = { navHostController.popBackStackJustOnce(FIAT_CURRENCY) }
+            composable(DISPLAY_SETTINGS) {
+                AndroidDisplaySettings(
+                    onBack = { navHostController.popBackStackJustOnce(DISPLAY_SETTINGS) }
                 )
             }
             composable(SECURITY) {
@@ -522,11 +515,6 @@ internal fun MainActivity.MainNavigation(
                 )
             }
 
-            composable(CHANGE_SERVER) {
-                AndroidChangeServer(
-                    onBack = { navHostController.popBackStackJustOnce(CHANGE_SERVER) }
-                )
-            }
             composable(CHAT_SETTINGS) {
                 AndroidChatSettings(
                     onBack = { navHostController.popBackStackJustOnce(CHAT_SETTINGS) },
@@ -534,9 +522,6 @@ internal fun MainActivity.MainNavigation(
             }
             composable(TOR_NETWORK_SETTINGS) {
                 AndroidTorNetworkSettings(onBack = { navHostController.popBackStackJustOnce(TOR_NETWORK_SETTINGS) })
-            }
-            composable(MESH_SETTINGS) {
-                AndroidMeshSettings(onBack = { navHostController.popBackStackJustOnce(MESH_SETTINGS) })
             }
         }
     }
@@ -692,13 +677,11 @@ object NavigationTargets {
     const val RECEIVE_QR_CODES = "receive_qr_codes"
 
     const val SYNC_NOTIFICATION = "sync_notification"
-    const val FIAT_CURRENCY = "fiat_currency"
+    const val DISPLAY_SETTINGS = "display_settings"
     const val SECURITY = "security"
     const val SETTING_BACK_UP_WALLET = "setting_back_up_wallet"
     const val ADVANCED_SETTING = "advanced_settings"
-    const val CHANGE_SERVER = "change_server"
     const val CHAT_SETTINGS = "chat_settings"
-    const val MESH_SETTINGS = "mesh_settings"
     const val TOR_NETWORK_SETTINGS = "tor_network_settings"
 
     const val ABOUT = "about"

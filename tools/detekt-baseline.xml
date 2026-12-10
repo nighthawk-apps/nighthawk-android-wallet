@@ -53,7 +53,7 @@
     <ID>LambdaParameterInRestartableEffect:ScanView.kt$onBack</ID>
     <ID>LambdaParameterInRestartableEffect:ScanView.kt$onScanStateChanged</ID>
     <ID>LargeClass:DarkfiChatController.kt$DarkfiChatController</ID>
-    <ID>LongMethod:AdvanceSetting.kt$@Composable fun AdvanceSetting( isScreenOnEnabled: Boolean?, isStrictOmrOnly: Boolean, isBanditAvailable: Boolean, preferredLogo: AvailableLogo?, themeVariant: AppThemeVariant, allAvailableLogo: PersistentList&lt;AvailableLogo&gt;, onScreenOnEnabledChanged: (isEnabled: Boolean) -&gt; Unit, onStrictOmrOnlyChanged: (isEnabled: Boolean) -&gt; Unit, onBack: () -&gt; Unit, onNukeWallet: () -&gt; Unit, onLogoPreferenceChanged: (availableLogo: AvailableLogo) -&gt; Unit, onThemeVariantChanged: (AppThemeVariant) -&gt; Unit )</ID>
+    <ID>LongMethod:AdvanceSetting.kt$@Composable fun AdvanceSetting( isScreenOnEnabled: Boolean?, soundsEnabled: Boolean?, isStrictOmrOnly: Boolean, isBanditAvailable: Boolean, preferredLogo: AvailableLogo?, allAvailableLogo: PersistentList&lt;AvailableLogo&gt;, onScreenOnEnabledChanged: (isEnabled: Boolean) -&gt; Unit, onSoundsEnabledChanged: (isEnabled: Boolean) -&gt; Unit, onStrictOmrOnlyChanged: (isEnabled: Boolean) -&gt; Unit, onBack: () -&gt; Unit, onNukeWallet: () -&gt; Unit, onLogoPreferenceChanged: (availableLogo: AvailableLogo) -&gt; Unit, onRescan: () -&gt; Unit, isDirectConnectionDisabled: Boolean = false, onDirectConnectionDisabledChanged: (disabled: Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongMethod:AndroidChat.kt$@Composable private fun CompactConnectionStatusBlock( nodeStatus: EmbeddedDarkircNodeStatus, connectionState: DarkfiChatConnectionState, diagnostic: String?, nickname: String, showRetry: Boolean, onRetry: () -&gt; Unit, onToggleHud: () -&gt; Unit, )</ID>
     <ID>LongMethod:AndroidChat.kt$@OptIn(ExperimentalFoundationApi::class) @Composable private fun ChatMessageLine( line: ChatChannelMessage, myNick: String, isEncryptedThread: Boolean, onLongPress: () -&gt; Unit, onPayInvoice: (String) -&gt; Unit, onClearnetLink: (String) -&gt; Unit, onRetry: () -&gt; Unit, onFudTap: (String) -&gt; Unit, )</ID>
     <ID>LongMethod:AndroidRequest.kt$@Composable internal fun RequestMoneyScreen( receiveAddress: String, onBack: () -&gt; Unit, )</ID>
@@ -62,7 +62,6 @@
     <ID>LongMethod:AppTorCoordinator.kt$AppTorCoordinator$suspend fun ensureSocksReady(context: Context): Int?</ID>
     <ID>LongMethod:AuthenticatePin.kt$@Composable fun AuthenticatePin( verifyPin: suspend (String) -&gt; WalletPinSecureStore.PinVerifyResult, onBack: () -&gt; Unit, onAuthentication: (Boolean) -&gt; Unit, @StringRes pinPromptResId: Int = R.string.enter_six_digit_pin_code, )</ID>
     <ID>LongMethod:CertificateVerifier.kt$CertificateVerifier$@JvmStatic private fun verifyCertificateChain( @Suppress("UNUSED_PARAMETER") context: Context, serverName: String, authMethod: String, allowedEkus: Array&lt;String&gt;, ocspResponse: ByteArray?, time: Long, certChain: Array&lt;ByteArray&gt;, ): VerificationResult</ID>
-    <ID>LongMethod:ChangeServer.kt$@Composable fun ChangeServer( onBack: () -&gt; Unit, presetOptionList: ImmutableList&lt;DarkfiEndpointPreset&gt;, selectedPreset: DarkfiEndpointPreset?, onPresetSelected: (DarkfiEndpointPreset?) -&gt; Unit, )</ID>
     <ID>LongMethod:ChatMessageNotifier.kt$ChatMessageNotifier$fun maybeNotify( context: Context, channel: String, nick: String, preview: String, isOutgoing: Boolean = false, timestampMs: Long = System.currentTimeMillis(), ownNick: String? = null, )</ID>
     <ID>LongMethod:ChatNewDmSheet.kt$@OptIn(ExperimentalMaterial3Api::class) @Composable internal fun ChatNewDmSheet( controller: DarkfiChatController, initialPeerPublicKey: String?, onDismiss: () -&gt; Unit, onStarted: (contactLabel: String) -&gt; Unit, )</ID>
     <ID>LongMethod:ChatSettingsScreen.kt$@Composable internal fun ChatSettingsScreen( controller: DarkfiChatController, identity: DarkfiChatIdentity, onBack: () -&gt; Unit, )</ID>
@@ -88,13 +87,12 @@
     <ID>LongMethod:SeedBackup.kt$@Composable fun SeedBackupContent( seedWords: ImmutableList&lt;String&gt;, birthday: Long?, navigationFromSettings: Boolean, onContinue: () -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>LongMethod:SendConfirmation.kt$@Composable fun SendConfirmation( sendConfirmationState: SendConfirmationState, onCancel: () -&gt; Unit, onTryAgain: () -&gt; Unit, onDone: () -&gt; Unit, txId: String? = null, errorMessage: String? = null, sendingSubtitle: String? = null, sendingCancelLabel: String? = null, )</ID>
     <ID>LongMethod:SetUpPin.kt$@Composable fun SetUpPin( onBack: () -&gt; Unit, onPinSelected: (String) -&gt; Unit )</ID>
-    <ID>LongMethod:SettingsView.kt$@Composable fun SettingsView( versionInfo: VersionInfo, navigation: NighthawkSettingsNavigationCallbacks, onRescan: (ReScanType) -&gt; Unit, )</ID>
     <ID>LongMethod:ShareAppDialog.kt$@Composable fun ShareAppDialog(onDismiss: () -&gt; Unit)</ID>
     <ID>LongMethod:SyncNotification.kt$@OptIn(ExperimentalPermissionsApi::class) @Composable fun SyncNotification( selectedSyncOption: SyncNotificationViewModel.SyncIntervalOption, onBack: () -&gt; Unit, onSyncOptionSelected: (SyncNotificationViewModel.SyncIntervalOption) -&gt; Unit, openSettings: () -&gt; Unit )</ID>
-    <ID>LongMethod:TorNetworkSettingsScreen.kt$@Composable internal fun TorNetworkSettingsScreen(onBack: () -&gt; Unit)</ID>
+    <ID>LongMethod:TorNetworkSettingsScreen.kt$@Composable internal fun TorNetworkSettingsScreen( onBack: () -&gt; Unit, serverSection: @Composable () -&gt; Unit, )</ID>
     <ID>LongMethod:TransactionDetails.kt$@Composable fun TransactionDetails( transactionDetailsUIModel: TransactionDetailsUIModel?, balanceUIModel: BalanceUIModel, isNavigateAwayFromAppWarningShown: Boolean, onBack: () -&gt; Unit, viewOnBlockExplorer: (url: String, updateWarningStatus: Boolean) -&gt; Unit )</ID>
     <ID>LongMethod:TransactionOverviewHistoryRow.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun TransactionOverviewHistoryRow( transactionOverview: DarkfiTransactionOverview, fiatCurrencyUiState: FiatCurrencyUiState, isBalancePrivateMode: Boolean = false, isFiatCurrencyPreferred: Boolean = false, onItemClick: (DarkfiTransactionOverview) -&gt; Unit, onItemLongClick: (DarkfiTransactionOverview) -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:AdvanceSetting.kt$( isScreenOnEnabled: Boolean?, isStrictOmrOnly: Boolean, isBanditAvailable: Boolean, preferredLogo: AvailableLogo?, themeVariant: AppThemeVariant, allAvailableLogo: PersistentList&lt;AvailableLogo&gt;, onScreenOnEnabledChanged: (isEnabled: Boolean) -&gt; Unit, onStrictOmrOnlyChanged: (isEnabled: Boolean) -&gt; Unit, onBack: () -&gt; Unit, onNukeWallet: () -&gt; Unit, onLogoPreferenceChanged: (availableLogo: AvailableLogo) -&gt; Unit, onThemeVariantChanged: (AppThemeVariant) -&gt; Unit )</ID>
+    <ID>LongParameterList:AdvanceSetting.kt$( isScreenOnEnabled: Boolean?, soundsEnabled: Boolean?, isStrictOmrOnly: Boolean, isBanditAvailable: Boolean, preferredLogo: AvailableLogo?, allAvailableLogo: PersistentList&lt;AvailableLogo&gt;, onScreenOnEnabledChanged: (isEnabled: Boolean) -&gt; Unit, onSoundsEnabledChanged: (isEnabled: Boolean) -&gt; Unit, onStrictOmrOnlyChanged: (isEnabled: Boolean) -&gt; Unit, onBack: () -&gt; Unit, onNukeWallet: () -&gt; Unit, onLogoPreferenceChanged: (availableLogo: AvailableLogo) -&gt; Unit, onRescan: () -&gt; Unit, isDirectConnectionDisabled: Boolean = false, onDirectConnectionDisabledChanged: (disabled: Boolean) -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:AlertDialog.kt$( title: String, desc: String, confirmText: String, dismissText: String, onConfirm: () -&gt; Unit = {}, onDismiss: () -&gt; Unit = {}, onDismissRequest: () -&gt; Unit = {} )</ID>
     <ID>LongParameterList:AndroidChat.kt$( controller: DarkfiChatController, onChatSettings: () -&gt; Unit, onPayInvoice: (String) -&gt; Unit, receiveAddress: String, chainTip: Long, syncStatusMessage: String, pendingThread: String?, onConsumeThread: () -&gt; Unit, onBeginReceipt: (String) -&gt; Unit, )</ID>
     <ID>LongParameterList:AndroidChat.kt$( line: ChatChannelMessage, myNick: String, isEncryptedThread: Boolean, onLongPress: () -&gt; Unit, onPayInvoice: (String) -&gt; Unit, onClearnetLink: (String) -&gt; Unit, onRetry: () -&gt; Unit, onFudTap: (String) -&gt; Unit, )</ID>
@@ -150,8 +148,6 @@
     <ID>MagicNumber:CertificateVerifier.kt$StatusCode.InvalidExtension$6</ID>
     <ID>MagicNumber:CertificateVerifier.kt$StatusCode.Revoked$4</ID>
     <ID>MagicNumber:CertificateVerifier.kt$StatusCode.UnknownCert$3</ID>
-    <ID>MagicNumber:ChangeServer.kt$0.4f</ID>
-    <ID>MagicNumber:ChangeServer.kt$0.6f</ID>
     <ID>MagicNumber:ChatChrome.kt$ChatChrome$0x7FFF_FFFF</ID>
     <ID>MagicNumber:ChatChrome.kt$ChatChrome$31</ID>
     <ID>MagicNumber:ChatMessageNotifier.kt$ChatMessageNotifier$0xff</ID>
@@ -355,8 +351,6 @@
     <ID>ParameterNaming:AdvanceSetting.kt$onLogoPreferenceChanged</ID>
     <ID>ParameterNaming:AdvanceSetting.kt$onScreenOnEnabledChanged</ID>
     <ID>ParameterNaming:AdvanceSetting.kt$onStrictOmrOnlyChanged</ID>
-    <ID>ParameterNaming:AdvanceSetting.kt$onThemeVariantChanged</ID>
-    <ID>ParameterNaming:ChangeServer.kt$onPresetSelected</ID>
     <ID>ParameterNaming:ChatE2eCryptoSettings.kt$onApplied</ID>
     <ID>ParameterNaming:ChatNewDmSheet.kt$onStarted</ID>
     <ID>ParameterNaming:ChipDropDown.kt$onChoiceSelected</ID>
@@ -365,7 +359,6 @@
     <ID>ParameterNaming:EnterMemo.kt$onMemoChanged</ID>
     <ID>ParameterNaming:EnterPinCommonUI.kt$onKeyPressed</ID>
     <ID>ParameterNaming:EnterReceiverAddress.kt$onValueChanged</ID>
-    <ID>ParameterNaming:FiatCurrency.kt$onPreferredFiatCurrencyUpdated</ID>
     <ID>ParameterNaming:LongNewWalletBackupView.kt$onChoicesChanged</ID>
     <ID>ParameterNaming:Restore.kt$onSeedValueChanged</ID>
     <ID>ParameterNaming:RestoreView.kt$onFinished</ID>
@@ -382,13 +375,11 @@
     <ID>PreviewPublic:AdvanceSetting.kt$AdvanceSettingPreview</ID>
     <ID>PreviewPublic:AlertDialog.kt$AlertDialogPreview</ID>
     <ID>PreviewPublic:AuthenticatePin.kt$AuthenticatePinPreview</ID>
-    <ID>PreviewPublic:ChangeServer.kt$ChangeServerPreview</ID>
     <ID>PreviewPublic:DexComingSoonView.kt$DexComingSoonPreview</ID>
     <ID>PreviewPublic:Divider.kt$PreviewMaxWidthDivider</ID>
     <ID>PreviewPublic:EncryptedPdfDialog.kt$EncryptedPdfDialogPreview</ID>
     <ID>PreviewPublic:EnterPinCommonUI.kt$EnterPinCommonUIPreview</ID>
     <ID>PreviewPublic:EnterReceiverAddress.kt$EnterReceiverAddressPreview</ID>
-    <ID>PreviewPublic:FiatCurrency.kt$FiatCurrencyPreview</ID>
     <ID>PreviewPublic:GetStarted.kt$ComposablePreview</ID>
     <ID>PreviewPublic:LicencesView.kt$LicenceViewPreview</ID>
     <ID>PreviewPublic:ReceiveQrCodes.kt$QrAddressCardPreview</ID>
@@ -492,8 +483,6 @@
     <ID>UnusedPrivateProperty:CrashInfo.kt$// If you change this, be sure to update the test case under /docs/testing/manual_testing/Contact Support.md private const val MAX_EXCEPTIONS_TO_REPORT = 5</ID>
     <ID>UnusedPrivateProperty:DarkfiChatOutgoingQueueStore.kt$DarkfiChatOutgoingQueueStore.Companion$private const val FILE_NAME = "darkfi_chat_outgoing_queue.json"</ID>
     <ID>ViewModelInjection:AndroidAdvancedSetting.kt$settingsViewModel</ID>
-    <ID>ViewModelInjection:AndroidChangeServer.kt$changeServerViewModel</ID>
-    <ID>ViewModelInjection:AndroidFiatCurrency.kt$fiatCurrencyViewModel</ID>
     <ID>ViewModelInjection:AndroidTransactionDetails.kt$transactionUiViewModel</ID>
   </CurrentIssues>
 </SmellBaseline>

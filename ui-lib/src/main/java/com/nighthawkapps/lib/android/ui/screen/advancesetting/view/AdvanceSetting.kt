@@ -40,12 +40,11 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.AlertDialog
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
-import com.nighthawkapps.lib.android.ui.design.component.BodySmall
 import com.nighthawkapps.lib.android.ui.design.component.DangerousButton
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
+import com.nighthawkapps.lib.android.ui.design.component.SecondaryButton
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
-import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.AvailableLogo
 import kotlinx.collections.immutable.PersistentList
@@ -61,7 +60,6 @@ fun AdvanceSettingPreview() {
                 soundsEnabled = true,
                 isStrictOmrOnly = false,
                 isBanditAvailable = true,
-                themeVariant = null,
                 preferredLogo = null,
                 allAvailableLogo = AvailableLogo.entries.toPersistentList(),
                 onScreenOnEnabledChanged = {},
@@ -70,7 +68,7 @@ fun AdvanceSettingPreview() {
                 onBack = {},
                 onNukeWallet = {},
                 onLogoPreferenceChanged = {},
-                onThemeVariantChanged = {}
+                onRescan = {},
             )
         }
     }
@@ -83,7 +81,6 @@ fun AdvanceSetting(
     isStrictOmrOnly: Boolean,
     isBanditAvailable: Boolean,
     preferredLogo: AvailableLogo?,
-    themeVariant: AppThemeVariant?,
     allAvailableLogo: PersistentList<AvailableLogo>,
     onScreenOnEnabledChanged: (isEnabled: Boolean) -> Unit,
     onSoundsEnabledChanged: (isEnabled: Boolean) -> Unit,
@@ -91,7 +88,7 @@ fun AdvanceSetting(
     onBack: () -> Unit,
     onNukeWallet: () -> Unit,
     onLogoPreferenceChanged: (availableLogo: AvailableLogo) -> Unit,
-    onThemeVariantChanged: (AppThemeVariant?) -> Unit,
+    onRescan: () -> Unit,
     isDirectConnectionDisabled: Boolean = false,
     onDirectConnectionDisabledChanged: (disabled: Boolean) -> Unit = {},
 ) {
@@ -107,6 +104,9 @@ fun AdvanceSetting(
             mutableStateOf(false)
         }
         var showDisableDirectDialog by remember {
+            mutableStateOf(false)
+        }
+        var showRescanDialog by remember {
             mutableStateOf(false)
         }
         NighthawkTopBar(
@@ -268,49 +268,7 @@ fun AdvanceSetting(
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
-        TitleMedium(
-            text = stringResource(id = R.string.theme_section_title),
-            color =
-                WalletTheme.colors.secondaryTitleText
-        )
-        Spacer(modifier = Modifier.height(12.dp))
-        ThemeVariantRow(
-            label = stringResource(id = R.string.theme_variant_system),
-            detail = stringResource(id = R.string.theme_variant_system_detail),
-            selected = themeVariant == null,
-            onClick = { onThemeVariantChanged(null) },
-        )
-        ThemeVariantRow(
-            label = stringResource(id = R.string.theme_variant_stealth),
-            detail = stringResource(id = R.string.theme_variant_stealth_detail),
-            selected = themeVariant == AppThemeVariant.STEALTH_DEFAULT,
-            onClick = { onThemeVariantChanged(AppThemeVariant.STEALTH_DEFAULT) },
-        )
-        ThemeVariantRow(
-            label = stringResource(id = R.string.theme_variant_light),
-            detail = stringResource(id = R.string.theme_variant_light_detail),
-            selected = themeVariant == AppThemeVariant.LIGHT,
-            onClick = { onThemeVariantChanged(AppThemeVariant.LIGHT) },
-        )
-        ThemeVariantRow(
-            label = stringResource(id = R.string.theme_variant_paper),
-            detail = stringResource(id = R.string.theme_variant_paper_detail),
-            selected = themeVariant == AppThemeVariant.PAPER,
-            onClick = { onThemeVariantChanged(AppThemeVariant.PAPER) },
-        )
-        ThemeVariantRow(
-            label = stringResource(id = R.string.theme_variant_midnight),
-            detail = stringResource(id = R.string.theme_variant_midnight_detail),
-            selected = themeVariant == AppThemeVariant.MIDNIGHT,
-            onClick = { onThemeVariantChanged(AppThemeVariant.MIDNIGHT) },
-        )
-        ThemeVariantRow(
-            label = stringResource(id = R.string.theme_variant_cyberpunk),
-            detail = stringResource(id = R.string.theme_variant_cyberpunk_detail),
-            selected = themeVariant == AppThemeVariant.CYBERPUNK,
-            onClick = { onThemeVariantChanged(AppThemeVariant.CYBERPUNK) },
-        )
+        RescanWalletSection(onRescanTap = { showRescanDialog = true })
 
         Spacer(modifier = Modifier.height(24.dp))
         TitleMedium(
@@ -352,6 +310,21 @@ fun AdvanceSetting(
             )
         }
 
+        if (showRescanDialog) {
+            AlertDialog(
+                title = stringResource(id = R.string.dialog_rescan_wallet_title),
+                desc = stringResource(id = R.string.dialog_rescan_wallet_message),
+                confirmText = stringResource(id = R.string.dialog_rescan_wallet_button_neutral).uppercase(),
+                dismissText = stringResource(id = R.string.ns_cancel).uppercase(),
+                onConfirm = {
+                    showRescanDialog = false
+                    onRescan()
+                },
+                onDismiss = { showRescanDialog = false },
+                onDismissRequest = { showRescanDialog = false },
+            )
+        }
+
         if (showNukeWalletDialog) {
             AlertDialog(
                 title = stringResource(id = R.string.are_you_sure),
@@ -371,29 +344,24 @@ fun AdvanceSetting(
 }
 
 @Composable
-private fun ThemeVariantRow(
-    label: String,
-    detail: String,
-    selected: Boolean,
-    onClick: () -> Unit,
-) {
-    Row(
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .selectable(
-                    selected = selected,
-                    onClick = onClick,
-                    role = Role.RadioButton,
-                ).padding(vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Spacer(modifier = Modifier.width(12.dp))
-        Column(modifier = Modifier.weight(1f)) {
-            BodyMedium(text = label)
-            BodySmall(text = detail)
-        }
+private fun RescanWalletSection(onRescanTap: () -> Unit) {
+    Column {
+        Spacer(modifier = Modifier.height(24.dp))
+        TitleMedium(
+            text = stringResource(id = R.string.ns_rescan_wallet),
+            color = WalletTheme.colors.secondaryTitleText,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        BodyMedium(text = stringResource(id = R.string.ns_rescan_wallet_text))
+        Spacer(modifier = Modifier.height(8.dp))
+        SecondaryButton(
+            onClick = onRescanTap,
+            text = stringResource(id = R.string.ns_rescan_wallet).uppercase(),
+            modifier =
+                Modifier.sizeIn(
+                    minWidth = dimensionResource(id = R.dimen.button_min_width),
+                    minHeight = dimensionResource(id = R.dimen.button_height),
+                ),
+        )
     }
 }

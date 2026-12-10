@@ -166,7 +166,7 @@
     <string name="ns_chat_delivery_relayed">Relayed</string>
     <string name="ns_chat_delivery_delivered">Delivered</string>
     <string name="ns_call_relay_via_network">Route call relay through %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Calls reach the relay server over %1$s instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in call settings.</string>
+    <string name="ns_call_relay_via_network_desc">Calls reach the relay server over %1$s instead of directly, so it never sees your IP. Expect more delay. Needs a turns: or TCP TURN server in Call relay above.</string>
     <string name="ns_chat_call_relay_section">Call relay (TURN)</string>
     <string name="ns_chat_call_relay_desc">Optional. Calls send audio and video through this server, so your contact never sees your IP. One server per line, with the username and password in the address.</string>
     <string name="ns_chat_call_relay_field">TURN server</string>
@@ -175,7 +175,7 @@
     <string name="ns_chat_call_relay_none">No relay set. Calls cannot connect until you add one.</string>
     <string name="ns_chat_call_relay_stun_only">STUN servers cannot relay calls. Add a turn: or turns: server.</string>
     <string name="ns_chat_call_relay_direct_only">Used when calls go direct. To route calls through Nym or Tor, also add a turns: server.</string>
-    <string name="ns_chat_call_relay_network_only">Used when \"Route call relay\" is on in Network settings. For direct calls, also add a turn: server.</string>
+    <string name="ns_chat_call_relay_network_only">Used when \"Route call relay through Nym/Tor\" is on below. For direct calls, also add a turn: server.</string>
     <string name="ns_chat_call_relay_both">Ready for calls, direct or through Nym or Tor.</string>
     <string name="ns_chat_call_relay_save">Save relay server</string>
     <string name="ns_chat_call_relay_saved">Relay server saved. It applies to your next call.</string>
@@ -652,9 +652,11 @@
     <string name="ns_chat_dm_info_unknown_safety">Unavailable until peer key or Nighthawk ID is present.</string>
     <string name="ns_chat_dm_peer_public_or_card">Contact card (nighthawk://card) or DM public key</string>
 
-    <string name="ns_tor_network_settings_row_title">Network privacy</string>
-    <string name="ns_tor_network_settings_row_desc">Wallet, chat, and node traffic. Nym mixnet by default.</string>
-    <string name="ns_tor_network_screen_title">Network privacy</string>
+    <string name="ns_tor_network_settings_row_title">Network</string>
+    <string name="ns_tor_network_settings_row_desc">Sync server, call relay, and the Nym or Tor network. Nym by default.</string>
+    <string name="ns_tor_network_screen_title">Network</string>
+    <string name="ns_network_server_section">Server</string>
+    <string name="ns_network_server_save">Save server</string>
     <string name="ns_tor_network_screen_body">Wallet, chat, and node traffic go through the Nym mixnet by default, so servers never see your IP address. Chat reaches the public DarkIRC seeds through that same tunnel. Onion-only peers need Tor. First connect usually takes a few seconds and can take up to a minute.</string>
     <string name="ns_privacy_network_section_wallet">App network</string>
     <string name="ns_privacy_network_section_wallet_desc">Applies to the wallet, chat, and the embedded node. Changing it reconnects them.</string>
@@ -680,6 +682,9 @@
 
     <!-- Settings Screen -->
     <string name="ns_settings">Settings</string>
+    <string name="ns_display_settings_row_title">Display</string>
+    <string name="ns_display_settings_row_desc">Theme and fiat currency</string>
+    <string name="ns_display_settings_screen_title">Display</string>
     <string name="ns_settings_fold_hint">Select a setting on the left to open it here.</string>
     <string name="ns_sync_notifications">Sync notifications</string>
     <string name="ns_sync_notifications_text">Reminding you to keep the wallet up-to-date</string>
@@ -845,7 +850,7 @@
     <string name="default_name">Default</string>
     <string name="retro">Retro</string>
     <string name="delete_wallet">Delete Wallet</string>
-    <string name="theme_section_title">Appearance</string>
+    <string name="theme_section_title">Theme</string>
     <string name="theme_variant_system">System</string>
     <string name="theme_variant_system_detail">Cyberpunk in dark mode, Paper in light mode.</string>
     <string name="theme_variant_stealth">Stealth</string>

@@ -7,37 +7,26 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nighthawkapps.lib.android.ui.MainActivity
-import com.nighthawkapps.lib.android.ui.screen.changeserver.view.ChangeServer
+import com.nighthawkapps.lib.android.ui.screen.changeserver.view.ServerSettingsSection
 import com.nighthawkapps.lib.android.ui.screen.changeserver.viewmodel.ChangeServerViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import kotlinx.coroutines.launch
 
+/** The Server section at the top of Settings → Network. */
 @Composable
-internal fun MainActivity.AndroidChangeServer(onBack: () -> Unit) {
+internal fun MainActivity.AndroidServerSettings(changeServerViewModel: ChangeServerViewModel = viewModel()) {
     val walletViewModel by viewModels<WalletViewModel>()
-    AndroidChangeServer(walletViewModel = walletViewModel, onBack = onBack)
-}
-
-@Composable
-private fun AndroidChangeServer(
-    walletViewModel: WalletViewModel,
-    onBack: () -> Unit,
-) {
-    val changeServerViewModel = viewModel<ChangeServerViewModel>()
     val selectedPreset by changeServerViewModel.selectedPreset.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
 
-    ChangeServer(
-        onBack = onBack,
+    ServerSettingsSection(
         presetOptionList = changeServerViewModel.presetOptions(),
         selectedPreset = selectedPreset,
-        onPresetSelected = { preset ->
-            if (preset == null) return@ChangeServer
+        onPresetSelect = { preset ->
+            if (preset == null) return@ServerSettingsSection
             scope.launch {
                 changeServerViewModel.updateSelectedPreset(preset)
-                if (!walletViewModel.updateDarkfiEndpoint(preset.endpoint)) {
-                    return@launch
-                }
+                walletViewModel.updateDarkfiEndpoint(preset.endpoint)
             }
         },
     )

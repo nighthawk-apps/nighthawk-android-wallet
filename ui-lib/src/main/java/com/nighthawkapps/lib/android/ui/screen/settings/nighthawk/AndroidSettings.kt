@@ -1,7 +1,6 @@
 package com.nighthawkapps.lib.android.ui.screen.settings.nighthawk
 
 import androidx.activity.ComponentActivity
-import androidx.activity.viewModels
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -18,25 +17,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.MainActivity
-import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.VersionInfo
-import com.nighthawkapps.lib.android.ui.common.showMessage
 import com.nighthawkapps.lib.android.ui.screen.about.nighthawk.AndroidAboutView
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.AndroidAdvancedSetting
-import com.nighthawkapps.lib.android.ui.screen.changeserver.AndroidChangeServer
 import com.nighthawkapps.lib.android.ui.screen.chat.AndroidChatSettings
-import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.AndroidFiatCurrency
-import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
+import com.nighthawkapps.lib.android.ui.screen.display.AndroidDisplaySettings
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkCompanionWidth
 import com.nighthawkapps.lib.android.ui.screen.security.AndroidSecurity
 import com.nighthawkapps.lib.android.ui.screen.settingbackupwallet.AndroidSettingBackUpWallet
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.NighthawkSettingsNavigationCallbacks
-import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.ReScanType
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.view.SettingsCompanionHub
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.view.SettingsView
 import com.nighthawkapps.lib.android.ui.screen.syncnotification.AndroidSyncNotification
-import com.nighthawkapps.lib.android.ui.screen.topup.AndroidTopUp
 
 @Composable
 internal fun MainActivity.AndroidSettings(
@@ -59,22 +52,7 @@ internal fun WrapSettings(
     onSetPin: () -> Unit = {},
     onDisablePin: () -> Unit = {},
 ) {
-    val walletViewModel by activity.viewModels<WalletViewModel>()
     val versionInfo = VersionInfo.new(activity)
-
-    val onReScan: (ReScanType) -> Unit = {
-        when (it) {
-            ReScanType.FULL_SCAN -> {
-                walletViewModel.rescanBlockchain()
-                activity.showMessage(activity.getString(R.string.dialog_rescan_initiated_title))
-            }
-
-            ReScanType.WIPE -> {
-                walletViewModel.resetSdk()
-                activity.showMessage(activity.getString(R.string.rescan_wallet_wipe_success))
-            }
-        }
-    }
 
     val main = activity as? MainActivity
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
@@ -94,20 +72,14 @@ internal fun WrapSettings(
 
         val foldNavigation =
             NighthawkSettingsNavigationCallbacks(
-                onChatSettings = {
-                    openOrNavigate(NavigationTargets.CHAT_SETTINGS, navigation.onChatSettings)
-                },
-                onMeshSettings = {
-                    openOrNavigate(NavigationTargets.MESH_SETTINGS, navigation.onMeshSettings)
-                },
-                onTorNetworkSettings = {
-                    openOrNavigate(NavigationTargets.TOR_NETWORK_SETTINGS, navigation.onTorNetworkSettings)
-                },
                 onSyncNotifications = {
                     openOrNavigate(NavigationTargets.SYNC_NOTIFICATION, navigation.onSyncNotifications)
                 },
-                onFiatCurrency = {
-                    openOrNavigate(NavigationTargets.FIAT_CURRENCY, navigation.onFiatCurrency)
+                onDisplaySettings = {
+                    openOrNavigate(NavigationTargets.DISPLAY_SETTINGS, navigation.onDisplaySettings)
+                },
+                onChatSettings = {
+                    openOrNavigate(NavigationTargets.CHAT_SETTINGS, navigation.onChatSettings)
                 },
                 onSecurity = {
                     openOrNavigate(NavigationTargets.SECURITY, navigation.onSecurity)
@@ -115,17 +87,14 @@ internal fun WrapSettings(
                 onBackupWallet = {
                     openOrNavigate(NavigationTargets.SETTING_BACK_UP_WALLET, navigation.onBackupWallet)
                 },
+                onTorNetworkSettings = {
+                    openOrNavigate(NavigationTargets.TOR_NETWORK_SETTINGS, navigation.onTorNetworkSettings)
+                },
                 onAdvancedSetting = {
                     openOrNavigate(NavigationTargets.ADVANCED_SETTING, navigation.onAdvancedSetting)
                 },
-                onChangeServer = {
-                    openOrNavigate(NavigationTargets.CHANGE_SERVER, navigation.onChangeServer)
-                },
                 onAbout = {
                     openOrNavigate(NavigationTargets.ABOUT, navigation.onAbout)
-                },
-                onTopUp = {
-                    openOrNavigate(NavigationTargets.TOP_UP, navigation.onTopUp)
                 },
             )
 
@@ -139,7 +108,6 @@ internal fun WrapSettings(
                 SettingsView(
                     versionInfo = versionInfo,
                     navigation = foldNavigation,
-                    onRescan = onReScan,
                 )
             }
             if (expanded && main != null) {
@@ -188,10 +156,6 @@ private fun SettingsDetailPane(
             activity.AndroidChatSettings(onBack = onBack)
         }
 
-        NavigationTargets.MESH_SETTINGS -> {
-            activity.AndroidMeshSettings(onBack = onBack)
-        }
-
         NavigationTargets.TOR_NETWORK_SETTINGS -> {
             activity.AndroidTorNetworkSettings(onBack = onBack)
         }
@@ -200,8 +164,8 @@ private fun SettingsDetailPane(
             activity.AndroidSyncNotification(onBack = onBack)
         }
 
-        NavigationTargets.FIAT_CURRENCY -> {
-            activity.AndroidFiatCurrency(onBack = onBack)
+        NavigationTargets.DISPLAY_SETTINGS -> {
+            activity.AndroidDisplaySettings(onBack = onBack)
         }
 
         NavigationTargets.SECURITY -> {
@@ -222,14 +186,6 @@ private fun SettingsDetailPane(
 
         NavigationTargets.ADVANCED_SETTING -> {
             activity.AndroidAdvancedSetting(onBack = onBack)
-        }
-
-        NavigationTargets.CHANGE_SERVER -> {
-            activity.AndroidChangeServer(onBack = onBack)
-        }
-
-        NavigationTargets.TOP_UP -> {
-            activity.AndroidTopUp(onBack = onBack)
         }
 
         else -> {

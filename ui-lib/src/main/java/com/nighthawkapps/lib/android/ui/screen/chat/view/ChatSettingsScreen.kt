@@ -359,9 +359,7 @@ internal fun ChatSettingsScreen(
             )
         }
 
-        CallRelaySettingsSection(chatPrefs)
-
-        MeshSettingsSection()
+        MeshSettingsSection(showOemCopy = true)
 
         Spacer(modifier = Modifier.height(24.dp))
         ChatE2eCryptoSettings(

@@ -3,12 +3,17 @@ package com.nighthawkapps.lib.android.ui.screen.advancesetting
 import android.app.ActivityManager
 import android.content.Context.ACTIVITY_SERVICE
 import androidx.activity.ComponentActivity
+import androidx.activity.viewModels
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.nighthawkapps.lib.android.ui.MainActivity
+import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.common.showMessage
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.AvailableLogo
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.view.AdvanceSetting
+import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.settings.viewmodel.SettingsViewModel
 import kotlinx.collections.immutable.toPersistentList
 
@@ -22,6 +27,7 @@ internal fun WrapAdvanceSetting(
     activity: ComponentActivity,
     onBack: () -> Unit
 ) {
+    val walletViewModel by activity.viewModels<WalletViewModel>()
     val settingsViewModel = viewModel<SettingsViewModel>()
     val isScreenOnEnabled = settingsViewModel.isKeepScreenOnWhileSyncing.collectAsStateWithLifecycle().value
     val soundsEnabled = settingsViewModel.soundsEnabled.collectAsStateWithLifecycle().value
@@ -29,7 +35,6 @@ internal fun WrapAdvanceSetting(
     val isDirectConnectionDisabled = settingsViewModel.isDirectConnectionDisabled.collectAsStateWithLifecycle().value
     val isBanditAvailable = settingsViewModel.isBanditAvailable.collectAsStateWithLifecycle().value
     val preferredLogo = settingsViewModel.preferredLogo.collectAsStateWithLifecycle().value
-    val themeVariant = settingsViewModel.themeSelection.collectAsStateWithLifecycle().value
     AdvanceSetting(
         isScreenOnEnabled = isScreenOnEnabled,
         soundsEnabled = soundsEnabled,
@@ -37,7 +42,6 @@ internal fun WrapAdvanceSetting(
         isDirectConnectionDisabled = isDirectConnectionDisabled,
         isBanditAvailable = isBanditAvailable,
         preferredLogo = preferredLogo,
-        themeVariant = themeVariant,
         allAvailableLogo = AvailableLogo.entries.toPersistentList(),
         onScreenOnEnabledChanged =
             settingsViewModel::setKeepScreenOnWhileSyncing,
@@ -50,6 +54,9 @@ internal fun WrapAdvanceSetting(
                 .clearApplicationUserData()
         },
         onLogoPreferenceChanged = settingsViewModel::setPreferredLogo,
-        onThemeVariantChanged = settingsViewModel::setAppThemeVariant
+        onRescan = {
+            walletViewModel.rescanBlockchain()
+            activity.showMessage(activity.getString(R.string.dialog_rescan_initiated_title))
+        },
     )
 }

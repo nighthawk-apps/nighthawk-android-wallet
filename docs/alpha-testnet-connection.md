@@ -56,7 +56,7 @@ See also [`docs/upstream/alpha-testnet-endpoints.md`](upstream/alpha-testnet-end
 
 Chat (`darkirc`) uses different seeds on port **25551**. The in-process UniFFI daemon uses those seeds; optional bundled `darkirc_exec` reads its own TOML. Nearby BLE mesh is not a substitute for lilith P2P.
 
-## Nighthawk wallet endpoint (Settings → Change server)
+## Nighthawk wallet endpoint (Settings → Network → Server)
 
 The app stores a **`DarkfiEndpoint`**: host + port + optional TLS flag. This must point at a running **`darkfid` JSON-RPC** listener (**18345** on testnet), **not** at lilith P2P seeds.
 
@@ -78,11 +78,11 @@ Default for `darkfitestnet` flavor: `tcp://127.0.0.1:18345` (matches upstream `d
      `adb reverse tcp:18345 tcp:18345`  
      Then in the app choose **Local darkfid (loopback)**.
    - **LAN**: set `rpc_listen = "tcp://0.0.0.0:18345"` in `darkfid_config.toml` (test only; prefer TLS for non-local networks per upstream docs).
-3. Open Nighthawk → **Settings → Change server** → select or enter host/port → restart connection (home status dot or restart dialog).
+3. Open Nighthawk → **Settings → Network → Server** → select or enter host/port → **Save server** → restart connection (home status dot or restart dialog).
 
 ### Remote / non-LAN darkfid
 
-Upstream requires **`tcp+tls`** for JSON-RPC when not on the same network ([testnet node guide](https://dark.fi/book/testnet/node.html#miner)) so wallet traffic is not plaintext. Nighthawk’s Rust `drk` client accepts standard `url` schemes; enable TLS in **Change server** when your node exposes TLS-wrapped RPC.
+Upstream requires **`tcp+tls`** for JSON-RPC when not on the same network ([testnet node guide](https://dark.fi/book/testnet/node.html#miner)) so wallet traffic is not plaintext. Nighthawk’s Rust `drk` client accepts standard `url` schemes; enable TLS under **Settings → Network → Server** when your node exposes TLS-wrapped RPC.
 
 There is **no official public hosted darkfid RPC** in upstream docs — operators run their own node or use a trusted friend’s.
 

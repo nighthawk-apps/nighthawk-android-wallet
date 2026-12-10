@@ -1,4 +1,4 @@
-package com.nighthawkapps.lib.android.ui.screen.chat.view
+package com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.view
 
 import android.widget.Toast
 import androidx.compose.foundation.layout.Column
@@ -23,11 +23,12 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig.RelayCoverage
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
-import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
+import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 /**
- * Optional TURN relay for 1:1 calls. Saved to [DarkfiChatPreferences.rtcIceServers], which every
+ * Settings → Network: optional TURN relay for 1:1 calls. Saved to [DarkfiChatPreferences.rtcIceServers], which every
  * call reads when it starts.
  */
 @Composable
@@ -48,12 +49,14 @@ internal fun CallRelaySettingsSection(
         }
 
     Column(modifier = modifier) {
-        Spacer(modifier = Modifier.height(24.dp))
-        TitleMedium(text = stringResource(R.string.ns_chat_call_relay_section))
         Text(
+            text = stringResource(R.string.ns_chat_call_relay_section),
+            style = MaterialTheme.typography.titleSmall,
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        BodyMedium(
             text = stringResource(R.string.ns_chat_call_relay_desc),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            color = WalletTheme.colors.secondaryTitleText,
         )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(

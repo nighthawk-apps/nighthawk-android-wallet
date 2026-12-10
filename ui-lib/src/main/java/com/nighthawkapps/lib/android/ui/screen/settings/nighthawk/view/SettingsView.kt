@@ -1,5 +1,6 @@
 package com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.view
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -31,7 +32,6 @@ import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.fixture.VersionInfoFixture
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.NighthawkSettingsNavigationCallbacks
-import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.ReScanType
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.share.ShareAppDialog
 
 @Preview
@@ -43,32 +43,30 @@ fun SettingsPreview() {
                 versionInfo = VersionInfoFixture.new(),
                 navigation =
                     NighthawkSettingsNavigationCallbacks(
-                        onChatSettings = {},
-                        onMeshSettings = {},
-                        onTorNetworkSettings = {},
                         onSyncNotifications = {},
-                        onFiatCurrency = {},
+                        onDisplaySettings = {},
+                        onChatSettings = {},
                         onSecurity = {},
                         onBackupWallet = {},
+                        onTorNetworkSettings = {},
                         onAdvancedSetting = {},
-                        onChangeServer = {},
                         onAbout = {},
-                        onTopUp = {},
                     ),
-                onRescan = {},
             )
         }
     }
 }
 
+/**
+ * Settings list, in order: sync notifications, display, chat, security, backup, network,
+ * advanced, share, about.
+ */
 @Composable
 fun SettingsView(
     versionInfo: VersionInfo,
     navigation: NighthawkSettingsNavigationCallbacks,
-    onRescan: (ReScanType) -> Unit,
 ) {
     var showSeedBackUpDialog by remember { mutableStateOf(false) }
-    var showReScanDialog by remember { mutableStateOf(false) }
     var showShareAppDialog by remember { mutableStateOf(false) }
 
     val margin = dimensionResource(id = R.dimen.screen_standard_margin)
@@ -97,19 +95,11 @@ fun SettingsView(
             thickness = 1.dp,
             color = WalletTheme.colors.divider,
         )
-        SettingsHubChatSection(
-            onChatSettings = navigation.onChatSettings,
-            onMeshSettings = navigation.onMeshSettings,
-        )
-        SettingsHubNotificationsSection(navigation = navigation)
-        SettingsHubWalletRowsUpper(
-            navigation = navigation,
-            onBackupTap = { showSeedBackUpDialog = true },
-            onRescanTap = { showReScanDialog = true },
-        )
-        SettingsHubWalletRowsLower(
+        SettingsHubUpperRows(navigation = navigation)
+        SettingsHubLowerRows(
             versionInfo = versionInfo,
             navigation = navigation,
+            onBackupTap = { showSeedBackUpDialog = true },
             onShareAppTap = { showShareAppDialog = true },
         )
         if (showShareAppDialog) {
@@ -128,171 +118,94 @@ fun SettingsView(
                 onDismiss = { showSeedBackUpDialog = false },
             )
         }
-        if (showReScanDialog) {
-            AlertDialog(
-                title = stringResource(id = R.string.dialog_rescan_wallet_title),
-                desc = stringResource(id = R.string.dialog_rescan_wallet_message),
-                confirmText = stringResource(id = R.string.dialog_rescan_wallet_button_neutral).uppercase(),
-                dismissText = stringResource(id = R.string.ns_cancel).uppercase(),
-                onConfirm = {
-                    showReScanDialog = false
-                    onRescan(ReScanType.FULL_SCAN)
-                },
-                onDismiss = { showReScanDialog = false },
-                onDismissRequest = { showReScanDialog = false },
-            )
-        }
     }
 }
 
 @Composable
-private fun SettingsHubChatSection(
-    onChatSettings: () -> Unit,
-    onMeshSettings: () -> Unit,
+private fun SettingsHubRow(
+    @DrawableRes iconRes: Int,
+    title: String,
+    desc: String,
+    onClick: () -> Unit,
 ) {
-    Column {
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_chat,
-            title = stringResource(id = R.string.ns_chat_settings_row_title),
-            desc = stringResource(id = R.string.ns_chat_settings_row_desc),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { onChatSettings() },
-        )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_connecting,
-            title = stringResource(id = R.string.ns_mesh_settings_row_title),
-            desc = stringResource(id = R.string.ns_mesh_settings_row_desc),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { onMeshSettings() },
-        )
-    }
+    SettingsListItem(
+        iconRes = iconRes,
+        title = title,
+        desc = desc,
+        modifier =
+            Modifier
+                .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
+                .clickable { onClick() },
+    )
 }
 
 @Composable
-private fun SettingsHubNotificationsSection(navigation: NighthawkSettingsNavigationCallbacks) {
+private fun SettingsHubUpperRows(navigation: NighthawkSettingsNavigationCallbacks) {
     Column {
-        SettingsListItem(
+        SettingsHubRow(
             iconRes = R.drawable.ic_icon_bell,
             title = stringResource(id = R.string.ns_sync_notifications),
             desc = stringResource(id = R.string.ns_sync_notifications_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onSyncNotifications() },
+            onClick = navigation.onSyncNotifications,
         )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_fiat_currency,
-            title = stringResource(id = R.string.ns_fiat_currency),
-            desc = stringResource(id = R.string.ns_fiat_currency_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onFiatCurrency() },
+        SettingsHubRow(
+            iconRes = R.drawable.ic_icon_display,
+            title = stringResource(id = R.string.ns_display_settings_row_title),
+            desc = stringResource(id = R.string.ns_display_settings_row_desc),
+            onClick = navigation.onDisplaySettings,
         )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_external_services,
-            title = stringResource(id = R.string.ns_tor_network_settings_row_title),
-            desc = stringResource(id = R.string.ns_tor_network_settings_row_desc),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onTorNetworkSettings() },
+        SettingsHubRow(
+            iconRes = R.drawable.ic_icon_chat,
+            title = stringResource(id = R.string.ns_chat_settings_row_title),
+            desc = stringResource(id = R.string.ns_chat_settings_row_desc),
+            onClick = navigation.onChatSettings,
         )
-    }
-}
-
-@Composable
-private fun SettingsHubWalletRowsUpper(
-    navigation: NighthawkSettingsNavigationCallbacks,
-    onBackupTap: () -> Unit,
-    onRescanTap: () -> Unit,
-) {
-    Column {
-        SettingsListItem(
+        SettingsHubRow(
             iconRes = R.drawable.ic_icon_security,
             title = stringResource(id = R.string.ns_security),
             desc = stringResource(id = R.string.ns_security_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onSecurity() },
-        )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_backup,
-            title = stringResource(id = R.string.ns_backup_wallet),
-            desc = stringResource(id = R.string.ns_backup_wallet_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { onBackupTap() },
-        )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_rescan_wallet,
-            title = stringResource(id = R.string.ns_rescan_wallet),
-            desc = stringResource(id = R.string.ns_rescan_wallet_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { onRescanTap() },
-        )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_change_server,
-            title = stringResource(id = R.string.ns_change_server),
-            desc = stringResource(id = R.string.ns_change_server_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onChangeServer() },
-        )
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_top_up,
-            title = stringResource(id = R.string.ns_top_up),
-            desc = stringResource(id = R.string.ns_top_up_text),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onTopUp() },
+            onClick = navigation.onSecurity,
         )
     }
 }
 
 @Composable
-private fun SettingsHubWalletRowsLower(
+private fun SettingsHubLowerRows(
     versionInfo: VersionInfo,
     navigation: NighthawkSettingsNavigationCallbacks,
+    onBackupTap: () -> Unit,
     onShareAppTap: () -> Unit,
 ) {
     Column {
-        SettingsListItem(
-            iconRes = R.drawable.ic_icon_transfer,
-            title = stringResource(id = R.string.ns_share_app_row_title),
-            desc = stringResource(id = R.string.ns_share_app_row_desc),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { onShareAppTap() },
+        SettingsHubRow(
+            iconRes = R.drawable.ic_icon_backup,
+            title = stringResource(id = R.string.ns_backup_wallet),
+            desc = stringResource(id = R.string.ns_backup_wallet_text),
+            onClick = onBackupTap,
         )
-        SettingsListItem(
+        SettingsHubRow(
+            iconRes = R.drawable.ic_icon_external_services,
+            title = stringResource(id = R.string.ns_tor_network_settings_row_title),
+            desc = stringResource(id = R.string.ns_tor_network_settings_row_desc),
+            onClick = navigation.onTorNetworkSettings,
+        )
+        SettingsHubRow(
             iconRes = R.drawable.ic_icon_settings,
             title = stringResource(id = R.string.advanced),
             desc = stringResource(id = R.string.advanced_msg),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onAdvancedSetting() },
+            onClick = navigation.onAdvancedSetting,
         )
-        SettingsListItem(
+        SettingsHubRow(
+            iconRes = R.drawable.ic_icon_transfer,
+            title = stringResource(id = R.string.ns_share_app_row_title),
+            desc = stringResource(id = R.string.ns_share_app_row_desc),
+            onClick = onShareAppTap,
+        )
+        SettingsHubRow(
             iconRes = R.drawable.ic_icon_about,
             title = stringResource(id = R.string.ns_about),
             desc = stringResource(id = R.string.ns_about_text, versionInfo.versionName),
-            modifier =
-                Modifier
-                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
-                    .clickable { navigation.onAbout() },
+            onClick = navigation.onAbout,
         )
     }
 }
