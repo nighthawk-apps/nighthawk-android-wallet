@@ -68,7 +68,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -515,10 +514,7 @@ private fun ChatScreen(
                 Modifier
                     .width(280.dp)
                     .fillMaxHeight()
-                    .padding(
-                        start = 12.dp,
-                        top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
-                    )
+                    .padding(start = 12.dp, top = 8.dp)
             if (inboxMode == ChatInboxMode.Channels) {
                 LazyColumn(
                     modifier = leftColumnModifier,
@@ -560,7 +556,9 @@ private fun ChatScreen(
                     .padding(
                         start = 12.dp,
                         end = 12.dp,
-                        top = if (cyberpunkChrome) dimensionResource(id = R.dimen.wallpaper_wordmark_clearance) else 8.dp,
+                        // Chat starts right under the status bar, over the wallpaper wordmark, to
+                        // leave the most room for messages. Other tabs keep the clearance.
+                        top = 8.dp,
                         bottom = 4.dp,
                     ).imePadding(),
         ) {

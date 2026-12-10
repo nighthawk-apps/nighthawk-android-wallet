@@ -112,7 +112,7 @@ private fun NighthawkNavigationRail(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     NavigationRail(
-        // Clears the wallpaper wordmark and lines Chat up with Channels.
+        // Clears the wallpaper wordmark.
         modifier =
             Modifier.padding(top = dimensionResource(id = R.dimen.wallpaper_wordmark_clearance)),
         containerColor = WalletTheme.colors.navigationContainer,
