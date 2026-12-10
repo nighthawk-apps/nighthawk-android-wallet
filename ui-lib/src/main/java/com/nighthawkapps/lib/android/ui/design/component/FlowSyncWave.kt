@@ -2,8 +2,13 @@ package com.nighthawkapps.lib.android.ui.design.component
 
 import android.provider.Settings
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -16,32 +21,35 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
-import kotlin.math.exp
-import kotlin.math.floor
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-/** Dots per row. */
+/** Dots per row of the startup scan (the scan steps through this many positions). */
 const val FLOW_DOTS = 8
 
-/** Seconds of history each row is normalized against. */
-const val FLOW_WINDOW = 30
+/** Seconds of history: one column per second, oldest on the left. */
+const val FLOW_WINDOW = 60
 
 /** Samples a peak stays tinted. */
 const val FLOW_PEAK_HOLD = 3
 
 private const val SAMPLE_POLL_INTERVAL_MS = 1000L
-private const val FLOW_GRID_HEIGHT_DP = 64
 private const val FLOW_STEP_NS = 1_000_000_000L
 private const val NS_PER_SECOND = 1e9
 private const val MIN_DELTA_SECONDS = 0.05
@@ -58,19 +66,25 @@ private const val ESTIMATED_COMPACT_BLOCK_BYTES = 768.0
 private const val PEDERSEN_HASHES_PER_BLOCK = 8
 private const val OUTPUTS_PER_BLOCK = 2
 
-private const val EMPTY_ALPHA = 0.28f
-private const val PEAK_ALPHA = 0.38f
-private const val SCAN_ALPHA = 0.6f
-private const val GROWING_MIN = 0.05f
-private const val GROWING_GAIN = 0.6f
-private const val EASE_SECONDS = 0.25
-private const val BREATH_SECONDS = 1.6
-private const val BREATH_DEPTH = 0.12f
-private const val MAX_FRAME_SECONDS = 0.25
-private const val MAX_PITCH_DP = 18
-private const val PITCH_ASPECT = 1.35f
-private const val DOT_FILL = 0.3f
-private const val MIN_RADIUS_DP = 1.5f
+// Timeline look (after the `flow` terminal monitor): dot columns scroll from
+// -60s on the left to now on the right, network above a dashed midline and
+// sync work below it.
+private const val SIDE_PADDING_DP = 12
+private const val GRAPH_HEIGHT_DP = 60
+private const val DOT_ROWS = 4
+// The window spreads across the full width, within this column pitch range.
+private const val MIN_PITCH_DP = 5f
+private const val MAX_PITCH_DP = 12f
+private const val MIDLINE_GAP_DP = 8f
+private const val EMPTY_ALPHA = 0.22f
+private const val OLD_ALPHA = 0.78f
+private const val SCAN_ALPHA = 0.55f
+private const val SCAN_TAIL = 4
+private const val SCAN_COLUMNS_PER_SECOND = 14.0
+private const val CURSOR_BLINK_SECONDS = 1.2
+private const val MIDLINE_ALPHA = 0.35f
+private const val LABEL_ALPHA = 0.6f
+private const val KILO = 1024.0
 
 private val OMR_STATUS_KEYWORDS =
     listOf("digest", "pir", "clue", "2/2", "det-key", "unifomr")
@@ -131,15 +145,26 @@ fun defaultFlowSyncWaveColors(): FlowSyncWaveColors =
 @Composable
 fun connectingFlowSyncWaveColors(): FlowSyncWaveColors = defaultFlowSyncWaveColors()
 
+/** `2 KB/s`-style rate. */
+internal fun formatRate(bytesPerSecond: Double): String =
+    when {
+        bytesPerSecond >= KILO * KILO -> "%.1f MB/s".format(bytesPerSecond / (KILO * KILO))
+        bytesPerSecond >= KILO -> "${(bytesPerSecond / KILO).roundToInt()} KB/s"
+        else -> "${bytesPerSecond.roundToInt()} B/s"
+    }
+
 /**
- * Sync flow grid in the active Nighthawk theme: four rows (network, decrypt,
- * tree, UnifOMR) of eight dots, each row in its theme color. A dot is empty (a
- * light outline), tinted (the row's held peak) or filled (its current rate).
- * Levels ease between the once-a-second samples, the next dot fades in as a row
- * climbs, and the leading filled dot breathes.
+ * Sync activity as a scrolling timeline in the active Nighthawk theme, styled
+ * after the `flow` network monitor: one dot column per second, oldest (-60s)
+ * on the left and now on the right. Network download grows up from a dashed
+ * midline; sync work (trial decryption, Merkle hashing and UnifOMR) grows down
+ * from it. Each half is scaled to its own peak over the window. Columns glide
+ * left between samples and the newest column is brightest.
  *
- * [startupFlight]: until [scannedBlocks] moves, a tinted scan sweeps the rows. It
- * is never filled, so it cannot be mistaken for work.
+ * [startupFlight]: until [scannedBlocks] moves, a tinted scan sweeps along the
+ * midline. It is never filled, so it cannot be mistaken for work.
+ * [showRates]: the header rates (bytes and notes per second); off where the
+ * input is not block progress, such as chat.
  */
 @Composable
 fun FlowSyncWave(
@@ -150,12 +175,12 @@ fun FlowSyncWave(
     modifier: Modifier = Modifier,
     colors: FlowSyncWaveColors = defaultFlowSyncWaveColors(),
     startupFlight: Boolean = true,
+    showRates: Boolean = true,
 ) {
     val sampler = remember { FlowStreamSampler() }
-    val shown = remember { FlowRowName.entries.associateWith { floatArrayOf(0f, 0f) } }
     var grid by remember { mutableStateOf(sampler.snapshot()) }
     var frameNs by remember { mutableLongStateOf(0L) }
-    var lastFrameNs by remember { mutableLongStateOf(0L) }
+    var sampleNs by remember { mutableLongStateOf(0L) }
     val latestHeight by rememberUpdatedState(scannedBlocks)
     val latestUnifomr by rememberUpdatedState(unifomr)
     val latestMessage by rememberUpdatedState(statusMessage)
@@ -167,7 +192,7 @@ fun FlowSyncWave(
             1f,
         ) == 0f
 
-    fun sample() {
+    fun sample(atNs: Long) {
         grid =
             sampler.ingest(
                 scannedHeight = latestHeight,
@@ -176,6 +201,7 @@ fun FlowSyncWave(
                 nowMs = System.currentTimeMillis().toDouble(),
                 startupFlight = latestFlight,
             )
+        sampleNs = atNs
     }
 
     LaunchedEffect(isActive, reduceMotion) {
@@ -186,7 +212,7 @@ fun FlowSyncWave(
         }
         if (reduceMotion) {
             while (true) {
-                sample()
+                sample(0L)
                 delay(SAMPLE_POLL_INTERVAL_MS)
             }
         }
@@ -198,84 +224,131 @@ fun FlowSyncWave(
                 val second = frameNs / FLOW_STEP_NS
                 if (second != lastSecond) {
                     lastSecond = second
-                    sample()
+                    sample(frameNs)
                 }
             }
         }
     }
 
-    Canvas(
+    val columns = remember(grid) { sampler.columns() }
+    val latest = remember(grid) { sampler.recentRates() }
+    val mono = TextStyle(fontFamily = FontFamily.Monospace, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+    val small = mono.copy(fontSize = 10.sp, fontWeight = FontWeight.Normal)
+    val upColor = colors.networkColor
+    val downColor = colors.decryptColor
+
+    Column(
         modifier =
-            Modifier
+            modifier
                 .semantics {
                     contentDescription =
-                        "Sync activity: four rows for network, decryption, Merkle tree and UnifOMR work. " +
-                        "Filled dots show the current rate, tinted dots the recent peak."
-                }.then(modifier)
-                .fillMaxWidth()
-                .height(FLOW_GRID_HEIGHT_DP.dp),
+                        "Sync activity over the last minute: network download above the line, " +
+                        "decryption and Merkle work below it, newest on the right."
+                }.padding(horizontal = SIDE_PADDING_DP.dp),
     ) {
-        val w = size.width
-        val h = size.height
-        if (w <= 0f || h <= 0f) return@Canvas
-        val dt =
-            if (lastFrameNs == 0L) 1.0 else min(MAX_FRAME_SECONDS, (frameNs - lastFrameNs) / NS_PER_SECOND)
-        lastFrameNs = frameNs
-        val ease = if (reduceMotion) 1f else (1.0 - exp(-max(0.0, dt) / EASE_SECONDS)).toFloat()
-        val rows = FlowRowName.entries
-        val pitchY = h / rows.size
-        val pitchX = min(MAX_PITCH_DP.dp.toPx(), min(w / FLOW_DOTS, pitchY * PITCH_ASPECT))
-        val x0 = (w - pitchX * FLOW_DOTS) / 2f + pitchX / 2f
-        val radius = max(MIN_RADIUS_DP.dp.toPx(), min(pitchX, pitchY) * DOT_FILL)
-        val stroke = Stroke(width = 1.dp.toPx())
-        val seconds = frameNs / NS_PER_SECOND
-        val flight = grid.flight
-
-        rows.forEachIndexed { row, name ->
-            val color = colors.of(name)
-            val target = grid.rows.getValue(name)
-            val state = shown.getValue(name)
-            state[0] += (target.level - state[0]) * ease
-            state[1] += (max(target.peak, target.level) - state[1]) * ease
-            val filled = state[0] * FLOW_DOTS
-            val full = floor(filled + 1e-4f).toInt()
-            val growing = filled - full
-            val peakDots = (state[1] * FLOW_DOTS).roundToInt()
-            val cy = pitchY * (row + 0.5f)
-            for (dot in 0 until FLOW_DOTS) {
-                val center = Offset(x0 + dot * pitchX, cy)
-                var r = radius
-                var alpha = EMPTY_ALPHA
-                var solid = false
-                if (flight != null) {
-                    val head = (flight + row * 2) % FLOW_DOTS
-                    val tail = (head + FLOW_DOTS - 1) % FLOW_DOTS
-                    if (dot == head) {
-                        alpha = SCAN_ALPHA
-                        solid = true
-                    } else if (dot == tail) {
-                        alpha = SCAN_ALPHA / 2f
-                        solid = true
-                    }
-                } else if (dot < full) {
-                    alpha = 1f
-                    solid = true
-                    if (dot == full - 1 && !reduceMotion) {
-                        r *= 1f + BREATH_DEPTH * sin((seconds / BREATH_SECONDS + row / 4.0) * 2 * PI).toFloat()
-                    }
-                } else if (dot == full && growing > GROWING_MIN) {
-                    alpha = PEAK_ALPHA + (1f - PEAK_ALPHA) * growing * GROWING_GAIN
-                    solid = true
-                } else if (dot < peakDots) {
-                    alpha = PEAK_ALPHA
-                    solid = true
-                }
-                if (solid) {
-                    drawCircle(color = color.copy(alpha = alpha), radius = r, center = center)
+        if (showRates) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                Text("↓ ${formatRate(latest.network)}", style = mono, color = upColor)
+                Text("⚙ ${latest.decrypt.roundToInt()} notes/s", style = mono, color = downColor)
+            }
+        }
+        Canvas(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .height(GRAPH_HEIGHT_DP.dp),
+        ) {
+            val w = size.width
+            val h = size.height
+            if (w <= 0f || h <= 0f) return@Canvas
+            val pitch = (w / columns.size).coerceIn(MIN_PITCH_DP.dp.toPx(), MAX_PITCH_DP.dp.toPx())
+            val gap = MIDLINE_GAP_DP.dp.toPx()
+            val rowPitch = (h - gap) / (2 * DOT_ROWS)
+            val radius = min(pitch, rowPitch) * 0.32f
+            val stroke = Stroke(width = 1.dp.toPx())
+            val midY = h / 2f
+            val count = min(columns.size, max(1, (w / pitch).toInt()))
+            val shown = columns.takeLast(count)
+            val seconds = frameNs / NS_PER_SECOND
+            // Glide left between once-a-second samples.
+            val sinceSample =
+                if (reduceMotion || sampleNs == 0L) {
+                    0f
                 } else {
-                    drawCircle(color = color.copy(alpha = alpha), radius = r, center = center, style = stroke)
+                    ((frameNs - sampleNs) / NS_PER_SECOND).coerceIn(0.0, 1.0).toFloat()
+                }
+            val rightX = w - pitch / 2f
+            val flight = grid.flight
+            val scanHead =
+                if (flight == null) {
+                    null
+                } else if (reduceMotion) {
+                    (flight * count / FLOW_DOTS)
+                } else {
+                    ((seconds * SCAN_COLUMNS_PER_SECOND) % count).toInt()
+                }
+
+            drawLine(
+                color = upColor.copy(alpha = MIDLINE_ALPHA),
+                start = Offset(0f, midY),
+                end = Offset(w, midY),
+                strokeWidth = 1.dp.toPx(),
+                pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 3.dp.toPx())),
+            )
+
+            shown.forEachIndexed { i, column ->
+                val age = shown.size - 1 - i
+                val x = rightX - (age + sinceSample) * pitch
+                if (x < pitch / 2f - pitch) return@forEachIndexed
+                val newest = age == 0
+                val upDots = ceil(column.first * DOT_ROWS - 1e-4).toInt()
+                val downDots = ceil(column.second * DOT_ROWS - 1e-4).toInt()
+                val scanned =
+                    scanHead?.let { head ->
+                        val behind = (head - (count - 1 - age) + count) % count
+                        if (behind < SCAN_TAIL) SCAN_ALPHA * (1f - behind.toFloat() / SCAN_TAIL) else 0f
+                    } ?: 0f
+                for (r in 0 until DOT_ROWS) {
+                    val dy = gap / 2f + rowPitch * (r + 0.5f)
+                    for ((color, filled, y) in listOf(
+                        Triple(upColor, r < upDots && flight == null, midY - dy),
+                        Triple(downColor, r < downDots && flight == null, midY + dy),
+                    )) {
+                        val center = Offset(x, y)
+                        when {
+                            filled ->
+                                drawCircle(
+                                    color = color.copy(alpha = if (newest) 1f else OLD_ALPHA),
+                                    radius = if (newest) radius * 1.15f else radius,
+                                    center = center,
+                                )
+                            r == 0 && scanned > 0f ->
+                                drawCircle(color = color.copy(alpha = scanned), radius = radius, center = center)
+                            else ->
+                                drawCircle(
+                                    color = color.copy(alpha = EMPTY_ALPHA),
+                                    radius = radius,
+                                    center = center,
+                                    style = stroke,
+                                )
+                        }
+                    }
                 }
             }
+
+            // "now" cursor just right of the newest column.
+            val blink =
+                if (reduceMotion) 1f else (0.55f + 0.45f * sin(seconds / CURSOR_BLINK_SECONDS * 2 * PI).toFloat())
+            drawLine(
+                color = upColor.copy(alpha = blink),
+                start = Offset(w - 1.dp.toPx(), midY - h * 0.3f),
+                end = Offset(w - 1.dp.toPx(), midY + h * 0.3f),
+                strokeWidth = 1.5.dp.toPx(),
+            )
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("-${FLOW_WINDOW}s", style = small, color = upColor.copy(alpha = LABEL_ALPHA))
+            Text("now", style = small, color = upColor.copy(alpha = LABEL_ALPHA))
         }
     }
 }
@@ -321,6 +394,34 @@ class FlowStreamSampler {
     }
 
     fun snapshot(flight: Int? = null): FlowGrid = gridFromHistory(history, flight)
+
+    /** Raw rates (bytes, outputs and hashes per second) averaged over the last [FLOW_PEAK_HOLD] seconds. */
+    fun recentRates(): Sample {
+        val recent = history.takeLast(FLOW_PEAK_HOLD)
+        return Sample(
+            network = recent.sumOf { it.network } / recent.size,
+            decrypt = recent.sumOf { it.decrypt } / recent.size,
+            tree = recent.sumOf { it.tree } / recent.size,
+            omr = recent.sumOf { it.omr } / recent.size,
+        )
+    }
+
+    /**
+     * One `(network, work)` pair per second of history, oldest first, each
+     * scaled 0..1 against its own peak over the window. Work is decryption,
+     * Merkle hashing and UnifOMR combined.
+     */
+    fun columns(): List<Pair<Float, Float>> {
+        val work = history.map { it.decrypt + it.tree + it.omr }
+        val netPeak = max(history.maxOf { it.network }, NORMALIZE_EPSILON)
+        val workPeak = max(work.maxOrNull() ?: 0.0, NORMALIZE_EPSILON)
+        return history.mapIndexed { i, sample ->
+            Pair(
+                min(1.0, sample.network / netPeak).toFloat(),
+                min(1.0, work[i] / workPeak).toFloat(),
+            )
+        }
+    }
 
     private fun nextFlight(): FlowGrid {
         val position = flightStep % FLOW_DOTS

@@ -79,4 +79,20 @@ class FlowSyncStreamTest {
             assertEquals(0f, idle.rows.getValue(it).peak, 0.001f)
         }
     }
+
+    @Test
+    fun timelineColumnsScaleEachHalfToItsPeakAndRatesAverage() {
+        val sampler = FlowStreamSampler()
+        sampler.ingest(0, unifomr = false, statusMessage = "", nowMs = 0.0)
+        sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = 1000.0)
+        sampler.ingest(15, unifomr = false, statusMessage = "trial", nowMs = 2000.0)
+        val columns = sampler.columns()
+        assertEquals(FLOW_WINDOW, columns.size)
+        // The 10-block burst is the network peak; the 5-block second is half of it.
+        assertEquals(1f, columns[FLOW_WINDOW - 2].first, 0.001f)
+        assertEquals(0.5f, columns[FLOW_WINDOW - 1].first, 0.001f)
+        assertTrue(columns.all { it.first in 0f..1f && it.second in 0f..1f })
+        // Header rate: the mean of the last FLOW_PEAK_HOLD seconds (0, 10 and 5 blocks).
+        assertEquals(15 * 768.0 / FLOW_PEAK_HOLD, sampler.recentRates().network, 1.0)
+    }
 }

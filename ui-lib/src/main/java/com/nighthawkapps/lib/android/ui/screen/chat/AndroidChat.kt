@@ -970,6 +970,8 @@ private fun ChatScreen(
                         colors =
                             com.nighthawkapps.lib.android.ui.design.component
                                 .connectingFlowSyncWaveColors(),
+                        // Chat progress is messages and peers, not bytes: no rates.
+                        showRates = false,
                         modifier = Modifier.fillMaxWidth(),
                     )
                     // Single caption under the wave.
