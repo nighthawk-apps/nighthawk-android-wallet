@@ -304,7 +304,7 @@ private fun ChatScreen(
                 Toast
                     .makeText(
                         context,
-                        "Allow microphone access to make calls.",
+                        context.getString(R.string.ns_call_mic_needed),
                         Toast.LENGTH_SHORT,
                     ).show()
                 return@rememberLauncherForActivityResult
@@ -313,7 +313,7 @@ private fun ChatScreen(
                 Toast
                     .makeText(
                         context,
-                        "Camera access is off, so this call is audio only.",
+                        context.getString(R.string.ns_call_camera_off_audio_only),
                         Toast.LENGTH_SHORT,
                     ).show()
             }
@@ -697,13 +697,13 @@ private fun ChatScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             val privacyRoute =
                                 when (connectionState) {
-                                    DarkfiChatConnectionState.ConnectedViaNym -> "Nym mixnet"
-                                    DarkfiChatConnectionState.ConnectedViaTor -> "Tor"
-                                    DarkfiChatConnectionState.ConnectedDirect -> "Direct (clearnet)"
+                                    DarkfiChatConnectionState.ConnectedViaNym -> stringResource(R.string.ns_chat_route_nym)
+                                    DarkfiChatConnectionState.ConnectedViaTor -> stringResource(R.string.ns_chat_route_tor)
+                                    DarkfiChatConnectionState.ConnectedDirect -> stringResource(R.string.ns_chat_route_direct)
                                     else -> connectionState.name
                                 }
                             Text(
-                                text = "Active privacy route: $privacyRoute",
+                                text = stringResource(R.string.ns_chat_route_active, privacyRoute),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = MaterialTheme.colorScheme.primary,
                             )
@@ -741,7 +741,7 @@ private fun ChatScreen(
                             )
                             val connectedSlots = outboundSlots.count { it.state.name == "CONNECTED" }
                             Text(
-                                text = "Outbound peers: $connectedSlots / ${outboundSlots.size}",
+                                text = stringResource(R.string.ns_chat_outbound_peers, connectedSlots, outboundSlots.size),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             if (meshOn) {

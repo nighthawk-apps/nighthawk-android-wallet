@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -237,19 +239,18 @@ fun FlowSyncWave(
     val upColor = colors.networkColor
     val downColor = colors.decryptColor
 
+    val flowDescription = stringResource(R.string.ns_flow_sync_description)
     Column(
         modifier =
             modifier
                 .semantics {
-                    contentDescription =
-                        "Sync activity over the last minute: network download above the line, " +
-                        "decryption and Merkle work below it, newest on the right."
+                    contentDescription = flowDescription
                 }.padding(horizontal = SIDE_PADDING_DP.dp),
     ) {
         if (showRates) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("↓ ${formatRate(latest.network)}", style = mono, color = upColor)
-                Text("⚙ ${latest.decrypt.roundToInt()} notes/s", style = mono, color = downColor)
+                Text(stringResource(R.string.ns_flow_sync_notes_rate, latest.decrypt.roundToInt()), style = mono, color = downColor)
             }
         }
         Canvas(
@@ -348,7 +349,7 @@ fun FlowSyncWave(
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text("-${FLOW_WINDOW}s", style = small, color = upColor.copy(alpha = LABEL_ALPHA))
-            Text("now", style = small, color = upColor.copy(alpha = LABEL_ALPHA))
+            Text(stringResource(R.string.ns_flow_sync_now), style = small, color = upColor.copy(alpha = LABEL_ALPHA))
         }
     }
 }

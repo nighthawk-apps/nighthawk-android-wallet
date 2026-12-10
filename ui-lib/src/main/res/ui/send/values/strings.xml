@@ -1,31 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="send_title">Send DRK</string>
-    <string name="send_body_native">Builds and broadcasts a private transfer via on-device drk and your lightwalletd endpoint.</string>
-    <string name="send_body_unavailable">Native wallet library is not loaded for this device ABI. Rebuild jniLibs or use an arm64 emulator.</string>
-    <string name="send_balance_atomic" formatted="true">Balance (atomic): %1$d · ~%2$s DRK</string>
-    <string name="send_estimated_fee" formatted="true">Scheduled fee (fixed): %1$d atomic · %2$s DRK</string>
+    <string name="send_body_unavailable">This build does not include the wallet library for this device\'s processor, so sending is off.</string>
     <string name="send_scheduled_fee_label">Scheduled fee (fixed)</string>
     <string name="send_recipient_label">Recipient address</string>
     <string name="send_token_label">Token</string>
     <string name="send_amount_label">Amount</string>
     <string name="send_max">MAX</string>
-    <string name="send_memo">Memo (optional)</string>
-    <string name="send_confirmation_memo_format" formatted="true">Memo: %1$s</string>
-    <string name="send_insufficient_balance" formatted="true">Insufficient balance. This transfer needs about %1$s DRK (amount + fee) but you only have %2$s DRK available. Add more funds to continue.</string>
-    <string name="send_submit">Review transfer</string>
-    <string name="send_scan_qr">Scan QR code</string>
-    <string name="send_confirm_title">Confirm transfer</string>
-    <string name="send_confirm_message" formatted="true">Send %1$s DRK to\n%2$s\n\nScheduled fee (fixed): %3$s DRK</string>
-    <string name="send_confirm">Send</string>
-    <string name="send_cancel">Cancel</string>
+    <string name="send_insufficient_balance" formatted="true">Insufficient balance. This transfer needs about %1$s (amount + fee) but you only have %2$s available. Add more funds to continue.</string>
     <string name="send_fee_unknown">unknown</string>
-    <string name="send_success_title">Broadcasted</string>
-    <string name="send_success_message" formatted="true">Confirmed in lightwalletd mempool. Awaiting block confirmation.\nTransaction id:\n%1$s</string>
-    <string name="send_success_ok">Done</string>
     <string name="send_trial_scheme_label">Trial decryption (default)</string>
     <string name="send_trial_default_hint">Default compact-block trial decryption. Transfers remain fully shielded and discoverable by all DarkFi, Moonshine, and Nighthawk wallets.</string>
     <string name="send_omr_scheme_label">UnifOMR v2 (opt-in)</string>
-    <string name="send_omr_default_hint">UnifOMR v2 is enabled in Advanced settings, so this transfer embeds a compact RLWE clue for opt-in UnifOMR v2 + streaming Batch PIR sync on a compatible unifomr lightwalletd.</string>
+    <string name="send_omr_default_hint">UnifOMR is on in Advanced settings, so this transfer also carries a compact clue for recipients who use UnifOMR on a compatible server.</string>
     <string name="send_tx_id_format">Transaction id: %1$s</string>
 </resources>

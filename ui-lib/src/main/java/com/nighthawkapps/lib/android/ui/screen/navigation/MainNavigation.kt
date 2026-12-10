@@ -128,7 +128,7 @@ internal fun MainActivity.MainNavigation(
                 android.widget.Toast
                     .makeText(
                         context,
-                        "Microphone permission is required for encrypted calls.",
+                        context.getString(R.string.ns_call_mic_needed),
                         android.widget.Toast.LENGTH_SHORT,
                     ).show()
                 return@rememberLauncherForActivityResult

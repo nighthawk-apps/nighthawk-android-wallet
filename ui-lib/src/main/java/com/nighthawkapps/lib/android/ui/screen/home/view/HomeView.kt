@@ -498,9 +498,9 @@ private fun Status(
                         Spacer(modifier = Modifier.height(4.dp))
                         val blockText =
                             if (walletSnapshot.status == DarkfiSyncStatus.SYNCING) {
-                                "Block ${info.scannedBlocks} / ${info.chainTip}"
+                                stringResource(R.string.ns_home_sync_block_progress, info.scannedBlocks, info.chainTip)
                             } else {
-                                "Synced · Block ${info.chainTip}"
+                                stringResource(R.string.ns_home_sync_block_synced, info.chainTip)
                             }
                         Text(
                             text = blockText,
@@ -530,23 +530,23 @@ private fun Status(
                     val phaseHint =
                         when {
                             walletSnapshot.status == DarkfiSyncStatus.CONNECTING -> {
-                                " · connecting"
+                                stringResource(R.string.ns_home_sync_phase_connecting)
                             }
 
                             walletSnapshot.status == DarkfiSyncStatus.DEGRADED -> {
-                                if (walletSnapshot.fallbackUserMessage.isNotBlank()) "" else " · fallback"
+                                if (walletSnapshot.fallbackUserMessage.isNotBlank()) "" else stringResource(R.string.ns_home_sync_phase_fallback)
                             }
 
                             !lwdLive -> {
-                                " · not connected"
+                                stringResource(R.string.ns_home_sync_phase_offline)
                             }
 
                             walletSnapshot.syncStatusMessage.contains("1/2") -> {
-                                " · scanning"
+                                stringResource(R.string.ns_home_sync_phase_scanning)
                             }
 
                             walletSnapshot.syncStatusMessage.contains("2/2") -> {
-                                " · fetching"
+                                stringResource(R.string.ns_home_sync_phase_fetching)
                             }
 
                             else -> {
@@ -558,7 +558,7 @@ private fun Status(
                             when {
                                 syncMethod == DarkfiSyncMethod.UNIF_OMR &&
                                     walletSnapshot.fallbackUserMessage.isNotBlank() -> {
-                                    "UnifOMR + trial-decrypt fallback$phaseHint"
+                                    stringResource(R.string.ns_home_sync_unifomr_fallback) + phaseHint
                                 }
 
                                 syncMethod == DarkfiSyncMethod.UNIF_OMR -> {
@@ -566,7 +566,7 @@ private fun Status(
                                 }
 
                                 syncMethod == DarkfiSyncMethod.TRIAL_DECRYPT -> {
-                                    "Trial decryption$phaseHint"
+                                    stringResource(R.string.ns_home_sync_trial) + phaseHint
                                 }
 
                                 else -> {

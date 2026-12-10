@@ -107,7 +107,7 @@ object PdfUtil {
                     contentStream.newLineAtOffset(50f, 700f)
 
                     // Title
-                    contentStream.showText("These seed words restore your Nighthawk / DarkFi-oriented wallet: ")
+                    contentStream.showText(appContext.getString(R.string.ns_backup_pdf_title))
 
                     // Seed Words
                     contentStream.setFont(font, bodyFontSize)
@@ -120,7 +120,7 @@ object PdfUtil {
                     // Wallet Birthday
                     contentStream.setFont(font, subHeadingFontSize)
                     contentStream.newLineAtOffset(-seedWordXOffset, -leading)
-                    contentStream.showText("Wallet Birthday: $birthDay")
+                    contentStream.showText(appContext.getString(R.string.ns_backup_pdf_birthday, birthDay))
 
                     // PDF generated time
                     val dateFormatter =
@@ -129,7 +129,7 @@ object PdfUtil {
                             appContext.resources.configuration.locales[0]
                         )
                     contentStream.newLineAtOffset(0f, -leading)
-                    contentStream.showText("Backup PDF generated at: ${dateFormatter.format(Date())}")
+                    contentStream.showText(appContext.getString(R.string.ns_backup_pdf_created, dateFormatter.format(Date())))
 
                     contentStream.endText()
                     contentStream.close()
@@ -198,7 +198,7 @@ object PdfUtil {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
             val intentChooser =
-                Intent.createChooser(sendIntent, "Share File").apply {
+                Intent.createChooser(sendIntent, context.getString(R.string.ns_backup_pdf_share)).apply {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     if (context !is Activity) {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -208,7 +208,7 @@ object PdfUtil {
             true
         } catch (e: Exception) {
             Twig.warn(e) { "PDF sharing failed" }
-            Toast.makeText(context.applicationContext, "PDF sharing failed", Toast.LENGTH_SHORT).show()
+            Toast.makeText(context.applicationContext, context.getString(R.string.ns_backup_pdf_share_failed), Toast.LENGTH_SHORT).show()
             false
         }
 }

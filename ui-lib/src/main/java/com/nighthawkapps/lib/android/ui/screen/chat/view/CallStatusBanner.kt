@@ -36,11 +36,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
+import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
@@ -64,27 +66,27 @@ internal fun CallStatusBanner(
         when (snapshot.phase) {
             NhCallSession.Phase.Outgoing -> {
                 when {
-                    snapshot.peerRinging && snapshot.video -> "Ringing · video…"
-                    snapshot.peerRinging -> "Ringing…"
-                    snapshot.video -> "Video calling…"
-                    else -> "Calling…"
+                    snapshot.peerRinging && snapshot.video -> stringResource(R.string.ns_call_ringing_video)
+                    snapshot.peerRinging -> stringResource(R.string.ns_call_ringing)
+                    snapshot.video -> stringResource(R.string.ns_call_calling_video)
+                    else -> stringResource(R.string.ns_call_calling)
                 }
             }
 
             NhCallSession.Phase.Incoming -> {
-                if (snapshot.video) "Incoming video call" else "Incoming audio call"
+                if (snapshot.video) stringResource(R.string.ns_call_incoming_video) else stringResource(R.string.ns_call_incoming_audio)
             }
 
             NhCallSession.Phase.Active -> {
                 when {
-                    snapshot.mediaLinked -> "In call · ${snapshot.icePolicySummary}"
+                    snapshot.mediaLinked -> stringResource(R.string.ns_call_in_call, snapshot.icePolicySummary)
                     snapshot.icePolicySummary == NhCallIceConfig.RELAY_MISSING -> snapshot.icePolicySummary
-                    else -> if (snapshot.video) "Connecting video…" else "Connecting audio…"
+                    else -> if (snapshot.video) stringResource(R.string.ns_call_connecting_video) else stringResource(R.string.ns_call_connecting_audio)
                 }
             }
 
             NhCallSession.Phase.Ended -> {
-                "Call ended"
+                stringResource(R.string.ns_call_ended)
             }
 
             NhCallSession.Phase.Idle -> {
@@ -176,7 +178,7 @@ internal fun CallStatusBanner(
                     )
                     val metaParts =
                         buildList {
-                            snapshot.sasCode?.let { add("Code $it · compare with your contact") }
+                            snapshot.sasCode?.let { add(stringResource(R.string.ns_call_sas_code, it)) }
                         }
                     if (metaParts.isNotEmpty()) {
                         Text(
@@ -206,7 +208,7 @@ internal fun CallStatusBanner(
                             ) {
                                 Icon(Icons.Filled.Videocam, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Accept video")
+                                Text(stringResource(R.string.ns_call_accept_video))
                             }
                             OutlinedButton(
                                 onClick = onAcceptAudio,
@@ -215,7 +217,7 @@ internal fun CallStatusBanner(
                             ) {
                                 Icon(Icons.Filled.Phone, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Audio only")
+                                Text(stringResource(R.string.ns_call_audio_only))
                             }
                         } else {
                             Button(
@@ -228,7 +230,7 @@ internal fun CallStatusBanner(
                             ) {
                                 Icon(Icons.Filled.Phone, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text("Accept")
+                                Text(stringResource(R.string.ns_call_accept))
                             }
                         }
                         OutlinedButton(
@@ -238,7 +240,7 @@ internal fun CallStatusBanner(
                         ) {
                             Icon(Icons.Filled.CallEnd, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Decline")
+                            Text(stringResource(R.string.ns_call_decline))
                         }
                     }
 
@@ -254,7 +256,7 @@ internal fun CallStatusBanner(
                                 modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(if (snapshot.muted) "Unmute" else "Mute")
+                            Text(if (snapshot.muted) stringResource(R.string.ns_call_unmute) else stringResource(R.string.ns_call_mute))
                         }
                         if (snapshot.video) {
                             OutlinedButton(
@@ -268,7 +270,7 @@ internal fun CallStatusBanner(
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(if (snapshot.videoEnabled) "Cam on" else "Cam off")
+                                Text(if (snapshot.videoEnabled) stringResource(R.string.ns_call_camera_on) else stringResource(R.string.ns_call_camera_off))
                             }
                         }
                         Button(
@@ -281,13 +283,13 @@ internal fun CallStatusBanner(
                         ) {
                             Icon(Icons.Filled.CallEnd, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("End")
+                            Text(stringResource(R.string.ns_call_end))
                         }
                     }
 
                     NhCallSession.Phase.Ended -> {
                         TextButton(onClick = onDismissEnded) {
-                            Text("Dismiss")
+                            Text(stringResource(R.string.ns_call_dismiss))
                         }
                     }
 

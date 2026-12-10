@@ -326,12 +326,12 @@ class SendViewModel(
         val generation = submitGeneration
         val sync = synchronizer.value
         if (sync == null) {
-            _errorMessage.value = "Wallet is not ready"
+            _errorMessage.value = getApplication<Application>().getString(R.string.ns_send_wallet_not_ready)
             _isSubmitting.value = false
             return
         }
         if (!sync.supportsNativeTransfer) {
-            _errorMessage.value = "Native wallet is not available on this device"
+            _errorMessage.value = getApplication<Application>().getString(R.string.ns_send_ffi_unavailable)
             _isSubmitting.value = false
             return
         }
@@ -346,7 +346,7 @@ class SendViewModel(
                 )
         ) {
             SendBalanceCheck.FeePending -> {
-                _errorMessage.value = "Waiting for fee estimate — try again in a moment"
+                _errorMessage.value = getApplication<Application>().getString(R.string.ns_send_fee_pending)
                 _isSubmitting.value = false
                 return
             }
@@ -378,7 +378,7 @@ class SendViewModel(
                             )
                     ) {
                         SendBalanceCheck.FeePending -> {
-                            _errorMessage.value = "Waiting for fee estimate — try again in a moment"
+                            _errorMessage.value = getApplication<Application>().getString(R.string.ns_send_fee_pending)
                             return@launch
                         }
 
@@ -394,7 +394,7 @@ class SendViewModel(
 
                     val addressType = sync.validateAddressStub(recipientAddress.trim())
                     if (addressType == com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType.Invalid) {
-                        _errorMessage.value = "Invalid recipient address"
+                        _errorMessage.value = getApplication<Application>().getString(R.string.ns_send_invalid_recipient)
                         return@launch
                     }
 

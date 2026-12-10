@@ -115,7 +115,7 @@ fun EncryptedPdfDialog(
                                 Icons.Filled.VisibilityOff
                             }
 
-                        val description = if (passwordVisible) "Hide password" else "Show password"
+                        val description = if (passwordVisible) stringResource(R.string.ns_password_hide) else stringResource(R.string.ns_password_show)
 
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(imageVector = image, description)

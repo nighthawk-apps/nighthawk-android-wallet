@@ -233,9 +233,9 @@ internal fun ChatNewDmSheet(
                         parsedCard != null && resolvedPeerKey != null -> {
                             val statusText =
                                 if (parsedCard.signatureVerified) {
-                                    "Verified Nighthawk Card"
+                                    stringResource(R.string.ns_chat_card_verified)
                                 } else {
-                                    "Parsed DM public key"
+                                    stringResource(R.string.ns_chat_card_dm_key)
                                 }
                             Text(
                                 text = "$statusText · ${resolvedPeerKey.take(10)}…${resolvedPeerKey.takeLast(6)}",
@@ -244,7 +244,7 @@ internal fun ChatNewDmSheet(
                         }
 
                         else -> {
-                            Text("Paste a nighthawk://card?... URL, JSON card, or base58 DM key.")
+                            Text(stringResource(R.string.ns_chat_card_paste_hint))
                         }
                     }
                 },
@@ -270,7 +270,7 @@ internal fun ChatNewDmSheet(
                         onClick = { theirInput = "" },
                         enabled = !busy,
                     ) {
-                        Text("Clear")
+                        Text(stringResource(R.string.ns_chat_card_clear))
                     }
                 }
             }
@@ -306,9 +306,9 @@ internal fun ChatNewDmSheet(
                             Text(
                                 text =
                                     if (parsedCard.signatureVerified) {
-                                        "Signature verified (Ed25519)"
+                                        stringResource(R.string.ns_chat_card_signature_verified)
                                     } else {
-                                        "Unsigned / legacy key import"
+                                        stringResource(R.string.ns_chat_card_unsigned)
                                     },
                                 style = MaterialTheme.typography.labelMedium,
                                 color = badgeTint,
@@ -324,7 +324,7 @@ internal fun ChatNewDmSheet(
                         }
                         if (parsedCard.capabilities.isNotEmpty()) {
                             Text(
-                                text = "Capabilities: ${parsedCard.capabilities.joinToString(" · ")}",
+                                text = stringResource(R.string.ns_chat_card_capabilities, parsedCard.capabilities.joinToString(" · ")),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -413,7 +413,7 @@ internal fun ChatNewDmSheet(
                 }
 
             Text(
-                text = "My Nighthawk Card",
+                text = stringResource(R.string.ns_chat_card_mine),
                 style = MaterialTheme.typography.titleSmall,
             )
             formatShortNhid(myNhid)?.let { shortLocal ->
@@ -468,7 +468,7 @@ internal fun ChatNewDmSheet(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("Copy card")
+                        Text(stringResource(R.string.ns_chat_card_copy))
                     }
                     OutlinedButton(
                         onClick = {
@@ -489,7 +489,7 @@ internal fun ChatNewDmSheet(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(modifier = Modifier.size(6.dp))
-                        Text("Share")
+                        Text(stringResource(R.string.ns_chat_card_share))
                     }
                 }
             } else {

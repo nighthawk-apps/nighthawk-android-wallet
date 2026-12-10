@@ -4,7 +4,6 @@
     <string name="wallet_address_back_content_description">Back</string>
 
     <string name="wallet_address_primary_deposit">Your primary deposit address</string>
-    <string name="wallet_address_header_includes">which includes</string>
     <string name="wallet_address_show">Show address</string>
     <string name="wallet_address_hide">Hide address</string>
 
