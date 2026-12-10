@@ -14,6 +14,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.sdk.R
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
+import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonLifecycleCoordinator
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.uniffi.blackhawk.configureDarkirc
 import kotlinx.coroutines.CoroutineScope
@@ -48,11 +49,24 @@ class DarkircDaemonService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
-        if (!foregroundPromoted && !promoteToForegroundOrStop()) {
-            return START_NOT_STICKY
+        val promoted = foregroundPromoted || promoteToForegroundOrStop()
+        // A null intent is a START_STICKY restart after the system killed the process.
+        val keep = promoted && (intent != null || restartChatAfterProcessDeath(startId))
+        if (keep) {
+            syncNativeConfigAndContactsAsync()
         }
-        syncNativeConfigAndContactsAsync()
-        return START_STICKY
+        return if (keep) START_STICKY else START_NOT_STICKY
+    }
+
+    /** Only this service came back, so start chat too, or the notification sits over a dead session. */
+    private fun restartChatAfterProcessDeath(startId: Int): Boolean {
+        if (!DarkfiChatPreferences(applicationContext).runEmbeddedDarkirc) {
+            stopSelf(startId)
+            return false
+        }
+        runCatching { DarkfiDaemonLifecycleCoordinator.get().onRestartedBySystem() }
+            .onFailure { Twig.warn(it) { "darkirc: chat restart after process death skipped" } }
+        return true
     }
 
     private fun syncNativeConfigAndContactsAsync() {

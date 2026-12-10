@@ -174,6 +174,20 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
         }
     }
 
+    /**
+     * The system restarted the chat keep-alive service after it killed the process. Nothing
+     * else runs until the app is opened, so start chat now and keep receiving messages.
+     * This does not open the wallet; that waits for the foreground path and its PIN.
+     */
+    fun onRestartedBySystem() {
+        if (!chatPrefs.runEmbeddedDarkirc) return
+        Twig.info { "DarkIRC: keep-alive service restarted by the system; starting chat" }
+        scope.launch {
+            ensureActiveRouteReady()
+            DarkfiChatController.getOrCreate(appContext).connectOrRetry()
+        }
+    }
+
     private suspend fun ensureActiveRouteReady() {
         when (SessionTransport.effective(chatPrefs)) {
             PrivacyNetwork.Nym -> AppNymCoordinator.ensureReady(appContext)
