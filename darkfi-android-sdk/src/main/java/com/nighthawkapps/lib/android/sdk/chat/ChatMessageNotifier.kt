@@ -23,6 +23,7 @@ internal object ChatMessageNotifier {
 
     /** Distinct from DarkfidDaemonService (10043). */
     private const val NOTIFICATION_ID = 10044
+    private const val HIDDEN_GROUP = "darkirc_hidden"
 
     @Volatile
     private var lastNotifiedAtMs: Long = 0L
@@ -88,22 +89,32 @@ internal object ChatMessageNotifier {
                 .setContentTitle(app.getString(R.string.ns_chat_private_message_lockscreen))
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .build()
+        // Fail closed: if the PIN state cannot be read, show no content.
+        val hidden = runCatching { ChatNotificationPolicy.hideMessagePreviews() }.getOrDefault(true)
         val notif =
             NotificationCompat
                 .Builder(app, CHANNEL_ID)
                 .setSmallIcon(android.R.drawable.stat_notify_chat)
-                .setContentTitle(channel)
-                .setContentText("$nick: ${preview.take(80)}")
-                .setContentIntent(pi)
+                .apply {
+                    if (hidden) {
+                        setContentTitle(app.getString(R.string.ns_chat_private_message_lockscreen))
+                        setGroup(HIDDEN_GROUP)
+                    } else {
+                        setContentTitle(channel)
+                        setContentText("$nick: ${preview.take(80)}")
+                        setGroup("darkirc_$channel")
+                    }
+                }.setContentIntent(pi)
                 .setAutoCancel(true)
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)
                 .setCategory(NotificationCompat.CATEGORY_MESSAGE)
                 .setVisibility(NotificationCompat.VISIBILITY_SECRET)
                 .setPublicVersion(publicVersion)
-                .setGroup("darkirc_$channel")
                 .build()
+        // Hidden alerts share one slot, so their count does not reveal how many threads spoke.
+        val id = if (hidden) NOTIFICATION_ID else NOTIFICATION_ID + (channel.hashCode() and 0xff)
         runCatching {
-            NotificationManagerCompat.from(app).notify(NOTIFICATION_ID + (channel.hashCode() and 0xff), notif)
+            NotificationManagerCompat.from(app).notify(id, notif)
             lastNotifiedAtMs = now
         }.onFailure { Twig.warn { "chat notify skipped: ${it.message}" } }
     }

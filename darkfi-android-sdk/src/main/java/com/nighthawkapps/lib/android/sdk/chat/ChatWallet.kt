@@ -181,6 +181,14 @@ object ChatNotificationPolicy {
     const val EXTRA_THREAD = "nighthawk_chat_thread"
     const val FRESH_MS = 90_000L
 
+    /**
+     * True when a notification must not show the channel, sender or text, as when an app PIN
+     * is set: the shade would otherwise show what the PIN keeps out of the app. The app
+     * installs this; the SDK cannot see the PIN store.
+     */
+    @Volatile
+    var hideMessagePreviews: () -> Boolean = { false }
+
     fun shouldAlert(
         isOutgoing: Boolean,
         ownNick: String,

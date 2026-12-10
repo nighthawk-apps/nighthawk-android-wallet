@@ -4,6 +4,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.global.AppDaemonCoordinator
+import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.TransportLifecycle
 import com.nighthawkapps.lib.android.sdk.net.TransportNative
@@ -12,6 +13,7 @@ import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
 import com.nighthawkapps.lib.android.spackle.StrictModeCompat
 import com.nighthawkapps.lib.android.spackle.Twig
+import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
 
 @Suppress("unused")
 class NighthawkWalletApplication : CoroutineApplication() {
@@ -23,6 +25,8 @@ class NighthawkWalletApplication : CoroutineApplication() {
         configureStrictMode()
 
         TransportLifecycle.install(this)
+        // With an app PIN set, chat alerts show no channel, sender or text.
+        ChatNotificationPolicy.hideMessagePreviews = { WalletPinSecureStore.isConfigured(this) }
         TransportNative.setDirectDisabled(
             DarkfiChatPreferences(this).disableDirectConnection,
         )
