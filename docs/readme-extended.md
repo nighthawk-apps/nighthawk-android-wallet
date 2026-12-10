@@ -6,7 +6,7 @@ Detailed privacy architecture, prerequisites, native build options, Chat & Mesh 
 
 - **Shielded-only ZK base layer (DarkFi Halo2):** Every transfer, custom token mint/send, and DAO governance action is shielded inside Halo2 zero-knowledge proofs against the global Merkle tree. Unlike Zcash, there are no transparent `t-addr` pools, no multi-pool value splits, and no TEX-style forced deshielding; unlike Monero (pre-FCMP++), anonymity sets are not limited to finite decoy ring signatures; unlike Namada/Penumbra/Pirate Chain, full-stack privacy extends seamlessly from shielded assets and DAOs into native P2P chat.
 - **Network privacy on by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over the **Nym mixnet** by default, with atomic switching to embedded **Arti (Tor)** and a persistent **Settings → Advanced → Disable Direct Connection** lock. Direct clearnet fallback is blocked for fiat quotes; zero telemetry SDKs exist in any build.
-- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v2 (Param2, ePrint 2026/910) + streaming Batch PIR** uses power-of-2 padded windows, decoy clue directories with ≥250 ms timing padding, and fail-closed full-window streaming on PIR errors.
+- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v2 (Param2, ePrint 2026/910)** uses power-of-2 padded windows, a recipient-signed clue-key directory looked up by bucket, and fixed-shape message PIR: one Round-2 request of the same size whether or not anything matched.
 - **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
 
 ## Nighthawk ID and calls (privacy)
@@ -139,14 +139,14 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 | TLS pin & cleartext guard | ✅ | Leaf SHA-256; non-loopback `http://` refused |
 | Instant sync & birthday clamp | ✅ | Authenticated `CheckpointSnapshot`; never scans below birthday |
 | Reorg & tip regression | ✅ | `rewind_to_height()`, reorg callback, server-switch reset |
-| Proto lockstep | ✅ | Semver major-version check (`2.2.0`) |
+| Proto lockstep | ✅ | Semver major-version check (`3.0.0`) |
 | Data at rest & redaction | ✅ | Encrypted DataStore (`DrkWalletPassStore`), RAM-only session memo keystream, `redact_sync_error()` |
-| Opt-in UnifOMR (`unifomr-v2`) | optional | Requires `darkfi-lightwalletd --features unifomr`; `~30 MiB` raw-NTT det-keys, `40 KiB` digests, `FetchPirBatchStream` (blocked over BLE mesh) |
+| Opt-in UnifOMR (`unifomr-v2`) | optional | Requires `darkfi-lightwalletd --features unifomr`; `~30 MiB` raw-NTT det-keys, `40 KiB` digests, `FetchPirMessages` (blocked over BLE mesh) |
 
 | Sync mode | Server learns | Server does not learn |
 |---|---|---|
 | **Trial decrypt (default)** | Padded / gap ranges | Which notes decrypt, spend keys |
-| **UnifOMR v2 (opt-in)** | Encrypted digest + PIR window; decoy-padded clue-PK lookups | Which notes decrypt, spend keys |
+| **UnifOMR v2 (opt-in)** | Encrypted digest + PIR window; the clue-key bucket a send looks up | Which notes decrypt or matched, spend keys, the recipient of a lookup |
 
 ## Verification
 

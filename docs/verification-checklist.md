@@ -7,19 +7,19 @@ Use against **standalone** `darkfi-lightwalletd` with `unifomr`. Tick when prove
 - [x] UnifOMR any-match: multi-clue height matches when own clue is not first (unit test)
 - [x] Register clue PK for all wallet payment addresses (moonshine + mobile)
 - [x] UnifOMR detection_keys cap raised to 16 (aligned with PerfOMR)
-- [x] Matrix: both registered / only sender / only receiver / neither — GetClue→UnifOMR vs decoy (`scripts/e2e_unifomr_matrix.sh`)
+- [x] Matrix: both registered / only sender / only receiver / neither — registered recipient found in its bucket, unregistered absent (`scripts/e2e_unifomr_matrix.sh`)
 - [x] GetUnifOmrDigest decrypt round-trip on live LWD (64MB gRPC / 48MB key limits)
-- [x] Clue directory: no registration-bit leak (always `found=true` + fixed-length decoy)
-- [x] SealPIR-style striped `FetchPirBatch` (windows > BFV degree; dummy stripe queries)
+- [x] Clue directory: lookups reveal only an 8-bit bucket; entries carry the recipient's own ownership proof
+- [x] Fixed-shape message PIR `FetchPirMessages` (568 limbs every window; all-zero selection when nothing matched)
 - [x] RLWE `n=1024` (paper Param2) with negacyclic mul
 - [x] Android n=1024 parity (FFI / client crypto aligned with LWD)
 - [x] PIR assemble length (length-prefixed SealPIR limbs / CompactBlock reassembly)
 - [x] R_PRIME / noise FN (`CLUE_ERROR_BOUND=2`, range-check vs clue noise)
 - [x] Clue hint 24h TTL (orphan `SendTransaction` clues)
-- [x] GetClue 250ms pad (timing padding on `GetCluePublicKey`)
+- [x] Bucketed clue-key lookup `GetClueKeyBucket` with recipient-signed entries (no decoys, no attestation key)
 - [x] Live e2e registration matrix on testnet LWD cache (both / recv_only / send_only / neither + GetUnifOmrDigest)
 - [x] iOS/Android UnifOMR any-match unit parity (`test_unifomr_any_match_second_clue`)
-- [ ] Receiver with clue PK registered receives via UnifOMR (`GetUnifOmrDigest` + `FetchPirBatch`) funded e2e
+- [ ] Receiver with clue PK registered receives via UnifOMR (`GetUnifOmrDigestFromPool` + `FetchPirMessages`) funded e2e
 - [ ] Sender with registered recipient builds UnifOMR clue and sees tx in history (funded)
 - [ ] Sender without optimized path still sees sent tx (PerfOMR / LWD fallback)
 - [ ] Receiver without optimized path discovers via trial decrypt

@@ -10,7 +10,7 @@ Local working-tree alignment across Nighthawk DarkFi clients and services (2026-
 | **iOS** | `nighthawk-ios-wallet` | `3.2.07` (`30200807`) | `b87318e80` | `0.48.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://testnet.lightwalletd.com` |
 | **Desktop** | `nighthawk-desktop` | `3.2.6` | `b87318e80` (via `blackhawk`) | `0.48.0` | `0.32.2` | **Tor** (`use_tor = true`) | `https://testnet.lightwalletd.com` |
 | **Moonshine CLI** | `moonshine` | `3.2.6` | `b87318e80` | `0.48.0` | n/a | **Tor** (`use_tor = true`) | `https://testnet.lightwalletd.com` |
-| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.18` (gRPC proto `2.2.0`) | `b87318e80` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio Cloudflare Tunnel endpoint (`:9067` local) |
+| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.21` (gRPC proto `3.0.0`) | `8d2a24c48` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio Cloudflare Tunnel endpoint (`:9067` local) |
 | **blackhawk** | `nighthawk-apps/blackhawk` | `0.4.3` | `b87318e80` (`third_party/darkfi`) | `0.48.0` | `0.32.2` | Wallet-only default; `darkirc` & `nym` opt-in features | Mempool confirmation via `GetTransaction` before `Broadcasted` |
 
 ## Rotated Testnet TLS Pin (Mac Studio)
