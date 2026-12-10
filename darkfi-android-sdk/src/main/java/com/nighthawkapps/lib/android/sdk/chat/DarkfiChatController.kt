@@ -1066,15 +1066,19 @@ class DarkfiChatController(
             // Never render or persist NHCALL1: lines as chat bubbles (even if expired or malformed).
             return
         }
+        var alreadyShown = false
         _messagesByChannel.update { cur ->
+            val existing = cur[msg.channel].orEmpty()
+            // A resent DM keeps its delivery id, so its echo can arrive after the copy restored
+            // from history. Showing it twice would also crash the thread's keyed list.
+            alreadyShown = existing.any { it.eventId == msg.eventId }
+            if (alreadyShown) return@update cur
             val next = cur.toMutableMap()
-            val key = msg.channel
-            val existing = next[key].orEmpty()
             // Drop optimistic local/queued echo once the real EventGraph id arrives.
-            val pruned = pruneOptimisticMatch(existing, msg)
-            next[key] = pruned + msg
+            next[msg.channel] = pruneOptimisticMatch(existing, msg) + msg
             next
         }
+        if (alreadyShown) return
         ChatHistoryStore.append(app, msg)
         ChatMessageNotifier.maybeNotify(
             context = app,
