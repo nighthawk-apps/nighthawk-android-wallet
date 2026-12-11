@@ -45,14 +45,20 @@ import kotlin.math.sin
 /** Dots per row of the startup scan (the scan steps through this many positions). */
 const val FLOW_DOTS = 8
 
-/** Seconds of history: one column per second, oldest on the left. */
+/** Columns of history, oldest on the left. */
 const val FLOW_WINDOW = 60
+
+/** Milliseconds per column: the wave samples this often and advances only when work moved. */
+const val FLOW_COLUMN_MS = 250L
+
+/** Seconds the window spans, for the left-hand label. */
+const val FLOW_WINDOW_SECONDS = (FLOW_WINDOW * FLOW_COLUMN_MS / 1000L).toInt()
 
 /** Samples a peak stays tinted. */
 const val FLOW_PEAK_HOLD = 3
 
-private const val SAMPLE_POLL_INTERVAL_MS = 1000L
-private const val FLOW_STEP_NS = 1_000_000_000L
+private const val SAMPLE_POLL_INTERVAL_MS = FLOW_COLUMN_MS
+private const val FLOW_STEP_NS = FLOW_COLUMN_MS * 1_000_000L
 private const val NS_PER_SECOND = 1e9
 private const val MIN_DELTA_SECONDS = 0.05
 private const val MS_PER_SECOND = 1000.0
@@ -74,6 +80,7 @@ private const val OUTPUTS_PER_BLOCK = 2
 private const val SIDE_PADDING_DP = 12
 private const val GRAPH_HEIGHT_DP = 60
 private const val DOT_ROWS = 4
+
 // The window spreads across the full width, within this column pitch range.
 private const val MIN_PITCH_DP = 5f
 private const val MAX_PITCH_DP = 12f
@@ -195,6 +202,7 @@ fun FlowSyncWave(
         ) == 0f
 
     fun sample(atNs: Long) {
+        val advancedBefore = sampler.advances
         grid =
             sampler.ingest(
                 scannedHeight = latestHeight,
@@ -203,7 +211,8 @@ fun FlowSyncWave(
                 nowMs = System.currentTimeMillis().toDouble(),
                 startupFlight = latestFlight,
             )
-        sampleNs = atNs
+        // Glide only when a column was added; an idle sample leaves the timeline still.
+        if (sampler.advances != advancedBefore) sampleNs = atNs
     }
 
     LaunchedEffect(isActive, reduceMotion) {
@@ -219,13 +228,13 @@ fun FlowSyncWave(
             }
         }
         val start = System.nanoTime()
-        var lastSecond = -1L
+        var lastStep = -1L
         while (true) {
             withFrameNanos { frame ->
                 frameNs = frame - start
-                val second = frameNs / FLOW_STEP_NS
-                if (second != lastSecond) {
-                    lastSecond = second
+                val step = frameNs / FLOW_STEP_NS
+                if (step != lastStep) {
+                    lastStep = step
                     sample(frameNs)
                 }
             }
@@ -271,12 +280,12 @@ fun FlowSyncWave(
             val count = min(columns.size, max(1, (w / pitch).toInt()))
             val shown = columns.takeLast(count)
             val seconds = frameNs / NS_PER_SECOND
-            // Glide left between once-a-second samples.
+            // Glide one column left after each active sample, then hold until the next one.
             val sinceSample =
                 if (reduceMotion || sampleNs == 0L) {
                     0f
                 } else {
-                    ((frameNs - sampleNs) / NS_PER_SECOND).coerceIn(0.0, 1.0).toFloat()
+                    ((frameNs - sampleNs).toDouble() / FLOW_STEP_NS).coerceIn(0.0, 1.0).toFloat()
                 }
             val rightX = w - pitch / 2f
             val flight = grid.flight
@@ -317,21 +326,26 @@ fun FlowSyncWave(
                     )) {
                         val center = Offset(x, y)
                         when {
-                            filled ->
+                            filled -> {
                                 drawCircle(
                                     color = color.copy(alpha = if (newest) 1f else OLD_ALPHA),
                                     radius = if (newest) radius * 1.15f else radius,
                                     center = center,
                                 )
-                            r == 0 && scanned > 0f ->
+                            }
+
+                            r == 0 && scanned > 0f -> {
                                 drawCircle(color = color.copy(alpha = scanned), radius = radius, center = center)
-                            else ->
+                            }
+
+                            else -> {
                                 drawCircle(
                                     color = color.copy(alpha = EMPTY_ALPHA),
                                     radius = radius,
                                     center = center,
                                     style = stroke,
                                 )
+                            }
                         }
                     }
                 }
@@ -348,7 +362,7 @@ fun FlowSyncWave(
             )
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("-${FLOW_WINDOW}s", style = small, color = upColor.copy(alpha = LABEL_ALPHA))
+            Text("-${FLOW_WINDOW_SECONDS}s", style = small, color = upColor.copy(alpha = LABEL_ALPHA))
             Text(stringResource(R.string.ns_flow_sync_now), style = small, color = upColor.copy(alpha = LABEL_ALPHA))
         }
     }
@@ -367,6 +381,10 @@ class FlowStreamSampler {
     private var pendingDecrypts = 0.0
     private var sawProgress = false
     private var flightStep = 0
+
+    /** Counts columns added; unchanged after an idle sample, so the view knows to hold still. */
+    var advances = 0L
+        private set
 
     /** True while the grid shows the startup scan instead of measured rates. */
     val inStartupFlight: Boolean
@@ -439,15 +457,24 @@ class FlowStreamSampler {
     ): FlowGrid {
         val previousHeight = lastHeight
         val previousMs = lastMs
-        lastHeight = scannedHeight
-        lastMs = nowMs
         if (previousHeight == null || previousMs == null) {
+            lastHeight = scannedHeight
+            lastMs = nowMs
             return if (startupFlight) nextFlight() else snapshot()
         }
-        val dt = max(MIN_DELTA_SECONDS, (nowMs - previousMs) / MS_PER_SECOND)
         val blocks = max(0L, scannedHeight - previousHeight)
         if (blocks > 0) sawProgress = true
-        if (startupFlight && !sawProgress) return nextFlight()
+        if (startupFlight && !sawProgress) {
+            lastHeight = scannedHeight
+            lastMs = nowMs
+            return nextFlight()
+        }
+        // Nothing new and no backlog: pause. The baseline stays put, so the next active
+        // sample's rate covers the whole quiet stretch.
+        if (blocks == 0L && pendingHashes < 1.0 && pendingDecrypts < 1.0) return snapshot()
+        lastHeight = scannedHeight
+        lastMs = nowMs
+        val dt = max(MIN_DELTA_SECONDS, (nowMs - previousMs) / MS_PER_SECOND)
 
         pendingHashes += blocks * PEDERSEN_HASHES_PER_BLOCK
         pendingDecrypts += blocks * OUTPUTS_PER_BLOCK
@@ -466,6 +493,7 @@ class FlowStreamSampler {
                 omr = hashes / dt * weight,
             ),
         )
+        advances += 1
         return snapshot()
     }
 

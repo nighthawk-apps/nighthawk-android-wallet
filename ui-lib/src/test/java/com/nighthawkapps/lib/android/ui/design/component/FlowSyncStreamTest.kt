@@ -95,4 +95,35 @@ class FlowSyncStreamTest {
         // Header rate: the mean of the last FLOW_PEAK_HOLD seconds (0, 10 and 5 blocks).
         assertEquals(15 * 768.0 / FLOW_PEAK_HOLD, sampler.recentRates().network, 1.0)
     }
+
+    @Test
+    fun quietSamplesPauseTheTimelineAndKeepTheRateHonest() {
+        val sampler = FlowStreamSampler()
+        sampler.ingest(0, unifomr = false, statusMessage = "", nowMs = 0.0)
+        sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = 250.0)
+        // Let the work backlog drain, then go quiet.
+        var t = 500.0
+        var lastPush = 250.0
+        while (true) {
+            val before = sampler.advances
+            sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = t)
+            if (sampler.advances == before) break
+            lastPush = t
+            t += 250.0
+        }
+        val paused = sampler.advances
+        repeat(8) {
+            t += 250.0
+            sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = t)
+        }
+        assertEquals("idle samples add no columns", paused, sampler.advances)
+
+        t += 250.0
+        sampler.ingest(8, unifomr = false, statusMessage = "", nowMs = t)
+        assertEquals(paused + 1, sampler.advances)
+        // The rate spans the whole quiet stretch, not one 250 ms step. The two columns
+        // before it are drain-only (no download), so the 3-sample mean is this one / 3.
+        val expected = 4 * 768.0 / ((t - lastPush) / 1000.0)
+        assertEquals(expected / FLOW_PEAK_HOLD, sampler.recentRates().network, 1.0)
+    }
 }
