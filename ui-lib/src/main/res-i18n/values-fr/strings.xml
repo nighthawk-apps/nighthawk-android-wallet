@@ -307,7 +307,6 @@
     <string name="ns_continue">Continuer</string>
     <string name="ns_copied">Copié</string>
     <string name="ns_copy">Copier</string>
-    <string name="ns_copy_private_address">Copier l\'adresse privée</string>
     <string name="ns_copy_private_address_text">L\'adresse de votre portefeuille sera copiée dans le presse-papiers.</string>
     <string name="ns_copy_transaction_id">Copier l\'ID de transaction</string>
     <string name="ns_create_wallet">Créer un portefeuille</string>
@@ -964,4 +963,5 @@
         <item quantity="one">%1$d vote ouvert</item>
         <item quantity="other">%1$d votes ouverts</item>
     </plurals>
+    <string name="ns_copy_private_address">Copier l\'adresse DarkFi</string>
 </resources>

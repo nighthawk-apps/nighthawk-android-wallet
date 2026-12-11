@@ -307,7 +307,6 @@
     <string name="ns_continue">Pokračovat</string>
     <string name="ns_copied">Zkopírováno</string>
     <string name="ns_copy">Kopírovat</string>
-    <string name="ns_copy_private_address">Kopírovat soukromou adresu</string>
     <string name="ns_copy_private_address_text">Adresa peněženky se zkopíruje do schránky.</string>
     <string name="ns_copy_transaction_id">Kopírovat ID transakce</string>
     <string name="ns_create_wallet">Vytvořit peněženku</string>
@@ -966,4 +965,5 @@
         <item quantity="one">%1$d otevřený hlas</item>
         <item quantity="other">%1$d otevřených hlasů</item>
     </plurals>
+    <string name="ns_copy_private_address">Kopírovat adresu DarkFi</string>
 </resources>

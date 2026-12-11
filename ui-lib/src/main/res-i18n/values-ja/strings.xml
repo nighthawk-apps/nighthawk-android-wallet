@@ -320,7 +320,6 @@
     <string name="ns_continue">続ける</string>
     <string name="ns_copied">コピーしました</string>
     <string name="ns_copy">コピー</string>
-    <string name="ns_copy_private_address">プライベートアドレスをコピー</string>
     <string name="ns_copy_private_address_text">ウォレットアドレスをクリップボードにコピーします。</string>
     <string name="ns_copy_transaction_id">トランザクションIDをコピー</string>
     <string name="ns_create_new_address">新しいアドレスを作成</string>
@@ -979,4 +978,5 @@
         <item quantity="one">投票%1$d件が受付中</item>
         <item quantity="other">投票%1$d件が受付中</item>
     </plurals>
+    <string name="ns_copy_private_address">DarkFiアドレスをコピー</string>
 </resources>

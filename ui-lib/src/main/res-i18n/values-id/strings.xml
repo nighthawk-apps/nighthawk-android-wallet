@@ -320,7 +320,6 @@
     <string name="ns_continue">Lanjutkan</string>
     <string name="ns_copied">Tersalin</string>
     <string name="ns_copy">Salin</string>
-    <string name="ns_copy_private_address">Salin alamat privat</string>
     <string name="ns_copy_private_address_text">Alamat dompet Anda akan disalin ke papan klip.</string>
     <string name="ns_copy_transaction_id">Salin ID transaksi</string>
     <string name="ns_create_new_address">Buat alamat baru</string>
@@ -979,4 +978,5 @@
         <item quantity="one">%1$d suara terbuka</item>
         <item quantity="other">%1$d suara terbuka</item>
     </plurals>
+    <string name="ns_copy_private_address">Salin alamat DarkFi</string>
 </resources>

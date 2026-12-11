@@ -320,7 +320,6 @@
     <string name="ns_continue">متابعة</string>
     <string name="ns_copied">تم النسخ</string>
     <string name="ns_copy">نسخ</string>
-    <string name="ns_copy_private_address">نسخ العنوان الخاص</string>
     <string name="ns_copy_private_address_text">سيُنسخ عنوان محفظتك إلى الحافظة.</string>
     <string name="ns_copy_transaction_id">نسخ معرّف المعاملة</string>
     <string name="ns_create_new_address">إنشاء عنوان جديد</string>
@@ -979,4 +978,5 @@
         <item quantity="one">%1$d تصويت مفتوح</item>
         <item quantity="other">%1$d تصويتات مفتوحة</item>
     </plurals>
+    <string name="ns_copy_private_address">نسخ عنوان DarkFi</string>
 </resources>

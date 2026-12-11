@@ -307,7 +307,6 @@
     <string name="ns_continue">Weiter</string>
     <string name="ns_copied">Kopiert</string>
     <string name="ns_copy">Kopieren</string>
-    <string name="ns_copy_private_address">Private Adresse kopieren</string>
     <string name="ns_copy_private_address_text">Deine Wallet-Adresse wird in die Zwischenablage kopiert.</string>
     <string name="ns_copy_transaction_id">Transaktions-ID kopieren</string>
     <string name="ns_create_wallet">Wallet erstellen</string>
@@ -964,4 +963,5 @@
         <item quantity="one">%1$d Stimme offen</item>
         <item quantity="other">%1$d Stimmen offen</item>
     </plurals>
+    <string name="ns_copy_private_address">DarkFi-Adresse kopieren</string>
 </resources>

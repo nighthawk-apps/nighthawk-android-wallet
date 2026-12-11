@@ -311,7 +311,6 @@
     <string name="ns_receive_money_securely">Ricevi denaro in privato</string>
     <string name="ns_show_qr_code">Mostra codice QR</string>
     <string name="ns_show_qr_code_text">Fai scansionare a qualcuno per ricevere denaro.</string>
-    <string name="ns_copy_private_address">Copia indirizzo privato</string>
     <string name="ns_copy_private_address_text">L\'indirizzo del portafoglio verrà copiato negli appunti.</string>
     <string name="ns_top_up_your_wallet">Ricarica il portafoglio</string>
     <string name="ns_top_up_your_wallet_msg">Ottieni DRK tramite exchange o persone di cui ti fidi: qui non si apre nessun fornitore in automatico.</string>
@@ -964,4 +963,5 @@
         <item quantity="one">%1$d voto aperto</item>
         <item quantity="other">%1$d voti aperti</item>
     </plurals>
+    <string name="ns_copy_private_address">Copia indirizzo DarkFi</string>
 </resources>

@@ -307,7 +307,6 @@
     <string name="ns_continue">Doorgaan</string>
     <string name="ns_copied">Gekopieerd</string>
     <string name="ns_copy">Kopiëren</string>
-    <string name="ns_copy_private_address">Privéadres kopiëren</string>
     <string name="ns_copy_private_address_text">Je walletadres wordt naar het klembord gekopieerd.</string>
     <string name="ns_copy_transaction_id">Transactie-ID kopiëren</string>
     <string name="ns_create_wallet">Wallet maken</string>
@@ -964,4 +963,5 @@
         <item quantity="one">%1$d stem open</item>
         <item quantity="other">%1$d stemmen open</item>
     </plurals>
+    <string name="ns_copy_private_address">DarkFi-adres kopiëren</string>
 </resources>

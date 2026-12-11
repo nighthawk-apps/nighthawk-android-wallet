@@ -320,7 +320,6 @@
     <string name="ns_continue">계속</string>
     <string name="ns_copied">복사됨</string>
     <string name="ns_copy">복사</string>
-    <string name="ns_copy_private_address">비공개 주소 복사</string>
     <string name="ns_copy_private_address_text">지갑 주소가 클립보드에 복사됩니다.</string>
     <string name="ns_copy_transaction_id">거래 ID 복사</string>
     <string name="ns_create_new_address">새 주소 만들기</string>
@@ -979,4 +978,5 @@
         <item quantity="one">진행 중인 투표 %1$d건</item>
         <item quantity="other">진행 중인 투표 %1$d건</item>
     </plurals>
+    <string name="ns_copy_private_address">DarkFi 주소 복사</string>
 </resources>

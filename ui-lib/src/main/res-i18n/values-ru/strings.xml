@@ -307,7 +307,6 @@
     <string name="ns_continue">Продолжить</string>
     <string name="ns_copied">Скопировано</string>
     <string name="ns_copy">Копировать</string>
-    <string name="ns_copy_private_address">Копировать приватный адрес</string>
     <string name="ns_copy_private_address_text">Адрес кошелька будет скопирован в буфер обмена.</string>
     <string name="ns_copy_transaction_id">Копировать ID транзакции</string>
     <string name="ns_create_wallet">Создать кошелёк</string>
@@ -966,4 +965,5 @@
         <item quantity="one">%1$d голосование открыто</item>
         <item quantity="other">%1$d голосований открыто</item>
     </plurals>
+    <string name="ns_copy_private_address">Копировать адрес DarkFi</string>
 </resources>

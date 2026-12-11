@@ -320,7 +320,6 @@
     <string name="ns_continue">继续</string>
     <string name="ns_copied">已复制</string>
     <string name="ns_copy">复制</string>
-    <string name="ns_copy_private_address">复制隐私地址</string>
     <string name="ns_copy_private_address_text">钱包地址将复制到剪贴板。</string>
     <string name="ns_copy_transaction_id">复制交易 ID</string>
     <string name="ns_create_new_address">创建新地址</string>
@@ -979,4 +978,5 @@
         <item quantity="one">%1$d 项投票进行中</item>
         <item quantity="other">%1$d 项投票进行中</item>
     </plurals>
+    <string name="ns_copy_private_address">复制 DarkFi 地址</string>
 </resources>

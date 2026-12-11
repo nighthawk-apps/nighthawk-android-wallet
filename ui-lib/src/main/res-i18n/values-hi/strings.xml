@@ -307,7 +307,6 @@
     <string name="ns_continue">जारी रखें</string>
     <string name="ns_copied">कॉपी हो गया</string>
     <string name="ns_copy">कॉपी करें</string>
-    <string name="ns_copy_private_address">निजी पता कॉपी करें</string>
     <string name="ns_copy_private_address_text">आपका वॉलेट पता क्लिपबोर्ड पर कॉपी होगा।</string>
     <string name="ns_copy_transaction_id">लेनदेन आईडी कॉपी करें</string>
     <string name="ns_create_wallet">वॉलेट बनाएँ</string>
@@ -964,4 +963,5 @@
         <item quantity="one">%1$d वोट खुला</item>
         <item quantity="other">%1$d वोट खुले</item>
     </plurals>
+    <string name="ns_copy_private_address">DarkFi पता कॉपी करें</string>
 </resources>

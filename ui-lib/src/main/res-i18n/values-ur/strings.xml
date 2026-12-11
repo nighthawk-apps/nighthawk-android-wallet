@@ -131,7 +131,6 @@
     <string name="ns_receive_money_securely">Receive money securely</string>
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Allow someone to scan the code to send money</string>
-    <string name="ns_copy_private_address">Copy private address</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
     <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
@@ -915,4 +914,5 @@
         <item quantity="one">%1$d کھلا ووٹ</item>
         <item quantity="other">%1$d کھلے ووٹ</item>
     </plurals>
+    <string name="ns_copy_private_address">DarkFi پتہ کاپی کریں</string>
 </resources>

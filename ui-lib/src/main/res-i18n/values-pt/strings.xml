@@ -320,7 +320,6 @@
     <string name="ns_continue">Continuar</string>
     <string name="ns_copied">Copiado</string>
     <string name="ns_copy">Copiar</string>
-    <string name="ns_copy_private_address">Copiar endereço privado</string>
     <string name="ns_copy_private_address_text">O endereço da carteira vai para a área de transferência.</string>
     <string name="ns_copy_transaction_id">Copiar ID da transação</string>
     <string name="ns_create_new_address">Criar novo endereço</string>
@@ -979,4 +978,5 @@
         <item quantity="one">%1$d voto aberto</item>
         <item quantity="other">%1$d votos abertos</item>
     </plurals>
+    <string name="ns_copy_private_address">Copiar endereço DarkFi</string>
 </resources>
