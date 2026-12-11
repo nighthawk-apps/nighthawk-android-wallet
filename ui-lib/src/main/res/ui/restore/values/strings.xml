@@ -389,7 +389,7 @@
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address">Copy private address</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_private_address">Private Address</string>
+    <string name="ns_private_address">DarkFi address to receive funds</string>
     <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_top_up_your_wallet_msg">Acquire DRK using exchanges or peers you trust—nothing here launches a vendor automatically.</string>
     <string name="ns_top_up_no_providers_body">Integrated swap/card ramps were removed from this fork for neutrality and privacy review. Copy your wallet address elsewhere manually.</string>
