@@ -48,8 +48,11 @@ const val FLOW_DOTS = 8
 /** Columns of history, oldest on the left. */
 const val FLOW_WINDOW = 60
 
-/** Milliseconds per column: the wave samples this often and advances only when work moved. */
-const val FLOW_COLUMN_MS = 250L
+/** Milliseconds per column: the wave samples this often and keeps flowing while work moves. */
+const val FLOW_COLUMN_MS = 100L
+
+/** How long the last measured rate keeps the wave flowing after an update; then it pauses. */
+const val FLOW_ACTIVE_HOLD_MS = 1500.0
 
 /** Seconds the window spans, for the left-hand label. */
 const val FLOW_WINDOW_SECONDS = (FLOW_WINDOW * FLOW_COLUMN_MS / 1000L).toInt()
@@ -381,6 +384,9 @@ class FlowStreamSampler {
     private var pendingDecrypts = 0.0
     private var sawProgress = false
     private var flightStep = 0
+    private var lastColumnMs: Double? = null
+    private var lastActiveMs: Double? = null
+    private var heldNetwork = 0.0
 
     /** Counts columns added; unchanged after an idle sample, so the view knows to hold still. */
     var advances = 0L
@@ -398,6 +404,9 @@ class FlowStreamSampler {
         pendingDecrypts = 0.0
         sawProgress = false
         flightStep = 0
+        lastColumnMs = null
+        lastActiveMs = null
+        heldNetwork = 0.0
     }
 
     /**
@@ -469,15 +478,26 @@ class FlowStreamSampler {
             lastMs = nowMs
             return nextFlight()
         }
-        // Nothing new and no backlog: pause. The baseline stays put, so the next active
-        // sample's rate covers the whole quiet stretch.
-        if (blocks == 0L && pendingHashes < 1.0 && pendingDecrypts < 1.0) return snapshot()
-        lastHeight = scannedHeight
-        lastMs = nowMs
-        val dt = max(MIN_DELTA_SECONDS, (nowMs - previousMs) / MS_PER_SECOND)
+        // Height moved: measure the rate over the time since the last move.
+        // Within FLOW_ACTIVE_HOLD_MS of that, keep flowing at the measured rate (sample and hold,
+        // as the sync reports in bursts); after it, drain any work backlog, then pause.
+        val lastActive = lastActiveMs
+        val holding = lastActive != null && nowMs - lastActive <= FLOW_ACTIVE_HOLD_MS
+        val draining = pendingHashes >= 1.0 || pendingDecrypts >= 1.0
+        if (blocks == 0L && !holding && !draining) return snapshot()
+        if (blocks > 0) {
+            val sinceMove = max(MIN_DELTA_SECONDS, (nowMs - previousMs) / MS_PER_SECOND)
+            heldNetwork = blocks * ESTIMATED_COMPACT_BLOCK_BYTES / sinceMove
+            lastHeight = scannedHeight
+            lastMs = nowMs
+            lastActiveMs = nowMs
+            pendingHashes += blocks * PEDERSEN_HASHES_PER_BLOCK
+            pendingDecrypts += blocks * OUTPUTS_PER_BLOCK
+        }
+        val network = if (blocks > 0 || holding) heldNetwork else 0.0
+        val dt = max(MIN_DELTA_SECONDS, (nowMs - (lastColumnMs ?: previousMs)) / MS_PER_SECOND)
+        lastColumnMs = nowMs
 
-        pendingHashes += blocks * PEDERSEN_HASHES_PER_BLOCK
-        pendingDecrypts += blocks * OUTPUTS_PER_BLOCK
         val hashes = pendingHashes * min(MAX_HASH_DRAIN, dt / HASH_DRAIN_WINDOW_SECONDS)
         val decrypts = pendingDecrypts * min(MAX_DECRYPT_DRAIN, dt / DECRYPT_DRAIN_WINDOW_SECONDS)
         pendingHashes -= hashes
@@ -486,7 +506,7 @@ class FlowStreamSampler {
         history.removeFirst()
         history.addLast(
             Sample(
-                network = blocks * ESTIMATED_COMPACT_BLOCK_BYTES / dt,
+                network = network,
                 // UnifOMR only trial-decrypts the heights its clues match.
                 decrypt = decrypts / dt * (1 - weight * OMR_DECRYPT_SHARE),
                 tree = hashes / dt,

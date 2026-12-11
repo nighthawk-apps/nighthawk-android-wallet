@@ -19,13 +19,17 @@ class FlowSyncStreamTest {
         assertEquals(0f, burst.rows.getValue(FlowRowName.Omr).level, 0.001f)
         assertNull(burst.flight)
 
-        val after = sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = 2000.0)
+        // Within the hold the wave keeps flowing at the measured rate.
+        val held = sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = 2000.0)
+        assertTrue(held.rows.getValue(FlowRowName.Network).level > 0.9f)
+
+        val after = sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = 3000.0)
         assertTrue(after.rows.getValue(FlowRowName.Network).level < 0.05f)
         assertTrue("peak stays tinted", after.rows.getValue(FlowRowName.Network).peak > 0.9f)
         assertTrue("hashing keeps draining", after.rows.getValue(FlowRowName.Tree).level > 0f)
 
-        (3..6).forEach { sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = it * 1000.0) }
-        val settled = sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = 7000.0)
+        (4..7).forEach { sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = it * 1000.0) }
+        val settled = sampler.ingest(10, unifomr = false, statusMessage = "trial", nowMs = 8000.0)
         assertEquals(0f, settled.rows.getValue(FlowRowName.Network).peak, 0.001f)
     }
 
@@ -97,33 +101,38 @@ class FlowSyncStreamTest {
     }
 
     @Test
-    fun quietSamplesPauseTheTimelineAndKeepTheRateHonest() {
+    fun workFlowsDuringTheHoldThenPausesAndKeepsTheRateHonest() {
         val sampler = FlowStreamSampler()
         sampler.ingest(0, unifomr = false, statusMessage = "", nowMs = 0.0)
-        sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = 250.0)
-        // Let the work backlog drain, then go quiet.
-        var t = 500.0
-        var lastPush = 250.0
+        sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = 1000.0)
+        val burstRate = 4 * 768.0 / 1.0
+        // Every 100 ms column inside the hold carries the measured rate.
+        var t = 1000.0
+        repeat(5) {
+            t += FLOW_COLUMN_MS
+            val before = sampler.advances
+            sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = t)
+            assertEquals(before + 1, sampler.advances)
+        }
+        assertEquals(burstRate, sampler.recentRates().network, 1.0)
+        // Past the hold it drains the work backlog, then stops adding columns.
         while (true) {
+            t += FLOW_COLUMN_MS
             val before = sampler.advances
             sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = t)
             if (sampler.advances == before) break
-            lastPush = t
-            t += 250.0
         }
         val paused = sampler.advances
-        repeat(8) {
-            t += 250.0
+        repeat(10) {
+            t += FLOW_COLUMN_MS
             sampler.ingest(4, unifomr = false, statusMessage = "", nowMs = t)
         }
         assertEquals("idle samples add no columns", paused, sampler.advances)
-
-        t += 250.0
+        // The next move is measured over the whole time since the last one.
+        t += FLOW_COLUMN_MS
         sampler.ingest(8, unifomr = false, statusMessage = "", nowMs = t)
         assertEquals(paused + 1, sampler.advances)
-        // The rate spans the whole quiet stretch, not one 250 ms step. The two columns
-        // before it are drain-only (no download), so the 3-sample mean is this one / 3.
-        val expected = 4 * 768.0 / ((t - lastPush) / 1000.0)
+        val expected = 4 * 768.0 / ((t - 1000.0) / 1000.0)
         assertEquals(expected / FLOW_PEAK_HOLD, sampler.recentRates().network, 1.0)
     }
 }
