@@ -280,7 +280,6 @@
     <string name="ns_chat_settings_row_title">Chat e identidade DarkFi</string>
     <string name="ns_chat_settings_screen_title">Configurações do chat</string>
     <string name="ns_chat_settings_short">Configurações</string>
-    <string name="ns_chat_share_pubkey_short">Compartilhar chave</string>
     <string name="ns_chat_socks_host">Host SOCKS</string>
     <string name="ns_chat_socks_port">Porta SOCKS</string>
     <string name="ns_chat_state_connected_direct">Conectado (direto)</string>

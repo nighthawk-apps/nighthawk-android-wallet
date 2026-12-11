@@ -442,7 +442,6 @@
     <string name="ns_chat_dm_share_pubkey_body">Questo pubblica la tua chiave pubblica DM su %1$s. Tutti nel canale possono vederla.</string>
     <string name="ns_chat_dm_share_pubkey_post">Pubblica nel canale</string>
     <string name="ns_chat_dm_share_pubkey_ok">Chiave pubblica pubblicata.</string>
-    <string name="ns_chat_share_pubkey_short">Condividi chiave</string>
     <string name="ns_chat_dm_paste_pubkey_title">Incollare la chiave pubblica?</string>
     <string name="ns_chat_dm_paste_pubkey_body">Incolla solo una chiave pubblica di qualcuno di cui ti fidi. Non incollare mai qui una chiave segreta o una frase di recupero.</string>
     <string name="ns_security_pin_locked">Troppi tentativi. Riprova tra %1$d secondi.</string>

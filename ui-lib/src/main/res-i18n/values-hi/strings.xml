@@ -267,7 +267,6 @@
     <string name="ns_chat_settings_row_title">DarkFi चैट और पहचान</string>
     <string name="ns_chat_settings_screen_title">चैट सेटिंग्स</string>
     <string name="ns_chat_settings_short">सेटिंग्स</string>
-    <string name="ns_chat_share_pubkey_short">कुंजी साझा करें</string>
     <string name="ns_chat_socks_host">SOCKS होस्ट</string>
     <string name="ns_chat_socks_port">SOCKS पोर्ट</string>
     <string name="ns_chat_state_connected_direct">जुड़ा (सीधा)</string>

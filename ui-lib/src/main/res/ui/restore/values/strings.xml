@@ -531,7 +531,7 @@
     <string name="ns_chat_dm_share_pubkey_body">This posts your DM public key to %1$s. Everyone in the channel can see it.</string>
     <string name="ns_chat_dm_share_pubkey_post">Post to channel</string>
     <string name="ns_chat_dm_share_pubkey_ok">Public key posted.</string>
-    <string name="ns_chat_share_pubkey_short">Share key</string>
+    <string name="ns_chat_menu_public_key">Public Key</string>
     <string name="ns_chat_dm_paste_pubkey_title">Paste public key?</string>
     <string name="ns_chat_dm_paste_pubkey_body">Only paste a public key from someone you trust. Never paste a secret key or recovery phrase here.</string>
     <string name="ns_security_pin_locked">Too many attempts. Try again in %1$d seconds.</string>

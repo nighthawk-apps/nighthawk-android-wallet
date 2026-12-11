@@ -280,7 +280,6 @@
     <string name="ns_chat_settings_row_title">DarkFi 채팅 및 ID</string>
     <string name="ns_chat_settings_screen_title">채팅 설정</string>
     <string name="ns_chat_settings_short">설정</string>
-    <string name="ns_chat_share_pubkey_short">키 공유</string>
     <string name="ns_chat_socks_host">SOCKS 호스트</string>
     <string name="ns_chat_socks_port">SOCKS 포트</string>
     <string name="ns_chat_state_connected_direct">연결됨(직접)</string>

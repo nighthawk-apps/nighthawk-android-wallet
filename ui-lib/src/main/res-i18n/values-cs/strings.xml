@@ -267,7 +267,6 @@
     <string name="ns_chat_settings_row_title">Chat DarkFi a identita</string>
     <string name="ns_chat_settings_screen_title">Nastavení chatu</string>
     <string name="ns_chat_settings_short">Nastavení</string>
-    <string name="ns_chat_share_pubkey_short">Sdílet klíč</string>
     <string name="ns_chat_socks_host">Hostitel SOCKS</string>
     <string name="ns_chat_socks_port">Port SOCKS</string>
     <string name="ns_chat_state_connected_direct">Připojeno (přímo)</string>

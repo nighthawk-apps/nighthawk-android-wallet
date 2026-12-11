@@ -280,7 +280,6 @@
     <string name="ns_chat_settings_row_title">DarkFi チャットと身元</string>
     <string name="ns_chat_settings_screen_title">チャット設定</string>
     <string name="ns_chat_settings_short">設定</string>
-    <string name="ns_chat_share_pubkey_short">鍵を共有</string>
     <string name="ns_chat_socks_host">SOCKS ホスト</string>
     <string name="ns_chat_socks_port">SOCKS ポート</string>
     <string name="ns_chat_state_connected_direct">接続済み（直接）</string>

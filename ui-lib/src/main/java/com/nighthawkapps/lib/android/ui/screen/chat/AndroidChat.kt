@@ -44,6 +44,8 @@ import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
@@ -598,11 +600,33 @@ private fun ChatScreen(
                 horizontalArrangement = Arrangement.End,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                IconButton(onClick = {
-                    newDmInitialPubkey = null
-                    showNewDm = true
-                }) {
-                    Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ns_chat_new_dm))
+                // "+" opens a small menu: share this channel's public key, or start a DM.
+                Box {
+                    var showAddMenu by remember { mutableStateOf(false) }
+                    IconButton(onClick = { showAddMenu = true }) {
+                        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.ns_chat_new_dm))
+                    }
+                    DropdownMenu(expanded = showAddMenu, onDismissRequest = { showAddMenu = false }) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.ns_chat_menu_public_key)) },
+                            onClick = {
+                                showAddMenu = false
+                                sharePubkeyChannel = selectedChannel
+                            },
+                            enabled =
+                                hasEmbedded &&
+                                    inboxMode == ChatInboxMode.Channels &&
+                                    selectedChannel.startsWith("#"),
+                        )
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.ns_chat_new_dm)) },
+                            onClick = {
+                                showAddMenu = false
+                                newDmInitialPubkey = null
+                                showNewDm = true
+                            },
+                        )
+                    }
                 }
                 IconButton(
                     onClick = {
@@ -812,22 +836,6 @@ private fun ChatScreen(
                         }
                     },
                 )
-            }
-
-            if (inboxMode == ChatInboxMode.Channels && selectedChannel.startsWith("#")) {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = { sharePubkeyChannel = selectedChannel },
-                        modifier = Modifier.heightIn(max = 32.dp),
-                        contentPadding = ButtonDefaults.TextButtonContentPadding,
-                        enabled = hasEmbedded,
-                    ) {
-                        Text(
-                            text = stringResource(R.string.ns_chat_share_pubkey_short),
-                            style = MaterialTheme.typography.labelMedium,
-                        )
-                    }
-                }
             }
 
             when (inboxMode) {

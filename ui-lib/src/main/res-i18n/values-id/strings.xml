@@ -280,7 +280,6 @@
     <string name="ns_chat_settings_row_title">Obrolan &amp; identitas DarkFi</string>
     <string name="ns_chat_settings_screen_title">Pengaturan Obrolan</string>
     <string name="ns_chat_settings_short">Pengaturan</string>
-    <string name="ns_chat_share_pubkey_short">Bagikan kunci</string>
     <string name="ns_chat_socks_host">Host SOCKS</string>
     <string name="ns_chat_socks_port">Port SOCKS</string>
     <string name="ns_chat_state_connected_direct">Terhubung (langsung)</string>

@@ -280,7 +280,6 @@
     <string name="ns_chat_settings_row_title">DarkFi 聊天与身份</string>
     <string name="ns_chat_settings_screen_title">聊天设置</string>
     <string name="ns_chat_settings_short">设置</string>
-    <string name="ns_chat_share_pubkey_short">分享密钥</string>
     <string name="ns_chat_socks_host">SOCKS 主机</string>
     <string name="ns_chat_socks_port">SOCKS 端口</string>
     <string name="ns_chat_state_connected_direct">已连接（直连）</string>

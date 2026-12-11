@@ -280,7 +280,6 @@
     <string name="ns_chat_settings_row_title">دردشة DarkFi والهوية</string>
     <string name="ns_chat_settings_screen_title">إعدادات الدردشة</string>
     <string name="ns_chat_settings_short">الإعدادات</string>
-    <string name="ns_chat_share_pubkey_short">مشاركة المفتاح</string>
     <string name="ns_chat_socks_host">مضيف SOCKS</string>
     <string name="ns_chat_socks_port">منفذ SOCKS</string>
     <string name="ns_chat_state_connected_direct">متصل (مباشر)</string>

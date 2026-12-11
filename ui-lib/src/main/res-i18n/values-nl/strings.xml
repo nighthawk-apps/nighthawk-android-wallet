@@ -267,7 +267,6 @@
     <string name="ns_chat_settings_row_title">DarkFi-chat en identiteit</string>
     <string name="ns_chat_settings_screen_title">Chatinstellingen</string>
     <string name="ns_chat_settings_short">Instellingen</string>
-    <string name="ns_chat_share_pubkey_short">Sleutel delen</string>
     <string name="ns_chat_socks_host">SOCKS-host</string>
     <string name="ns_chat_socks_port">SOCKS-poort</string>
     <string name="ns_chat_state_connected_direct">Verbonden (direct)</string>
