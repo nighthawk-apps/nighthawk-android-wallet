@@ -16,6 +16,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -102,6 +104,10 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import android.graphics.Color as AndroidColor
+
+// ARGB colour literal.
+@Suppress("MagicNumber")
+private val RouteBannerScrim = Color(0xCC05060A)
 
 class MainActivity : FragmentActivity() {
     private val homeViewModel by viewModels<HomeViewModel>()
@@ -670,11 +676,14 @@ class MainActivity : FragmentActivity() {
                         )
                 if (showRouteBanner) {
                     val bannerContext = LocalContext.current
+                    // Centered so it never sits on the wordmark, tabs or status bar.
                     Column(
                         modifier =
                             Modifier
-                                .align(Alignment.TopCenter)
-                                .padding(top = 12.dp, start = 16.dp, end = 16.dp),
+                                .align(Alignment.Center)
+                                .padding(horizontal = 24.dp)
+                                .background(RouteBannerScrim, RoundedCornerShape(16.dp))
+                                .padding(horizontal = 20.dp, vertical = 16.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                     ) {
                         Text(

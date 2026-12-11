@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,6 +25,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -68,6 +70,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -78,6 +82,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
@@ -137,6 +142,7 @@ import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.math.max
 
 private const val CONNECTION_STATUS_MAX_LINES = 5
 private const val CHAT_FLOW_MESSAGE_WEIGHT = 8L
@@ -556,9 +562,8 @@ private fun ChatScreen(
                     .padding(
                         start = 12.dp,
                         end = 12.dp,
-                        // Chat starts right under the status bar, over the wallpaper wordmark, to
-                        // leave the most room for messages. Other tabs keep the clearance.
-                        top = 8.dp,
+                        // Just below the wallpaper wordmark, so the tabs never cover it.
+                        top = chatWordmarkClearance(),
                         bottom = 4.dp,
                     ).imePadding(),
         ) {
@@ -1075,9 +1080,10 @@ private fun ChatScreen(
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.Bottom,
+                    verticalAlignment = Alignment.CenterVertically,
                 ) {
                     TextButton(
+                        modifier = Modifier.heightIn(min = 48.dp),
                         onClick = {
                             val dmLabel = selectedDmLabel
                             scope.launch {
@@ -1994,3 +2000,22 @@ internal fun formatTlsPinSummary(pinBytes: List<UByte>?): String? {
 }
 
 private const val CALL_WHILE_OFFLINE = "Chat is offline. Wait for it to connect, then call."
+
+// Bottom edge of the NIGHTHAWK wordmark in the 1920x896 wallpaper, in image pixels, plus a small gap.
+private const val WALLPAPER_WIDTH_PX = 1920f
+private const val WALLPAPER_HEIGHT_PX = 896f
+private const val WORDMARK_BOTTOM_PX = 92f
+
+/**
+ * Top padding that puts the chat header just under the wordmark. The wallpaper is scaled to
+ * cover the window from the top-left, so the wordmark's height on screen depends on the window.
+ */
+@Composable
+private fun chatWordmarkClearance(): Dp {
+    val density = LocalDensity.current
+    val window = LocalWindowInfo.current.containerSize
+    val statusBarTop = WindowInsets.statusBars.getTop(density)
+    val scale = max(window.width / WALLPAPER_WIDTH_PX, window.height / WALLPAPER_HEIGHT_PX)
+    val clearance = with(density) { (WORDMARK_BOTTOM_PX * scale - statusBarTop).toDp() }
+    return clearance.coerceAtLeast(8.dp)
+}
