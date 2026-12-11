@@ -34,6 +34,7 @@ Index for the Nighthawk Android DarkFi wallet.
 | [instant-sync-strategy.md](instant-sync-strategy.md) | Instant sync |
 | [unifomr_mvp_limits.md](unifomr_mvp_limits.md) | UnifOMR limits |
 | [verification-checklist.md](verification-checklist.md) | UnifOMR + mesh rebuild ticks |
+| [e2e-device-matrix.md](e2e-device-matrix.md) | Phones for Nighthawk ↔ DarkFi app messaging and DRK send/receive |
 | [alpha-testnet-connection.md](alpha-testnet-connection.md) | Testnet operators |
 | [darkfi-mainnet-android.md](darkfi-mainnet-android.md) | Mainnet runbook |
 | [fdroid.md](fdroid.md) | F-Droid testnet edition |
