@@ -2,6 +2,12 @@ package com.nighthawkapps.lib.android.sdk.chat.call
 
 import java.util.Locale
 
+// ICE server order: TLS relay first, then plain relay, then STUN.
+private const val PRIORITY_TURNS = 0
+private const val PRIORITY_TURN = 1
+private const val PRIORITY_STUNS = 2
+private const val PRIORITY_STUN = 3
+
 /**
  * Privacy-first ICE/TURN configuration matching `blackhawk-rtc::RtcCallConfig`.
  *
@@ -52,10 +58,10 @@ data class NhCallIceConfig(
                 if (isProhibitedGoogleHost(extractHost(lower))) return@mapNotNull null
                 val priority =
                     when {
-                        lower.startsWith("turns:") -> 0
-                        lower.startsWith("turn:") -> 1
-                        lower.startsWith("stuns:") -> if (requiresTurnRelay) return@mapNotNull null else 2
-                        lower.startsWith("stun:") -> if (requiresTurnRelay) return@mapNotNull null else 3
+                        lower.startsWith("turns:") -> PRIORITY_TURNS
+                        lower.startsWith("turn:") -> PRIORITY_TURN
+                        lower.startsWith("stuns:") -> if (requiresTurnRelay) return@mapNotNull null else PRIORITY_STUNS
+                        lower.startsWith("stun:") -> if (requiresTurnRelay) return@mapNotNull null else PRIORITY_STUN
                         else -> return@mapNotNull null
                     }
                 priority to trimmed

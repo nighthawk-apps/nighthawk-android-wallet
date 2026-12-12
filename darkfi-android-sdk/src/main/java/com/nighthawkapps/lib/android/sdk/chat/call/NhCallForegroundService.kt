@@ -104,11 +104,7 @@ class NhCallForegroundService : Service() {
         val notification =
             buildCallNotification(
                 context = this,
-                video = video,
-                ringing = ringing,
-                incoming = incoming,
-                peerLabel = peerLabel,
-                audible = audible,
+                spec = CallNotificationSpec(video, ringing, incoming, peerLabel, audible),
             )
 
         val fgsType = computeForegroundServiceType(this, video = video, ringing = ringing)
@@ -203,7 +199,8 @@ class NhCallForegroundService : Service() {
                     context.getString(R.string.nh_call_channel_ring),
                     NotificationManager.IMPORTANCE_HIGH,
                 ).apply {
-                    // In-app ringtone is [NighthawkSounds] / [NhCallRinger]; avoid a second system tone that can keep playing after answer.
+                    // In-app ringtone is [NighthawkSounds] / [NhCallRinger]; avoid a second system
+                    // tone that can keep playing after answer.
                     setSound(null, null)
                     enableVibration(true)
                     // Lock screen shows the public version only (no peer label).
@@ -224,12 +221,13 @@ class NhCallForegroundService : Service() {
 
         internal fun buildCallNotification(
             context: Context,
-            video: Boolean,
-            ringing: Boolean,
-            incoming: Boolean,
-            peerLabel: String?,
-            audible: Boolean,
+            spec: CallNotificationSpec,
         ): Notification {
+            val video = spec.video
+            val ringing = spec.ringing
+            val incoming = spec.incoming
+            val peerLabel = spec.peerLabel
+            val audible = spec.audible
             val isIncomingRing = ringing && incoming
             val channel = if (isIncomingRing) CHANNEL_RING else CHANNEL_ONGOING
             val title =
@@ -407,11 +405,7 @@ class NhCallForegroundService : Service() {
                 val notification =
                     buildCallNotification(
                         context = app,
-                        video = video,
-                        ringing = ringing,
-                        incoming = incoming,
-                        peerLabel = peerLabel,
-                        audible = audible,
+                        spec = CallNotificationSpec(video, ringing, incoming, peerLabel, audible),
                     )
                 // Post immediately so incoming call alerts appear even if background FGS start is restricted,
                 // and synchronously in Robolectric / headless unit tests.
@@ -493,3 +487,12 @@ class NhCallActionReceiver : BroadcastReceiver() {
         }
     }
 }
+
+/** What the call notification shows: kind of call, its stage, the peer, and whether it rings aloud. */
+internal data class CallNotificationSpec(
+    val video: Boolean,
+    val ringing: Boolean,
+    val incoming: Boolean,
+    val peerLabel: String?,
+    val audible: Boolean,
+)

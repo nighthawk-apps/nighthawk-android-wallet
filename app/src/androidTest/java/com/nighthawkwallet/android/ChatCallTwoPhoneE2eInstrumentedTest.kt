@@ -101,7 +101,6 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                 nick = deviceNick(),
                 dmPublicKeyFallback = kp.myDmChachaPublicBase58,
             ) ?: NhidBridge.formatContactCard(
-                nhId = identity.nhid(),
                 dmPublicKeyBase58 = kp.myDmChachaPublicBase58,
                 nick = deviceNick(),
             )
@@ -144,7 +143,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                 contactLabel = label,
                 theirPublicBase58 = parsed.dmPublicKeyBase58,
                 generateMySecret = true,
-                ratchetCapable = parsed.ratchetCapable,
+                pqPublicB64 = parsed.pqPublicB64,
                 nhId = parsed.nhId,
                 dmEpoch = parsed.dmEpoch,
                 capabilities = parsed.capabilities,
@@ -245,7 +244,8 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                         if (stallTicks > 0 && stallTicks % 20 == 0) {
                             android.util.Log.i(
                                 TAG,
-                                "E2E_PHASE stallTicks=$stallTicks phase=$phase status=${runCatching { darkircStatus() }.getOrDefault("?")}"
+                                "E2E_PHASE stallTicks=$stallTicks phase=$phase " +
+                                    "status=${runCatching { darkircStatus() }.getOrDefault("?")}"
                             )
                             runCatching { darkircNudgePeers() }
                         }
@@ -272,9 +272,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                 }
             }
         } catch (t: Throwable) {
-            error(
+            throw IllegalStateException(
                 "ensureConnected timed out/failed: state=${controller.connectionState.value} " +
                     "node=${controller.embeddedNodeStatus.value} detail=${controller.diagnosticDetail.value}",
+                t,
             )
         }
         val peerDeadline = System.currentTimeMillis() + 20_000L
@@ -339,7 +340,8 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         controller.placeCall(peer, video = video)
         android.util.Log.i(
             TAG,
-            "CALL_OUT_PLACED peer=$peer video=$video callId=${NhCallSession.snapshot.value?.callId} diag=${controller.diagnosticDetail.value}",
+            "CALL_OUT_PLACED peer=$peer video=$video callId=${NhCallSession.snapshot.value?.callId} " +
+                "diag=${controller.diagnosticDetail.value}",
         )
         delay(2_000)
         val wantRinging = args.getString("expect_ringing") != "0"
@@ -354,7 +356,8 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                         if (idleTicks % 40 == 0) {
                             android.util.Log.i(
                                 TAG,
-                                "CALL_OUT_WAIT snap=$snap peer=$peer phase=${snap?.phase} diag=${controller.diagnosticDetail.value}",
+                                "CALL_OUT_WAIT snap=$snap peer=$peer phase=${snap?.phase} " +
+                                    "diag=${controller.diagnosticDetail.value}",
                             )
                         }
                     } else {
@@ -366,7 +369,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                             android.util.Log.i(TAG, "CALL_RING_CONFIRMED callId=${snap.callId} video=${snap.video}")
                         }
                         if (verifyMedia) {
-                            if (snap.phase == NhCallSession.Phase.Active && snap.mediaLinked && !snap.sasCode.isNullOrBlank()) {
+                            if (snap.phase == NhCallSession.Phase.Active &&
+                                snap.mediaLinked &&
+                                !snap.sasCode.isNullOrBlank()
+                            ) {
                                 break
                             }
                         } else {
@@ -421,7 +427,8 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         assertNotNull("expected live SAS code", linkedSnap.sasCode)
         android.util.Log.i(
             TAG,
-            "MEDIA_LINKED_OUT_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
+            "MEDIA_LINKED_OUT_OK sas=${linkedSnap.sasCode} " +
+                "tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
                 "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
         )
     }
@@ -435,7 +442,8 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         assertNotNull("expected live SAS code", linkedSnap.sasCode)
         android.util.Log.i(
             TAG,
-            "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
+            "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} " +
+                "tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
                 "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
         )
     }
@@ -508,7 +516,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             }
             android.util.Log.i(TAG, "CALL_ENDED_REMOTE")
         } catch (t: Throwable) {
-            error("timed out waiting for remote hangup snap=${NhCallSession.snapshot.value}")
+            throw IllegalStateException("timed out waiting for remote hangup snap=${NhCallSession.snapshot.value}", t)
         }
     }
 
@@ -525,7 +533,10 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             withTimeout(90_000) {
                 while (true) {
                     val snap = NhCallSession.snapshot.value
-                    if (snap != null && snap.peerLabel.equals(peer, ignoreCase = true) && snap.phase == NhCallSession.Phase.Incoming) {
+                    if (snap != null &&
+                        snap.peerLabel.equals(peer, ignoreCase = true) &&
+                        snap.phase == NhCallSession.Phase.Incoming
+                    ) {
                         break
                     }
                     delay(250)

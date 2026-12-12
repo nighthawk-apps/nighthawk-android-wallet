@@ -227,7 +227,8 @@ class DarkfiChatPreferences(
                 .map { it.trim() }
                 .filter { it.isNotEmpty() }
         set(value) {
-            sp.edit().putString(KEY_RTC_ICE_SERVERS, value.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")).apply()
+            val joined = value.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
+            sp.edit().putString(KEY_RTC_ICE_SERVERS, joined).apply()
         }
 
     /**

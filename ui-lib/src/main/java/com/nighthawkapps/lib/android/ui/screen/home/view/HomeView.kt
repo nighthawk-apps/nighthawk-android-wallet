@@ -533,8 +533,13 @@ private fun Status(
                                 stringResource(R.string.ns_home_sync_phase_connecting)
                             }
 
+                            walletSnapshot.status == DarkfiSyncStatus.DEGRADED &&
+                                walletSnapshot.fallbackUserMessage.isNotBlank() -> {
+                                ""
+                            }
+
                             walletSnapshot.status == DarkfiSyncStatus.DEGRADED -> {
-                                if (walletSnapshot.fallbackUserMessage.isNotBlank()) "" else stringResource(R.string.ns_home_sync_phase_fallback)
+                                stringResource(R.string.ns_home_sync_phase_fallback)
                             }
 
                             !lwdLive -> {

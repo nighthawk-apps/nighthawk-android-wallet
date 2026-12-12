@@ -175,7 +175,6 @@ class DarkfiChatIdentity(
         }
         return NhidBridge.formatContactCard(
             nhidRoot = root,
-            nhId = displayNhid,
             dmPublicKeyBase58 = fallbackDm,
             nick = nick,
             capabilities = NhidBridge.DEFAULT_CAPABILITIES,

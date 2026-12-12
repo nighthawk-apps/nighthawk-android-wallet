@@ -86,13 +86,12 @@ class StubDarkfiSynchronizer(
 
     private fun <T> nativeTransferUnavailable(): DarkfiTransferResult<T> =
         DarkfiTransferResult.Failure(
-            "Native wallet library is unavailable. Install libblackhawk for this ABI.",
+            NATIVE_UNAVAILABLE,
         )
 
     override fun walletAddresses(): DarkfiWalletAddresses = DarkfiWalletAddresses(privateAddresses = emptyList())
 
-    override fun generateNewAddress(): String =
-        throw IllegalStateException("Native wallet library is unavailable. Install libblackhawk for this ABI.")
+    override fun generateNewAddress(): String = error(NATIVE_UNAVAILABLE)
 
     override suspend fun refreshNow() {
         pingDarkfidBestEffort()
@@ -111,3 +110,5 @@ class StubDarkfiSynchronizer(
         }
     }
 }
+
+private const val NATIVE_UNAVAILABLE = "Native wallet library is unavailable. Install libblackhawk for this ABI."

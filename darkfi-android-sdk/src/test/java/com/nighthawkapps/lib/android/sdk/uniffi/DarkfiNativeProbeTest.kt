@@ -5,6 +5,7 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiNetwork
+import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPassStore
 import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPaths
 import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import org.junit.Assert.assertEquals
@@ -53,14 +54,14 @@ class DarkfiMobileFfiBootstrapConfigTest {
             androidx.datastore.preferences.core.PreferenceDataStoreFactory.create(
                 produceFile = { testFile }
             )
-        val field = com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPassStore::class.java.getDeclaredField("dataStoreInstance")
+        val field = DrkWalletPassStore::class.java.getDeclaredField("dataStoreInstance")
         field.isAccessible = true
         field.set(null, prefs)
     }
 
     @org.junit.After
     fun tearDown() {
-        val field = com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPassStore::class.java.getDeclaredField("dataStoreInstance")
+        val field = DrkWalletPassStore::class.java.getDeclaredField("dataStoreInstance")
         field.isAccessible = true
         field.set(null, null)
     }

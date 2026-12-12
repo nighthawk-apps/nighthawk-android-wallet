@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.ui.screen.chat
 
 import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -107,6 +108,7 @@ import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.chat.EmbeddedDarkircNodeStatus
 import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.NighthawkContactStore
+import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
 import com.nighthawkapps.lib.android.sdk.chat.fud.FudOfferInbox
@@ -300,10 +302,10 @@ private fun ChatScreen(
         ) { results ->
             val audioGranted =
                 results[Manifest.permission.RECORD_AUDIO] == true ||
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                    context.hasPermission(Manifest.permission.RECORD_AUDIO)
             val cameraGranted =
                 results[Manifest.permission.CAMERA] == true ||
-                    ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                    context.hasPermission(Manifest.permission.CAMERA)
             val action = pendingCallAction
             val wantedCamera = pendingCallNeedsCamera
             pendingCallAction = null
@@ -333,10 +335,10 @@ private fun ChatScreen(
         onGranted: (cameraGranted: Boolean) -> Unit,
     ) {
         val hasAudio =
-            ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            context.hasPermission(Manifest.permission.RECORD_AUDIO)
         val hasCamera =
             !needVideo ||
-                ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+                context.hasPermission(Manifest.permission.CAMERA)
         if (hasAudio && hasCamera) {
             onGranted(hasCamera)
             return
@@ -658,8 +660,11 @@ private fun ChatScreen(
                             onPayInvoice(uri)
                         } else {
                             Toast
-                                .makeText(context, context.getString(R.string.ns_chat_pay_no_request), Toast.LENGTH_SHORT)
-                                .show()
+                                .makeText(
+                                    context,
+                                    context.getString(R.string.ns_chat_pay_no_request),
+                                    Toast.LENGTH_SHORT,
+                                ).show()
                         }
                     },
                     enabled = activeThreadKey.isNotBlank(),
@@ -680,7 +685,7 @@ private fun ChatScreen(
                 }
             }
             val activeCall = callSnap
-            if (activeCall != null && activeCall.phase != com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Idle) {
+            if (activeCall != null && activeCall.phase != NhCallSession.Phase.Idle) {
                 CallStatusBanner(
                     snapshot = activeCall,
                     peerDisplayName = ChatThreadDisplayNames.display(threadDisplayNames, activeCall.peerLabel),
@@ -711,7 +716,7 @@ private fun ChatScreen(
                     },
                     onToggleMute = { controller.toggleCallMute() },
                     onToggleVideo = { controller.toggleCallVideo() },
-                    onDismissEnded = { controller.clearEndedCall() },
+                    onEndedCallDismiss = { controller.clearEndedCall() },
                 )
                 com.nighthawkapps.lib.android.ui.screen.chat.view.CallVideoStrip(
                     snapshot = activeCall,
@@ -726,10 +731,21 @@ private fun ChatScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             val privacyRoute =
                                 when (connectionState) {
-                                    DarkfiChatConnectionState.ConnectedViaNym -> stringResource(R.string.ns_chat_route_nym)
-                                    DarkfiChatConnectionState.ConnectedViaTor -> stringResource(R.string.ns_chat_route_tor)
-                                    DarkfiChatConnectionState.ConnectedDirect -> stringResource(R.string.ns_chat_route_direct)
-                                    else -> connectionState.name
+                                    DarkfiChatConnectionState.ConnectedViaNym -> {
+                                        stringResource(R.string.ns_chat_route_nym)
+                                    }
+
+                                    DarkfiChatConnectionState.ConnectedViaTor -> {
+                                        stringResource(R.string.ns_chat_route_tor)
+                                    }
+
+                                    DarkfiChatConnectionState.ConnectedDirect -> {
+                                        stringResource(R.string.ns_chat_route_direct)
+                                    }
+
+                                    else -> {
+                                        connectionState.name
+                                    }
                                 }
                             Text(
                                 text = stringResource(R.string.ns_chat_route_active, privacyRoute),
@@ -770,7 +786,8 @@ private fun ChatScreen(
                             )
                             val connectedSlots = outboundSlots.count { it.state.name == "CONNECTED" }
                             Text(
-                                text = stringResource(R.string.ns_chat_outbound_peers, connectedSlots, outboundSlots.size),
+                                text =
+                                    stringResource(R.string.ns_chat_outbound_peers, connectedSlots, outboundSlots.size),
                                 style = MaterialTheme.typography.labelSmall,
                             )
                             if (meshOn) {
@@ -1351,7 +1368,6 @@ private fun ChatScreen(
                                     when {
                                         detectedCard.nhId != null -> {
                                             NhidBridge.formatContactCard(
-                                                nhId = detectedCard.nhId,
                                                 dmPublicKeyBase58 = detectedCard.publicKeyBase58,
                                                 nick = detectedCard.nick,
                                                 capabilities =
@@ -2027,3 +2043,6 @@ private fun chatWordmarkClearance(): Dp {
     val clearance = with(density) { (WORDMARK_BOTTOM_PX * scale - statusBarTop).toDp() }
     return clearance.coerceAtLeast(8.dp)
 }
+
+private fun Context.hasPermission(permission: String): Boolean =
+    ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED

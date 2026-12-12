@@ -51,7 +51,7 @@ internal object DarkircCryptoStore {
         val current = load(context)
         val collision = current.contacts.firstOrNull { it.collidesWith(config) }
         if (collision != null) {
-            throw IllegalStateException("A different contact named \"${collision.nick}\" already exists")
+            error("A different contact named \"${collision.nick}\" already exists")
         }
         // Replace the exact nick (a re-key of the same contact) and any case variant holding the
         // same keys (a rename). A case variant with other keys is another person: never drop it.

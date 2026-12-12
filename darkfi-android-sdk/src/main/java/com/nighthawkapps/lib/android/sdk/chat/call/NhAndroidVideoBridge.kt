@@ -5,15 +5,18 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.ImageFormat
+import android.graphics.ImageFormat.YUV_420_888
 import android.hardware.camera2.CameraCaptureSession
 import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraDevice
+import android.hardware.camera2.CameraDevice.TEMPLATE_PREVIEW
 import android.hardware.camera2.CameraManager
 import android.media.Image
 import android.media.ImageReader
 import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaFormat
+import android.media.MediaFormat.MIMETYPE_VIDEO_AVC
 import android.os.Handler
 import android.os.HandlerThread
 import android.view.Surface
@@ -27,6 +30,24 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicBoolean
+
+private const val YUV420_SIZE_NUM = 3
+private const val YUV420_SIZE_DEN = 2
+private const val FALLBACK_CAMERA_DELAY_MS = 600L
+private const val CAPTURE_WIDTH = 320
+private const val CAPTURE_HEIGHT = 240
+private const val CAPTURE_MAX_IMAGES = 2
+private const val ENCODER_BIT_RATE = 450_000
+private const val ENCODER_FRAME_RATE = 15
+private const val RTP_TICKS_PER_MS = 90L
+private const val MICROS_PER_MS = 1_000L
+private const val DECODE_IDLE_POLL_MS = 15L
+private const val DECODER_INPUT_TIMEOUT_US = 5_000L
+private const val DECODER_MAX_WIDTH = 640
+private const val DECODER_MAX_HEIGHT = 480
+private val START_CODE = byteArrayOf(0, 0, 0, 1)
+private const val NAL_TYPE_MASK = 0x1F
+private const val NAL_TYPE_SPS = 7
 
 /**
  * Hardware `MediaCodec` H.264 Annex-B encoder / decoder bridge for `CallEngine`.
@@ -115,7 +136,7 @@ internal class NhAndroidVideoBridge(
         timestampUs: Long
     ) {
         if (!running.get() || !videoEnabled.get() || width <= 0 || height <= 0) return
-        val expectedBytes = width * height * 3 / 2
+        val expectedBytes = width * height * YUV420_SIZE_NUM / YUV420_SIZE_DEN
         if (i420.size < expectedBytes) return
 
         synchronized(encoderLock) {
@@ -152,7 +173,7 @@ internal class NhAndroidVideoBridge(
             if (cameraDevice != null || camThread != null || fallbackCameraJob?.isActive == true) return
             fallbackCameraJob =
                 scope.launch(Dispatchers.IO) {
-                    delay(600L)
+                    delay(FALLBACK_CAMERA_DELAY_MS)
                     if (running.get() && videoEnabled.get() && !uiCameraAttached.get()) {
                         startFallbackCamera()
                     }
@@ -182,10 +203,12 @@ internal class NhAndroidVideoBridge(
             val thread = HandlerThread("nh-rtc-cam2").apply { start() }
             val handler = Handler(thread.looper)
             val reader =
-                ImageReader.newInstance(320, 240, ImageFormat.YUV_420_888, 2).apply {
+                ImageReader.newInstance(CAPTURE_WIDTH, CAPTURE_HEIGHT, YUV_420_888, CAPTURE_MAX_IMAGES).apply {
                     setOnImageAvailableListener(
                         { ir ->
-                            val img = runCatching { ir.acquireLatestImage() }.getOrNull() ?: return@setOnImageAvailableListener
+                            val img =
+                                runCatching { ir.acquireLatestImage() }.getOrNull()
+                                    ?: return@setOnImageAvailableListener
                             try {
                                 if (running.get() && videoEnabled.get() && !uiCameraAttached.get()) {
                                     val i420 = mediaImageToI420(img)
@@ -243,10 +266,8 @@ internal class NhAndroidVideoBridge(
                                                     }
                                                     captureSession = session
                                                     runCatching {
-                                                        val req =
-                                                            camera.createCaptureRequest(CameraDevice.TEMPLATE_PREVIEW).apply {
-                                                                addTarget(surface)
-                                                            }
+                                                        val req = camera.createCaptureRequest(TEMPLATE_PREVIEW)
+                                                        req.addTarget(surface)
                                                         session.setRepeatingRequest(req.build(), null, camHandler)
                                                     }
                                                 }
@@ -370,8 +391,8 @@ internal class NhAndroidVideoBridge(
                         MediaFormat.KEY_COLOR_FORMAT,
                         MediaCodecInfo.CodecCapabilities.COLOR_FormatYUV420Flexible,
                     )
-                    setInteger(MediaFormat.KEY_BIT_RATE, 450_000)
-                    setInteger(MediaFormat.KEY_FRAME_RATE, 15)
+                    setInteger(MediaFormat.KEY_BIT_RATE, ENCODER_BIT_RATE)
+                    setInteger(MediaFormat.KEY_FRAME_RATE, ENCODER_FRAME_RATE)
                     setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 2)
                 }
             MediaCodec.createEncoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
@@ -407,7 +428,7 @@ internal class NhAndroidVideoBridge(
                         } else {
                             bytes
                         }
-                    val ts90k = ((info.presentationTimeUs * 90L) / 1000L).toUInt()
+                    val ts90k = ((info.presentationTimeUs * RTP_TICKS_PER_MS) / MICROS_PER_MS).toUInt()
                     runCatching { pushEncodedH264(payload, isKey, ts90k) }
                 }
             }
@@ -419,21 +440,21 @@ internal class NhAndroidVideoBridge(
         while (scope.isActive && running.get()) {
             val pkt = runCatching { popEncodedH264() }.getOrNull()
             if (pkt == null) {
-                delay(15L)
+                delay(DECODE_IDLE_POLL_MS)
                 continue
             }
             synchronized(decoderLock) {
                 val surface = remoteSurface ?: return@synchronized
                 val dec = ensureDecoderLocked(surface) ?: return@synchronized
                 try {
-                    val inIdx = dec.dequeueInputBuffer(5_000)
+                    val inIdx = dec.dequeueInputBuffer(DECODER_INPUT_TIMEOUT_US)
                     if (inIdx >= 0) {
                         val inBuf = dec.getInputBuffer(inIdx)
                         if (inBuf != null) {
                             inBuf.clear()
                             val len = minOf(pkt.payload.size, inBuf.remaining())
                             inBuf.put(pkt.payload, 0, len)
-                            val ptsUs = pkt.timestamp90kHz.toLong() * 1000L / 90L
+                            val ptsUs = pkt.timestamp90kHz.toLong() * MICROS_PER_MS / RTP_TICKS_PER_MS
                             val flags = if (pkt.keyframe) MediaCodec.BUFFER_FLAG_KEY_FRAME else 0
                             dec.queueInputBuffer(inIdx, 0, len, ptsUs, flags)
                         }
@@ -455,7 +476,7 @@ internal class NhAndroidVideoBridge(
     private fun ensureDecoderLocked(surface: Surface): MediaCodec? {
         if (decoder != null) return decoder
         return runCatching {
-            val format = MediaFormat.createVideoFormat(MediaFormat.MIMETYPE_VIDEO_AVC, 640, 480)
+            val format = MediaFormat.createVideoFormat(MIMETYPE_VIDEO_AVC, DECODER_MAX_WIDTH, DECODER_MAX_HEIGHT)
             MediaCodec.createDecoderByType(MediaFormat.MIMETYPE_VIDEO_AVC).apply {
                 configure(format, surface, null, 0)
                 start()
@@ -480,14 +501,9 @@ internal class NhAndroidVideoBridge(
     }
 
     private fun containsSps(annexB: ByteArray): Boolean {
-        for (i in 0 until annexB.size - 4) {
-            if (annexB[i] == 0.toByte() &&
-                annexB[i + 1] == 0.toByte() &&
-                annexB[i + 2] == 0.toByte() &&
-                annexB[i + 3] == 1.toByte()
-            ) {
-                if ((annexB[i + 4].toInt() and 0x1F) == 7) return true
-            }
+        for (i in 0 until annexB.size - START_CODE.size) {
+            val atStartCode = START_CODE.indices.all { annexB[i + it] == START_CODE[it] }
+            if (atStartCode && (annexB[i + START_CODE.size].toInt() and NAL_TYPE_MASK) == NAL_TYPE_SPS) return true
         }
         return false
     }

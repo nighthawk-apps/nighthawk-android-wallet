@@ -374,7 +374,9 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
             runCatching { darkircNudgePeers() }
         }
         if (!DarkircReconnectPolicy.shouldRequestReconnect(chatState, status, phase)) {
-            Twig.debug { "DarkFi daemon: IRC session healthy ($chatState status=$status phase=$phase) — skip reconnect nudge" }
+            Twig.debug {
+                "DarkFi daemon: IRC session healthy ($chatState status=$status phase=$phase) — skip reconnect nudge"
+            }
             return
         }
         if (DarkfiChatConnectionBridge.requestReconnect()) {

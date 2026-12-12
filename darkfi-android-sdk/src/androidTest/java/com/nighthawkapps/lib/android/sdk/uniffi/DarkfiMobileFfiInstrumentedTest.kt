@@ -74,6 +74,13 @@ class DarkfiMobileFfiInstrumentedTest {
                 ) {
                     // Ignore
                 }
+
+                override fun onDelivered(
+                    channel: String,
+                    messageId: String,
+                ) {
+                    // Delivery receipts are not part of this test.
+                }
             }
 
         // Start daemon
@@ -115,6 +122,14 @@ class DarkfiMobileFfiInstrumentedTest {
                     timestamp: ULong,
                     isOutgoing: Boolean,
                 ) {
+                    // This test only checks that DarkIRC starts; messages are not inspected.
+                }
+
+                override fun onDelivered(
+                    channel: String,
+                    messageId: String,
+                ) {
+                    // Delivery receipts are not part of this test.
                 }
             }
         val port: UShort = 0u
@@ -170,6 +185,13 @@ class DarkfiMobileFfiInstrumentedTest {
                         received.set(Triple(channel, nick, message))
                         latch.countDown()
                     }
+                }
+
+                override fun onDelivered(
+                    channel: String,
+                    messageId: String,
+                ) {
+                    // Delivery receipts are not part of this test.
                 }
             }
 

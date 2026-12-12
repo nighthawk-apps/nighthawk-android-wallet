@@ -50,7 +50,9 @@ class FlowSyncStreamTest {
         FlowRowName.entries.forEach { assertEquals(0f, first.rows.getValue(it).level, 0.001f) }
         val positions =
             (1..4).map {
-                sampler.ingest(500, unifomr = false, statusMessage = "", nowMs = it * 1000.0, startupFlight = true).flight
+                sampler
+                    .ingest(500, unifomr = false, statusMessage = "", nowMs = it * 1000.0, startupFlight = true)
+                    .flight
             }
         assertTrue("scan should step", positions.toSet().size > 1)
         assertTrue(sampler.inStartupFlight)
@@ -68,7 +70,8 @@ class FlowSyncStreamTest {
         val sampler = FlowStreamSampler()
         sampler.ingest(0, unifomr = false, statusMessage = "", nowMs = 0.0, startupFlight = true)
         sampler.rebase(1_500_000, 1500.0)
-        val handed = sampler.ingest(1_500_000, unifomr = false, statusMessage = "", nowMs = 2000.0, startupFlight = true)
+        val handed =
+            sampler.ingest(1_500_000, unifomr = false, statusMessage = "", nowMs = 2000.0, startupFlight = true)
         assertTrue(sampler.inStartupFlight)
         assertNotNull(handed.flight)
     }

@@ -112,7 +112,10 @@ object NhCallSession {
                 }
 
                 NhCallSignal.Kind.Ringing -> {
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase == Phase.Outgoing &&
+                    if (!isOutgoing &&
+                        current != null &&
+                        current.callId == frame.callId &&
+                        current.phase == Phase.Outgoing &&
                         !current.peerRinging
                     ) {
                         _snapshot.value = current.copy(peerRinging = true)
@@ -123,7 +126,11 @@ object NhCallSession {
                 }
 
                 NhCallSignal.Kind.Answer -> {
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase == Phase.Outgoing) {
+                    if (!isOutgoing &&
+                        current != null &&
+                        current.callId == frame.callId &&
+                        current.phase == Phase.Outgoing
+                    ) {
                         val sas = NhCallSignal.deriveSas(frame.callId, current.localDtlsFpHex, frame.dtlsFpHex)
                         _snapshot.value =
                             current.copy(
@@ -141,7 +148,10 @@ object NhCallSession {
 
                 NhCallSignal.Kind.Hangup -> {
                     rememberTerminatedLocked(frame.callId)
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended &&
+                    if (!isOutgoing &&
+                        current != null &&
+                        current.callId == frame.callId &&
+                        current.phase != Phase.Ended &&
                         current.phase != Phase.Idle
                     ) {
                         _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
@@ -153,7 +163,10 @@ object NhCallSession {
 
                 NhCallSignal.Kind.Reject -> {
                     rememberTerminatedLocked(frame.callId)
-                    if (!isOutgoing && current != null && current.callId == frame.callId && current.phase != Phase.Ended &&
+                    if (!isOutgoing &&
+                        current != null &&
+                        current.callId == frame.callId &&
+                        current.phase != Phase.Ended &&
                         current.phase != Phase.Idle
                     ) {
                         _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)

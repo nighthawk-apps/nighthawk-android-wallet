@@ -19,6 +19,9 @@ import com.nighthawkapps.lib.uniffi.blackhawk.bridgePing as ffiBridgePing
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgeVersion as ffiBridgeVersion
 import com.nighthawkapps.lib.uniffi.blackhawk.lightwalletChainTip as ffiLightwalletChainTip
 
+private const val WALLET_OPEN_ATTEMPTS = 3
+private const val WALLET_OPEN_BACKOFF_MS = 200L
+
 /** Outcome when probing UniFFI + `libblackhawk` at runtime (JNA load). */
 sealed interface DarkfiNativeProbe {
     /** Library loaded and a trivial FFI round-trip succeeded. */
@@ -38,7 +41,8 @@ sealed interface DarkfiNativeProbe {
                 if (ffiBridgePing() == "pong") Ok else Broken(IllegalStateException("unexpected ping response"))
             } catch (e: NoClassDefFoundError) {
                 Broken(e)
-            } catch (e: UnsatisfiedLinkError) {
+            } catch (ignored: UnsatisfiedLinkError) {
+                // A missing .so for this ABI is an expected state, reported as MissingLibrary.
                 MissingLibrary
             } catch (e: Throwable) {
                 Broken(e)
@@ -161,7 +165,7 @@ object DarkfiMobileFfiApi {
             liveUsers = 0
 
             var last: DarkfiWalletNativeException.NativeDrkUnavailable? = null
-            repeat(3) { attempt ->
+            repeat(WALLET_OPEN_ATTEMPTS) { attempt ->
                 try {
                     val prefs = DarkfiChatPreferences(app)
                     TransportNative.setDirectDisabled(prefs.disableDirectConnection)
@@ -194,7 +198,7 @@ object DarkfiMobileFfiApi {
                     }
                     // Fjall Drop / exclusive lock can lag behind UniFFI destroy().
                     try {
-                        Thread.sleep(200L * (attempt + 1))
+                        Thread.sleep(WALLET_OPEN_BACKOFF_MS * (attempt + 1))
                     } catch (_: InterruptedException) {
                         Thread.currentThread().interrupt()
                     }

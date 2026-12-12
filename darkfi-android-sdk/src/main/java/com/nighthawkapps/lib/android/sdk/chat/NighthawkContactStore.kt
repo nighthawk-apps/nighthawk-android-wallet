@@ -87,7 +87,7 @@ object NighthawkContactStore {
                 walletAddress = contact.walletAddress?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.walletAddress,
                 nhId = contact.nhId?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.nhId,
                 dmEpoch = contact.dmEpoch ?: previous?.dmEpoch,
-                capabilities = if (contact.capabilities.isNotEmpty()) contact.capabilities else previous?.capabilities.orEmpty(),
+                capabilities = contact.capabilities.ifEmpty { previous?.capabilities.orEmpty() },
             )
         if (idx >= 0) current[idx] = record else current.add(0, record)
         write(context, File(current.take(200)))

@@ -14,6 +14,7 @@ import com.nighthawkapps.lib.uniffi.blackhawk.startDarkirc
 import com.nighthawkapps.lib.uniffi.blackhawk.startNymProxy
 import com.nighthawkapps.lib.uniffi.blackhawk.stopDarkirc
 import com.nighthawkapps.lib.uniffi.blackhawk.stopNymProxy
+import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -56,9 +57,16 @@ class NymDarkircCoexistenceInstrumentedTest {
                     ) {
                         if (message.contains(token)) latch.countDown()
                     }
+
+                    override fun onDelivered(
+                        channel: String,
+                        messageId: String,
+                    ) {
+                        // Delivery receipts are not part of this test.
+                    }
                 }
             val dbDir = File(context.cacheDir, "nym_darkirc_db_${System.currentTimeMillis()}").apply { mkdirs() }
-            startDarkirc(dbDir.absolutePath, DarkircTransport.NYM, Integer.valueOf(NYM_PORT).toInt().toUShort(), callback)
+            startDarkirc(dbDir.absolutePath, DarkircTransport.NYM, NYM_PORT.toInt().toUShort(), callback)
             try {
                 assertTrue(awaitDarkircRunning(), "darkirc never reached running state")
                 assumeTrue("darkirc peers/DAG sync unavailable", awaitDarkircConnected())
@@ -93,7 +101,7 @@ class NymDarkircCoexistenceInstrumentedTest {
             val greeting = ByteArray(2)
             inp.readFully(greeting)
             if (greeting[0] != 0x05.toByte() || greeting[1] != 0x02.toByte()) {
-                throw AssertionError("SOCKS greeting rejected method=${greeting[1].toInt() and 0xff}")
+                fail("SOCKS greeting rejected method=${greeting[1].toInt() and 0xff}")
             }
             val user = auth.username.toByteArray(Charsets.UTF_8)
             val pass = auth.password.toByteArray(Charsets.UTF_8)
@@ -108,7 +116,7 @@ class NymDarkircCoexistenceInstrumentedTest {
             val authReply = ByteArray(2)
             inp.readFully(authReply)
             if (authReply[1] != 0.toByte()) {
-                throw AssertionError("SOCKS RFC 1929 rejected")
+                fail("SOCKS RFC 1929 rejected")
             }
             val hostBytes = host.toByteArray(Charsets.UTF_8)
             val connect = java.io.ByteArrayOutputStream()
@@ -125,7 +133,7 @@ class NymDarkircCoexistenceInstrumentedTest {
             val header = ByteArray(4)
             inp.readFully(header)
             if (header[1] != 0.toByte()) {
-                throw AssertionError("SOCKS CONNECT failed reply=${header[1].toInt() and 0xff}")
+                fail("SOCKS CONNECT failed reply=${header[1].toInt() and 0xff}")
             }
             when (header[3].toInt() and 0xff) {
                 0x01 -> {

@@ -45,9 +45,9 @@ internal fun WrapAdvanceSetting(
         allAvailableLogo = AvailableLogo.entries.toPersistentList(),
         onScreenOnEnabledChanged =
             settingsViewModel::setKeepScreenOnWhileSyncing,
-        onSoundsEnabledChanged = settingsViewModel::setSoundsEnabled,
+        onSoundsEnabledChange = settingsViewModel::setSoundsEnabled,
         onStrictOmrOnlyChanged = settingsViewModel::setStrictOmrOnly,
-        onDirectConnectionDisabledChanged = settingsViewModel::setDirectConnectionDisabled,
+        onDirectConnectionDisabledChange = settingsViewModel::setDirectConnectionDisabled,
         onBack = onBack,
         onNukeWallet = {
             (activity.getSystemService(ACTIVITY_SERVICE) as ActivityManager)

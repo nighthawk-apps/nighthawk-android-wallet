@@ -114,7 +114,11 @@ object ChatReceiptStore {
             if (enc.exists() && aead != null) {
                 runCatching {
                     val bytes = enc.readBytes()
-                    if (bytes.isEmpty()) null else json.decodeFromString<FileModel>(aead.decrypt(bytes, null).decodeToString())
+                    if (bytes.isEmpty()) {
+                        null
+                    } else {
+                        json.decodeFromString<FileModel>(aead.decrypt(bytes, null).decodeToString())
+                    }
                 }.getOrNull()
             } else {
                 null

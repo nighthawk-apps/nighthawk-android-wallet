@@ -13,6 +13,19 @@ complexity:
   NestedBlockDepth:
     active: true
     excludes: ['**/tor/embedded/**']
+  # Compose UI takes state and callbacks as parameters and lays out in one body; the
+  # compose-rules guidance is to exempt @Composable functions from these size limits.
+  LongParameterList:
+    active: true
+    ignoreDefaultParameters: true
+    ignoreAnnotated: ['Composable']
+  LongMethod:
+    active: true
+    ignoreAnnotated: ['Composable']
+  CyclomaticComplexMethod:
+    active: true
+    ignoreSimpleWhenEntries: true
+    ignoreAnnotated: ['Composable']
 
 exceptions:
   TooGenericExceptionCaught:
@@ -25,7 +38,15 @@ exceptions:
     excludes: ['**/tor/embedded/**']
 
 style:
+  ReturnCount:
+    active: true
+    max: 3
+    excludeGuardClauses: true
+    excludeReturnFromLambda: true
   MagicNumber:
+    ignorePropertyDeclaration: true
+    ignoreNamedArgument: true
+    ignoreAnnotated: ['Composable', 'Preview']
     excludes:
       - '**/tor/embedded/**'
       - '**/test/**'

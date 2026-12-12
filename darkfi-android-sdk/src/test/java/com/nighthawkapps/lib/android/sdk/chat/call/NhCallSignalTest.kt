@@ -27,7 +27,8 @@ class NhCallSignalTest {
             )
         val wire = NhCallSignal.encode(frame)
         assertEquals(
-            "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|abababababababababababababababababababababababababababababababab",
+            "NHCALL1:O|aabbccddeeff0011|1700000000|1|Ab12cd34|" +
+                "abababababababababababababababababababababababababababababababab",
             wire,
         )
         assertTrue(wire!!.length < 512)

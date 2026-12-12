@@ -59,13 +59,13 @@ internal fun DmConversationHeader(
     localNick: String,
     localDisplayName: String,
     showBack: Boolean,
-    isOnline: Boolean = true,
     onBack: () -> Unit,
     onLocalDisplayNameChange: (String) -> Unit,
     onDeleteThread: () -> Unit,
+    modifier: Modifier = Modifier,
+    isOnline: Boolean = true,
     onAudioCall: () -> Unit = {},
     onVideoCall: () -> Unit = {},
-    modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext

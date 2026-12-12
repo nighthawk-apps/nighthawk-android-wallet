@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.sdk.chat.call
 
 import android.content.Context
 import android.view.Surface
+import com.nighthawkapps.lib.android.sdk.time.nowUnixSeconds
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.CallEngine
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcEngineConfig
@@ -15,6 +16,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
+
+private const val STATS_POLL_MS = 20L
 
 /**
  * Coordinates the isolated `blackhawk_rtc::CallEngine` UniFFI instance alongside
@@ -58,7 +61,7 @@ class NhRtcMediaBridge(
         video: Boolean,
         iceConfig: NhCallIceConfig,
     ): StartResult? {
-        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        val nowUnixS = nowUnixSeconds().toULong()
         val eng = createEngine(video, iceConfig) ?: return null
         return try {
             val offerWire = eng.startOutgoing(callId, nowUnixS, video)
@@ -87,7 +90,7 @@ class NhRtcMediaBridge(
         video: Boolean,
         iceConfig: NhCallIceConfig,
     ): List<String> {
-        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        val nowUnixS = nowUnixSeconds().toULong()
         val eng = createEngine(video, iceConfig) ?: return emptyList()
         return try {
             val signals = eng.applySignal(offerWire, nowUnixS)
@@ -109,7 +112,7 @@ class NhRtcMediaBridge(
 
     fun acceptIncoming(acceptVideo: Boolean): AnswerResult? {
         val eng = synchronized(lock) { engine } ?: return null
-        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        val nowUnixS = nowUnixSeconds().toULong()
         return try {
             val answerWire = eng.acceptIncoming(nowUnixS, acceptVideo) ?: return null
             val fp = eng.localDtlsFingerprintHex()
@@ -131,7 +134,7 @@ class NhRtcMediaBridge(
         answerHasVideo: Boolean = false,
     ): List<String> {
         val eng = synchronized(lock) { engine } ?: return emptyList()
-        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        val nowUnixS = nowUnixSeconds().toULong()
         return try {
             val out = eng.applySignal(wire, nowUnixS)
             if (isAnswer) {
@@ -171,7 +174,7 @@ class NhRtcMediaBridge(
 
     fun regatherIce(): List<String> {
         val eng = synchronized(lock) { engine } ?: return emptyList()
-        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        val nowUnixS = nowUnixSeconds().toULong()
         return runCatching { eng.regatherIce(nowUnixS) }.getOrDefault(emptyList())
     }
 
@@ -193,7 +196,7 @@ class NhRtcMediaBridge(
     }
 
     fun stop(emitEndSignal: Boolean = false): String? {
-        val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+        val nowUnixS = nowUnixSeconds().toULong()
         val endWire =
             synchronized(lock) {
                 val wire =
@@ -251,7 +254,7 @@ class NhRtcMediaBridge(
                             )
                         }
                     if (eng == null) break
-                    val nowUnixS = (System.currentTimeMillis() / 1000L).toULong()
+                    val nowUnixS = nowUnixSeconds().toULong()
                     val res = runCatching { eng.poll(nowUnixS) }.getOrNull() ?: break
                     for (wire in res.outgoingSignals) {
                         onOutgoingSignal(peerLabel, wire)
@@ -268,7 +271,7 @@ class NhRtcMediaBridge(
                             videoRxFrames = res.videoRxFrames.toLong(),
                         )
                     }
-                    delay(20L)
+                    delay(STATS_POLL_MS)
                 }
             }
     }

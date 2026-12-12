@@ -22,6 +22,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
+private const val BYTES_PER_SAMPLE = 2
+private const val BUFFERED_FRAMES = 4
+private const val PLAYBACK_IDLE_POLL_MS = 10L
+
 /**
  * 48 kHz mono 20 ms (960 samples) `AudioRecord` / `AudioTrack` voice bridge
  * for `blackhawk_rtc::CallEngine`.
@@ -91,7 +95,7 @@ internal class NhAndroidAudioEngine(
             )
         var recorder: AudioRecord? = null
         if (hasMicPerm && minBufBytes > 0) {
-            val bufBytes = maxOf(minBufBytes, FRAME_SAMPLES * 2 * 4)
+            val bufBytes = maxOf(minBufBytes, FRAME_SAMPLES * BYTES_PER_SAMPLE * BUFFERED_FRAMES)
             recorder =
                 runCatching {
                     AudioRecord(
@@ -188,7 +192,7 @@ internal class NhAndroidAudioEngine(
                             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                             .build(),
-                    ).setBufferSizeInBytes(maxOf(minBufBytes, FRAME_SAMPLES * 2 * 4))
+                    ).setBufferSizeInBytes(maxOf(minBufBytes, FRAME_SAMPLES * BYTES_PER_SAMPLE * BUFFERED_FRAMES))
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .build()
             }.getOrNull() ?: return
@@ -209,7 +213,7 @@ internal class NhAndroidAudioEngine(
                     }
                     track.write(outBuf, 0, FRAME_SAMPLES)
                 } else {
-                    delay(10L)
+                    delay(PLAYBACK_IDLE_POLL_MS)
                 }
             }
         } catch (t: Throwable) {

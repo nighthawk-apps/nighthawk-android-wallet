@@ -129,7 +129,8 @@ object PdfUtil {
                             appContext.resources.configuration.locales[0]
                         )
                     contentStream.newLineAtOffset(0f, -leading)
-                    contentStream.showText(appContext.getString(R.string.ns_backup_pdf_created, dateFormatter.format(Date())))
+                    val createdLine = appContext.getString(R.string.ns_backup_pdf_created, dateFormatter.format(Date()))
+                    contentStream.showText(createdLine)
 
                     contentStream.endText()
                     contentStream.close()
@@ -208,7 +209,12 @@ object PdfUtil {
             true
         } catch (e: Exception) {
             Twig.warn(e) { "PDF sharing failed" }
-            Toast.makeText(context.applicationContext, context.getString(R.string.ns_backup_pdf_share_failed), Toast.LENGTH_SHORT).show()
+            Toast
+                .makeText(
+                    context.applicationContext,
+                    context.getString(R.string.ns_backup_pdf_share_failed),
+                    Toast.LENGTH_SHORT,
+                ).show()
             false
         }
 }

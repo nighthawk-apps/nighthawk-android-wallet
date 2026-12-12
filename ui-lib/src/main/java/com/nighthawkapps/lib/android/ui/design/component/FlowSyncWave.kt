@@ -262,7 +262,11 @@ fun FlowSyncWave(
         if (showRates) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text("↓ ${formatRate(latest.network)}", style = mono, color = upColor)
-                Text(stringResource(R.string.ns_flow_sync_notes_rate, latest.decrypt.roundToInt()), style = mono, color = downColor)
+                Text(
+                    stringResource(R.string.ns_flow_sync_notes_rate, latest.decrypt.roundToInt()),
+                    style = mono,
+                    color = downColor,
+                )
             }
         }
         Canvas(

@@ -298,7 +298,12 @@ internal fun ChatNewDmSheet(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Icon(
-                                imageVector = if (parsedCard.signatureVerified) Icons.Filled.CheckCircle else Icons.Filled.Warning,
+                                imageVector =
+                                    if (parsedCard.signatureVerified) {
+                                        Icons.Filled.CheckCircle
+                                    } else {
+                                        Icons.Filled.Warning
+                                    },
                                 contentDescription = null,
                                 tint = badgeTint,
                                 modifier = Modifier.size(16.dp),
@@ -324,7 +329,11 @@ internal fun ChatNewDmSheet(
                         }
                         if (parsedCard.capabilities.isNotEmpty()) {
                             Text(
-                                text = stringResource(R.string.ns_chat_card_capabilities, parsedCard.capabilities.joinToString(" · ")),
+                                text =
+                                    stringResource(
+                                        R.string.ns_chat_card_capabilities,
+                                        parsedCard.capabilities.joinToString(" · "),
+                                    ),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -405,7 +414,6 @@ internal fun ChatNewDmSheet(
                             nick = controller.ircNickname.ifBlank { null },
                             dmPublicKeyFallback = myPublic.ifBlank { null },
                         ) ?: NhidBridge.formatContactCard(
-                            nhId = myNhid,
                             dmPublicKeyBase58 = myPublic.ifBlank { null },
                             nick = controller.ircNickname.ifBlank { null },
                         )

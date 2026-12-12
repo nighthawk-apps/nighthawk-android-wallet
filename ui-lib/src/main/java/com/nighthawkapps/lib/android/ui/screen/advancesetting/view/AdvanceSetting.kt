@@ -63,7 +63,7 @@ fun AdvanceSettingPreview() {
                 preferredLogo = null,
                 allAvailableLogo = AvailableLogo.entries.toPersistentList(),
                 onScreenOnEnabledChanged = {},
-                onSoundsEnabledChanged = {},
+                onSoundsEnabledChange = {},
                 onStrictOmrOnlyChanged = {},
                 onBack = {},
                 onNukeWallet = {},
@@ -83,14 +83,14 @@ fun AdvanceSetting(
     preferredLogo: AvailableLogo?,
     allAvailableLogo: PersistentList<AvailableLogo>,
     onScreenOnEnabledChanged: (isEnabled: Boolean) -> Unit,
-    onSoundsEnabledChanged: (isEnabled: Boolean) -> Unit,
+    onSoundsEnabledChange: (isEnabled: Boolean) -> Unit,
     onStrictOmrOnlyChanged: (isEnabled: Boolean) -> Unit,
     onBack: () -> Unit,
     onNukeWallet: () -> Unit,
     onLogoPreferenceChanged: (availableLogo: AvailableLogo) -> Unit,
     onRescan: () -> Unit,
     isDirectConnectionDisabled: Boolean = false,
-    onDirectConnectionDisabledChanged: (disabled: Boolean) -> Unit = {},
+    onDirectConnectionDisabledChange: (disabled: Boolean) -> Unit = {},
 ) {
     Column(
         modifier =
@@ -161,7 +161,7 @@ fun AdvanceSetting(
             Spacer(modifier = Modifier.width(8.dp))
             Switch(
                 checked = soundsEnabled ?: true,
-                onCheckedChange = { onSoundsEnabledChanged(it) },
+                onCheckedChange = { onSoundsEnabledChange(it) },
             )
         }
 
@@ -216,7 +216,7 @@ fun AdvanceSetting(
                     if (checked) {
                         showDisableDirectDialog = true
                     } else {
-                        onDirectConnectionDisabledChanged(false)
+                        onDirectConnectionDisabledChange(false)
                     }
                 },
             )
@@ -302,7 +302,7 @@ fun AdvanceSetting(
                 dismissText = stringResource(id = R.string.ns_cancel),
                 onConfirm = {
                     showDisableDirectDialog = false
-                    onDirectConnectionDisabledChanged(true)
+                    onDirectConnectionDisabledChange(true)
                 },
                 onDismiss = {
                     showDisableDirectDialog = false

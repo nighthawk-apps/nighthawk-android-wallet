@@ -244,7 +244,7 @@ internal fun MainActivity.MainNavigation(
                 },
                 onToggleMute = { chatController.toggleCallMute() },
                 onToggleVideo = { chatController.toggleCallVideo() },
-                onDismissEnded = { chatController.clearEndedCall() },
+                onEndedCallDismiss = { chatController.clearEndedCall() },
                 modifier = Modifier.padding(horizontal = 12.dp),
             )
         }

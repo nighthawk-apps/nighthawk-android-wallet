@@ -42,9 +42,14 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.screen.chat.ChatThreadDisplayNames
 
+private const val SHORT_NHID_MAX = 16
+private const val SHORT_NHID_HEAD = 10
+private const val SHORT_NHID_TAIL = 4
+
 internal fun formatShortNhid(nhId: String?): String? {
     val trimmed = nhId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
-    return if (trimmed.length <= 16) trimmed else "${trimmed.take(10)}…${trimmed.takeLast(4)}"
+    if (trimmed.length <= SHORT_NHID_MAX) return trimmed
+    return "${trimmed.take(SHORT_NHID_HEAD)}…${trimmed.takeLast(SHORT_NHID_TAIL)}"
 }
 
 @Composable

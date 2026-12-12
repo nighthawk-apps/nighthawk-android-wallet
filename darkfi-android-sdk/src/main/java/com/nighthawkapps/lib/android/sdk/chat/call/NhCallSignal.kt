@@ -21,6 +21,40 @@ object NhCallSignal {
     private const val CANDIDATE_TTL_S = 120L
     private const val CLOCK_SKEW_S = 10L
 
+    // Lifecycle frame fields: kind|callId|unixS|video|ufrag|fp
+    private const val FRAME_FIELDS = 6
+    private const val F_KIND = 0
+    private const val F_CALL_ID = 1
+    private const val F_UNIX_S = 2
+    private const val F_VIDEO = 3
+    private const val F_UFRAG = 4
+    private const val F_FP = 5
+
+    // Candidate frame fields: C|callId|unixS|type|transport|address|port|ufrag|pwd
+    private const val CANDIDATE_FIELDS = 9
+    private const val C_TYPE = 3
+    private const val C_TRANSPORT = 4
+    private const val C_ADDRESS = 5
+    private const val C_PORT = 6
+    private const val C_UFRAG = 7
+    private const val C_PWD = 8
+
+    private const val MAX_PORT = 65_535
+    private const val CALL_ID_HEX_LEN = 16
+    private const val UFRAG_MIN_LEN = 4
+    private const val UFRAG_MAX_LEN = 16
+    private const val FP_HEX_LEN = 64
+    private const val ICE_PWD_MIN_LEN = 16
+    private const val ICE_PWD_MAX_LEN = 64
+    private const val IPV4_DOTS = 3
+
+    // SAS: first SAS_BYTES of the digest, big-endian, mod 10^6, shown as two 3-digit halves.
+    private const val SAS_BYTES = 4
+    private const val SAS_MODULUS = 1_000_000L
+    private const val SAS_HALF = 1_000L
+    private const val BYTE_MASK = 0xffL
+    private const val BITS_PER_BYTE = 8
+
     enum class Kind { Offer, Answer, Ringing, Hangup, Reject }
 
     enum class IceCandidateType(
@@ -94,9 +128,9 @@ object NhCallSignal {
         if (!trimmed.startsWith(PREFIX)) return null
         val rest = trimmed.removePrefix(PREFIX)
         val parts = rest.split('|')
-        if (parts.size != 6 || parts[0].length != 1) return null
+        if (parts.size != FRAME_FIELDS || parts[F_KIND].length != 1) return null
         val kind =
-            when (parts[0][0]) {
+            when (parts[F_KIND][0]) {
                 'O' -> Kind.Offer
                 'A' -> Kind.Answer
                 'R' -> Kind.Ringing
@@ -104,16 +138,16 @@ object NhCallSignal {
                 'X' -> Kind.Reject
                 else -> return null
             }
-        if (!validCallId(parts[1])) return null
-        val unixS = parts[2].toLongOrNull() ?: return null
+        if (!validCallId(parts[F_CALL_ID])) return null
+        val unixS = parts[F_UNIX_S].toLongOrNull() ?: return null
         val video =
-            when (parts[3]) {
+            when (parts[F_VIDEO]) {
                 "0" -> false
                 "1" -> true
                 else -> return null
             }
-        val ufrag = if (parts[4] == "-") "" else parts[4].takeIf { validUfrag(it) } ?: return null
-        val fp = if (parts[5] == "-") "" else parts[5].takeIf { validFp(it) } ?: return null
+        val ufrag = if (parts[F_UFRAG] == "-") "" else parts[F_UFRAG].takeIf { validUfrag(it) } ?: return null
+        val fp = if (parts[F_FP] == "-") "" else parts[F_FP].takeIf { validFp(it) } ?: return null
         val ttl =
             when (kind) {
                 Kind.Offer -> OFFER_TTL_S
@@ -122,12 +156,12 @@ object NhCallSignal {
             }
         if (unixS > nowUnixS + CLOCK_SKEW_S) return null
         if (nowUnixS - unixS > ttl) return null
-        return Frame(kind, parts[1], unixS, video, ufrag, fp)
+        return Frame(kind, parts[F_CALL_ID], unixS, video, ufrag, fp)
     }
 
     fun encodeCandidate(candidate: IceCandidate): String? {
         if (!validCallId(candidate.callId)) return null
-        if (candidate.port !in 1..65535) return null
+        if (candidate.port !in 1..MAX_PORT) return null
         if (!isValidIpLiteral(candidate.address)) return null
         if (candidate.iceUfrag.isNotEmpty() && !validUfrag(candidate.iceUfrag)) return null
         if (candidate.icePwd.isNotEmpty() && !validIcePwd(candidate.icePwd)) return null
@@ -148,21 +182,21 @@ object NhCallSignal {
         if (!trimmed.startsWith(PREFIX)) return null
         val rest = trimmed.removePrefix(PREFIX)
         val parts = rest.split('|')
-        if (parts.size != 9 || parts[0] != "C") return null
-        if (!validCallId(parts[1])) return null
-        val unixS = parts[2].toLongOrNull() ?: return null
-        if (parts[3].length != 1 || parts[4].length != 1) return null
-        val type = IceCandidateType.parse(parts[3][0]) ?: return null
-        val transport = IceTransport.parse(parts[4][0]) ?: return null
-        val address = parts[5].trim()
+        if (parts.size != CANDIDATE_FIELDS || parts[F_KIND] != "C") return null
+        if (!validCallId(parts[F_CALL_ID])) return null
+        val unixS = parts[F_UNIX_S].toLongOrNull() ?: return null
+        if (parts[C_TYPE].length != 1 || parts[C_TRANSPORT].length != 1) return null
+        val type = IceCandidateType.parse(parts[C_TYPE][0]) ?: return null
+        val transport = IceTransport.parse(parts[C_TRANSPORT][0]) ?: return null
+        val address = parts[C_ADDRESS].trim()
         if (!isValidIpLiteral(address)) return null
-        val port = parts[6].toIntOrNull()?.takeIf { it in 1..65535 } ?: return null
-        val ufrag = if (parts[7] == "-") "" else parts[7].takeIf { validUfrag(it) } ?: return null
-        val pwd = if (parts[8] == "-") "" else parts[8].takeIf { validIcePwd(it) } ?: return null
+        val port = parts[C_PORT].toIntOrNull()?.takeIf { it in 1..MAX_PORT } ?: return null
+        val ufrag = if (parts[C_UFRAG] == "-") "" else parts[C_UFRAG].takeIf { validUfrag(it) } ?: return null
+        val pwd = if (parts[C_PWD] == "-") "" else parts[C_PWD].takeIf { validIcePwd(it) } ?: return null
         if (unixS > nowUnixS + CLOCK_SKEW_S) return null
         if (nowUnixS - unixS > CANDIDATE_TTL_S) return null
         return IceCandidate(
-            callId = parts[1],
+            callId = parts[F_CALL_ID],
             unixS = unixS,
             candidateType = type,
             transport = transport,
@@ -190,33 +224,37 @@ object NhCallSignal {
                 .getInstance("SHA-256")
                 .digest("nh-call-sas-v1|$callId|$first|$second".toByteArray(Charsets.UTF_8))
         val value =
-            (
-                ((digest[0].toLong() and 0xffL) shl 24) or
-                    ((digest[1].toLong() and 0xffL) shl 16) or
-                    ((digest[2].toLong() and 0xffL) shl 8) or
-                    (digest[3].toLong() and 0xffL)
-            ) % 1_000_000L
-        return "%03d %03d".format(Locale.US, value / 1_000L, value % 1_000L)
+            (0 until SAS_BYTES).fold(0L) { acc, i ->
+                (acc shl BITS_PER_BYTE) or (digest[i].toLong() and BYTE_MASK)
+            } % SAS_MODULUS
+        return "%03d %03d".format(Locale.US, value / SAS_HALF, value % SAS_HALF)
     }
 
     fun isCallFrame(text: String): Boolean = text.trim().startsWith(PREFIX)
 
-    private fun validCallId(id: String): Boolean = id.length == 16 && id.all { it in '0'..'9' || it in 'a'..'f' }
+    private fun validCallId(id: String): Boolean {
+        val hex = id.all { it in '0'..'9' || it in 'a'..'f' }
+        return id.length == CALL_ID_HEX_LEN && hex
+    }
 
-    private fun validUfrag(s: String): Boolean = s.length in 4..16 && s.all { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' }
+    private fun validUfrag(s: String): Boolean {
+        val alnum = s.all { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' }
+        return s.length in UFRAG_MIN_LEN..UFRAG_MAX_LEN && alnum
+    }
 
-    private fun validFp(s: String): Boolean = s.length == 64 && s.all { it in '0'..'9' || it in 'a'..'f' }
+    private fun validFp(s: String): Boolean = s.length == FP_HEX_LEN && s.all { it in '0'..'9' || it in 'a'..'f' }
 
     private fun validIcePwd(s: String): Boolean =
-        s.length in 16..64 &&
+        s.length in ICE_PWD_MIN_LEN..ICE_PWD_MAX_LEN &&
             s.all { it in '0'..'9' || it in 'a'..'z' || it in 'A'..'Z' || it == '+' || it == '/' }
 
     private fun isValidIpLiteral(raw: String): Boolean {
         val trimmed = raw.trim()
         if (trimmed.isEmpty() || trimmed.any { it.isWhitespace() || it == '|' }) return false
-        val ipv4Chars = trimmed.all { it in '0'..'9' || it == '.' } && trimmed.count { it == '.' } == 3
+        val ipv4Chars = trimmed.all { it in '0'..'9' || it == '.' } && trimmed.count { it == '.' } == IPV4_DOTS
         val ipv6Chars =
-            trimmed.contains(':') && trimmed.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
+            trimmed.contains(':') &&
+                trimmed.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' || it == ':' || it == '.' }
         if (!ipv4Chars && !ipv6Chars) return false
         return runCatching { InetAddress.getByName(trimmed) != null }.getOrDefault(false)
     }

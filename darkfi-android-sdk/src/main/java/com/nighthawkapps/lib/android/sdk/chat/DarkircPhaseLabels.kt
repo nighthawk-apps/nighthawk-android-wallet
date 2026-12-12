@@ -7,10 +7,7 @@ import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
  * Keep technical diagnostics out of the main chat surface.
  */
 object DarkircPhaseLabels {
-    fun progressMessage(
-        phase: String,
-        transport: DarkircTransport? = null,
-    ): String? =
+    fun progressMessage(phase: String): String? =
         when (phase) {
             "connected" -> null
             "starting" -> "Starting chat…"

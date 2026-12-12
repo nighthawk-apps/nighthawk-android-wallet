@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.sdk.chat
 
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircBs58
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
+import com.nighthawkapps.lib.android.sdk.time.nowUnixSeconds
 import java.lang.reflect.Method
 import java.net.URI
 import java.net.URLDecoder
@@ -105,7 +106,7 @@ object NhidBridge {
             capabilities: List<String>,
             personaIndex: Int,
             dmEpoch: Int,
-            timestampUnix: Long = System.currentTimeMillis() / 1000L,
+            timestampUnix: Long = nowUnixSeconds(),
         ): String?
 
         fun parseContactCard(raw: String): NhidParsedCard?
@@ -143,13 +144,12 @@ object NhidBridge {
 
     fun formatContactCard(
         nhidRoot: ByteArray? = null,
-        nhId: String? = null,
         dmPublicKeyBase58: String? = null,
         nick: String? = null,
         capabilities: List<String> = DEFAULT_CAPABILITIES,
         personaIndex: Int = 0,
         dmEpoch: Int = 0,
-        timestampUnix: Long = System.currentTimeMillis() / 1000L,
+        timestampUnix: Long = nowUnixSeconds(),
         provider: Provider = defaultProvider,
     ): String {
         val cleanCaps =
@@ -411,13 +411,14 @@ object NhidBridge {
         ): String? =
             runCatching {
                 // Canonical UDL signature:
-                // format_contact_card(nhid_root, persona_index: u32, dm_epoch: u64, nick: string?, capabilities: seq<string>, timestamp_unix: u64) -> ContactCardExport
+                // format_contact_card(nhid_root, persona_index: u32, dm_epoch: u64, nick: string?,
+                //     capabilities: seq<string>, timestamp_unix: u64) -> ContactCardExport
                 val method6 = findMethod("formatContactCard", paramCount = 6)
                 if (method6 != null) {
                     val arg0 = adaptBytesArg(method6.parameterTypes[0], nhidRoot)
                     val arg1 = adaptUnsignedArg(method6.parameterTypes[1], personaIndex.toLong())
                     val arg2 = adaptUnsignedArg(method6.parameterTypes[2], dmEpoch.toLong())
-                    val arg5 = adaptUnsignedArg(method6.parameterTypes[5], timestampUnix)
+                    val arg5 = adaptUnsignedArg(method6.parameterTypes.last(), timestampUnix)
                     val raw = method6.invoke(null, arg0, arg1, arg2, nick, capabilities, arg5) ?: return null
                     return (raw as? String) ?: (readProp(raw, "uri") as? String)
                 }

@@ -394,7 +394,8 @@ class SendViewModel(
 
                     val addressType = sync.validateAddressStub(recipientAddress.trim())
                     if (addressType == com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType.Invalid) {
-                        _errorMessage.value = getApplication<Application>().getString(R.string.ns_send_invalid_recipient)
+                        _errorMessage.value =
+                            getApplication<Application>().getString(R.string.ns_send_invalid_recipient)
                         return@launch
                     }
 

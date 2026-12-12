@@ -5,6 +5,13 @@ import java.util.Base64
 import java.util.Locale
 import kotlin.math.abs
 
+// Safety number: SAFETY_GROUPS groups of five digits, each from SAFETY_GROUP_BYTES digest bytes.
+private const val SAFETY_GROUPS = 10
+private const val SAFETY_GROUP_BYTES = 3
+private const val SAFETY_GROUP_MODULUS = 100_000
+private const val BITS_PER_BYTE = 8
+private const val BYTE_MASK = 0xff
+
 /** Delivery of an outgoing chat line. */
 enum class ChatDeliveryState {
     Queued,
@@ -242,13 +249,13 @@ object NighthawkContacts {
     ): String {
         val material = dmPublicKey.trim() + "|" + (walletAddress?.trim().orEmpty())
         val digest = MessageDigest.getInstance("SHA-256").digest(material.toByteArray(Charsets.UTF_8))
-        return (0 until 10).joinToString(" ") { idx ->
-            val offset = idx * 3
+        return (0 until SAFETY_GROUPS).joinToString(" ") { idx ->
+            val offset = idx * SAFETY_GROUP_BYTES
             val chunk =
-                ((digest[offset].toInt() and 0xff) shl 16) or
-                    ((digest[offset + 1].toInt() and 0xff) shl 8) or
-                    (digest[offset + 2].toInt() and 0xff)
-            "%05d".format(Locale.US, chunk % 100_000)
+                (0 until SAFETY_GROUP_BYTES).fold(0) { acc, j ->
+                    (acc shl BITS_PER_BYTE) or (digest[offset + j].toInt() and BYTE_MASK)
+                }
+            "%05d".format(Locale.US, chunk % SAFETY_GROUP_MODULUS)
         }
     }
 

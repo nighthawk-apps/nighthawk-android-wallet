@@ -49,7 +49,14 @@ class ChatHistoryStoreTest {
             id: String,
             text: String = "hello",
             ts: Long = 1_000L,
-        ) = ChatChannelMessage(eventId = id, channel = "alice", nick = "me", text = text, timestampMs = ts, isOutgoing = true)
+        ) = ChatChannelMessage(
+            eventId = id,
+            channel = "alice",
+            nick = "me",
+            text = text,
+            timestampMs = ts,
+            isOutgoing = true,
+        )
 
         ChatHistoryStore.append(context, msg("local-1"))
         ChatHistoryStore.append(context, msg("local-2", text = "other"))

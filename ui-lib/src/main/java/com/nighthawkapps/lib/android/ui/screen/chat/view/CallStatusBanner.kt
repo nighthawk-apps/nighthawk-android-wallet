@@ -59,7 +59,7 @@ internal fun CallStatusBanner(
     onEnd: () -> Unit,
     onToggleMute: () -> Unit,
     onToggleVideo: () -> Unit,
-    onDismissEnded: () -> Unit,
+    onEndedCallDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val statusText =
@@ -74,14 +74,26 @@ internal fun CallStatusBanner(
             }
 
             NhCallSession.Phase.Incoming -> {
-                if (snapshot.video) stringResource(R.string.ns_call_incoming_video) else stringResource(R.string.ns_call_incoming_audio)
+                stringResource(if (snapshot.video) R.string.ns_call_incoming_video else R.string.ns_call_incoming_audio)
             }
 
             NhCallSession.Phase.Active -> {
                 when {
-                    snapshot.mediaLinked -> stringResource(R.string.ns_call_in_call, snapshot.icePolicySummary)
-                    snapshot.icePolicySummary == NhCallIceConfig.RELAY_MISSING -> snapshot.icePolicySummary
-                    else -> if (snapshot.video) stringResource(R.string.ns_call_connecting_video) else stringResource(R.string.ns_call_connecting_audio)
+                    snapshot.mediaLinked -> {
+                        stringResource(R.string.ns_call_in_call, snapshot.icePolicySummary)
+                    }
+
+                    snapshot.icePolicySummary == NhCallIceConfig.RELAY_MISSING -> {
+                        snapshot.icePolicySummary
+                    }
+
+                    else -> {
+                        if (snapshot.video) {
+                            stringResource(R.string.ns_call_connecting_video)
+                        } else {
+                            stringResource(R.string.ns_call_connecting_audio)
+                        }
+                    }
                 }
             }
 
@@ -236,7 +248,8 @@ internal fun CallStatusBanner(
                         OutlinedButton(
                             onClick = onDecline,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.7f)),
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                            colors =
+                                ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
                         ) {
                             Icon(Icons.Filled.CallEnd, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
@@ -256,7 +269,7 @@ internal fun CallStatusBanner(
                                 modifier = Modifier.size(16.dp),
                             )
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text(if (snapshot.muted) stringResource(R.string.ns_call_unmute) else stringResource(R.string.ns_call_mute))
+                            Text(stringResource(if (snapshot.muted) R.string.ns_call_unmute else R.string.ns_call_mute))
                         }
                         if (snapshot.video) {
                             OutlinedButton(
@@ -265,12 +278,21 @@ internal fun CallStatusBanner(
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = contentColor),
                             ) {
                                 Icon(
-                                    imageVector = if (snapshot.videoEnabled) Icons.Filled.Videocam else Icons.Filled.VideocamOff,
+                                    imageVector =
+                                        if (snapshot.videoEnabled) Icons.Filled.Videocam else Icons.Filled.VideocamOff,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp),
                                 )
                                 Spacer(modifier = Modifier.width(6.dp))
-                                Text(if (snapshot.videoEnabled) stringResource(R.string.ns_call_camera_on) else stringResource(R.string.ns_call_camera_off))
+                                Text(
+                                    stringResource(
+                                        if (snapshot.videoEnabled) {
+                                            R.string.ns_call_camera_on
+                                        } else {
+                                            R.string.ns_call_camera_off
+                                        },
+                                    ),
+                                )
                             }
                         }
                         Button(
@@ -288,7 +310,7 @@ internal fun CallStatusBanner(
                     }
 
                     NhCallSession.Phase.Ended -> {
-                        TextButton(onClick = onDismissEnded) {
+                        TextButton(onClick = onEndedCallDismiss) {
                             Text(stringResource(R.string.ns_call_dismiss))
                         }
                     }

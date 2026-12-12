@@ -13,17 +13,14 @@ import androidx.compose.ui.platform.LocalConfiguration
 @Composable
 internal fun NighthawkReadableColumn(content: @Composable () -> Unit) {
     val wide = LocalConfiguration.current.screenWidthDp >= NighthawkCompanionWidth.value.toInt()
-    if (!wide) {
-        content()
-        return
-    }
+    val columnModifier =
+        if (wide) {
+            Modifier.widthIn(max = NighthawkReadableColumnWidth).fillMaxHeight()
+        } else {
+            Modifier.fillMaxSize()
+        }
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Box(
-            modifier =
-                Modifier
-                    .widthIn(max = NighthawkReadableColumnWidth)
-                    .fillMaxHeight(),
-        ) {
+        Box(modifier = columnModifier) {
             content()
         }
     }

@@ -18,7 +18,6 @@ class NhidContactCardTest {
     fun formatContactCard_withoutRoot_sharesAnUnsignedLegacyContact() {
         val card =
             NhidBridge.formatContactCard(
-                nhId = sampleNhidAlice,
                 dmPublicKeyBase58 = sampleDmPubkey,
                 nick = "Alice",
                 dmEpoch = 2,
@@ -48,7 +47,8 @@ class NhidContactCardTest {
 
     @Test
     fun parseContactCard_parsesLegacyFormatsAndInvoices() {
-        val legacyContact = DarkircDmPubkeyParser.formatContactCard(sampleDmPubkey, nick = "Carol", ratchetCapable = true)
+        val legacyContact =
+            DarkircDmPubkeyParser.formatContactCard(sampleDmPubkey, nick = "Carol", ratchetCapable = true)
         val parsedContact = NhidBridge.parseContactCard(legacyContact)
         assertNotNull(parsedContact)
         assertEquals("legacy_contact_uri", parsedContact.sourceKind)
@@ -110,7 +110,9 @@ class NhidContactCardTest {
         val rustNhid = "nhid1qyupvxfsu2zhgqck7htzn9ast94qllh84capzje2uz9g53p4cy2vuj6z4w9"
         val rustDmPub = "Edhj23NJGsp7VhWuBWvhr28ALakgFoeyDvPFS4MsyHR6"
         val v1Sig = "5IMyKUNp3vwaXfVr-6-kMuP4L_6Nbp7d8a2CS8KQTNipbKk9ex-9cOH1lFuHN-Podv6C1Dw9T9kNSr7O2MW9DA"
-        val v1Card = "nighthawk://card?id=$rustNhid&k=$rustDmPub&e=1&cap=dm,dr,rtc-audio,rtc-video&ts=1700000000&sig=$v1Sig&n=Alice"
+        val v1Card =
+            "nighthawk://card?id=$rustNhid&k=$rustDmPub&e=1&cap=dm,dr,rtc-audio,rtc-video" +
+                "&ts=1700000000&sig=$v1Sig&n=Alice"
         val rejecting = FakeProvider(parsed = null)
         assertNull(NhidBridge.parseContactCard(v1Card, rejecting))
         assertNull(NhidBridge.parseContactCard("Hey! Add me ($v1Card) thanks", rejecting))

@@ -5,6 +5,8 @@ import com.sun.jna.Library
 import com.sun.jna.Native
 import java.util.concurrent.Executors
 
+private const val MESH_STATIC_KEY_BYTES = 32
+
 /**
  * Optional JNA surface for the mesh C ABI. Missing symbols (older
  * `libblackhawk.so`) must not crash the radio path.
@@ -186,13 +188,13 @@ object MeshNative {
     }
 
     fun pinPeerKey(staticPublicKey: ByteArray): Boolean =
-        staticPublicKey.size == 32 &&
-            runCatching { neighborLib()?.nh_mesh_pin_peer_key(staticPublicKey, 32) == 1 }
+        staticPublicKey.size == MESH_STATIC_KEY_BYTES &&
+            runCatching { neighborLib()?.nh_mesh_pin_peer_key(staticPublicKey, MESH_STATIC_KEY_BYTES) == 1 }
                 .getOrDefault(false)
 
     fun unpinPeerKey(staticPublicKey: ByteArray): Boolean =
-        staticPublicKey.size == 32 &&
-            runCatching { neighborLib()?.nh_mesh_unpin_peer_key(staticPublicKey, 32) == 1 }
+        staticPublicKey.size == MESH_STATIC_KEY_BYTES &&
+            runCatching { neighborLib()?.nh_mesh_unpin_peer_key(staticPublicKey, MESH_STATIC_KEY_BYTES) == 1 }
                 .getOrDefault(false)
 
     fun clearPinnedPeers() {
