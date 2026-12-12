@@ -32,12 +32,23 @@ each side's DM key exchanged first (Nighthawk: **+ → Public Key**; DarkFi app:
 
 | From \ To | Nighthawk Volla A | Nighthawk Volla B | Nighthawk Pixel | DarkFi app Volla A | DarkFi app Volla B | DarkFi app Pixel |
 |---|---|---|---|---|---|---|
-| Nighthawk Volla A | — | harness ✓ | ☐ | ☐ | ☐ | ☐ |
-| Nighthawk Volla B | harness ✓ | — | ☐ | ☐ | ☐ | ☐ |
+| Nighthawk Volla A | — | ✓ | ☐ | ✓ | ✓ | ☐ |
+| Nighthawk Volla B | ✓ | — | ☐ | ✓ | ✓ | ☐ |
 | Nighthawk Pixel | ☐ | ☐ | — | ☐ | ☐ | ☐ |
-| DarkFi app Volla A | ☐ | ☐ | ☐ | — | ☐ | ☐ |
-| DarkFi app Volla B | ☐ | ☐ | ☐ | ☐ | — | ☐ |
+| DarkFi app Volla A | ✓ | ✓ | ☐ | — | ✓ | ☐ |
+| DarkFi app Volla B | ✓ | ✓ | ☐ | ✓ | — | ☐ |
 | DarkFi app Pixel | ☐ | ☐ | ☐ | ☐ | ☐ | — |
+
+✓ = public `#nighthawk` message seen on the receiving client (run `e2e1211`, 2026-12-11,
+Nighthawk 3.2.10 and DarkFi app 0.4.0-alpha, Direct route on the Vollas). DMs are covered by
+the harness below for Nighthawk ↔ Nighthawk only.
+
+Run `e2e1211` notes:
+
+- Nighthawk on the Pixel stayed on "Nym mixnet · Connecting" with 0 / 3 outbound peers and no
+  lightwalletd height for several minutes, so the Pixel column was not run.
+- Nighthawk's composer loses the last typed letter when the keyboard opens during `adb input text`.
+  This is a test-driver artifact, not a user-visible bug.
 
 "harness ✓": covered by `~/nh-e2e-run/tools/e2e-two-phone-chat-call.sh` on the Studio
 (DM pairing plus audio and video call signaling between the two Vollas).
@@ -46,6 +57,11 @@ Same-phone pairs (Nighthawk and the DarkFi app on one device) check that the two
 DarkIRC stacks coexist; cross-phone pairs check the network path.
 
 ## DRK send / receive matrix
+
+Not run in `e2e1211`. The testnet tip was 99883 with a block timestamp about six days old,
+and the Studio miner (`org.darkfi.xmrig` LaunchAgent) was not loaded, so no transfer could
+confirm. Both Volla Nighthawk wallets also showed "Connection lost, retrying…" while
+lightwalletd answered `GetLightInfo` at 99883; recheck once blocks are being produced.
 
 Amounts are small (0.1 DRK) so one funding round covers the whole matrix.
 
