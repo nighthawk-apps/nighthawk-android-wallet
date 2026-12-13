@@ -2,7 +2,7 @@
 
 Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO toolkit for Android by [Nighthawk Apps](https://nighthawkapps.com), powered by [`blackhawk`](https://github.com/nighthawk-apps/blackhawk) via UniFFI.
 
-**3.2.10** (`WALLET_VERSION_CODE=30200810`) · `blackhawk` `0.4.5` (proto `3.0.0`) · DarkFi pin `8d2a24c48` · Arti `0.49` · NDK `30.0.16248370` · 64-bit (`arm64-v8a`, `x86_64`).
+**3.3.00** (`WALLET_VERSION_CODE=30300800`) · `blackhawk` `0.4.5` (proto `3.0.0`) · DarkFi pin `8d2a24c48` · Arti `0.49` · NDK `30.0.16248370` · 64-bit (`arm64-v8a`, `x86_64`).
 
 ## Highlights
 
@@ -15,7 +15,7 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 ## Download
 
-- **F-Droid (testnet):** `com.nighthawkwallet.android.testnet` / flavor `darkfitestnet` ([`docs/fdroid.md`](docs/fdroid.md)) — unsigned local APK via `FDROID_BUILD=1 bundle exec fastlane fdroid`.
+- **F-Droid (testnet):** `com.nighthawkwallet.android.testnet` / flavor `darkfitestnet` ([`docs/fdroid.md`](docs/fdroid.md)), built and signed by F-Droid from 3.3.00 — unsigned local APK via `FDROID_BUILD=1 bundle exec fastlane fdroid`.
 - **Google Play:** Listing pending finalization.
 
 ## Quick start

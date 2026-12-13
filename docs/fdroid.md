@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.2.10 (this release)
+## 3.3.00 (this release)
+
+| Field | Value |
+|---|---|
+| `WALLET_VERSION_NAME` | `3.3.00` |
+| `WALLET_VERSION_CODE` | `30300800` |
+| `Suggested git tag` | `v3.3.00` |
+| Fastlane | `fastlane/metadata/android/en-US/changelogs/30300800.txt` |
+| Blackhawk FFI pin | `0.4.5` (`third_party/blackhawk` @ `f04f068`, DarkFi `8d2a24c48`), unchanged from 3.2.10 |
+| Signing | F-Droid signs its build. The recipe has no `Binaries` / `AllowedAPKSigningKeys`: two F-Droid builds of one commit differed in two `.gcc_except_table` blocks of `libblackhawk.so`, so a developer-signed APK cannot match yet. The GitHub APK is signed with the testnet upload key, so it and the F-Droid APK cannot update each other. |
+
+Original wallpaper replaces the Cyberpunk background. Every string is translated into all supported languages; the receive screen reads "DarkFi address to receive funds" and "Copy DarkFi address". Share key moves into the chat + menu as Public Key. The flow sync wave adds a column every 100 ms, holds the measured rate for 1.5 s after activity, then drains and pauses. The Nym prompt is centered, the chat tabs clear the wallpaper wordmark, and the composer row is aligned. Release builds keep `raw/aboutlibraries`, fixing the View Licenses crash. The recipe also builds `libblackhawk_rtc.so`, which the F-Droid APK lacked. ktlint and detekt pass.
+
+## 3.2.10
 
 | Field | Value |
 |---|---|
