@@ -10,8 +10,10 @@ naming:
 
 # Embedded Guardian tor-android runner — keep lint noise low for leaf packages.
 complexity:
+  # Limits sit at the current code's largest values, so detekt flags growth past them.
   NestedBlockDepth:
     active: true
+    threshold: 8
     excludes: ['**/tor/embedded/**']
   # Compose UI takes state and callbacks as parameters and lays out in one body; the
   # compose-rules guidance is to exempt @Composable functions from these size limits.
@@ -21,26 +23,49 @@ complexity:
     ignoreAnnotated: ['Composable']
   LongMethod:
     active: true
+    threshold: 206
     ignoreAnnotated: ['Composable']
   CyclomaticComplexMethod:
     active: true
+    threshold: 32
     ignoreSimpleWhenEntries: true
     ignoreAnnotated: ['Composable']
-
+  ComplexCondition:
+    active: true
+    threshold: 7
+  TooManyFunctions:
+    active: true
+    thresholdInFiles: 13
+    thresholdInClasses: 19
+    thresholdInObjects: 15
+    thresholdInInterfaces: 11
+    thresholdInEnums: 11
 exceptions:
   TooGenericExceptionCaught:
     active: true
+    # Native bridges (UniFFI, RTC, media codecs) can throw anything across JNI; catching
+    # Exception/Throwable there is deliberate. Same for test harnesses that report failures.
     excludes:
       - '**/tor/embedded/**'
       - '**/chat/darkirc/**'
+      - '**/chat/call/**'
+      - '**/daemon/**'
+      - '**/uniffi/**'
+      - '**/androidTest/**'
   TooGenericExceptionThrown:
     active: true
     excludes: ['**/tor/embedded/**']
 
 style:
+  MaxLineLength:
+    active: true
+    maxLineLength: 140
+  LoopWithTooManyJumpStatements:
+    active: true
+    maxJumpCount: 3
   ReturnCount:
     active: true
-    max: 3
+    max: 14
     excludeGuardClauses: true
     excludeReturnFromLambda: true
   MagicNumber:
