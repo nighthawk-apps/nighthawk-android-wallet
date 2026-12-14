@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">ಆಫ್ (ಡೀಫಾಲ್ಟ್) padded compact-block ಟ್ರಯಲ್ ಡಿಕ್ರಿಪ್ಶನ್ ಬಳಸಿ ಪ್ರತಿ ವಾಲೆಟ್ ಪಾವತಿಯನ್ನು ಕಂಡುಹಿಡಿಯುತ್ತದೆ. ಆನ್ ಮಾಡಿದರೆ UnifOMR v2 + streaming Batch PIR ಗೆ ಆಪ್ಟ್-ಇನ್ ಮಾಡಿ: ಎರಡೂ ವಾಲೆಟ್‌ಗಳು ಮೊದಲು ಈ ಅದೇ unifomr lightwalletd ನಲ್ಲಿ ನೋಂದಣಿ ಮಾಡಬೇಕು, ಮತ್ತು Nym/Tor ಮೂಲಕ ಒಮ್ಮೆ ~30 MiB pooled detection key ಅಪ್‌ಲೋಡ್ ಆಗುತ್ತದೆ.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ತುಂಬಿದ ಸಂದೇಶದೊಂದಿಗೆ ನಿಮ್ಮ ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯಲಿದೆ.\n\nಇಮೇಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ ಒತ್ತಿರಿ.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">ಪ್ರಾರಂಭ ಟ್ಯಾಬ್</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">ಚಾಟ್</string>
     <string name="theme_variant_cyberpunk">ಸೈಬರ್‌ಪಂಕ್</string>
     <string name="theme_variant_cyberpunk_detail">ಶೈಲಿಯೊಂದಿಗೆ Nighthawk ಪ್ರವೇಶಿಸಿ</string>
     <string name="theme_variant_light">ಬೆಳಕು</string>

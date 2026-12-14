@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Ανενεργό (προεπιλογή) χρησιμοποιεί trial decryption σε padded compact-block ώστε να εντοπίζεται κάθε πληρωμή του πορτοφολιού. Ενεργοποιήστε για opt-in στο UnifOMR v2 + streaming Batch PIR: και τα δύο πορτοφολιά πρέπει πρώτα να εγγραφούν στο ίδιο unifomr lightwalletd, και ανεβάζει μία φορά pooled detection key ~30 MiB μέσω Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> πρόκειται να ανοίξει την εφαρμογή email σας με προσυμπληρωμένο μήνυμα.\n\nΦροντίστε να πατήσετε αποστολή μέσα στην εφαρμογή email.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Καρτέλα εκκίνησης</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Συνομιλία</string>
     <string name="theme_variant_cyberpunk">Κυβερνοπάνκ</string>
     <string name="theme_variant_cyberpunk_detail">μπείτε στο Nighthawk με στυλ</string>
     <string name="theme_variant_light">Φωτεινό</string>

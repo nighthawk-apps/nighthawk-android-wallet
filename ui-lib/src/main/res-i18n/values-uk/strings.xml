@@ -643,6 +643,9 @@
     <string name="support_send">Надіслати</string>
     <string name="support_unable_to_open_email">Не вдалося відкрити поштовий застосунок.</string>
     <string name="theme_section_title">Вигляд</string>
+    <string name="default_home_tab_section_title">Початкова вкладка</string>
+    <string name="default_home_tab_wallet">Гаманець</string>
+    <string name="default_home_tab_chat">Чат</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">увійдіть у nighthawk зі стилем</string>
     <string name="theme_variant_light">Світла</string>

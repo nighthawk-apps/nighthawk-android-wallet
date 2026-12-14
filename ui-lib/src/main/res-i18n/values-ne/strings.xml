@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">बन्द (पूर्वनिर्धारित) ले padded compact-block ट्रायल डिक्रिप्सन प्रयोग गर्छ ताकि वालेटका हरेक भुक्तानी फेला पर्छ। अन गर्दा UnifOMR v2 + streaming Batch PIR मा opt-in गर्नुहोस्: दुवै वालेटले पहिले यही unifomr lightwalletd मा दर्ता गर्नुपर्छ, र Nym/Tor मार्फत एक पटक ~30 MiB pooled detection key अपलोड गर्छ।</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ले पहिले नै भरिएको सन्देशसहित तपाईंको इमेल एप खोल्न लागेको छ।\n\nइमेल एपभित्र पठाउनुहोस् थिच्न नबिर्सनुहोस्।</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">सुरुवातीको ट्याब</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">च्याट</string>
     <string name="theme_variant_cyberpunk">साइबरपङ्क</string>
     <string name="theme_variant_cyberpunk_detail">स्टाइलमा Nighthawk प्रवेश</string>
     <string name="theme_variant_light">लाइट</string>

@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Pois (oletus) käyttää padded compact-block -kokeilupurkausta, jotta jokainen lompakkomaksu löytyy. Ota käyttöön valitaksesi UnifOMR v2 + streaming Batch PIR: molempien lompakoiden on rekisteröidyttävä ensin tähän samaa unifomr lightwalletd-palveluun, ja se lataa kerran ~30 MiB pooled detection key -avaimen Nym/Torin kautta.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> avaa kohta sähköpostisovelluksesi esitäytetyllä viestillä.\n\nMuista painaa Lähetä sähköpostisovelluksessa.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Aloitusvälilehti</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Keskustelu</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">astu nighthawkiin tyylillä</string>
     <string name="theme_variant_light">Vaalea</string>

@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Slökkt (sjálfgefið) notar padded compact-block trial decryption svo að hver greiðsla í veskinu finnist. Kveiktu til að velja UnifOMR v2 + streaming Batch PIR: báð veskin verða að skrá sig fyrst á þennan sama unifomr lightwalletd, og það hleður einu sinni upp ~30 MiB pooled detection key yfir Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> er við það að opna tölvupóstforritið með fyrirfram útfylltum skilaboðum.\n\nMundu að ýta á Senda í tölvupóstforritinu.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Upphafsflipi</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Spjall</string>
     <string name="theme_variant_cyberpunk">Netpönk</string>
     <string name="theme_variant_cyberpunk_detail">komdu inn í Nighthawk með stíl</string>
     <string name="theme_variant_light">Ljóst</string>

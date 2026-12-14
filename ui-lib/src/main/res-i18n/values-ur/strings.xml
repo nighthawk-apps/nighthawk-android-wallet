@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">بند (ڈیفالٹ) padded compact-block ٹرائل ڈکرپشن استعمال کرتا ہے تاکہ ہر والیٹ ادائیگی مل جائے۔ آن کریں تاکہ UnifOMR v2 + streaming Batch PIR میں opt-in کریں: دونوں والیٹس کو پہلے اسی unifomr lightwalletd پر رجسٹر ہونا ہوگا، اور Nym/Tor کے ذریعے ایک بار ~30 MiB pooled detection key اپ لوڈ ہوتی ہے۔</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> آپ کی ای میل ایپ میں پہلے سے بھرا پیغام کھولنے والا ہے۔\n\nای میل ایپ میں بھیجنا ضرور دبائیں۔</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">ابتدائی ٹیب</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">چیٹ</string>
     <string name="theme_variant_cyberpunk">سائبرپنک</string>
     <string name="theme_variant_cyberpunk_detail">سٹائل کے ساتھ nighthawk میں داخل ہوں</string>
     <string name="theme_variant_light">روشن</string>

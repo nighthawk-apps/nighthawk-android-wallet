@@ -643,6 +643,9 @@
     <string name="support_send">Senden</string>
     <string name="support_unable_to_open_email">Die E-Mail-App konnte nicht geöffnet werden.</string>
     <string name="theme_section_title">Erscheinungsbild</string>
+    <string name="default_home_tab_section_title">Start-Tab</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">nighthawk mit stil</string>
     <string name="theme_variant_light">Hell</string>

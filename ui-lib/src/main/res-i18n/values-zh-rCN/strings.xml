@@ -662,6 +662,9 @@
     <string name="support_send">发送</string>
     <string name="support_unable_to_open_email">无法打开邮件应用。</string>
     <string name="theme_section_title">外观</string>
+    <string name="default_home_tab_section_title">启动标签页</string>
+    <string name="default_home_tab_wallet">钱包</string>
+    <string name="default_home_tab_chat">聊天</string>
     <string name="theme_variant_cyberpunk">赛博朋克</string>
     <string name="theme_variant_cyberpunk_detail">有型地进入 nighthawk</string>
     <string name="theme_variant_light">浅色</string>

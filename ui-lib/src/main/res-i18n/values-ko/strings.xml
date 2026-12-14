@@ -662,6 +662,9 @@
     <string name="support_send">보내기</string>
     <string name="support_unable_to_open_email">이메일 앱을 열 수 없습니다.</string>
     <string name="theme_section_title">모양</string>
+    <string name="default_home_tab_section_title">시작 탭</string>
+    <string name="default_home_tab_wallet">지갑</string>
+    <string name="default_home_tab_chat">채팅</string>
     <string name="theme_variant_cyberpunk">사이버펑크</string>
     <string name="theme_variant_cyberpunk_detail">스타일 있게 nighthawk로</string>
     <string name="theme_variant_light">라이트</string>

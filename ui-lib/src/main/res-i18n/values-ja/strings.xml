@@ -662,6 +662,9 @@
     <string name="support_send">送る</string>
     <string name="support_unable_to_open_email">メールアプリを開けません。</string>
     <string name="theme_section_title">外観</string>
+    <string name="default_home_tab_section_title">起動タブ</string>
+    <string name="default_home_tab_wallet">ウォレット</string>
+    <string name="default_home_tab_chat">チャット</string>
     <string name="theme_variant_cyberpunk">サイバーパンク</string>
     <string name="theme_variant_cyberpunk_detail">スタイルよく nighthawk へ</string>
     <string name="theme_variant_light">ライト</string>

@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">ਬੰਦ (ਡਿਫ਼ਾਲਟ) padded compact-block ਟਰਾਇਲ ਡਿਕ੍ਰਿਪਸ਼ਨ ਵਰਤਦਾ ਹੈ ਤਾਂ ਕਿ ਹਰ ਵਾਲਿਟ ਭੁਗਤਾਨ ਮਿਲ ਜਾਵੇ। ਚਾਲੂ ਕਰਨ ਨਾਲ UnifOMR v2 + streaming Batch PIR ਵਿੱਚ ਆਪਟ-ਇਨ ਕਰੋ: ਦੋਵੇਂ ਵਾਲਿਟਾਂ ਨੂੰ ਪਹਿਲਾਂ ਇਸੇ unifomr lightwalletd ਤੇ ਰਜਿਸਟਰ ਕਰਨਾ ਪਵੇਗਾ, ਅਤੇ Nym/Tor ਰਾਹੀਂ ਇੱਕ ਵਾਰ ~30 MiB pooled detection key ਅਪਲੋਡ ਹੁੰਦੀ ਹੈ।</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ਪਹਿਲਾਂ ਭਰੇ ਸੁਨੇਹੇ ਨਾਲ ਤੁਹਾਡੀ ਈਮੇਲ ਐਪ ਖੋਲ੍ਹਣ ਵਾਲਾ ਹੈ।\n\nਈਮੇਲ ਐਪ ਵਿੱਚ ਭੇਜੋ ਜ਼ਰੂਰ ਦਬਾਓ।</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">ਸ਼ੁਰੂਆਤੀ ਟੈਬ</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">ਚੈਟ</string>
     <string name="theme_variant_cyberpunk">ਸਾਈਬਰਪੰਕ</string>
     <string name="theme_variant_cyberpunk_detail">ਸ਼ੈਲੀ ਨਾਲ nighthawk ਵਿੱਚ ਆਓ</string>
     <string name="theme_variant_light">ਹਲਕਾ</string>

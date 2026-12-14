@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Изключено (по подразбиране) използва trial decryption на подплатени compact-block, за да се открие всяко плащане в портфейла. Включете, за да изберете UnifOMR v2 + streaming Batch PIR: и двата портфейла трябва първо да се регистрират на същия unifomr lightwalletd; веднъж се качва pooled detection key от ~30 MiB през Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ще отвори приложението ти за имейл с предварително попълнено съобщение.\n\nНе забравяй да натиснеш Изпрати в приложението за имейл.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Начален раздел</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Чат</string>
     <string name="theme_variant_cyberpunk">Киберпънк</string>
     <string name="theme_variant_cyberpunk_detail">влез в nighthawk със стил</string>
     <string name="theme_variant_light">Светла</string>

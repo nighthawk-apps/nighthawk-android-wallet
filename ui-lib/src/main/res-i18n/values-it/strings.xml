@@ -562,6 +562,9 @@
     <string name="retro">Retro</string>
     <string name="delete_wallet">Elimina portafoglio</string>
     <string name="theme_section_title">Aspetto</string>
+    <string name="default_home_tab_section_title">Scheda iniziale</string>
+    <string name="default_home_tab_wallet">Portafoglio</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">Neutri al chiaro di luna con accento ardesia: il tema scuro standard di Nighthawk.</string>
     <string name="theme_variant_light">Chiaro</string>

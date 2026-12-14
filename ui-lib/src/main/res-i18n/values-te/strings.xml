@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">ఆఫ్ (డిఫాల్ట్) padded compact-block ట్రయల్ డిక్రిప్షన్ ఉపయోగించి ప్రతి వాలెట్ చెల్లింపును కనుగొంటుంది. ఆన్ చేసి UnifOMR v2 + streaming Batch PIRకు ఆప్ట్-ఇన్ చేయండి: రెండు వాలెట్‌లు ముందుగా ఈ అదే unifomr lightwalletdలో నమోదు చేయాలి; Nym/Tor ద్వారా ఒకసారి ~30 MiB pooled detection key అప్‌లోడ్ అవుతుంది.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ముందే నింపిన సందేశంతో మీ ఈమెయిల్ యాప్‌ను తెరవబోతోంది.\n\nమీ ఈమెయిల్ యాప్‌లో పంపు నొక్కాలని గుర్తుంచుకోండి.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">ప్రారంభ ట్యాబ్</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">చాట్</string>
     <string name="theme_variant_cyberpunk">సైబర్‌పంక్</string>
     <string name="theme_variant_cyberpunk_detail">శైలితో nighthawkలోకి రండి</string>
     <string name="theme_variant_light">లైట్</string>

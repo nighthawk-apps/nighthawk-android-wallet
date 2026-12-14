@@ -643,6 +643,9 @@
     <string name="support_send">Envoyer</string>
     <string name="support_unable_to_open_email">Impossible d\'ouvrir l\'application de messagerie.</string>
     <string name="theme_section_title">Apparence</string>
+    <string name="default_home_tab_section_title">Onglet de démarrage</string>
+    <string name="default_home_tab_wallet">Portefeuille</string>
+    <string name="default_home_tab_chat">Discussion</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">entrer dans Nighthawk avec style</string>
     <string name="theme_variant_light">Clair</string>

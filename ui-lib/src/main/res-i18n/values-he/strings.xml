@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">כבוי (ברירת מחדל) משתמש בפענוח ניסיוני של compact-block מרופד כדי שימצא כל תשלום בארנק. הפעלה מאפשרת opt-in ל-UnifOMR v2 + streaming Batch PIR: שני הארנקים חייבים להירשם תחילה באותו unifomr lightwalletd, והוא מעלה פעם אחת מפתח זיהוי משולב בגודל ~30 MiB דרך Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> עומד לפתוח את אפליקציית האימייל עם הודעה שמולאה מראש.\n\nיש ללחוץ על שליחה בתוך אפליקציית האימייל.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">לשונית התחלה</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">צ׳אט</string>
     <string name="theme_variant_cyberpunk">סייברפאנק</string>
     <string name="theme_variant_cyberpunk_detail">כניסה ל-Nighthawk בסטייל</string>
     <string name="theme_variant_light">בהיר</string>

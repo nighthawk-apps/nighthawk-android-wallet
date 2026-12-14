@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">বন্ধ (ডিফল্ট) padded compact-block ট্রায়াল ডিক্রিপশন ব্যবহার করে যাতে ওয়ালেটের প্রতিটি পেমেন্ট খুঁজে পাওয়া যায়। চালু করলে UnifOMR v2 + streaming Batch PIR-এ অপ্ট-ইন করুন: দুটি ওয়ালেটকে আগে এই একই unifomr lightwalletd-এ নিবন্ধন করতে হবে, এবং Nym/Tor দিয়ে একবার ~30 MiB pooled detection key আপলোড হয়।</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> আগে থেকে ভরা একটি বার্তা নিয়ে আপনার ইমেইল অ্যাপ খুলতে যাচ্ছে।\n\nইমেইল অ্যাপে পাঠান টিপতে ভুলবেন না।</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">শুরুর ট্যাব</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">চ্যাট</string>
     <string name="theme_variant_cyberpunk">সাইবারপাঙ্ক</string>
     <string name="theme_variant_cyberpunk_detail">স্টাইল করে Nighthawk-এ ঢুকুন</string>
     <string name="theme_variant_light">লাইট</string>

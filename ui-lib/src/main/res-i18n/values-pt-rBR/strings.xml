@@ -662,6 +662,9 @@
     <string name="support_send">Enviar</string>
     <string name="support_unable_to_open_email">Não foi possível abrir o app de e-mail.</string>
     <string name="theme_section_title">Aparência</string>
+    <string name="default_home_tab_section_title">Aba inicial</string>
+    <string name="default_home_tab_wallet">Carteira</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">entre na nighthawk com estilo</string>
     <string name="theme_variant_light">Claro</string>

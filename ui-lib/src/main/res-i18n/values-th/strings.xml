@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">ปิด (ค่าเริ่มต้น) ใช้การถอดรหัสทดลองแบบ padded compact-block เพื่อให้พบการชำระเงินทุกรายการในกระเป๋าเงิน เปิดเพื่อ opt-in เข้า UnifOMR v2 + streaming Batch PIR: กระเป๋าเงินทั้งสองต้องลงทะเบียนบน unifomr lightwalletd เดียวกันนี้ก่อน และจะอัปโหลด pooled detection key ~30 MiB หนึ่งครั้งผ่าน Nym/Tor</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> กำลังจะเปิดแอปอีเมลพร้อมข้อความที่กรอกไว้แล้ว\n\nอย่าลืมกดส่งในแอปอีเมล</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">แท็บเริ่มต้น</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">แชท</string>
     <string name="theme_variant_cyberpunk">ไซเบอร์พังก์</string>
     <string name="theme_variant_cyberpunk_detail">เข้า Nighthawk อย่างมีสไตล์</string>
     <string name="theme_variant_light">สว่าง</string>

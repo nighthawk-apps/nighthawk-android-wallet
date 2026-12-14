@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Av (standard) bruker padded compact-block trial decryption slik at hver lommebokbetaling blir funnet. Slå på for å melde deg inn i UnifOMR v2 + streaming Batch PIR: begge lommebøkene må først registreres på denne samme unifomr lightwalletd, og den laster opp én gang en ~30 MiB pooled detection key via Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> åpner snart e-postappen din med en forhåndsutfylt melding.\n\nHusk å trykke send i e-postappen.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Startfane</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">gå inn i nighthawk med stil</string>
     <string name="theme_variant_light">Light</string>

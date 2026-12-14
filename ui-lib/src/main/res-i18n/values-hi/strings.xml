@@ -643,6 +643,9 @@
     <string name="support_send">भेजें</string>
     <string name="support_unable_to_open_email">ईमेल ऐप नहीं खुल सका।</string>
     <string name="theme_section_title">दिखावट</string>
+    <string name="default_home_tab_section_title">शुरुआती टैब</string>
+    <string name="default_home_tab_wallet">वॉलेट</string>
+    <string name="default_home_tab_chat">चैट</string>
     <string name="theme_variant_cyberpunk">साइबरपंक</string>
     <string name="theme_variant_cyberpunk_detail">स्टाइल के साथ Nighthawk में आएँ</string>
     <string name="theme_variant_light">हल्का</string>

@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Fra (standard) bruger padded compact-block trial decryption, så alle wallet-betalinger findes. Slå til for at vælge UnifOMR v2 + streaming Batch PIR: begge wallets skal først registreres på denne samme unifomr lightwalletd, og den uploader én gang en ~30 MiB pooled detection key via Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> er ved at åbne din mailapp med en forudfyldt besked.\n\nHusk at trykke på send i mailappen.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Startfane</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">træd ind i nighthawk med stil</string>
     <string name="theme_variant_light">Lys</string>

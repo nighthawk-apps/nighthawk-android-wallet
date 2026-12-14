@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">Oprit (implicit) folosește trial decryption pe compact-block cu padding, astfel încât fiecare plată din portofel să fie găsită. Activați pentru a opta la UnifOMR v2 + streaming Batch PIR: ambele portofele trebuie să se înregistreze mai întâi pe același unifomr lightwalletd; încarcă o dată o cheie pooled detection de ~30 MiB prin Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> urmează să deschidă aplicația de e-mail cu un mesaj precompletat.\n\nAsigură-te că apeși pe Trimite în aplicația de e-mail.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Filă de pornire</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
     <string name="theme_variant_cyberpunk_detail">intră în nighthawk cu stil</string>
     <string name="theme_variant_light">Luminos</string>

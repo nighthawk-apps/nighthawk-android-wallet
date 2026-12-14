@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">ئېتىك (كۆڭۈلدىكى) padded compact-block سىناق شىفىرىنى ئىشلىتىپ ھەممە ھەميان تۆلىمىنى تاپىدۇ. ئېچىپ UnifOMR v2 + streaming Batch PIR غا opt-in قىلىڭ: ئىككى ھەميان بۇ ئوخشاش unifomr lightwalletd دا ئاۋۋال تىزىملىتىلىشى كېرەك؛ Nym/Tor ئارقىلىق بىر قېتىم ~30 MiB pooled detection key يۈكلىنىدۇ.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> تولدۇرۇلغان ئۇچۇر بىلەن ئېلخەت ئەپىڭىزنى ئاچماقچى.\n\nئېلخەت ئەپىڭىزدە ئەۋەتىشنى بېسىشنى ئۇنۇتماڭ.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">باشلىنىش بەتكۈچى</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">پاراڭ</string>
     <string name="theme_variant_cyberpunk">كىبېرپانك</string>
     <string name="theme_variant_cyberpunk_detail">ئۇسلۇب بىلەن Nighthawk كىرىڭ</string>
     <string name="theme_variant_light">يورۇق</string>

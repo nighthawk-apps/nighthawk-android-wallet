@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">निष्क्रियम् (सर्वसाधारणम्) padded compact-block परीक्षात्मक-विगुप्तीकरणं प्रयुङ्क्ते येन प्रत्येकं वॉलेट्-दानं प्राप्यते। सक्रियं कृत्वा UnifOMR v2 + streaming Batch PIR इत्यत्र opt-in कुरुतः — उभयोः वॉलेट्-योः पूर्वम् अस्मिन् एव unifomr lightwalletd इत्यत्र पञ्जीकरणं करणीयम्; Nym/Tor मार्गेण एकवारं ~30 MiB pooled detection key उपारोप्यते।</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> पूर्वपूरितसन्देशेन भवतः ईमेल-अनुप्रयोगम् उद्घाटयितुम् उद्यतम्।\n\nईमेल-अनुप्रयोगे प्रेषणं निश्चितं स्पृशतु।</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">आरम्भपत्रम्</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">संवादः</string>
     <string name="theme_variant_cyberpunk">साइबरपङ्कः</string>
     <string name="theme_variant_cyberpunk_detail">शैल्या सह Nighthawk प्रविशतु</string>
     <string name="theme_variant_light">प्रकाशः</string>

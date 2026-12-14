@@ -889,6 +889,9 @@
     <string name="strict_omr_only_detail_msg">அணை (இயல்புநிலை) padded compact-block சோதனை மறைகுறியாக்கத்தைப் பயன்படுத்தி வாலட்டின் ஒவ்வொரு கட்டணத்தையும் கண்டறிகிறது. இயக்கில் UnifOMR v2 + streaming Batch PIR-க்கு opt-in செய்யுங்கள்: இரண்டு வாலட்டுகளும் முதலில் இதே unifomr lightwalletd-ில் பதிவு செய்ய வேண்டும்; Nym/Tor வழியாக ஒருமுறை ~30 MiB pooled detection key பதிவேற்றப்படுகிறது.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> முன் நிரப்பிய செய்தியுடன் உங்கள் மின்னஞ்சல் ஆப்பைத் திறக்க உள்ளது.\n\nமின்னஞ்சல் ஆப்பில் அனுப்பு என்பதைத் தட்டவும்.</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">தொடக்கத் தாவல்</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">அரட்டை</string>
     <string name="theme_variant_cyberpunk">சைபர்பங்க்</string>
     <string name="theme_variant_cyberpunk_detail">ஸ்டைலுடன் nighthawk நுழை</string>
     <string name="theme_variant_light">வெளிர்</string>
