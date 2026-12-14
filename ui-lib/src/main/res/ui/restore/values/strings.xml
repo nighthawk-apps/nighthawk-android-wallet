@@ -686,6 +686,9 @@
     <string name="retro">Retro</string>
     <string name="delete_wallet">Delete Wallet</string>
     <string name="theme_section_title">Theme</string>
+    <string name="default_home_tab_section_title">Start tab</string>
+    <string name="default_home_tab_wallet">Wallet</string>
+    <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_system">System</string>
     <string name="theme_variant_system_detail">Cyberpunk in dark mode, Paper in light mode.</string>
     <string name="theme_variant_stealth">Stealth</string>

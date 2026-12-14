@@ -12,6 +12,7 @@ import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.ANDROID_STATE_FLOW_TIMEOUT
 import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
+import com.nighthawkapps.lib.android.ui.screen.navigation.DefaultHomeTab
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.AvailableLogo
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.model.OneLauncherAlias
@@ -106,6 +107,20 @@ class SettingsViewModel(
             null,
         )
 
+    val defaultHomeTabSelection: StateFlow<DefaultHomeTab> =
+        flow {
+            val prefs = StandardPreferenceSingleton.getInstance(getApplication())
+            emitAll(
+                StandardPreferenceKeys.APP_DEFAULT_HOME_TAB
+                    .observe(prefs)
+                    .map(DefaultHomeTab::fromStorage),
+            )
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
+            DefaultHomeTab.Chat,
+        )
+
     private fun booleanStateFlow(default: BooleanPreferenceDefault): StateFlow<Boolean?> =
         flow<Boolean?> {
             val preferenceProvider = StandardPreferenceSingleton.getInstance(getApplication())
@@ -182,6 +197,15 @@ class SettingsViewModel(
             mutex.withLock {
                 val stored = variant?.let(AppThemeVariant::storageValue).orEmpty()
                 StandardPreferenceKeys.APP_THEME_VARIANT.putValue(prefs, stored)
+            }
+        }
+    }
+
+    fun setDefaultHomeTab(tab: DefaultHomeTab) {
+        viewModelScope.launch {
+            val prefs = StandardPreferenceSingleton.getInstance(getApplication())
+            mutex.withLock {
+                StandardPreferenceKeys.APP_DEFAULT_HOME_TAB.putValue(prefs, tab.storageValue)
             }
         }
     }

@@ -158,6 +158,7 @@ internal fun MainActivity.MainNavigation(
     }
     val navBackStackEntry by navHostController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val bottomNavStartRoute by homeViewModel.bottomNavStartRoute.collectAsStateWithLifecycle()
 
     // NhCallRinger's listener is installed once in AppDaemonCoordinator (Application.onCreate).
     // Do not reinstall here: a per-activity replay can restart the ring after answer.
@@ -249,7 +250,7 @@ internal fun MainActivity.MainNavigation(
             )
         }
 
-        NavHost(navController = navHostController, startDestination = BottomNavItem.Chat.route, modifier = Modifier.weight(1f)) {
+        NavHost(navController = navHostController, startDestination = bottomNavStartRoute, modifier = Modifier.weight(1f)) {
             composable(BottomNavItem.Chat.route) {
                 AndroidChat(
                     onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },

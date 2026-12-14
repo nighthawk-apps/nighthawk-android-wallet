@@ -53,6 +53,9 @@ object StandardPreferenceKeys {
     /** Stored theme. Blank follows the system: Cyberpunk when dark, Paper when light. */
     val APP_THEME_VARIANT = StringPreferenceDefault(PreferenceKey("app_theme_variant"), "")
 
+    /** Bottom tab opened on cold start. Blank or unknown stays Chat. */
+    val APP_DEFAULT_HOME_TAB = StringPreferenceDefault(PreferenceKey("app_default_home_tab"), "")
+
     /**
      * The fiat currency that the user prefers.
      */

@@ -19,6 +19,8 @@ import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
+import com.nighthawkapps.lib.android.ui.screen.navigation.BottomNavItem
+import com.nighthawkapps.lib.android.ui.screen.navigation.DefaultHomeTab
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrencyUiState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
@@ -77,6 +79,17 @@ class HomeViewModel(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
             AppThemeVariant.resolve(null, application.isSystemInNightMode()),
+        )
+
+    /** Cold-start bottom tab; defaults to Chat until preferences load. */
+    val bottomNavStartRoute: StateFlow<String> =
+        flow {
+            val prefs = StandardPreferenceSingleton.getInstance(application)
+            emit(DefaultHomeTab.startRoute(StandardPreferenceKeys.APP_DEFAULT_HOME_TAB.getValue(prefs)))
+        }.stateIn(
+            viewModelScope,
+            SharingStarted.Eagerly,
+            BottomNavItem.Chat.route,
         )
 
     private val intentDataUriForDeepLinkState = MutableStateFlow<Uri?>(null)

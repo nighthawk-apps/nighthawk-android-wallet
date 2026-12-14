@@ -27,13 +27,16 @@ internal fun WrapDisplaySettings(
 ) {
     val homeViewModel by activity.viewModels<HomeViewModel>()
     val themeVariant by settingsViewModel.themeSelection.collectAsStateWithLifecycle()
+    val defaultHomeTab by settingsViewModel.defaultHomeTabSelection.collectAsStateWithLifecycle()
     val preferredFiatCurrency by fiatCurrencyViewModel.preferredFiatCurrency.collectAsStateWithLifecycle()
 
     DisplaySettings(
         themeVariant = themeVariant,
+        defaultHomeTab = defaultHomeTab,
         preferredFiatCurrency = preferredFiatCurrency,
         onBack = onBack,
         onThemeVariantChange = settingsViewModel::setAppThemeVariant,
+        onDefaultHomeTabChange = settingsViewModel::setDefaultHomeTab,
         onPreferredFiatCurrencyChange = { selected ->
             fiatCurrencyViewModel.updateFiatCurrency(selected)
             if (selected != FiatCurrency.OFF) {

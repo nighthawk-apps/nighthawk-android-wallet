@@ -33,6 +33,7 @@ import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
+import com.nighthawkapps.lib.android.ui.screen.navigation.DefaultHomeTab
 
 @Preview
 @Composable
@@ -41,9 +42,11 @@ private fun DisplaySettingsPreview() {
         Surface {
             DisplaySettings(
                 themeVariant = null,
+                defaultHomeTab = DefaultHomeTab.Chat,
                 preferredFiatCurrency = FiatCurrency.OFF,
                 onBack = {},
                 onThemeVariantChange = {},
+                onDefaultHomeTabChange = {},
                 onPreferredFiatCurrencyChange = {},
             )
         }
@@ -54,9 +57,11 @@ private fun DisplaySettingsPreview() {
 @Composable
 internal fun DisplaySettings(
     themeVariant: AppThemeVariant?,
+    defaultHomeTab: DefaultHomeTab,
     preferredFiatCurrency: FiatCurrency,
     onBack: () -> Unit,
     onThemeVariantChange: (AppThemeVariant?) -> Unit,
+    onDefaultHomeTabChange: (DefaultHomeTab) -> Unit,
     onPreferredFiatCurrencyChange: (FiatCurrency) -> Unit,
 ) {
     Column(
@@ -75,6 +80,8 @@ internal fun DisplaySettings(
         Spacer(modifier = Modifier.height(16.dp))
         ThemeSection(selected = themeVariant, onSelect = onThemeVariantChange)
         Spacer(modifier = Modifier.height(24.dp))
+        DefaultHomeTabSection(selected = defaultHomeTab, onSelect = onDefaultHomeTabChange)
+        Spacer(modifier = Modifier.height(24.dp))
         HorizontalDivider()
         Spacer(modifier = Modifier.height(24.dp))
         FiatCurrencySection(selected = preferredFiatCurrency, onSelect = onPreferredFiatCurrencyChange)
@@ -90,6 +97,34 @@ private val themeOptions: List<Triple<AppThemeVariant?, Int, Int>> =
         Triple(AppThemeVariant.MIDNIGHT, R.string.theme_variant_midnight, R.string.theme_variant_midnight_detail),
         Triple(AppThemeVariant.CYBERPUNK, R.string.theme_variant_cyberpunk, R.string.theme_variant_cyberpunk_detail),
     )
+
+private val defaultHomeTabOptions: List<Pair<DefaultHomeTab, Int>> =
+    listOf(
+        DefaultHomeTab.Wallet to R.string.default_home_tab_wallet,
+        DefaultHomeTab.Chat to R.string.default_home_tab_chat,
+    )
+
+@Composable
+private fun DefaultHomeTabSection(
+    selected: DefaultHomeTab,
+    onSelect: (DefaultHomeTab) -> Unit,
+) {
+    Column(modifier = Modifier.selectableGroup()) {
+        TitleMedium(
+            text = stringResource(id = R.string.default_home_tab_section_title),
+            color = WalletTheme.colors.secondaryTitleText,
+        )
+        Spacer(modifier = Modifier.height(12.dp))
+        defaultHomeTabOptions.forEach { (tab, label) ->
+            DisplayRadioRow(
+                label = stringResource(id = label),
+                detail = null,
+                selected = selected == tab,
+                onClick = { onSelect(tab) },
+            )
+        }
+    }
+}
 
 @Composable
 private fun ThemeSection(
