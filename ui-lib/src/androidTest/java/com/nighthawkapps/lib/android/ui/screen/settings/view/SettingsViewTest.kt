@@ -100,21 +100,6 @@ class SettingsViewTest : UiTestPrerequisites() {
             assertEquals(1, testSetup.getKeepScreenOnSyncToggleCount())
         }
 
-    @Test
-    @MediumTest
-    fun toggle_analytics() =
-        runTest {
-            val testSetup = TestSetup(composeTestRule)
-
-            assertEquals(0, testSetup.getAnalyticsToggleCount())
-
-            composeTestRule.onNodeWithText(getStringResource(R.string.settings_enable_analytics)).also {
-                it.performClick()
-            }
-
-            assertEquals(1, testSetup.getAnalyticsToggleCount())
-        }
-
     private class TestSetup(
         private val composeTestRule: ComposeContentTestRule
     ) {
@@ -123,7 +108,6 @@ class SettingsViewTest : UiTestPrerequisites() {
         private val onRescanCount = AtomicInteger(0)
         private val onBackgroundSyncChangedCount = AtomicInteger(0)
         private val onKeepScreenOnChangedCount = AtomicInteger(0)
-        private val onAnalyticsChangedCount = AtomicInteger(0)
 
         fun getOnBackCount(): Int {
             composeTestRule.waitForIdle()
@@ -150,18 +134,12 @@ class SettingsViewTest : UiTestPrerequisites() {
             return onKeepScreenOnChangedCount.get()
         }
 
-        fun getAnalyticsToggleCount(): Int {
-            composeTestRule.waitForIdle()
-            return onAnalyticsChangedCount.get()
-        }
-
         init {
             composeTestRule.setContent {
                 WalletTheme {
                     Settings(
                         isBackgroundSyncEnabled = true,
                         isKeepScreenOnDuringSyncEnabled = true,
-                        isAnalyticsEnabled = true,
                         isRescanEnabled = true,
                         onBack = {
                             onBackCount.incrementAndGet()
@@ -174,9 +152,6 @@ class SettingsViewTest : UiTestPrerequisites() {
                         },
                         onIsKeepScreenOnDuringSyncSettingsChanged = {
                             onKeepScreenOnChangedCount.incrementAndGet()
-                        },
-                        onAnalyticsSettingsChanged = {
-                            onAnalyticsChangedCount.incrementAndGet()
                         }
                     )
                 }

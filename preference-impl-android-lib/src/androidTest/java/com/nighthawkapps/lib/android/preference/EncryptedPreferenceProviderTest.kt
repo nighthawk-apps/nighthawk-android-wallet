@@ -70,8 +70,8 @@ class EncryptedPreferenceProviderTest {
             assertTrue(preferenceProvider.hasKey(StringDefaultPreferenceFixture.new().key))
         }
 
-    // Note: this test case relies on undocumented implementation details of SharedPreferences
-    // e.g. the directory path and the fact the preferences are stored as XML
+    // Note: this test case relies on the on-disk path that AndroidPreferenceProvider.newEncrypted
+    // hands to DataStore (filesDir/datastore/<name>.preferences_pb).
     @Test
     @SmallTest
     fun verify_no_plaintext() =
@@ -82,11 +82,14 @@ class EncryptedPreferenceProviderTest {
                 putString(StringDefaultPreferenceFixture.KEY, expectedValue)
             }
 
-            val text =
+            val file =
                 File(
-                    File(ApplicationProvider.getApplicationContext<Context>().dataDir, "shared_prefs"),
-                    "$FILENAME.xml"
-                ).readText()
+                    ApplicationProvider.getApplicationContext<Context>().filesDir,
+                    "datastore/$FILENAME.preferences_pb"
+                )
+            assertTrue("encrypted preference file was not written: $file", file.isFile)
+            // ISO-8859-1 maps every byte to one char, so this searches the raw bytes.
+            val text = String(file.readBytes(), Charsets.ISO_8859_1)
 
             assertFalse(text.contains(expectedValue))
             assertFalse(text.contains(StringDefaultPreferenceFixture.KEY.key))
