@@ -1778,6 +1778,10 @@ data class RtcEngineConfig (
     var `turnCredentials`: RtcTurnCredentials?
     , 
     var `relaySocksPort`: kotlin.UShort?
+    , 
+    var `relaySocksUsername`: kotlin.String? = null 
+    , 
+    var `relaySocksPassword`: kotlin.String? = null 
     
 ){
     
@@ -1800,6 +1804,8 @@ public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineC
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalTypeRtcTurnCredentials.read(buf),
             FfiConverterOptionalUShort.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -1809,7 +1815,9 @@ public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineC
             FfiConverterSequenceString.allocationSize(value.`iceServers`) +
             FfiConverterBoolean.allocationSize(value.`disableDirectConnection`) +
             FfiConverterOptionalTypeRtcTurnCredentials.allocationSize(value.`turnCredentials`) +
-            FfiConverterOptionalUShort.allocationSize(value.`relaySocksPort`)
+            FfiConverterOptionalUShort.allocationSize(value.`relaySocksPort`) +
+            FfiConverterOptionalString.allocationSize(value.`relaySocksUsername`) +
+            FfiConverterOptionalString.allocationSize(value.`relaySocksPassword`)
     )
 
     override fun write(value: RtcEngineConfig, buf: ByteBuffer) {
@@ -1819,6 +1827,8 @@ public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineC
             FfiConverterBoolean.write(value.`disableDirectConnection`, buf)
             FfiConverterOptionalTypeRtcTurnCredentials.write(value.`turnCredentials`, buf)
             FfiConverterOptionalUShort.write(value.`relaySocksPort`, buf)
+            FfiConverterOptionalString.write(value.`relaySocksUsername`, buf)
+            FfiConverterOptionalString.write(value.`relaySocksPassword`, buf)
     }
 }
 
@@ -1908,9 +1918,9 @@ public object FfiConverterTypeRtcPollResult: FfiConverterRustBuffer<RtcPollResul
 
 
 data class RtcTurnCredentials (
-    var `username`: kotlin.String
+    var `username`: SecretString
     , 
-    var `credential`: kotlin.String
+    var `credential`: SecretString
     , 
     var `ttlS`: kotlin.ULong
     
@@ -1929,21 +1939,21 @@ data class RtcTurnCredentials (
 public object FfiConverterTypeRtcTurnCredentials: FfiConverterRustBuffer<RtcTurnCredentials> {
     override fun read(buf: ByteBuffer): RtcTurnCredentials {
         return RtcTurnCredentials(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
+            FfiConverterTypeSecretString.read(buf),
+            FfiConverterTypeSecretString.read(buf),
             FfiConverterULong.read(buf),
         )
     }
 
     override fun allocationSize(value: RtcTurnCredentials) = (
-            FfiConverterString.allocationSize(value.`username`) +
-            FfiConverterString.allocationSize(value.`credential`) +
+            FfiConverterTypeSecretString.allocationSize(value.`username`) +
+            FfiConverterTypeSecretString.allocationSize(value.`credential`) +
             FfiConverterULong.allocationSize(value.`ttlS`)
     )
 
     override fun write(value: RtcTurnCredentials, buf: ByteBuffer) {
-            FfiConverterString.write(value.`username`, buf)
-            FfiConverterString.write(value.`credential`, buf)
+            FfiConverterTypeSecretString.write(value.`username`, buf)
+            FfiConverterTypeSecretString.write(value.`credential`, buf)
             FfiConverterULong.write(value.`ttlS`, buf)
     }
 }
@@ -2387,7 +2397,10 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
     }
 }
 
-fun `deriveCallSas`(`callId`: kotlin.String, `fpA`: kotlin.String, `fpB`: kotlin.String): kotlin.String? {
+
+
+public typealias SecretString = kotlin.String
+public typealias FfiConverterTypeSecretString = FfiConverterString fun `deriveCallSas`(`callId`: kotlin.String, `fpA`: kotlin.String, `fpB`: kotlin.String): kotlin.String? {
             return FfiConverterOptionalString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_func_derive_call_sas(

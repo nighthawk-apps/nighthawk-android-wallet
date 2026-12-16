@@ -31,7 +31,9 @@ internal interface NhTransportLib : Library {
 data class SocksAuthCredentials(
     val username: String,
     val password: String,
-)
+) {
+    override fun toString(): String = "SocksAuthCredentials(<redacted>)"
+}
 
 object TransportNative {
     private val lock = Any()

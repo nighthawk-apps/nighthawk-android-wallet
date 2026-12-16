@@ -2,6 +2,8 @@ package com.nighthawkapps.lib.android.sdk.chat.call
 
 import android.content.Context
 import android.view.Surface
+import com.nighthawkapps.lib.android.sdk.net.SocksAuthCredentials
+import com.nighthawkapps.lib.android.sdk.net.TransportNative
 import com.nighthawkapps.lib.android.sdk.time.nowUnixSeconds
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.CallEngine
@@ -222,6 +224,7 @@ class NhRtcMediaBridge(
                 } else {
                     RtcEngineIcePolicy.ALLOW_DIRECT_WITH_WARNING
                 }
+            val proxyAuth = relayProxyAuth(iceConfig.relaySocksPort, TransportNative::socksAuth)
             CallEngine(
                 RtcEngineConfig(
                     video = video,
@@ -230,6 +233,8 @@ class NhRtcMediaBridge(
                     disableDirectConnection = iceConfig.disableDirectConnection,
                     turnCredentials = null,
                     relaySocksPort = iceConfig.relaySocksPort?.toUShort(),
+                    relaySocksUsername = proxyAuth?.username,
+                    relaySocksPassword = proxyAuth?.password,
                 ),
             )
         } catch (err: UnsatisfiedLinkError) {
@@ -347,3 +352,15 @@ class NhRtcMediaBridge(
         activeVideo = false
     }
 }
+
+/**
+ * RFC 1929 credentials for the relay SOCKS proxy, read only when TURN goes through one.
+ *
+ * Blackhawk's in-process Tor and Nym proxies refuse unauthenticated SOCKS, so a relayed call
+ * that omits these cannot reach TURN. With no credentials the call still fails closed: the proxy
+ * rejects it and nothing falls back to plain UDP.
+ */
+internal fun relayProxyAuth(
+    relaySocksPort: Int?,
+    socksAuth: () -> SocksAuthCredentials?,
+): SocksAuthCredentials? = relaySocksPort?.let { socksAuth() }
