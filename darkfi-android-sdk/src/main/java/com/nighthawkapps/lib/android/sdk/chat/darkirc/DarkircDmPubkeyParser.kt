@@ -18,8 +18,8 @@ data class ParsedDmCard(
 
 /**
  * Parses DarkIRC DM ChaCha public keys (32-byte bs58) from `nighthawk://card?...` URIs, JSON
- * contact cards, legacy `nighthawk://contact?...` cards (supporting `&dr=1`), or the canonical
- * share prefix used in public channels.
+ * contact cards, unsigned `nighthawk://contact?...` links (DM key and nick only; `dr=1` and any
+ * NHID they claim are ignored), or the canonical share prefix used in public channels.
  */
 object DarkircDmPubkeyParser {
     const val SHARE_PREFIX = "!darkfi-dm-pubkey:"

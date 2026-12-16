@@ -1366,23 +1366,18 @@ private fun ChatScreen(
                                 messageMenuTarget = null
                                 newDmInitialPubkey =
                                     when {
-                                        detectedCard.nhId != null -> {
-                                            NhidBridge.formatContactCard(
-                                                dmPublicKeyBase58 = detectedCard.publicKeyBase58,
-                                                nick = detectedCard.nick,
-                                                capabilities =
-                                                    detectedCard.capabilities.ifEmpty {
-                                                        NhidBridge.DEFAULT_CAPABILITIES
-                                                    },
-                                                dmEpoch = detectedCard.dmEpoch ?: 0,
-                                            )
+                                        // Hand the sheet the signed card itself: it verifies it
+                                        // again and keeps the ML-KEM key. Rebuilding a link here
+                                        // would drop the key and save a plain saltbox contact.
+                                        detectedCard.signatureVerified -> {
+                                            NhidBridge.extractCardUri(target.text) ?: target.text.trim()
                                         }
 
-                                        detectedCard.ratchetCapable || !detectedCard.nick.isNullOrBlank() -> {
+                                        !detectedCard.nick.isNullOrBlank() -> {
                                             DarkircDmPubkeyParser.formatContactCard(
                                                 publicKeyBase58 = detectedCard.publicKeyBase58,
                                                 nick = detectedCard.nick,
-                                                ratchetCapable = detectedCard.ratchetCapable,
+                                                ratchetCapable = false,
                                             )
                                         }
 

@@ -167,8 +167,15 @@ object NhidBridge {
         // Without an NHID root there is nothing to sign: share the legacy unsigned contact URI,
         // which blackhawk parses as a plain (stock DarkIRC style) contact.
         val dm = dmPublicKeyBase58?.trim().orEmpty()
-        return DarkircDmPubkeyParser.formatContactCard(dm, nick = nick?.trim()?.takeIf { it.isNotEmpty() })
+        return DarkircDmPubkeyParser.formatContactCard(
+            dm,
+            nick = nick?.trim()?.takeIf { it.isNotEmpty() },
+            ratchetCapable = false,
+        )
     }
+
+    /** The first `nighthawk://card?` URI in [text], as posted, for the new-DM sheet to verify again. */
+    fun extractCardUri(text: String): String? = CARD_URI_REGEX.find(text)?.value?.let(::stripTrailingPunctuation)
 
     /**
      * Explains why a pasted contact card was rejected (e.g., invalid Ed25519 signature or missing DM key),
@@ -308,14 +315,17 @@ object NhidBridge {
         }
     }
 
+    /**
+     * An unsigned `nighthawk://contact?` link: a DM key and a suggested nick, nothing else. Its
+     * `id`/`nhid`, epoch and capability claims are ignored, since anyone can write them; an NHID
+     * on a contact must come from a card blackhawk verified, or a forged link could borrow
+     * someone else's safety number.
+     */
     private fun parseLegacyContactUri(rawUri: String): NhidParsedCard? =
         runCatching {
             val query = extractQuery(rawUri) ?: return null
             var dmKey: String? = null
             var nick: String? = null
-            var nhId: String? = null
-            var epoch: Int? = null
-            val capabilities = mutableListOf<String>()
 
             for (pair in query.split('&')) {
                 val idx = pair.indexOf('=')
@@ -331,33 +341,17 @@ object NhidBridge {
                     "n", "name", "nick", "nickname", "label" -> {
                         nick = value
                     }
-
-                    "id", "nhid" -> {
-                        nhId = value
-                    }
-
-                    "e", "ep", "epoch", "dm_epoch" -> {
-                        epoch = value.toIntOrNull()
-                    }
-
-                    "cap", "caps", "capabilities" -> {
-                        value
-                            .split(',')
-                            .map { it.trim().lowercase(Locale.ROOT) }
-                            .filter { it.isNotEmpty() }
-                            .forEach { if (it !in capabilities) capabilities += it }
-                    }
                 }
             }
 
             val validKey = dmKey ?: return null
             NhidParsedCard(
                 sourceKind = "legacy_contact_uri",
-                nhId = nhId,
+                nhId = null,
                 dmPublicKeyBase58 = validKey,
-                dmEpoch = epoch,
+                dmEpoch = null,
                 nick = nick,
-                capabilities = capabilities,
+                capabilities = listOf("dm"),
                 walletAddress = null,
                 timestampUnix = null,
                 signatureVerified = false,

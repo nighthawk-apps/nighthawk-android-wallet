@@ -26,6 +26,8 @@ class NhidContactCardTest {
         // Nothing to sign without an NHID root: never an unsigned nighthawk://card.
         assertTrue(card.startsWith("nighthawk://contact?"))
         assertFalse(card.contains("drk:", ignoreCase = true))
+        // No ML-KEM key, so no ratchet advertised.
+        assertFalse(card.contains("dr=1"))
 
         val parsed = NhidBridge.parseContactCard(card)
         assertNotNull(parsed)
@@ -34,6 +36,28 @@ class NhidContactCardTest {
         assertEquals("Alice", parsed.nick)
         assertFalse(parsed.signatureVerified)
         assertNull(parsed.pqPublicB64)
+    }
+
+    @Test
+    fun unsignedContactUri_cannotClaimAnNhidEpochOrCapabilities() {
+        val forged =
+            "nighthawk://contact?k=$sampleDmPubkey&n=Bob&nhid=$sampleNhidBob&e=9&cap=dm,dr,pq,rtc-audio&dr=1"
+        val parsed = NhidBridge.parseContactCard(forged)
+        assertNotNull(parsed)
+        assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
+        assertEquals("Bob", parsed.nick)
+        assertNull(parsed.nhId)
+        assertNull(parsed.dmEpoch)
+        assertEquals(listOf("dm"), parsed.capabilities)
+        assertFalse(parsed.signatureVerified)
+        assertNull(parsed.pqPublicB64)
+    }
+
+    @Test
+    fun extractCardUri_findsThePostedSignedCard() {
+        val uri = "nighthawk://card?v=2&id=$sampleNhidBob&k=$sampleDmPubkey&sig=AbC-_9"
+        assertEquals(uri, NhidBridge.extractCardUri("my card: $uri."))
+        assertNull(NhidBridge.extractCardUri("nighthawk://contact?k=$sampleDmPubkey"))
     }
 
     /** Signed cards (URI or JSON) are blackhawk's call alone; without it they never parse. */
