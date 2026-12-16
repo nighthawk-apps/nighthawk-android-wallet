@@ -2400,7 +2400,9 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 
 
 public typealias SecretString = kotlin.String
-public typealias FfiConverterTypeSecretString = FfiConverterString fun `deriveCallSas`(`callId`: kotlin.String, `fpA`: kotlin.String, `fpB`: kotlin.String): kotlin.String? {
+public typealias FfiConverterTypeSecretString = FfiConverterString
+
+fun `deriveCallSas`(`callId`: kotlin.String, `fpA`: kotlin.String, `fpB`: kotlin.String): kotlin.String? {
             return FfiConverterOptionalString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_func_derive_call_sas(
