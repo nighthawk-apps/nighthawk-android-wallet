@@ -22,6 +22,12 @@ data class NhCallIceConfig(
     val disableDirectConnection: Boolean = false,
     /** Local Nym/Tor SOCKS port: TURN goes over TCP/TLS through it. Forces relay-only. */
     val relaySocksPort: Int? = null,
+    /**
+     * The user asked for the relay to go through Nym or Tor, but that proxy is not reachable on
+     * this device. The call then gets no ICE servers and stays relay-only, so it fails instead of
+     * falling back to plain UDP TURN from the device's own IP.
+     */
+    val relayUnreachable: Boolean = false,
 ) {
     enum class IcePolicy {
         TurnRelayOnly,
@@ -29,7 +35,11 @@ data class NhCallIceConfig(
     }
 
     val requiresTurnRelay: Boolean
-        get() = icePolicy == IcePolicy.TurnRelayOnly || disableDirectConnection || relaySocksPort != null
+        get() =
+            icePolicy == IcePolicy.TurnRelayOnly ||
+                disableDirectConnection ||
+                relaySocksPort != null ||
+                relayUnreachable
 
     /**
      * True when at least one relay the call engine can use is configured: a plain UDP `turn:`
@@ -38,18 +48,21 @@ data class NhCallIceConfig(
      */
     val hasTurnServer: Boolean
         get() =
-            iceServers.any { raw ->
-                val lower = raw.trim().lowercase(Locale.ROOT)
-                val usable = if (relaySocksPort != null) isStreamTurn(lower) else isPlainUdpTurn(lower)
-                usable && !isProhibitedGoogleHost(extractHost(lower))
-            }
+            !relayUnreachable &&
+                iceServers.any { raw ->
+                    val lower = raw.trim().lowercase(Locale.ROOT)
+                    val usable = if (relaySocksPort != null) isStreamTurn(lower) else isPlainUdpTurn(lower)
+                    usable && !isProhibitedGoogleHost(extractHost(lower))
+                }
 
     /** True whenever TURN relay should be preferred over direct P2P candidates. */
     val prefersTurnRelay: Boolean
         get() = requiresTurnRelay || hasTurnServer
 
     /** Validated servers ordered `turns:` -> `turn:` -> `stuns:` -> `stun:`. */
-    fun preferredIceServers(): List<String> =
+    fun preferredIceServers(): List<String> = if (relayUnreachable) emptyList() else orderedIceServers()
+
+    private fun orderedIceServers(): List<String> =
         iceServers
             .mapNotNull { raw ->
                 val trimmed = raw.trim()

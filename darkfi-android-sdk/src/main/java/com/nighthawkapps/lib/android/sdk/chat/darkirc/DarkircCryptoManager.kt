@@ -101,7 +101,10 @@ object DarkircCryptoManager {
     private fun registerSingleContactInNative(config: DarkircContactCryptoConfig): Boolean {
         val mySecret = if (config.nick.isBlank()) null else DarkircBs58.decode32OrNull(config.myDmChachaSecretBase58)
         val theirPublic = DarkircBs58.decode32OrNull(config.dmChachaPublicBase58)
-        if (mySecret == null || theirPublic == null) {
+        // A card that carries a PQ key must register with it: a bad key fails the contact
+        // instead of quietly registering it on plain saltbox DMs.
+        val pq = resolvePqKey(config.pqPublicB64)
+        if (mySecret == null || theirPublic == null || pq is PqKeyResult.Invalid) {
             mySecret?.fill(0)
             return false
         }
@@ -110,7 +113,7 @@ object DarkircCryptoManager {
                 nick = config.nick,
                 mySecret = mySecret.map { it.toUByte() },
                 theirPublic = theirPublic.map { it.toUByte() },
-                theirPqPublic = config.pqPublicB64?.let(::decodePqKey),
+                theirPqPublic = (pq as? PqKeyResult.Valid)?.bytes?.map { it.toUByte() },
             )
             true
         } catch (_: Exception) {
@@ -208,13 +211,32 @@ object DarkircCryptoManager {
         DarkfiChatConnectionBridge.requestReconnect()
         return true
     }
+}
 
-    /** Base64url (no padding) ML-KEM-768 card key to the bytes blackhawk expects. */
-    private fun decodePqKey(b64: String): List<UByte>? =
+/** Size of the ML-KEM-768 public key a signed card carries (`blackhawk_pq::dm::PUBLIC_KEY_LEN`). */
+internal const val ML_KEM_768_PUBLIC_KEY_LEN = 1184
+
+internal sealed interface PqKeyResult {
+    /** The contact has no PQ key: plain saltbox DMs. */
+    data object Absent : PqKeyResult
+
+    class Valid(
+        val bytes: ByteArray,
+    ) : PqKeyResult
+
+    /** A PQ key is present but is not base64url or not 1184 bytes. */
+    data object Invalid : PqKeyResult
+}
+
+/** Decodes a stored base64url ML-KEM-768 key. Present-but-bad is [PqKeyResult.Invalid], never absent. */
+internal fun resolvePqKey(b64: String?): PqKeyResult {
+    if (b64 == null) return PqKeyResult.Absent
+    val bytes =
         runCatching {
             java.util.Base64
                 .getUrlDecoder()
                 .decode(b64.trim())
-                .map { it.toUByte() }
         }.getOrNull()
+            ?: return PqKeyResult.Invalid
+    return if (bytes.size == ML_KEM_768_PUBLIC_KEY_LEN) PqKeyResult.Valid(bytes) else PqKeyResult.Invalid
 }

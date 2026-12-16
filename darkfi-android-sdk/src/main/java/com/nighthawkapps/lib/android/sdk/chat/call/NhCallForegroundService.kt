@@ -19,6 +19,7 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.sdk.R
+import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.spackle.Twig
 
@@ -286,15 +287,25 @@ class NhCallForegroundService : Service() {
                 val permissionsOk =
                     hasPermission(context, Manifest.permission.RECORD_AUDIO) &&
                         (!video || hasPermission(context, Manifest.permission.CAMERA))
-                builder.addAction(
-                    android.R.drawable.stat_sys_phone_call,
-                    context.getString(R.string.nh_call_answer),
-                    if (permissionsOk || contentPending == null) {
-                        actionPending(context, ACTION_ANSWER, requestCode = 1)
-                    } else {
-                        contentPending
-                    },
-                )
+                val answerPending =
+                    when (
+                        answerRoute(
+                            permissionsOk = permissionsOk,
+                            needsUnlock = ChatNotificationPolicy.callAnswerNeedsUnlock(),
+                            hasLaunchIntent = contentPending != null,
+                        )
+                    ) {
+                        AnswerRoute.Broadcast -> actionPending(context, ACTION_ANSWER, requestCode = 1)
+                        AnswerRoute.OpenApp -> contentPending
+                        AnswerRoute.None -> null
+                    }
+                answerPending?.let {
+                    builder.addAction(
+                        android.R.drawable.stat_sys_phone_call,
+                        context.getString(R.string.nh_call_answer),
+                        it,
+                    )
+                }
                 builder.addAction(
                     android.R.drawable.ic_menu_close_clear_cancel,
                     context.getString(R.string.nh_call_decline),
@@ -459,6 +470,8 @@ class NhCallActionReceiver : BroadcastReceiver() {
         val controller = DarkfiChatController.getOrCreate(app)
         when (intent.action) {
             NhCallForegroundService.ACTION_ANSWER -> {
+                // The notification may predate the app locking again: never answer past the PIN.
+                if (ChatNotificationPolicy.callAnswerNeedsUnlock()) return
                 val micOk =
                     ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) ==
                         PackageManager.PERMISSION_GRANTED
@@ -496,3 +509,30 @@ internal data class CallNotificationSpec(
     val peerLabel: String?,
     val audible: Boolean,
 )
+
+/** What the incoming-call notification's Answer button does. */
+internal enum class AnswerRoute {
+    /** Answer in place through [NhCallActionReceiver]. */
+    Broadcast,
+
+    /** Open the app, which asks for the PIN or a permission before the call can be answered. */
+    OpenApp,
+
+    /** No Answer button: the call can only be answered from inside the app. */
+    None,
+}
+
+/**
+ * Picks the Answer route. While the app PIN has not been entered, Answer never answers in place:
+ * it opens the app, or is left off when there is no launch intent to open.
+ */
+internal fun answerRoute(
+    permissionsOk: Boolean,
+    needsUnlock: Boolean,
+    hasLaunchIntent: Boolean,
+): AnswerRoute =
+    when {
+        needsUnlock -> if (hasLaunchIntent) AnswerRoute.OpenApp else AnswerRoute.None
+        !permissionsOk && hasLaunchIntent -> AnswerRoute.OpenApp
+        else -> AnswerRoute.Broadcast
+    }

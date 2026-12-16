@@ -253,24 +253,26 @@ class DarkfiChatPreferences(
         }
 
     /**
-     * Local SOCKS port the call relay goes through, or null for plain UDP TURN: the setting is
-     * off, chat runs Direct, or the Tor proxy is not on this device (the call engine only dials
-     * 127.0.0.1).
+     * How the call relay is reached. With relay-over-privacy on, a Tor proxy the call engine
+     * cannot dial blocks the call instead of falling back to plain UDP TURN.
      */
-    fun callRelaySocksPort(): Int? {
-        if (!rtcRelayOverPrivacyNetwork) return null
-        val network =
-            com.nighthawkapps.lib.android.sdk.net.SessionTransport
-                .effective(this)
-        val torIsLocal = socksHost.isBlank() || socksHost.trim() in LOOPBACK_SOCKS_HOSTS
-        return when (network) {
-            com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Nym -> nymSocksPort
-            com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Tor -> socksPort.takeIf { torIsLocal }
-            com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork.Direct -> null
-        }
-    }
+    fun callRelayRoute(): com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute =
+        com.nighthawkapps.lib.android.sdk.chat.call.callRelayRoute(
+            relayOverPrivacyNetwork = rtcRelayOverPrivacyNetwork,
+            network =
+                com.nighthawkapps.lib.android.sdk.net.SessionTransport
+                    .effective(this),
+            tor =
+                com.nighthawkapps.lib.android.sdk.chat.call.TorProxySettings(
+                    embedded = useEmbeddedTor,
+                    host = socksHost,
+                    port = socksPort,
+                ),
+            nymSocksPort = nymSocksPort,
+        )
 
     fun buildCallIceConfig(): com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig {
+        val route = callRelayRoute()
         val policy =
             if (rtcAllowDirectP2p && !disableDirectConnection) {
                 com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig.IcePolicy.AllowDirectWithWarning
@@ -281,7 +283,8 @@ class DarkfiChatPreferences(
             icePolicy = policy,
             iceServers = rtcIceServers,
             disableDirectConnection = disableDirectConnection,
-            relaySocksPort = callRelaySocksPort(),
+            relaySocksPort = (route as? com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute.Socks)?.port,
+            relayUnreachable = route == com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute.Blocked,
         )
     }
 
@@ -331,7 +334,6 @@ class DarkfiChatPreferences(
         private const val KEY_RTC_ICE_SERVERS = "darkfi_rtc_ice_servers"
         private const val KEY_RTC_ALLOW_DIRECT_P2P = "darkfi_rtc_allow_direct_p2p"
         private const val KEY_RTC_RELAY_OVER_PRIVACY_NETWORK = "darkfi_rtc_relay_over_privacy_network"
-        private val LOOPBACK_SOCKS_HOSTS = setOf("127.0.0.1", "localhost")
 
         private const val DEFAULT_HOST = "127.0.0.1"
         private const val DEFAULT_PORT = 6667

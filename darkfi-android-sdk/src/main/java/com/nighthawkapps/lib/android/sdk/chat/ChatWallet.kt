@@ -196,6 +196,14 @@ object ChatNotificationPolicy {
     @Volatile
     var hideMessagePreviews: () -> Boolean = { false }
 
+    /**
+     * True while an app PIN is set and has not been entered this session. A call cannot be
+     * answered from the notification then: Answer opens the app, which asks for the PIN first.
+     * The app installs this; the SDK cannot see the PIN store.
+     */
+    @Volatile
+    var callAnswerNeedsUnlock: () -> Boolean = { false }
+
     fun shouldAlert(
         isOutgoing: Boolean,
         ownNick: String,

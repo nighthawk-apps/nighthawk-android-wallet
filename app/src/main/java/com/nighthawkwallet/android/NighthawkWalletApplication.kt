@@ -4,6 +4,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.global.AppDaemonCoordinator
+import com.nighthawkapps.lib.android.global.AppWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.TransportLifecycle
@@ -27,6 +28,10 @@ class NighthawkWalletApplication : CoroutineApplication() {
         TransportLifecycle.install(this)
         // With an app PIN set, chat alerts show no channel, sender or text.
         ChatNotificationPolicy.hideMessagePreviews = { WalletPinSecureStore.isConfigured(this) }
+        // With an app PIN set, a call is answered only after the PIN is entered this session.
+        ChatNotificationPolicy.callAnswerNeedsUnlock = {
+            WalletPinSecureStore.isConfigured(this) && !AppWalletCoordinator.isUserAuthenticated.value
+        }
         TransportNative.setDirectDisabled(
             DarkfiChatPreferences(this).disableDirectConnection,
         )
