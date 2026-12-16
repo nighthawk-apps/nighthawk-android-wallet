@@ -1,5 +1,0 @@
-root = true
-
-[*.{kt,kts}]
-# Shared with detekt (tools/detekt.yml style.MaxLineLength).
-max_line_length = 140
