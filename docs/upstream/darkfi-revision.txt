@@ -1,8 +1,9 @@
-679d20f5421ec08b11de6dc6014346ed0824423a
+4567ceb9b858e7d80847a20154c71b76038806ea
 # nighthawk24/darkfi nighthawk-testnet (same pin as blackhawk third_party/darkfi,
 # lightwalletd, Moonshine, and Android third_party/darkfi).
 # It is upstream git.dark.fi master 0cd5c5d66 merged into the previous pin
-# 8d2a24c48 (Arti 0.49), plus zstd-safe 7.4.2 so drk builds against zstd-sys 2.2.
+# 8d2a24c48 (Arti 0.49), plus zstd-safe 7.4.2 so drk builds against zstd-sys 2.2,
+# and serde 1.0.230 in Cargo.lock (1.0.229 is yanked).
 # Do not pin upstream breaking-darkfid: different genesis, does not sync the
 # live testnet, and lacks the iOS fixes (no jemalloc, no proc_pid_rusage).
 # Cargo deps: kvdb-overlay from gitlab.com/nighthawk24/kvdb-overlay, RandomX from
