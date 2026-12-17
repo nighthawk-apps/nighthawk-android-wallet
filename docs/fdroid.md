@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.3.01 (this release)
+## 3.3.02 (this release)
+
+| Field | Value |
+|---|---|
+| `WALLET_VERSION_NAME` | `3.3.02` |
+| `WALLET_VERSION_CODE` | `30300802` |
+| `Suggested git tag` | `v3.3.02` |
+| Fastlane | `fastlane/metadata/android/en-US/changelogs/30300802.txt` |
+| Blackhawk FFI pin | `0.4.7` (`third_party/blackhawk` @ `3e522327aa9645102f44c64a9effcba956fef710`, DarkFi `4567ceb9b`) |
+| Signing | Unchanged from 3.3.01: F-Droid signs its build, and the GitHub APK is signed with the testnet upload key. |
+
+An unsigned contact link now carries only the direct-message key and a suggested nickname. It can no longer claim a Nighthawk ID, message epoch or capabilities, so a forged link cannot show another person's safety number. Starting a private chat from a signed card posted in chat keeps that card and its post-quantum key. With UnifOMR on, sync refuses a server digest that lacks the hash used to catch a chain reorg between its two rounds.
+
+## 3.3.01
 
 | Field | Value |
 |---|---|
