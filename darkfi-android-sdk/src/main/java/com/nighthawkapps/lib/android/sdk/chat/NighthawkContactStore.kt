@@ -78,6 +78,13 @@ object NighthawkContactStore {
         val id = contact.id.ifBlank { contact.nickname.trim().lowercase() }
         val idx = current.indexOfFirst { it.id == id || it.nickname.equals(contact.nickname, ignoreCase = true) }
         val previous = current.getOrNull(idx)
+        // NHID, epoch and capabilities carry over only from a record with the same DM key.
+        val identity =
+            resolveDmContactIdentity(
+                saving = contact,
+                existingContact = previous?.toContact(),
+                existingMeta = null,
+            )
         val record =
             Record(
                 id = id,
@@ -85,9 +92,9 @@ object NighthawkContactStore {
                 dmPublicKey = contact.dmPublicKey.trim(),
                 myDmSecret = myDmSecret ?: previous?.myDmSecret,
                 walletAddress = contact.walletAddress?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.walletAddress,
-                nhId = contact.nhId?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.nhId,
-                dmEpoch = contact.dmEpoch ?: previous?.dmEpoch,
-                capabilities = contact.capabilities.ifEmpty { previous?.capabilities.orEmpty() },
+                nhId = identity.nhId,
+                dmEpoch = identity.dmEpoch,
+                capabilities = identity.capabilities,
             )
         if (idx >= 0) current[idx] = record else current.add(0, record)
         write(context, File(current.take(200)))

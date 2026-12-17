@@ -4,6 +4,7 @@ import android.content.Context
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatSecureStore
+import com.nighthawkapps.lib.android.sdk.chat.forgetIdentityOfPreviousKey
 import com.nighthawkapps.lib.uniffi.blackhawk.registerDmContact
 import com.nighthawkapps.lib.uniffi.blackhawk.unregisterDmContact
 
@@ -52,6 +53,12 @@ object DarkircCryptoManager {
             }
             registeredNativeNicks.add(config.nick)
         }
+        forgetIdentityOfPreviousKey(
+            context = app,
+            nick = config.nick,
+            newKey = config.dmChachaPublicBase58,
+            myDmSecret = config.myDmChachaSecretBase58,
+        )
         applyAndRestartEmbeddedDaemon(app)
     }
 

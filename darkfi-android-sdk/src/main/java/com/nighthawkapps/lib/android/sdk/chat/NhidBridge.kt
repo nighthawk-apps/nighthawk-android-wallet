@@ -54,6 +54,24 @@ data class NhidParsedCard(
 )
 
 /**
+ * An unsigned parse keeps only its DM key, nickname, wallet address and timestamp: no NHID, DM
+ * epoch, ML-KEM key, or capability beyond plain DMs, whatever the input claimed. Blackhawk's
+ * legacy `nighthawk://contact?` parser still reports `dr=1` as a capability; iOS drops it the
+ * same way.
+ */
+internal fun NhidParsedCard.withoutUnverifiedClaims(): NhidParsedCard =
+    if (signatureVerified) {
+        this
+    } else {
+        copy(
+            nhId = null,
+            dmEpoch = null,
+            pqPublicB64 = null,
+            capabilities = if (dmPublicKeyBase58.isNotBlank()) listOf("dm") else emptyList(),
+        )
+    }
+
+/**
  * Bridge for Scheme B Nighthawk Identity (`nhid_root`) operations.
  *
  * Uses reflection against `com.nighthawkapps.lib.uniffi.blackhawk.BlackhawkKt` so the app compiles
@@ -220,7 +238,7 @@ object NhidBridge {
 
         // Signed cards (`nighthawk://card?...` and JSON) are verified only by blackhawk, which
         // also checks the ML-KEM key they sign. Its verdict is final: no Kotlin fallback.
-        runCatching { provider.parseContactCard(trimmed) }.getOrNull()?.let { return it }
+        runCatching { provider.parseContactCard(trimmed) }.getOrNull()?.let { return it.withoutUnverifiedClaims() }
         if (CARD_URI_REGEX.containsMatchIn(trimmed) || trimmed.lowercase(Locale.ROOT).startsWith("nighthawk://card")) {
             return null
         }

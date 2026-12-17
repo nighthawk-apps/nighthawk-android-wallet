@@ -153,7 +153,9 @@ class DarkfiChatController(
     val chatIdentityPublicId: StateFlow<String?> = _nhid.asStateFlow()
 
     private var connectJob: Job? = null
+    private val connectLaunchLock = Any()
     private var readJob: Job? = null
+    private val headlessOwnership = HeadlessDaemonOwnership()
     private var restartJob: Job? = null
     private var endedClearJob: Job? = null
     private val callSignalSendMutex = Mutex()
@@ -260,6 +262,8 @@ class DarkfiChatController(
     }
 
     fun onAppResume() {
+        // The chat screen is attaching: the daemon is the app's now, not the outgoing-queue worker's.
+        headlessOwnership.claimedByOtherCaller()
         scope.launch(Dispatchers.IO) {
             refreshOutboundSlots()
             maybeNudgeStalledPeers()
@@ -277,7 +281,7 @@ class DarkfiChatController(
                 DarkircReconnectPolicy.shouldRequestReconnect(_connectionState.value, status, phase) ||
                 (status in setOf("running", "starting") && readJob?.isActive != true)
             ) {
-                connectOrRetry()
+                connectOrRetry(allowTransportRestart = true)
             }
         }
     }
@@ -289,6 +293,15 @@ class DarkfiChatController(
         if (phase != "waiting_for_peers") return
         runCatching { darkircNudgePeers() }
             .onFailure { Twig.warn(it) { "darkircNudgePeers failed" } }
+    }
+
+    private fun isCallInProgress(): Boolean {
+        val phase =
+            com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value
+                ?.phase ?: return false
+        return phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Outgoing ||
+            phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Incoming ||
+            phase == com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.Phase.Active
     }
 
     private fun isAppInForeground(): Boolean =
@@ -305,10 +318,18 @@ class DarkfiChatController(
             preferences.ircNickname = DarkfiChatPreferences.sanitizeNickname(value)
         }
 
-    fun connectOrRetry() = connectOrRetry(allowTransportRestart = true)
+    /**
+     * Connect for the app, the keep-alive service or a test. This claims the daemon, so the
+     * outgoing-queue worker will not stop it after a headless drain. Code inside the controller
+     * that only keeps the existing session alive calls the private overload instead.
+     */
+    fun connectOrRetry() {
+        headlessOwnership.claimedByOtherCaller()
+        connectOrRetry(allowTransportRestart = true)
+    }
 
     /**
-     * [allowTransportRestart] is false when called from [restartIfNetworkChanged], so a status
+     * [allowTransportRestart] is false when called from [restartForNetworkChange], so a status
      * flip between the two `darkircStatus()` reads cannot bounce the calls back and forth.
      */
     private fun connectOrRetry(allowTransportRestart: Boolean) {
@@ -322,7 +343,7 @@ class DarkfiChatController(
         if (status == "running" || status == "starting") {
             val wanted = chatTransportFor(SessionTransport.effective(preferences))
             // A session that fell back to DIRECT for this wanted transport is expected to differ;
-            // restartIfNetworkChanged() would call straight back here and recurse forever.
+            // restartForNetworkChange() would call straight back here and recurse forever.
             if (
                 allowTransportRestart &&
                 activeTransport != null &&
@@ -331,7 +352,7 @@ class DarkfiChatController(
                 restartJob?.isActive != true
             ) {
                 Twig.info { "DarkIRC transport $activeTransport != $wanted; restarting" }
-                restartIfNetworkChanged()
+                restartForNetworkChange()
                 return
             }
             val transport = activeTransport ?: wanted
@@ -363,10 +384,17 @@ class DarkfiChatController(
             }
         }
 
-        connectJob =
-            scope.launch(Dispatchers.IO) {
-                runNativeDarkircSequence()
+        // Two callers can both pass the check at the top (the app reconnecting while the
+        // outgoing-queue worker reconnects after its stop). Only one may launch, or the job a
+        // later stop() cancels is not the one running. stop() takes the same lock.
+        synchronized(connectLaunchLock) {
+            if (connectJob?.isActive != true) {
+                connectJob =
+                    scope.launch(Dispatchers.IO) {
+                        runNativeDarkircSequence()
+                    }
             }
+        }
     }
 
     private suspend fun runNativeDarkircSequence(fallbackFromNym: Boolean = false) {
@@ -683,6 +711,7 @@ class DarkfiChatController(
 
     suspend fun restartDaemon(): Boolean =
         withContext(Dispatchers.IO) {
+            headlessOwnership.claimedByOtherCaller()
             runCatching {
                 configureDarkirc(
                     preferences.darkircDagsCount.toUInt(),
@@ -719,34 +748,35 @@ class DarkfiChatController(
                 }
                 return@withContext true
             }
+            headlessOwnership.runHeadlessDrain(
+                host = headlessDrainHost,
+                timeoutMs = timeoutMs,
+                ackWaitMs = HEADLESS_ACK_WAIT_MS,
+            )
+        }
 
-            if (!isReadyForImmediateSend(
-                    runCatching { darkircStatus() }.getOrDefault("not_running"),
-                    runCatching { darkircConnectionPhase() }.getOrDefault("stopped"),
-                )
-            ) {
-                connectOrRetry()
-                val deadline = System.currentTimeMillis() + timeoutMs
-                while (System.currentTimeMillis() < deadline) {
-                    val st = runCatching { darkircStatus() }.getOrDefault("not_running")
-                    val ph = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
-                    if (isReadyForImmediateSend(st, ph)) break
-                    if (st == "failed") break
-                    delay(1_000L)
-                }
-            }
+    /** The controller as the outgoing-queue worker's drain sees it; its connect claims nothing. */
+    private val headlessDrainHost =
+        object : HeadlessDrainHost {
+            override fun daemonStatus(): String? = runCatching { darkircStatus() }.getOrNull()
 
-            val drained = drainOutgoingQueue()
-            // Give contacts who are online a moment to acknowledge before stopping.
-            if (outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }) {
-                delay(HEADLESS_ACK_WAIT_MS)
-            }
-            val awaitingAck = outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }
-            if (drained && !isAppInForeground()) {
-                stop()
-            }
-            // Unacknowledged DMs keep the worker scheduled, so they are resent later.
-            drained && !awaitingAck
+            override fun connectionPhase(): String = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+
+            override fun connectInFlight(): Boolean = connectJob?.isActive == true
+
+            override fun connect() = connectOrRetry(allowTransportRestart = true)
+
+            override suspend fun drainQueue(): Boolean = drainOutgoingQueue()
+
+            override fun awaitingAck(): Boolean = outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }
+
+            override fun appInForeground(): Boolean = isAppInForeground()
+
+            override fun callInProgress(): Boolean = isCallInProgress()
+
+            override fun keepAliveServiceActive(): Boolean = DarkircDaemonService.isActive
+
+            override fun stop() = this@DarkfiChatController.stop()
         }
 
     /**
@@ -760,9 +790,17 @@ class DarkfiChatController(
 
     /**
      * Reconnect entry point: restarts the daemon when the app network no longer matches the
-     * transport it runs on, otherwise behaves like [connectOrRetry].
+     * transport it runs on, otherwise behaves like [connectOrRetry]. Used by the chat screen's
+     * Retry, the transport switch and the keep-alive nudge, so it takes the daemon over from the
+     * outgoing-queue worker.
      */
     fun restartIfNetworkChanged() {
+        headlessOwnership.claimedByOtherCaller()
+        restartForNetworkChange()
+    }
+
+    /** [restartIfNetworkChanged] without claiming the daemon, for the connect path itself. */
+    private fun restartForNetworkChange() {
         _useTorForChat.value = preferences.useTorForChat
         val wanted = chatTransportFor(SessionTransport.effective(preferences))
         val wantedPort =
@@ -790,7 +828,7 @@ class DarkfiChatController(
         restartJob =
             scope.launch(Dispatchers.IO) {
                 stopAndAwait()
-                connectOrRetry()
+                connectOrRetry(allowTransportRestart = true)
             }
     }
 
@@ -861,20 +899,25 @@ class DarkfiChatController(
     }
 
     fun stop() {
-        chatSessionDirectFallback = false
-        connectJob?.cancel()
-        connectJob = null
-        readJob?.cancel()
-        readJob = null
-        setConnectionState(DarkfiChatConnectionState.Disconnected)
-        _diagnosticDetail.value = null
-        _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.NotUsed
-        try {
-            stopDarkirc()
-        } catch (e: Exception) {
-            Twig.error(e) { "Failed to stop darkirc daemon" }
+        // Under the launch lock, so a connect lands wholly before this stop (and is cancelled
+        // here) or wholly after it, never with its job dropped half way. stopDarkirc() does not
+        // wait for the daemon, so the lock is held only briefly.
+        synchronized(connectLaunchLock) {
+            chatSessionDirectFallback = false
+            connectJob?.cancel()
+            connectJob = null
+            readJob?.cancel()
+            readJob = null
+            setConnectionState(DarkfiChatConnectionState.Disconnected)
+            _diagnosticDetail.value = null
+            _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.NotUsed
+            try {
+                stopDarkirc()
+            } catch (e: Exception) {
+                Twig.error(e) { "Failed to stop darkirc daemon" }
+            }
+            DarkircDaemonService.stop(app)
         }
-        DarkircDaemonService.stop(app)
     }
 
     /**
@@ -1373,7 +1416,7 @@ class DarkfiChatController(
                     _diagnosticDetail.value = "Reconnecting… the call continues when chat is back."
                     maybeNudgeStalledPeers()
                     if (DarkircReconnectPolicy.shouldRequestReconnect(_connectionState.value, status, phase)) {
-                        connectOrRetry()
+                        connectOrRetry(allowTransportRestart = true)
                     }
                     return@withLock
                 }
@@ -1932,26 +1975,28 @@ class DarkfiChatController(
                     )
                 DarkircCryptoManager.saveContact(app, config)
                 val existingContact = NighthawkContactStore.findByNick(app, label)
-                val resolvedNhId = nhId?.trim()?.takeIf { it.isNotEmpty() } ?: existingContact?.nhId
-                NighthawkContactStore.upsert(
-                    app,
+                val existingMeta = DmConversationStore.loadAll(app).find { it.contactLabel == label }
+                val saving =
                     NighthawkContact(
                         id = label.lowercase(java.util.Locale.ROOT),
                         nickname = label,
                         dmPublicKey = theirPublic,
                         walletAddress = existingContact?.walletAddress,
-                        nhId = resolvedNhId,
-                        dmEpoch = dmEpoch ?: existingContact?.dmEpoch,
-                        capabilities = capabilities.ifEmpty { existingContact?.capabilities.orEmpty() },
-                    ),
+                        nhId = nhId,
+                        dmEpoch = dmEpoch,
+                        capabilities = capabilities,
+                    )
+                val identity = resolveDmContactIdentity(saving, existingContact, existingMeta)
+                NighthawkContactStore.upsert(
+                    app,
+                    saving.copy(nhId = identity.nhId, dmEpoch = identity.dmEpoch, capabilities = identity.capabilities),
                     myDmSecret = mySecret,
                 )
-                val existingMeta = DmConversationStore.loadAll(app).find { it.contactLabel == label }
                 DmConversationStore.upsert(
                     app,
                     (existingMeta ?: DmConversationMeta(contactLabel = label)).copy(
                         peerPublicKeyBase58 = theirPublic,
-                        nhId = resolvedNhId ?: existingMeta?.nhId,
+                        nhId = identity.conversationNhId,
                     ),
                 )
                 refreshDmStateFromDisk()

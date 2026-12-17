@@ -48,7 +48,7 @@ Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is b
 | Blackhawk FFI pin | `0.4.7` (`third_party/blackhawk` @ `3e522327aa9645102f44c64a9effcba956fef710`, DarkFi `4567ceb9b`) |
 | Signing | Unchanged from 3.3.01: F-Droid signs its build, and the GitHub APK is signed with the testnet upload key. |
 
-An unsigned contact link now carries only the direct-message key and a suggested nickname. It can no longer claim a Nighthawk ID, message epoch or capabilities, so a forged link cannot show another person's safety number. Starting a private chat from a signed card posted in chat keeps that card and its post-quantum key. With UnifOMR on, sync refuses a server digest that lacks the hash used to catch a chain reorg between its two rounds.
+An unsigned contact link now carries only the direct-message key and a suggested nickname. It cannot claim a Nighthawk ID, epoch or capabilities, and a new key under an existing name drops that contact's ID, so a forged link cannot show someone else's safety number. A chat started from a signed card in chat keeps its post-quantum key. Sending in the background no longer stops chat that a call or the app is using. With UnifOMR on, sync refuses a server digest without its reorg-check hash.
 
 ## 3.3.01
 

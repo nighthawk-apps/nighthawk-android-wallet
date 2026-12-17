@@ -157,6 +157,51 @@ class NhidContactCardTest {
         assertEquals(verified, NhidBridge.parseContactCard(v1Card, FakeProvider(parsed = verified)))
     }
 
+    /**
+     * On a phone blackhawk parses unsigned links too, and its legacy parser still reports `dr=1`
+     * as a capability. Whatever the native parse of an unsigned input carries, only the DM key,
+     * nickname and wallet address survive.
+     */
+    @Test
+    fun nativeUnsignedParseKeepsOnlyTheDmKey() {
+        val forged = "nighthawk://contact?k=$sampleDmPubkey&n=Bob&dr=1"
+        val native =
+            NhidParsedCard(
+                sourceKind = "legacy_contact_uri",
+                nhId = sampleNhidBob,
+                dmPublicKeyBase58 = sampleDmPubkey,
+                dmEpoch = 9,
+                nick = "Bob",
+                capabilities = listOf("dm", "dr"),
+                walletAddress = null,
+                timestampUnix = null,
+                signatureVerified = false,
+                pqPublicB64 = "q-key",
+            )
+        val parsed = NhidBridge.parseContactCard(forged, FakeProvider(parsed = native))
+        assertNotNull(parsed)
+        assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
+        assertEquals("Bob", parsed.nick)
+        assertNull(parsed.nhId)
+        assertNull(parsed.dmEpoch)
+        assertNull(parsed.pqPublicB64)
+        assertEquals(listOf("dm"), parsed.capabilities)
+        assertFalse(parsed.signatureVerified)
+
+        val invoice =
+            native.copy(
+                sourceKind = "wallet_invoice",
+                dmPublicKeyBase58 = "",
+                nick = null,
+                walletAddress = "drk-address",
+            )
+        val parsedInvoice = NhidBridge.parseContactCard("drk:drk-address", FakeProvider(parsed = invoice))
+        assertNotNull(parsedInvoice)
+        assertEquals("drk-address", parsedInvoice.walletAddress)
+        assertEquals(emptyList(), parsedInvoice.capabilities)
+        assertNull(parsedInvoice.nhId)
+    }
+
     private class FakeProvider(
         private val parsed: NhidParsedCard?,
     ) : NhidBridge.Provider {
