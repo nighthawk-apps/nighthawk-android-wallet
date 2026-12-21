@@ -185,6 +185,100 @@ class MeshChunkWriteQueueTest {
         // Head frame completed; the oldest not-yet-started frames were dropped.
         assertEquals(listOf(0, 0), tags(written.take(2)))
         assertEquals(MeshChunkWriteQueue.MAX_QUEUED_FRAMES - 1, written.size - 2)
-        assertEquals(MeshChunkWriteQueue.MAX_QUEUED_FRAMES + 5, tags(written).last())
+        // Tags are one byte, so the newest frame's tag wraps.
+        assertEquals((MeshChunkWriteQueue.MAX_QUEUED_FRAMES + 5) and 0xFF, tags(written).last())
+    }
+
+    @Test
+    fun fragmentTrainEvictionIsAtomic() {
+        val sched = FakeScheduler()
+        val q = MeshChunkWriteQueue(sched::schedule)
+        val streamA = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
+        val streamB = byteArrayOf(9, 9, 9, 9, 9, 9, 9, 9)
+        var headBlocked = true
+        val written = mutableListOf<Int>()
+        q.enqueue(
+            "a",
+            chunks(10),
+            write = {
+                if (headBlocked) {
+                    headBlocked = false
+                    ChunkWrite.BUSY
+                } else {
+                    written += it[0].toInt()
+                    ChunkWrite.OK
+                }
+            },
+            streamId = streamA,
+        ) { error("no give-up") }
+        // Queue 3 fragments of streamB followed by enough frames to overflow.
+        repeat(3) { i ->
+            q.enqueue("a", chunks(20 + i), {
+                written += it[0].toInt()
+                ChunkWrite.OK
+            }, streamId = streamB) { error("no give-up") }
+        }
+        // Plain frames share one tag outside 20..22 so a wrapped byte cannot pass for streamB.
+        repeat(MeshChunkWriteQueue.MAX_QUEUED_FRAMES - 3) {
+            q.enqueue("a", chunks(100), {
+                written += it[0].toInt()
+                ChunkWrite.OK
+            }) { error("no give-up") }
+        }
+        // Overflow evicts ALL 3 frames of streamB atomically, keeping streamA head intact.
+        sched.runAll()
+        assertEquals(10, written.first())
+        assertEquals(0, written.count { it in 20..22 })
+    }
+
+    @Test
+    fun permanentFailureOfOneFragmentDropsTheRestOfItsTrain() {
+        val sched = FakeScheduler()
+        val streamA = byteArrayOf(1, 2, 3, 4, 5, 6, 7, 8)
+        val q2 = MeshChunkWriteQueue(sched::schedule)
+        val sent2 = mutableListOf<Int>()
+        var failCount = 0
+        var firstTry = true
+        // The first fragment waits on backoff, so the second is queued behind it, then the
+        // first fails for good.
+        q2.enqueue("b", chunks(1), {
+            if (firstTry) {
+                firstTry = false
+                ChunkWrite.BUSY
+            } else {
+                ChunkWrite.NO_TARGET
+            }
+        }, streamId = streamA) { failCount++ }
+        q2.enqueue("b", chunks(2), {
+            sent2 += 2
+            ChunkWrite.OK
+        }, streamId = streamA) { failCount++ }
+        q2.enqueue("b", chunks(3), {
+            sent2 += 3
+            ChunkWrite.OK
+        }) { error("no give-up") }
+        assertEquals(3, q2.pending("b"))
+        sched.runAll()
+        assertEquals(1, failCount)
+        // The orphan fragment is dropped; the unrelated frame behind it still goes out.
+        assertEquals(listOf(3), sent2)
+    }
+
+    @Test
+    fun aQueueHeldByOneTrainDropsNewFramesInsteadOfGrowing() {
+        val sched = FakeScheduler()
+        val q = MeshChunkWriteQueue(sched::schedule)
+        val stream = byteArrayOf(1, 1, 1, 1, 1, 1, 1, 1)
+        var busy = true
+        q.enqueue("a", chunks(1), { if (busy) ChunkWrite.BUSY else ChunkWrite.OK }, streamId = stream) {
+            error("no give-up")
+        }
+        repeat(MeshChunkWriteQueue.MAX_QUEUED_FRAMES + 10) { i ->
+            q.enqueue("a", chunks(2 + i), { ChunkWrite.OK }, streamId = stream) { error("no give-up") }
+        }
+        assertEquals(MeshChunkWriteQueue.MAX_QUEUED_FRAMES, q.pending("a"))
+        busy = false
+        sched.runAll()
+        assertEquals(0, q.pending("a"))
     }
 }

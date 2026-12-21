@@ -101,6 +101,8 @@ class NighthawkBleLink(
     internal var scanRetries = 0
 
     private var scanRestart: Runnable? = null
+    private var lastScanDuty: MeshScanDuty? = null
+    private var lastScanForeground: Boolean? = null
 
     @Volatile internal var advertising = false
 
@@ -325,20 +327,20 @@ class NighthawkBleLink(
     }
 
     internal fun handleScanFailedLocked(errorCode: Int) {
+        cancelDutyTimersLocked()
         stopScanLocked()
         Twig.warn { "mesh: scan failed $errorCode" }
-        scanRestart?.let { radio?.removeCallbacks(it) }
-        scanRestart = null
         if (!started || !MeshScanRecovery.shouldRetry(errorCode)) {
             scanRetries = 0
             return
         }
         scanRetries += 1
         val delay = MeshScanRecovery.delayMs(errorCode, scanRetries)
+        // Re-enter through the duty cycle: the failure cancelled its timers.
         val restart =
             Runnable {
                 scanRestart = null
-                if (started && !scanning) startScanLocked()
+                if (started && !scanning) applyDutyLocked()
             }
         scanRestart = restart
         dutyRunnables += restart
@@ -346,8 +348,6 @@ class NighthawkBleLink(
     }
 
     internal fun applyDutyLocked() {
-        // Cancel prior duty cycle timers — battery broadcasts used to multiply these.
-        cancelDutyTimersLocked()
         val duty =
             MeshPowerPolicy.scanDuty(
                 foreground = foreground,
@@ -364,6 +364,18 @@ class NighthawkBleLink(
                 restartAdvertisingLocked(ad)
             }
         }
+        val keep =
+            MeshPowerPolicy.keepsCurrentScan(
+                duty = duty,
+                lastDuty = lastScanDuty,
+                foregroundChanged = foreground != lastScanForeground,
+                scanning = scanning,
+                restartPending = scanRestart != null,
+            )
+        if (keep) return
+        lastScanDuty = duty
+        lastScanForeground = foreground
+        cancelDutyTimersLocked()
         stopScanLocked()
         if (duty.scanOnMs == 0L) {
             return
@@ -387,10 +399,14 @@ class NighthawkBleLink(
                 result: ScanResult?,
             ) {
                 val device = result?.device ?: return
+                val rssi = result.rssi
                 radio?.post {
+                    // Reset retry counter only once the stack actually delivers results.
+                    scanRetries = 0
                     considerConnectLocked(
                         device,
                         result.scanRecord?.getServiceData(ParcelUuid(MeshGattConstants.SERVICE_UUID)),
+                        rssi,
                     )
                 }
             }
@@ -411,6 +427,7 @@ class NighthawkBleLink(
                 val id = gatt.device.address
                 radio?.post {
                     if (newState == BluetoothProfile.STATE_CONNECTED) {
+                        peers.markConnected(id)
                         val requested =
                             try {
                                 gatt.requestMtu(MeshGattConstants.REQUEST_MTU)
@@ -506,7 +523,8 @@ class NighthawkBleLink(
                 radio?.post {
                     if (newState == BluetoothProfile.STATE_CONNECTED) {
                         serverDevices[id] = device
-                        peers.admit(id, System.currentTimeMillis())
+                        val evicted = peers.admit(id, System.currentTimeMillis())
+                        if (evicted != null) dropPeerLocked(evicted)
                     } else {
                         serverDevices.remove(id)
                     }
@@ -645,11 +663,11 @@ private fun NighthawkBleLink.startScanLocked() {
     try {
         sc.startScan(listOf(filter), settings, scanCallback)
         scanning = true
-        scanRetries = 0
     } catch (e: SecurityException) {
         Twig.warn(e) { "mesh: scan start failed" }
     } catch (e: IllegalStateException) {
-        Twig.warn(e) { "mesh: scan start failed" }
+        Twig.warn(e) { "mesh: scan start failed; scheduling recovery" }
+        handleScanFailedLocked(ScanCallback.SCAN_FAILED_INTERNAL_ERROR)
     } catch (e: IllegalArgumentException) {
         Twig.warn(e) { "mesh: scan start failed" }
     }
@@ -671,16 +689,20 @@ private fun NighthawkBleLink.stopScanLocked() {
 private fun NighthawkBleLink.considerConnectLocked(
     device: BluetoothDevice,
     advertisedMeshId: ByteArray?,
+    rssi: Int,
 ) {
     val meshId = MeshScanGate.meshIdFromAdvertisement(advertisedMeshId)
     if (device.address == adapter?.address || meshId == null) return
     val id = BleConnect.connectableId(this, device)
     if (id != null) {
-        BleConnect.open(this, device, id, meshId)
+        BleConnect.open(this, device, id, meshId, rssi)
     } else {
         val existing = device.address
-        if (existing != null && MeshScanGate.shouldAttach(alreadyLinked = true, meshId = meshId)) {
-            BleConnect.attachAdvertisedMesh(this, existing, meshId)
+        if (existing != null) {
+            peers.updateRssi(existing, rssi)
+            if (MeshScanGate.shouldAttach(alreadyLinked = true, meshId = meshId)) {
+                BleConnect.attachAdvertisedMesh(this, existing, meshId)
+            }
         }
     }
 }
@@ -846,9 +868,28 @@ private object BleConnect {
         device: BluetoothDevice,
         id: String,
         advertisedMeshId: ByteArray?,
+        rssi: Int,
     ) {
-        val evicted = link.peers.admit(id, System.currentTimeMillis())
-        if (evicted != null) link.dropPeerLocked(evicted)
+        // Every discovery dials at once, in the foreground and the background
+        // alike; nothing waits in a coalescing timer. So the newcomer can always
+        // connect immediately, which is what lets it preempt a stalled connect.
+        val result =
+            link.peers.admitWithRssi(
+                id = id,
+                rssi = rssi,
+                nowMs = System.currentTimeMillis(),
+                canConnectImmediately = true,
+                pending = true,
+            )
+        when (result) {
+            MeshPeerTable.AdmitResult.Rejected -> {
+                return
+            }
+
+            is MeshPeerTable.AdmitResult.Admitted -> {
+                if (result.evicted != null) link.dropPeerLocked(result.evicted)
+            }
+        }
         if (advertisedMeshId != null && advertisedMeshId.size == MeshWireCodec.SENDER_LEN) {
             link.rememberMeshLocked(id, advertisedMeshId)
         }
@@ -965,7 +1006,8 @@ private object BleChunks {
         if (dest == null || dest.size != MeshWireCodec.SENDER_LEN) return
         val att = link.meshToAtt[meshHex(dest)] ?: return
         val chUuid = MeshGattConstants.CHARACTERISTIC_UUID
-        writeClient(link, att, chUuid, chunks)
+        val streamId = MeshWireCodec.fragmentStreamId(frame)
+        writeClient(link, att, chUuid, chunks, streamId)
     }
 
     /**
@@ -981,6 +1023,7 @@ private object BleChunks {
         att: String,
         chUuid: UUID,
         chunks: List<ByteArray>,
+        streamId: ByteArray? = null,
     ) {
         link.clientWrites.enqueue(
             att,
@@ -989,6 +1032,7 @@ private object BleChunks {
                 val target = clientChar(link, att, chUuid)
                 if (target == null) ChunkWrite.NO_TARGET else writeChunk(target, chunk)
             },
+            streamId = streamId,
         ) { sentAny ->
             if (sentAny) {
                 Twig.warn { "mesh: client write stalled mid-frame, dropping link" }

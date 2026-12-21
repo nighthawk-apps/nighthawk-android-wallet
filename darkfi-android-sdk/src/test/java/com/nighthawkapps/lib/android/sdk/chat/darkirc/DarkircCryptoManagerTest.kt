@@ -52,4 +52,44 @@ class DarkircCryptoManagerTest {
         DarkircCryptoManager.removeChannel(context, "#dev")
         assertTrue(DarkircCryptoManager.loadChannels(context).isEmpty())
     }
+
+    @Test
+    fun mergePreservedPqKey_keepsPqOnlyOnSameKeyWhenIncomingIsNull() {
+        // The config validates both keys as 32-byte base58, so the test uses real ones.
+        val mySecret = "11111111111111111111111111111111"
+        val bobKey = "4wBqpZM9xaSheZzJSMawUKKwhdpChKbZ5eu5ky4Vigw"
+        val otherKey = "11111111111111111111111111111112"
+        val prev =
+            DarkircContactCryptoConfig(
+                nick = "Bob",
+                myDmChachaSecretBase58 = mySecret,
+                dmChachaPublicBase58 = bobKey,
+                pqPublicB64 = "verified-pq-b64",
+            )
+        val sameKeyRaw =
+            DarkircContactCryptoConfig(
+                nick = "Bob",
+                myDmChachaSecretBase58 = mySecret,
+                dmChachaPublicBase58 = bobKey,
+                pqPublicB64 = null,
+            )
+        assertEquals(
+            "verified-pq-b64",
+            DarkircCryptoManager.mergePreservedPqKey(prev, sameKeyRaw).pqPublicB64,
+        )
+
+        // Damaged non-null PQ must not be replaced by previous PQ (stays fail-closed).
+        val sameKeyBadPq = sameKeyRaw.copy(pqPublicB64 = "broken!")
+        assertEquals(
+            "broken!",
+            DarkircCryptoManager.mergePreservedPqKey(prev, sameKeyBadPq).pqPublicB64,
+        )
+
+        // Different DM key must not inherit the old PQ key.
+        val rekeyed = sameKeyRaw.copy(dmChachaPublicBase58 = otherKey)
+        assertEquals(
+            null,
+            DarkircCryptoManager.mergePreservedPqKey(prev, rekeyed).pqPublicB64,
+        )
+    }
 }

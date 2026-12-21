@@ -23,6 +23,12 @@ data class NhCallIceConfig(
     /** Local Nym/Tor SOCKS port: TURN goes over TCP/TLS through it. Forces relay-only. */
     val relaySocksPort: Int? = null,
     /**
+     * True only for blackhawk's in-process Nym or embedded Arti SOCKS5 proxy, which requires
+     * RFC 1929 credentials. External local Tor proxies (`useEmbeddedTor = false`) must not
+     * receive those in-process credentials.
+     */
+    val relaySocksUseInProcessAuth: Boolean = true,
+    /**
      * The user asked for the relay to go through Nym or Tor, but that proxy is not reachable on
      * this device. The call then gets no ICE servers and stays relay-only, so it fails instead of
      * falling back to plain UDP TURN from the device's own IP.

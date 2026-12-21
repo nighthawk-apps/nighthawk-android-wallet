@@ -102,4 +102,19 @@ class MeshPowerPolicyTest {
         assertFalse(MeshPowerPolicy.mayOriginateLwdCtrl(foreground = false))
         assertTrue(MeshPowerPolicy.mayOriginateLwdCtrl(foreground = true))
     }
+
+    @Test
+    fun sameDutyDoesNotRestartARunningOrRecoveringScan() {
+        val always = MeshScanDuty(scanOnMs = Long.MAX_VALUE, scanOffMs = 0)
+        val sparse = MeshScanDuty(scanOnMs = 1_000, scanOffMs = 29_000)
+        // Continuous scan already running, nothing changed: keep it.
+        assertTrue(MeshPowerPolicy.keepsCurrentScan(always, always, false, scanning = true, restartPending = false))
+        // A pending recovery restart is kept even when the scan is stopped.
+        assertTrue(MeshPowerPolicy.keepsCurrentScan(sparse, sparse, false, scanning = false, restartPending = true))
+        // A sparse duty cycles on its own timers, so it is re-applied.
+        assertFalse(MeshPowerPolicy.keepsCurrentScan(sparse, sparse, false, scanning = true, restartPending = false))
+        // A changed duty or foreground state always restarts.
+        assertFalse(MeshPowerPolicy.keepsCurrentScan(always, sparse, false, scanning = true, restartPending = true))
+        assertFalse(MeshPowerPolicy.keepsCurrentScan(always, always, true, scanning = true, restartPending = true))
+    }
 }

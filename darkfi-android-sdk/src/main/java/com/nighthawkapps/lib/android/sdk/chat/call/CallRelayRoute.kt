@@ -10,6 +10,7 @@ sealed interface CallRelayRoute {
     /** TURN over TCP/TLS through the local Nym or Tor SOCKS proxy on 127.0.0.1:[port]. */
     data class Socks(
         val port: Int,
+        val useInProcessAuth: Boolean = true,
     ) : CallRelayRoute
 
     /** Relay-over-privacy is on but no usable proxy is on this device: the call must not start. */
@@ -44,8 +45,20 @@ fun callRelayRoute(
 ): CallRelayRoute {
     if (!relayOverPrivacyNetwork) return CallRelayRoute.PlainUdp
     return when (network) {
-        PrivacyNetwork.Nym -> CallRelayRoute.Socks(nymSocksPort)
-        PrivacyNetwork.Tor -> if (tor.reachableByCallEngine) CallRelayRoute.Socks(tor.port) else CallRelayRoute.Blocked
-        PrivacyNetwork.Direct -> CallRelayRoute.PlainUdp
+        PrivacyNetwork.Nym -> {
+            CallRelayRoute.Socks(nymSocksPort, useInProcessAuth = true)
+        }
+
+        PrivacyNetwork.Tor -> {
+            if (tor.reachableByCallEngine) {
+                CallRelayRoute.Socks(tor.port, useInProcessAuth = tor.embedded)
+            } else {
+                CallRelayRoute.Blocked
+            }
+        }
+
+        PrivacyNetwork.Direct -> {
+            CallRelayRoute.PlainUdp
+        }
     }
 }

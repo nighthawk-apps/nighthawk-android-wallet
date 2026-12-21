@@ -25,16 +25,26 @@ internal class HeadlessDaemonOwnership {
 
     private var claims: Long = 0L
 
+    /** Snapshot of the claim counter before reading daemon/connect state. */
+    @Synchronized
+    fun claimToken(): Long = claims
+
     /**
      * The drain is about to call connect. [daemonStatus] is `null` when it could not be read.
-     * A connect another caller already has in flight is theirs, whatever the status says.
+     * A connect another caller already has in flight, a foregrounded app, or a claim that landed
+     * after [claimToken] was captured belongs to that caller, whatever the status says.
      */
     @Synchronized
     fun headlessDrainConnecting(
         daemonStatus: String?,
         otherConnectInFlight: Boolean,
+        claimToken: Long? = null,
+        appInForeground: Boolean = false,
     ) {
-        if (daemonStatus != null && daemonStatus !in DAEMON_UP_STATUSES && !otherConnectInFlight) {
+        val claimChanged = claimToken != null && claims != claimToken
+        val daemonDown = daemonStatus != null && daemonStatus !in DAEMON_UP_STATUSES
+        val anotherCaller = otherConnectInFlight || appInForeground || claimChanged
+        if (daemonDown && !anotherCaller) {
             ownedByHeadlessDrain = true
         }
     }
@@ -119,9 +129,15 @@ internal suspend fun HeadlessDaemonOwnership.runHeadlessDrain(
     ackWaitMs: Long,
     pollMs: Long = 1_000L,
 ): Boolean {
+    val startClaimToken = claimToken()
     val statusAtStart = host.daemonStatus()
     if (!isReadyForImmediateSend(statusAtStart ?: "not_running", host.connectionPhase())) {
-        headlessDrainConnecting(daemonStatus = statusAtStart, otherConnectInFlight = host.connectInFlight())
+        headlessDrainConnecting(
+            daemonStatus = statusAtStart,
+            otherConnectInFlight = host.connectInFlight(),
+            claimToken = startClaimToken,
+            appInForeground = host.appInForeground(),
+        )
         host.connect()
         withTimeoutOrNull(timeoutMs) {
             while (true) {

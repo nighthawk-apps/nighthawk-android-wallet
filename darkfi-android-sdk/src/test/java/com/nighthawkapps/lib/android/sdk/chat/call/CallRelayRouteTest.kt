@@ -34,19 +34,25 @@ class CallRelayRouteTest {
 
     @Test
     fun embeddedTorUsesItsLoopbackPortWhateverHostIsStored() {
-        assertEquals(CallRelayRoute.Socks(9150), route(embedded = true, host = "192.168.1.20"))
+        assertEquals(
+            CallRelayRoute.Socks(9150, useInProcessAuth = true),
+            route(embedded = true, host = "192.168.1.20"),
+        )
     }
 
     @Test
     fun localExternalTorUsesTheSocksPort() {
-        assertEquals(CallRelayRoute.Socks(9150), route(host = "127.0.0.1"))
-        assertEquals(CallRelayRoute.Socks(9150), route(host = " LocalHost "))
-        assertEquals(CallRelayRoute.Socks(9150), route(host = ""))
+        assertEquals(CallRelayRoute.Socks(9150, useInProcessAuth = false), route(host = "127.0.0.1"))
+        assertEquals(CallRelayRoute.Socks(9150, useInProcessAuth = false), route(host = " LocalHost "))
+        assertEquals(CallRelayRoute.Socks(9150, useInProcessAuth = false), route(host = ""))
     }
 
     @Test
     fun nymUsesTheNymPort() {
-        assertEquals(CallRelayRoute.Socks(1080), route(network = PrivacyNetwork.Nym, host = "192.168.1.20"))
+        assertEquals(
+            CallRelayRoute.Socks(1080, useInProcessAuth = true),
+            route(network = PrivacyNetwork.Nym, host = "192.168.1.20"),
+        )
     }
 
     @Test

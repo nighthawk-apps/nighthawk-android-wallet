@@ -364,7 +364,12 @@ internal fun ChatSettingsScreen(
         Spacer(modifier = Modifier.height(24.dp))
         ChatE2eCryptoSettings(
             embeddedDarkircEnabled = embeddedDarkirc,
-            onApplied = { controller.connectOrRetry() },
+            onApplied = {
+                scope.launch(Dispatchers.IO) {
+                    controller.refreshDmStateFromDisk()
+                    controller.connectOrRetry()
+                }
+            },
         )
 
         Spacer(modifier = Modifier.height(16.dp))

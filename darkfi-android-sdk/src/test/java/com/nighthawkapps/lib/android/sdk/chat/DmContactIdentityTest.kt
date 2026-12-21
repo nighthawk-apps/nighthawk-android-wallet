@@ -120,4 +120,16 @@ class DmContactIdentityTest {
         assertEquals(bobKey, unknownKey?.peerPublicKeyBase58)
         assertNull(unknownKey?.nhId)
     }
+
+    @Test
+    fun unsignedSameKeyResavePreservesVerifiedCapabilities() {
+        val identity =
+            resolveDmContactIdentity(
+                saving = saving(key = bobKey, nhId = null, dmEpoch = null, capabilities = listOf("dm")),
+                existingContact = bob.copy(capabilities = listOf("dm", "dr", "pq")),
+                existingMeta = bobConversation,
+            )
+        assertEquals(bob.nhId, identity.nhId)
+        assertEquals(listOf("dm", "dr", "pq"), identity.capabilities)
+    }
 }

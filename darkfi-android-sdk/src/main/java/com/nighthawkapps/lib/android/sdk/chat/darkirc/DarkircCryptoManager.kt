@@ -36,30 +36,50 @@ object DarkircCryptoManager {
         val previous =
             contacts.firstOrNull { it.nick == config.nick }
                 ?: contacts.firstOrNull { it.nick.equals(config.nick, ignoreCase = true) }
+        val effective = mergePreservedPqKey(previous, config)
         // Throws, before touching native state, when the name collides with another person.
-        DarkircCryptoStore.upsertContact(app, config)
-        if (!registerSingleContactInNative(config)) {
+        DarkircCryptoStore.upsertContact(app, effective)
+        if (!registerSingleContactInNative(effective)) {
             if (previous != null) {
                 DarkircCryptoStore.upsertContact(app, previous)
                 registerSingleContactInNative(previous)
             } else {
-                DarkircCryptoStore.removeContact(app, config.nick)
+                DarkircCryptoStore.removeContact(app, effective.nick)
             }
             error("DM contact was not registered")
         }
         synchronized(nativeSyncLock) {
-            if (previous != null && previous.nick != config.nick) {
+            if (previous != null && previous.nick != effective.nick) {
                 registeredNativeNicks.remove(previous.nick)
             }
-            registeredNativeNicks.add(config.nick)
+            registeredNativeNicks.add(effective.nick)
         }
         forgetIdentityOfPreviousKey(
             context = app,
-            nick = config.nick,
-            newKey = config.dmChachaPublicBase58,
-            myDmSecret = config.myDmChachaSecretBase58,
+            nick = effective.nick,
+            newKey = effective.dmChachaPublicBase58,
+            myDmSecret = effective.myDmChachaSecretBase58,
         )
         applyAndRestartEmbeddedDaemon(app)
+    }
+
+    /**
+     * M5: Re-saving an existing contact with the same DM key and no incoming PQ key (raw key or
+     * unsigned link) must not strip its verified ML-KEM key while keeping its NHID. An explicit
+     * non-null PQ key (even empty/damaged) is kept so validation still fails closed, and a changed
+     * DM key never inherits the old key's PQ material.
+     */
+    internal fun mergePreservedPqKey(
+        previous: DarkircContactCryptoConfig?,
+        incoming: DarkircContactCryptoConfig,
+    ): DarkircContactCryptoConfig {
+        if (incoming.pqPublicB64 != null) return incoming
+        val prev = previous ?: return incoming
+        val prevPq = prev.pqPublicB64?.takeIf { it.isNotBlank() } ?: return incoming
+        if (prev.dmChachaPublicBase58.trim() != incoming.dmChachaPublicBase58.trim()) {
+            return incoming
+        }
+        return incoming.copy(pqPublicB64 = prevPq)
     }
 
     fun removeContact(

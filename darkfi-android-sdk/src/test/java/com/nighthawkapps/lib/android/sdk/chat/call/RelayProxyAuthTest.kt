@@ -27,6 +27,18 @@ class RelayProxyAuthTest {
     }
 
     @Test
+    fun externalTorNeverReadsInProcessCredentials() {
+        var read = false
+        val auth =
+            relayProxyAuth(9050, useInProcessAuth = false) {
+                read = true
+                creds
+            }
+        assertNull(auth)
+        assertFalse(read)
+    }
+
+    @Test
     fun missingCredentialsStayMissing() {
         assertNull(relayProxyAuth(9050) { null })
     }

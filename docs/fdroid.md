@@ -61,7 +61,7 @@ An unsigned contact link now carries only the direct-message key and a suggested
 | Blackhawk FFI pin | `0.4.6` (`third_party/blackhawk` @ `7ff2d3a`, DarkFi `4567ceb9b`) |
 | Signing | Unchanged from 3.3.00: F-Droid signs its build, and the GitHub APK is signed with the testnet upload key. |
 
-Pick Wallet or Chat as the tab the app opens on. With an app PIN set, a call notification's Answer action waits for unlock. Calls set to relay over Tor or Nym never fall back to a clearnet TURN relay, and log in to the in-process Tor or Nym SOCKS proxy with the per-session credentials (the RTC binding is regenerated with `relaySocksUsername` / `relaySocksPassword`). A contact card with a damaged post-quantum key is refused. detekt and ktlint limits are back to their defaults, with the baseline cut from 482 to 394 entries. The DRK send/receive E2E column was not run for this tag because the live testnet had not produced a block for about 6.8 days.
+Pick Wallet or Chat as the tab the app opens on. With an app PIN set, a call notification's Answer action waits for unlock. Calls set to relay over Tor or Nym never fall back to a clearnet TURN relay, and log in to the in-process Tor or Nym SOCKS proxy with the per-session credentials (the RTC binding is regenerated with `relaySocksUsername` / `relaySocksPassword`). A contact card with a damaged post-quantum key is refused. The detekt and ktlint limits raised earlier that week are back where they were (composables stay exempt from the size limits), with the baseline cut from 482 to 394 entries. The DRK send/receive E2E column was not run for this tag because the live testnet had not produced a block for about 6.8 days.
 
 ## 3.3.00
 

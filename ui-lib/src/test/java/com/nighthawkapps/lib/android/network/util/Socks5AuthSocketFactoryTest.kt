@@ -124,4 +124,48 @@ class Socks5AuthSocketFactoryTest {
             exec.shutdownNow()
         }
     }
+
+    @Test
+    fun externalProxyWithoutCredentialsNegotiatesNoAuthOnly() {
+        val server = ServerSocket(0, 1, InetAddress.getByName("127.0.0.1"))
+        val exec = Executors.newSingleThreadExecutor()
+        var methods = byteArrayOf()
+        exec.submit {
+            server.accept().use { client ->
+                val inp = DataInputStream(client.getInputStream())
+                val out = client.getOutputStream()
+                inp.readByte() // VER
+                val n = inp.readUnsignedByte()
+                methods = ByteArray(n)
+                inp.readFully(methods)
+                out.write(byteArrayOf(0x05, 0x00)) // NO_AUTH
+                out.flush()
+                inp.readByte() // VER
+                inp.readByte() // CMD
+                inp.readByte() // RSV
+                val atyp = inp.readUnsignedByte()
+                if (atyp == 0x03) {
+                    val len = inp.readUnsignedByte()
+                    inp.readFully(ByteArray(len))
+                }
+                inp.readUnsignedShort()
+                out.write(byteArrayOf(0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0))
+                out.flush()
+            }
+        }
+        try {
+            val factory =
+                Socks5AuthSocketFactory(
+                    proxyAddress = InetSocketAddress("127.0.0.1", server.localPort),
+                    credentialsProvider = { null },
+                    requireAuth = false,
+                )
+            val placeholder = InetAddress.getByAddress("api.coingecko.com", byteArrayOf(0, 0, 0, 0))
+            factory.createSocket(placeholder, 443).close()
+            assertEquals(listOf(0x00.toByte()), methods.toList())
+        } finally {
+            server.close()
+            exec.shutdownNow()
+        }
+    }
 }

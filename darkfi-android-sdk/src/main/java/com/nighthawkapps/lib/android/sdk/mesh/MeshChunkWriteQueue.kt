@@ -38,6 +38,7 @@ internal class MeshChunkWriteQueue(
 
     private class Pending(
         val chunks: List<ByteArray>,
+        val streamKey: String?,
         val write: (ByteArray) -> ChunkWrite,
         val giveUp: GiveUp,
     ) {
@@ -59,19 +60,53 @@ internal class MeshChunkWriteQueue(
         link: String,
         chunks: List<ByteArray>,
         write: (ByteArray) -> ChunkWrite,
+        streamId: ByteArray? = null,
         giveUp: GiveUp,
     ) {
         if (chunks.isEmpty()) return
         val q = links.getOrPut(link) { LinkQueue() }
-        if (q.frames.size >= MAX_QUEUED_FRAMES) {
-            // Bounded memory on a stalled link. Discard the oldest frame that
-            // has not started; no route fallback, since the head may be
-            // mid-frame on the peer's stream. The engine re-gossips DAG state.
-            q.frames.removeAt(if (q.waiting && q.frames.size > 1) 1 else 0)
-        }
-        q.frames.addLast(Pending(chunks, write, giveUp))
+        val streamKey = streamId?.let { hexKey(it) }
+        // Nothing evictable (one train fills the queue): drop the newcomer.
+        if (q.frames.size >= MAX_QUEUED_FRAMES && !evictOneAtomicUnit(q)) return
+        q.frames.addLast(Pending(chunks, streamKey, write, giveUp))
         if (!q.waiting) pump(link, q)
     }
+
+    /**
+     * Bounded memory on a stalled link while keeping fragment trains atomic.
+     * Never slices a queued or in-flight fragment train in half: evicts an
+     * entire non-in-flight frame or entire non-in-flight fragment train.
+     */
+    private fun evictOneAtomicUnit(q: LinkQueue): Boolean {
+        val protectedStream = if (q.waiting) q.frames.firstOrNull()?.streamKey else null
+        val startIdx = if (q.waiting && q.frames.size > 1) 1 else 0
+        var victimIdx = -1
+        for (i in startIdx until q.frames.size) {
+            val stream = q.frames[i].streamKey
+            if (stream == null || stream != protectedStream) {
+                victimIdx = i
+                break
+            }
+        }
+        if (victimIdx < 0) return false
+        val victimStream = q.frames[victimIdx].streamKey
+        if (victimStream == null) {
+            q.frames.removeAt(victimIdx)
+            return true
+        }
+        val kept = ArrayDeque<Pending>(q.frames.size)
+        for (i in q.frames.indices) {
+            val item = q.frames[i]
+            if (i < startIdx || item.streamKey != victimStream) {
+                kept.addLast(item)
+            }
+        }
+        q.frames.clear()
+        q.frames.addAll(kept)
+        return true
+    }
+
+    private fun hexKey(bytes: ByteArray): String = bytes.joinToString("") { "%02x".format(it) }
 
     /** Link went away: drop its queue and any pending backoff. */
     fun forget(link: String) {
@@ -130,6 +165,12 @@ internal class MeshChunkWriteQueue(
         head: Pending,
     ) {
         q.frames.removeFirst()
+        // Drop orphaned fragments of the same failed train so we do not transmit
+        // unreassemblable pieces.
+        val failedStream = head.streamKey
+        if (failedStream != null) {
+            q.frames.removeAll { it.streamKey == failedStream }
+        }
         head.giveUp.onGiveUp(head.next > 0)
     }
 
@@ -137,7 +178,7 @@ internal class MeshChunkWriteQueue(
         const val MAX_ATTEMPTS: Int = 20
         const val INITIAL_BACKOFF_MS: Long = 15
         const val MAX_BACKOFF_MS: Long = 250
-        const val MAX_QUEUED_FRAMES: Int = 128
+        const val MAX_QUEUED_FRAMES: Int = 256
 
         /** Delay before retry [failures] (1-based): 15, 30, 60, 120, 240, then 250 ms. */
         fun backoffMs(failures: Int): Long {

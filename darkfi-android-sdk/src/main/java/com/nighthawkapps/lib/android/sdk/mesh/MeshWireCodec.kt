@@ -48,6 +48,8 @@ object MeshWireCodec {
     private const val SENDER_INDEX: Int = 14
     private const val U32_BYTES: Int = 4
     private const val AFTER_SENDER: Int = SENDER_INDEX + SENDER_LEN
+    private const val FRAGMENT_STREAM_BYTES: Int = 8
+    private const val FRAGMENT_HEADER_BYTES: Int = 13
 
     private val KNOWN_TYPES =
         intArrayOf(
@@ -72,6 +74,17 @@ object MeshWireCodec {
     }
 
     fun decode(bytes: ByteArray): MeshWirePacket? = WireDecode.read(bytes)
+
+    /**
+     * Returns the 8-byte fragment stream id when [frame] is a Nighthawk
+     * `NH_FRAGMENT` (`0xA4`) frame with a full fragment header (`mesh/fragment.rs`:
+     * stream id, index, total, flags), or `null`.
+     */
+    fun fragmentStreamId(frame: ByteArray): ByteArray? {
+        val pkt = decode(frame) ?: return null
+        if (pkt.type != NH_FRAGMENT || pkt.payload.size < FRAGMENT_HEADER_BYTES) return null
+        return pkt.payload.copyOfRange(0, FRAGMENT_STREAM_BYTES)
+    }
 
     private object WireEncode {
         fun accepted(pkt: MeshWirePacket): Boolean {

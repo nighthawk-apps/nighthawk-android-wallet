@@ -192,6 +192,33 @@ class HeadlessDaemonOwnershipTest {
             assertEquals(0, daemon.stops)
         }
 
+    @Test
+    fun claimLandingAfterSnapshotPreventsHeadlessOwnership() =
+        runTest {
+            val ownership = HeadlessDaemonOwnership()
+            val token = ownership.claimToken()
+            // Another caller claims ownership between daemonStatus() and headlessDrainConnecting().
+            ownership.claimedByOtherCaller()
+            ownership.headlessDrainConnecting(
+                daemonStatus = "not_running",
+                otherConnectInFlight = false,
+                claimToken = token,
+                appInForeground = false,
+            )
+            assertFalse(ownership.ownedByHeadlessDrain)
+
+            // Foreground app also prevents headless drain from taking ownership.
+            val fg = HeadlessDaemonOwnership()
+            val fgToken = fg.claimToken()
+            fg.headlessDrainConnecting(
+                daemonStatus = "not_running",
+                otherConnectInFlight = false,
+                claimToken = fgToken,
+                appInForeground = true,
+            )
+            assertFalse(fg.ownedByHeadlessDrain)
+        }
+
     private companion object {
         const val TIMEOUT_MS = 60_000L
         const val ACK_WAIT_MS = 20_000L

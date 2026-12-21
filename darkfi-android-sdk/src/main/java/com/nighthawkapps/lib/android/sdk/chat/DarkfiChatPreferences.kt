@@ -279,11 +279,13 @@ class DarkfiChatPreferences(
             } else {
                 com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig.IcePolicy.TurnRelayOnly
             }
+        val socksRoute = route as? com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute.Socks
         return com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig(
             icePolicy = policy,
             iceServers = rtcIceServers,
             disableDirectConnection = disableDirectConnection,
-            relaySocksPort = (route as? com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute.Socks)?.port,
+            relaySocksPort = socksRoute?.port,
+            relaySocksUseInProcessAuth = socksRoute?.useInProcessAuth ?: false,
             relayUnreachable = route == com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute.Blocked,
         )
     }

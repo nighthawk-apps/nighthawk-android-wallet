@@ -152,6 +152,7 @@ class DarkfiChatController(
     val nhid: StateFlow<String?> = _nhid.asStateFlow()
     val chatIdentityPublicId: StateFlow<String?> = _nhid.asStateFlow()
 
+    @Volatile
     private var connectJob: Job? = null
     private val connectLaunchLock = Any()
     private var readJob: Job? = null

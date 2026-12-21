@@ -224,7 +224,12 @@ class NhRtcMediaBridge(
                 } else {
                     RtcEngineIcePolicy.ALLOW_DIRECT_WITH_WARNING
                 }
-            val proxyAuth = relayProxyAuth(iceConfig.relaySocksPort, TransportNative::socksAuth)
+            val proxyAuth =
+                relayProxyAuth(
+                    relaySocksPort = iceConfig.relaySocksPort,
+                    useInProcessAuth = iceConfig.relaySocksUseInProcessAuth,
+                    socksAuth = TransportNative::socksAuth,
+                )
             CallEngine(
                 RtcEngineConfig(
                     video = video,
@@ -362,5 +367,11 @@ class NhRtcMediaBridge(
  */
 internal fun relayProxyAuth(
     relaySocksPort: Int?,
+    useInProcessAuth: Boolean = true,
     socksAuth: () -> SocksAuthCredentials?,
-): SocksAuthCredentials? = relaySocksPort?.let { socksAuth() }
+): SocksAuthCredentials? =
+    if (relaySocksPort != null && useInProcessAuth) {
+        socksAuth()
+    } else {
+        null
+    }

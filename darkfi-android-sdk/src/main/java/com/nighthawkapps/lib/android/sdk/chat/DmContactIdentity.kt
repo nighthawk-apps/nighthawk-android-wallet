@@ -28,11 +28,18 @@ internal fun resolveDmContactIdentity(
     val key = saving.dmPublicKey.trim()
     val sameKeyContact = existingContact?.takeIf { it.dmPublicKey.trim() == key }
     val sameKeyMeta = existingMeta?.takeIf { it.peerPublicKeyBase58?.trim() == key }
-    val resolvedNhId = saving.nhId?.trim()?.takeIf { it.isNotEmpty() } ?: sameKeyContact?.nhId
+    val incomingNhId = saving.nhId?.trim()?.takeIf { it.isNotEmpty() }
+    val resolvedNhId = incomingNhId ?: sameKeyContact?.nhId
+    val resolvedCapabilities =
+        if (incomingNhId == null && sameKeyContact != null && sameKeyContact.capabilities.isNotEmpty()) {
+            sameKeyContact.capabilities
+        } else {
+            saving.capabilities.ifEmpty { sameKeyContact?.capabilities.orEmpty() }
+        }
     return DmContactIdentity(
         nhId = resolvedNhId,
         dmEpoch = saving.dmEpoch ?: sameKeyContact?.dmEpoch,
-        capabilities = saving.capabilities.ifEmpty { sameKeyContact?.capabilities.orEmpty() },
+        capabilities = resolvedCapabilities,
         conversationNhId = resolvedNhId ?: sameKeyMeta?.nhId,
     )
 }

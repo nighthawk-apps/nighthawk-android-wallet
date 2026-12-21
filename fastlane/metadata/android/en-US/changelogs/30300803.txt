@@ -1,0 +1,1 @@
+Lockstep with blackhawk 0.4.8 and lightwalletd 0.3.23: mesh and chat hardening, call relay fixes, and dependency refreshes from the post-3.3.02 audit pass.

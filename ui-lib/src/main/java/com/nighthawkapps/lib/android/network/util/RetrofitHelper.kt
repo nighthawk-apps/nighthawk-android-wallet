@@ -89,8 +89,12 @@ object RetrofitHelper {
                 Socks5AuthSocketFactory(
                     proxyAddress = socksEndpoint,
                     credentialsProvider = {
-                        TransportNative.socksAuth()?.let { auth ->
-                            Socks5Credentials(auth.username, auth.password)
+                        if (isInProcessProxy) {
+                            TransportNative.socksAuth()?.let { auth ->
+                                Socks5Credentials(auth.username, auth.password)
+                            }
+                        } else {
+                            null
                         }
                     },
                     requireAuth = isInProcessProxy,

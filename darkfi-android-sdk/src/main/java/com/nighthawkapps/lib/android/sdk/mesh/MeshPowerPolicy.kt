@@ -47,6 +47,23 @@ object MeshPowerPolicy {
 
     fun mayOriginateLwdCtrl(foreground: Boolean): Boolean = foreground
 
+    /**
+     * True when re-applying [duty] would only stop and restart the scan: the duty and the
+     * foreground state are unchanged, and a scan is already running continuously or a recovery
+     * restart is pending. That churn (e.g. on battery broadcasts) triggers
+     * SCAN_FAILED_SCANNING_TOO_FREQUENTLY or cuts a recovery backoff short.
+     */
+    fun keepsCurrentScan(
+        duty: MeshScanDuty,
+        lastDuty: MeshScanDuty?,
+        foregroundChanged: Boolean,
+        scanning: Boolean,
+        restartPending: Boolean,
+    ): Boolean {
+        val unchanged = duty == lastDuty && !foregroundChanged
+        return unchanged && (restartPending || (scanning && duty.isContinuous))
+    }
+
     private fun forcedDuty(
         charging: Boolean,
         gatewayArmed: Boolean,

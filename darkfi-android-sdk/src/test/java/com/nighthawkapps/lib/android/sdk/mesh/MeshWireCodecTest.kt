@@ -99,6 +99,36 @@ class MeshWireCodecTest {
             ),
         )
     }
+
+    @Test
+    fun fragmentStreamIdIsReadOnlyFromAFullFragmentHeader() {
+        fun frame(
+            type: Int,
+            payload: ByteArray,
+        ): ByteArray =
+            requireNotNull(
+                MeshWireCodec.encode(
+                    MeshWirePacket(
+                        type = type,
+                        ttl = 7,
+                        flags = 0,
+                        timestampMs = 1L,
+                        sender = ByteArray(8),
+                        recipient = null,
+                        payload = payload,
+                    ),
+                ),
+            )
+        val stream = ByteArray(8) { (it + 1).toByte() }
+        // stream id (8) + index (2) + total (2) + flags (1), then the chunk (mesh/fragment.rs).
+        val header = stream + byteArrayOf(0, 0, 0, 2, 0)
+        val id = MeshWireCodec.fragmentStreamId(frame(MeshWireCodec.NH_FRAGMENT, header + byteArrayOf(9)))
+        assertNotNull(id)
+        assertTrue(id.contentEquals(stream))
+        assertNull(MeshWireCodec.fragmentStreamId(frame(MeshWireCodec.NH_FRAGMENT, header.copyOf(12))))
+        assertNull(MeshWireCodec.fragmentStreamId(frame(MeshWireCodec.NH_PING, header)))
+        assertNull(MeshWireCodec.fragmentStreamId(byteArrayOf(1, 2, 3)))
+    }
 }
 
 class MeshLwdAllowlistTest {
@@ -154,6 +184,86 @@ class MeshPeerTableTest {
         assertFalse(t.contains("a"))
         assertTrue(t.contains("b"))
         assertTrue(t.contains("c"))
+    }
+
+    @Test
+    fun rssiFloorReservedFringeSlotsAndPendingPreemption() {
+        // With free slots a weak or unknown signal still gets in: a weak link beats none.
+        val roomy = MeshPeerTable(maxPeers = 2)
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted(null),
+            roomy.admitWithRssi("far", MeshPeerTable.RSSI_FLOOR_DBM - 5, 0, canConnectImmediately = true),
+        )
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted(null),
+            roomy.admitWithRssi("unknown", MeshPeerTable.RSSI_INVALID, 0, canConnectImmediately = true),
+        )
+
+        val t = MeshPeerTable(maxPeers = 4)
+        // Fill with 2 strong primary peers and 2 protected fringe peers.
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted(null),
+            t.admitWithRssi("p1", -60, 0, true, pending = false),
+        )
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted(null),
+            t.admitWithRssi("p2", -65, 0, true, pending = false),
+        )
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted(null),
+            t.admitWithRssi("f1", -88, 0, true, pending = false),
+        )
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted(null),
+            t.admitWithRssi("f2", -90, 0, true, pending = false),
+        )
+        // A stronger primary peer must evict a weaker primary peer, protecting fringe slots.
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted("p2"),
+            t.admitWithRssi("p3", -50, 1_000, true, pending = true),
+        )
+        assertTrue(t.contains("f1"))
+        assertTrue(t.contains("f2"))
+        // Full table: below the floor is refused outright.
+        assertEquals(
+            MeshPeerTable.AdmitResult.Rejected,
+            t.admitWithRssi("too-weak", MeshPeerTable.RSSI_FLOOR_DBM - 1, 1_500, canConnectImmediately = true),
+        )
+    }
+
+    @Test
+    fun pendingConnectIsPreemptedOnlyByANewcomerThatCanConnectNow() {
+        // One strong connected peer and one weaker pending connect: only the pending slot
+        // is in reach of a -60 dBm newcomer.
+        val t = MeshPeerTable(maxPeers = 2)
+        t.admitWithRssi("c1", -50, 0, canConnectImmediately = true, pending = false)
+        t.admitWithRssi("pend", -70, 0, canConnectImmediately = true, pending = true)
+        assertEquals(
+            MeshPeerTable.AdmitResult.Rejected,
+            t.admitWithRssi("n1", -60, 1_000, canConnectImmediately = false),
+        )
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted("pend"),
+            t.admitWithRssi("n1", -60, 1_000, canConnectImmediately = true),
+        )
+        // A pending connect that timed out gives way even to a weaker newcomer.
+        val stalled = MeshPeerTable(maxPeers = 1)
+        stalled.admitWithRssi("slow", -50, 0, canConnectImmediately = true, pending = true)
+        assertEquals(
+            MeshPeerTable.AdmitResult.Admitted("slow"),
+            stalled.admitWithRssi(
+                "late",
+                -75,
+                MeshPeerTable.PENDING_CONNECT_TIMEOUT_MS,
+                canConnectImmediately = true,
+            ),
+        )
+        // Once connected, it is no longer preempted as a stalled connect.
+        stalled.markConnected("late")
+        assertEquals(
+            MeshPeerTable.AdmitResult.Rejected,
+            stalled.admitWithRssi("next", -75, 2 * MeshPeerTable.PENDING_CONNECT_TIMEOUT_MS, true),
+        )
     }
 
     @Test
