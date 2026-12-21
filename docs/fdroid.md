@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.3.02 (this release)
+## 3.3.03 (this release)
+
+| Field | Value |
+|---|---|
+| `WALLET_VERSION_NAME` | `3.3.03` |
+| `WALLET_VERSION_CODE` | `30300803` |
+| `Suggested git tag` | `v3.3.03` |
+| Fastlane | `fastlane/metadata/android/en-US/changelogs/30300803.txt` |
+| Blackhawk FFI pin | `0.4.8` (`third_party/blackhawk` @ `1a7cee6eb16d749ec9681836cc5b0f9e4b5b4aaa`, DarkFi `4567ceb9b`) |
+| Signing | Unchanged: F-Droid signs its build; GitHub APK uses the testnet upload key when published. |
+
+Lockstep with blackhawk 0.4.8 and lightwalletd 0.3.23: mesh and chat hardening, call relay fixes, and dependency refreshes from the post-3.3.02 audit pass.
+
+## 3.3.02
 
 | Field | Value |
 |---|---|
