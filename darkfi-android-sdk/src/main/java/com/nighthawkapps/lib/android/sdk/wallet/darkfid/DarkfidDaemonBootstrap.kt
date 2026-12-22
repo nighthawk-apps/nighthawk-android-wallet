@@ -1,13 +1,14 @@
 package com.nighthawkapps.lib.android.sdk.wallet.darkfid
 
 import android.content.Context
-import android.content.Intent
-import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonPreferences
+import com.nighthawkapps.lib.android.sdk.util.ForegroundServiceSwitch
 import com.nighthawkapps.lib.android.spackle.Twig
 
 /** Starts packaged **darkfid** so in-process `drk` can use loopback JSON-RPC (upstream `DrkPlugin`). */
 object DarkfidDaemonBootstrap {
+    internal val switch = ForegroundServiceSwitch(DarkfidDaemonService::class.java)
+
     @JvmStatic
     fun maybeStart(context: Context) {
         val prefs = DarkfiDaemonPreferences(context.applicationContext)
@@ -18,14 +19,7 @@ object DarkfidDaemonBootstrap {
             Twig.info { "Embedded darkfid: no binary packaged — wallet needs external node or adb reverse" }
             return
         }
-        try {
-            ContextCompat.startForegroundService(
-                context.applicationContext,
-                Intent(context.applicationContext, DarkfidDaemonService::class.java),
-            )
-        } catch (e: IllegalStateException) {
-            Twig.error(e) { "Embedded darkfid: could not start foreground service" }
-        }
+        switch.start(context.applicationContext)
     }
 
     /** Ensures config + process before wallet RPC probe (blocking caller thread). */
@@ -63,7 +57,7 @@ object DarkfidDaemonBootstrap {
     @JvmStatic
     fun stop(context: Context) {
         val app = context.applicationContext
-        app.stopService(Intent(app, DarkfidDaemonService::class.java))
+        switch.stop(app)
         DarkfidEmbeddedRunner.stop()
     }
 }

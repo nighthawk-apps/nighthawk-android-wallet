@@ -10,6 +10,7 @@ import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import com.nighthawkapps.lib.android.sdk.R
+import com.nighthawkapps.lib.android.sdk.util.ForegroundServiceSwitch
 
 /** Keeps packaged **darkfid** alive while the wallet syncs in the background. */
 class DarkfidDaemonService : Service() {
@@ -33,6 +34,12 @@ class DarkfidDaemonService : Service() {
             @Suppress("DEPRECATION")
             startForeground(NOTIFICATION_ID, notification)
         }
+        if (ForegroundServiceSwitch.isStop(intent)) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        // A null intent is a START_STICKY restart after the system killed the process.
+        if (intent == null) DarkfidDaemonBootstrap.switch.onServiceChanged(running = true)
         Thread(
             { DarkfidEmbeddedRunner.syncConfigAndEnsureRunning(applicationContext) },
             "darkfid-start",
@@ -50,6 +57,7 @@ class DarkfidDaemonService : Service() {
         fgsType: Int
     ) {
         DarkfidEmbeddedRunner.stop()
+        DarkfidDaemonBootstrap.switch.onServiceChanged(running = false)
         stopSelf(startId)
     }
 
@@ -80,6 +88,6 @@ class DarkfidDaemonService : Service() {
 
     companion object {
         private const val CHANNEL_ID = "darkfid_daemon"
-        private const val NOTIFICATION_ID = 10043
+        private const val NOTIFICATION_ID = 10045
     }
 }

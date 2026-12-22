@@ -11,10 +11,10 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.sdk.R
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonLifecycleCoordinator
+import com.nighthawkapps.lib.android.sdk.util.ForegroundServiceSwitch
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.uniffi.blackhawk.configureDarkirc
 import kotlinx.coroutines.CoroutineScope
@@ -50,6 +50,10 @@ class DarkircDaemonService : Service() {
         startId: Int,
     ): Int {
         val promoted = foregroundPromoted || promoteToForegroundOrStop()
+        if (ForegroundServiceSwitch.isStop(intent)) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
         // A null intent is a START_STICKY restart after the system killed the process.
         val keep = promoted && (intent != null || restartChatAfterProcessDeath(startId))
         if (keep) {
@@ -64,6 +68,7 @@ class DarkircDaemonService : Service() {
             stopSelf(startId)
             return false
         }
+        switch.onServiceChanged(running = true)
         runCatching { DarkfiDaemonLifecycleCoordinator.get().onRestartedBySystem() }
             .onFailure { Twig.warn(it) { "darkirc: chat restart after process death skipped" } }
         return true
@@ -92,6 +97,7 @@ class DarkircDaemonService : Service() {
         fgsType: Int,
     ) {
         Twig.warn { "darkirc: FGS timed out — demoting keep-alive; daemon stays in-process" }
+        switch.onServiceChanged(running = false)
         stopSelf(startId)
         // Android 15 dataSync/remoteMessaging timeout: do not stopDarkirc here.
         // UniFFI daemon threads can keep the EventGraph until ChatController reconnects.
@@ -129,6 +135,7 @@ class DarkircDaemonService : Service() {
         } catch (e: Exception) {
             Twig.error(e) { "darkirc: foreground service start blocked — stopping service" }
             isActive = false
+            switch.onServiceChanged(running = false)
             stopSelf()
             false
         }
@@ -159,29 +166,16 @@ class DarkircDaemonService : Service() {
         private const val CHANNEL_ID = "darkirc_daemon"
         private const val NOTIFICATION_ID = 10042
 
+        private val switch = ForegroundServiceSwitch(DarkircDaemonService::class.java)
+
         @Volatile
         var isActive: Boolean = false
+            private set
 
         fun start(context: Context) {
-            if (isActive) {
-                return
-            }
-            try {
-                val intent = Intent(context, DarkircDaemonService::class.java)
-                ContextCompat.startForegroundService(context, intent)
-            } catch (e: Exception) {
-                // Background FGS starts are restricted on Android 12+; resume paths restart later.
-                Twig.error(e) { "Failed to start DarkircDaemonService" }
-            }
+            switch.start(context)
         }
 
-        fun stop(context: Context) {
-            try {
-                val intent = Intent(context, DarkircDaemonService::class.java)
-                context.stopService(intent)
-            } catch (e: Exception) {
-                Twig.error(e) { "Failed to stop DarkircDaemonService" }
-            }
-        }
+        fun stop(context: Context) = switch.stop(context)
     }
 }

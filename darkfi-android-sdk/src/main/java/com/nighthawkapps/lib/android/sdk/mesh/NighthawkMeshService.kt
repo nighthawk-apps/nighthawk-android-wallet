@@ -20,11 +20,11 @@ import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
-import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.sdk.R
+import com.nighthawkapps.lib.android.sdk.util.ForegroundServiceSwitch
 import com.nighthawkapps.lib.android.spackle.Twig
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -108,7 +108,7 @@ class NighthawkMeshService : Service() {
                         .onBackground()
                     if (!MeshCoordinator.alwaysOn) {
                         Twig.debug { "mesh: pausing FGS — always-on is off" }
-                        stopSelf()
+                        switch.stop(this)
                     }
                 }
 
@@ -160,13 +160,22 @@ class NighthawkMeshService : Service() {
         intent: Intent?,
         flags: Int,
         startId: Int,
-    ): Int = MeshServiceStart.onStart(this, intent)
+    ): Int {
+        if (ForegroundServiceSwitch.isStop(intent)) {
+            stopSelf(startId)
+            return START_NOT_STICKY
+        }
+        // A null intent is a START_STICKY restart after the system killed the process.
+        if (intent == null) switch.onServiceChanged(running = true)
+        return MeshServiceStart.onStart(this, intent)
+    }
 
     override fun onTimeout(
         startId: Int,
         fgsType: Int,
     ) {
         Twig.warn { "mesh: FGS timed out — stopping radio keep-alive" }
+        switch.onServiceChanged(running = false)
         stopSelf(startId)
     }
 
@@ -193,7 +202,7 @@ class NighthawkMeshService : Service() {
 
     private fun userStop() {
         MeshPersist.setEnabled(this, false)
-        stopSelf()
+        switch.stop(this)
     }
 
     private fun stickyFlag(): Int = if (MeshCoordinator.stickyRestart()) START_STICKY else START_NOT_STICKY
@@ -304,6 +313,7 @@ class NighthawkMeshService : Service() {
                 return false
             }
             isActive = false
+            switch.onServiceChanged(running = false)
             service.stopSelf()
             return false
         }
@@ -468,6 +478,8 @@ class NighthawkMeshService : Service() {
             hudPeers.value = peers
         }
 
+        private val switch = ForegroundServiceSwitch(NighthawkMeshService::class.java)
+
         @Volatile
         private var runningContext: Context? = null
 
@@ -478,7 +490,7 @@ class NighthawkMeshService : Service() {
 
         fun startFromBootExemption(context: Context): Boolean {
             if (!MeshPermissionGate.isMeshSdkSupported()) return false
-            return startBootService(context)
+            return switch.start(context.applicationContext)
         }
 
         fun notifyPowerChanged() {
@@ -491,17 +503,7 @@ class NighthawkMeshService : Service() {
             }
         }
 
-        fun stop(context: Context) {
-            try {
-                context.stopService(Intent(context, NighthawkMeshService::class.java))
-            } catch (e: SecurityException) {
-                Twig.error(e) { "mesh: stop failed" }
-            } catch (e: IllegalStateException) {
-                Twig.error(e) { "mesh: stop failed" }
-            } catch (e: IllegalArgumentException) {
-                Twig.error(e) { "mesh: stop failed" }
-            }
-        }
+        fun stop(context: Context) = switch.stop(context)
 
         private fun requireActivity(context: Context): Activity? {
             val activity = context.findActivity()
@@ -512,46 +514,8 @@ class NighthawkMeshService : Service() {
 
         private fun launchIfPermitted(activity: Activity): Boolean {
             if (!MeshPermissionGate.isMeshSdkSupported()) return false
-            return launchOrPing(activity)
-        }
-
-        private fun launchOrPing(activity: Activity): Boolean {
-            if (isActive) {
-                notifyPowerChanged()
-                return true
-            }
-            return tryStart(activity, "mesh: cannot start FGS from this process state")
-        }
-
-        private fun startBootService(context: Context): Boolean {
-            if (isActive) return true
-            return tryStart(context.applicationContext, "mesh: boot FGS start blocked")
-        }
-
-        private fun tryStart(
-            context: Context,
-            failureMessage: String,
-        ): Boolean =
-            try {
-                ContextCompat.startForegroundService(
-                    context,
-                    Intent(context, NighthawkMeshService::class.java),
-                )
-                true
-            } catch (e: SecurityException) {
-                logStartFailure(e, failureMessage)
-            } catch (e: IllegalStateException) {
-                logStartFailure(e, failureMessage)
-            } catch (e: IllegalArgumentException) {
-                logStartFailure(e, failureMessage)
-            }
-
-        private fun logStartFailure(
-            error: Exception,
-            failureMessage: String,
-        ): Boolean {
-            Twig.error(error) { failureMessage }
-            return false
+            if (isActive) notifyPowerChanged()
+            return switch.start(activity)
         }
     }
 }

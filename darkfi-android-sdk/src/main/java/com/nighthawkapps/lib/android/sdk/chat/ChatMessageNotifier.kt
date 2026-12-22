@@ -21,7 +21,7 @@ import com.nighthawkapps.lib.android.spackle.Twig
 internal object ChatMessageNotifier {
     private const val CHANNEL_ID = "darkirc_messages"
 
-    /** Distinct from DarkfidDaemonService (10043). */
+    /** Distinct from NhCallForegroundService (10043) and DarkfidDaemonService (10045). */
     private const val NOTIFICATION_ID = 10044
     private const val HIDDEN_GROUP = "darkirc_hidden"
 
