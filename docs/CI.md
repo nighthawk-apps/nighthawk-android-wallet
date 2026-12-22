@@ -2,7 +2,8 @@
 Continuous integration is set up with GitHub Actions.  The workflows are defined in this repo under [/.github/workflows](../.github/workflows).
 
 Workflows exist for:
- * Pull request (`pull-request.yml`) — Static analysis, unit tests, and a build with a temporary signing key.
+ * Checks (`pull-request.yml`) — On every push to `nighthawk-dark` and on pull requests. Static analysis, unit tests, and a build with a temporary signing key.
+ * Documents (`docs.yml`) — On every push and pull request. Links, versions and pins in the documents.
  * Deploy (`deploy.yml`) — On a push to `nighthawk-dark`, or when started by hand. Builds a release and uploads it to a Google Play testing track, if the Play secrets are set. Only one deployment runs at a time.
  * DarkFi upstream pin (`darkfi-upstream-pin.yml`) — Weekly, and when the pin changes. Checks that the pinned commit is still downloadable.
 
@@ -17,15 +18,15 @@ The variables/secrets passed to GitHub Actions then map to Gradle properties set
 
 To enhance security, [OpenID Connect](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-google-cloud-platform) is used to generate temporary access tokens for each build.
 
-### Pull request
+### Checks
 * Variables
     * GitHub Actions variable `SUPPORT_EMAIL_ADDRESS` — passed through as Gradle property `WALLET_SUPPORT_EMAIL_ADDRESS` (environment `ORG_GRADLE_PROJECT_WALLET_SUPPORT_EMAIL_ADDRESS`).
 * Secrets
     * `EMULATOR_WTF_API_KEY` - API key for [Emulator.wtf](https://emulator.wtf)
 
-The Pull Request workflow runs `test_kotlin_modules`, `test_android_unit_tests` (`:darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest`), static analysis (`ktlint`, `detekt`, Android lint, and `scripts/check-docs.py`), and Emulator.wtf instrumented tests when `EMULATOR_WTF_API_KEY` is configured. Nighthawk includes no Firebase Test Lab, Crashlytics, or Google Services SDKs in any build or workflow.
+The Checks workflow runs `test_kotlin_modules`, `test_android_unit_tests` (`:darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest`), static analysis (`ktlint`, `detekt` and Android lint), and Emulator.wtf instrumented tests when `EMULATOR_WTF_API_KEY` is configured. Nighthawk includes no Firebase Test Lab, Crashlytics, or Google Services SDKs in any build or workflow.
 
-Note that pull requests will create a "release" build with a temporary fake signing key so forks can verify release packaging cleanly.
+Note that this workflow creates a "release" build with a temporary fake signing key so forks can verify release packaging cleanly.
 
 ### Release deployment
 * Variables

@@ -1,0 +1,22 @@
+# Links, versions and pins in the documents. The other checks skip changes that
+# only touch documents, so this one runs on its own.
+name: Documents
+
+on:
+  push:
+    branches:
+      - nighthawk-dark
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check_docs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@c85c95e3d7251135ab7dc9ce3241c5835cc595a9
+      - name: Check documents
+        run: python3 scripts/check-docs.py
