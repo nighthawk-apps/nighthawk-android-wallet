@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">वार्तां कर्तुं ध्वनिग्राहक-प्रवेशम् अनुमन्यताम्।</string>
     <string name="ns_call_mute">मूकयतु</string>
     <string name="ns_call_relay_via_network">आह्वानपुनर्प्रेषणं %1$s मार्गेण नयतु</string>
-    <string name="ns_call_relay_via_network_desc">आह्वानाः प्रत्यक्षं न गत्वा %1$s मार्गेण पुनर्प्रेषणसेवकं प्राप्नुवन्ति, अतः सेवकः IP कदापि न पश्यति। अधिकविलम्बः सम्भाव्यः। उपरि आह्वानपुनर्प्रेषणे turns: अथवा TCP TURN सेवकः आवश्यकः।</string>
+    <string name="ns_call_relay_via_network_desc">आह्वानाः प्रत्यक्षं न गत्वा %1$s मार्गेण पुनर्प्रेषणसेवकं प्राप्नुवन्ति, अतः सेवकः IP कदापि न पश्यति। अधिकविलम्बः सम्भाव्यः। उपरि आह्वानपुनर्प्रेषणे turns: सेवकः आवश्यकः।</string>
     <string name="ns_call_ringing">ध्वनति…</string>
     <string name="ns_call_ringing_video">ध्वनति · वीडियो…</string>
     <string name="ns_call_sas_code">सङ्केतः %1$s · सम्पर्केण तुलयतु</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">ऐच्छिकम्। आह्वानाः ध्वनिं दृश्यं च एतेन सेवकेन प्रेषयन्ति, अतः सम्पर्कः IP न पश्यति। प्रतिपङ्क्तिम् एकः सेवकः, सङ्केते उपयोक्तृनाम गुप्तशब्दश्च।</string>
     <string name="ns_chat_call_relay_direct_only">प्रत्यक्षावस्थाने प्रयुज्यते। Nym अथवा Tor मार्गेण नयितुम् turns: सेवकम् अपि योजयतु।</string>
     <string name="ns_chat_call_relay_field">TURN सेवकः</string>
-    <string name="ns_chat_call_relay_invalid">प्रत्येकपङ्क्तौ turns:, turn:, stuns: अथवा stun: तथा होस्ट् भवेत्। पोर्ट् चेत् 1 तः 65535 पर्यन्तम्। Google सेवकाः न अनुमताः।</string>
+    <string name="ns_chat_call_relay_invalid">प्रत्येकपङ्क्तौ turns:, turn:, stuns: अथवा stun: तथा होस्ट् भवेत्। पोर्ट् चेत् 1 तः 65535 पर्यन्तम्। Google सेवकाः न अनुमताः। TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">अधः \"आह्वानपुनर्प्रेषणं Nym/Tor मार्गेण नयतु\" प्रवृत्ते प्रयुज्यते। प्रत्यक्षावस्थाने turn: सेवकम् अपि योजयतु।</string>
     <string name="ns_chat_call_relay_none">पुनर्प्रेषणं न निर्दिष्टम्। यावत् एकं न योज्यते तावत् आह्वानाः न सम्बध्नन्ति।</string>
     <string name="ns_chat_call_relay_save">पुनर्प्रेषणसेवकं रक्षतु</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">उपयोगः: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">तव उपनाम अधुना %1$s</string>
     <string name="chat_channel_joined">वाहिनी प्रविष्टा: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi-आधारितम्</string>
+    <string name="splash_nym_bootstrapping">Nym मिश्रजालेन सम्बध्यते…</string>
+    <string name="splash_nym_failed">Nym मिश्रजालसम्बन्धः विफलः</string>
+    <string name="splash_nym_continue_without">Nym विना अग्रे गच्छ</string>
+    <string name="splash_nym_ready">Nym सज्जम्</string>
+    <string name="splash_tor_bootstrapping">Tor प्रतीक्ष्यते…</string>
+    <string name="splash_tor_failed">Tor: असंयुक्तम्</string>
+    <string name="splash_tor_continue_without">Tor विना अग्रे गच्छ</string>
+    <string name="splash_tor_ready">Tor सज्जम्</string>
+    <string name="ns_call_peer_muted">भवत्सम्पर्कः मूकः अस्ति</string>
+    <string name="ns_call_peer_camera_off">भवत्सम्पर्कस्य छायाग्राहकं पिहितम्</string>
+    <string name="ns_call_waiting_video">तदीयदृश्यस्य प्रतीक्षा…</string>
+    <string name="chat_card_not_a_contact">अपरिचितः सम्पर्कः। nighthawk://card सम्पर्कसूत्रं DM सार्वजनिककुञ्चिकां वा योजयतु।</string>
+    <string name="chat_card_signature_invalid">अस्य सम्पर्कपत्रस्य हस्ताक्षरं वैधं नास्ति। सम्पर्कात् नूतनं पत्रं याचताम्।</string>
+    <string name="ns_chat_nym_unreachable">संवादः Nym द्वारा संयोक्तुं न शक्नोति। साक्षात्संयोगे संवादसेवकाः भवतः IP सङ्केतं पश्यन्ति।</string>
 </resources>

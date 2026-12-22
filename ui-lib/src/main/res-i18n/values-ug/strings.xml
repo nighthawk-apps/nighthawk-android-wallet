@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">سۆزلىشىش ئۈچۈن مىكروفون ئىشلىتىشكە رۇخسەت بېرىڭ.</string>
     <string name="ns_call_mute">ئاۋازسىز</string>
     <string name="ns_call_relay_via_network">چاقىرىق يۆتكەشنى %1$s ئارقىلىق يوللاش</string>
-    <string name="ns_call_relay_via_network_desc">چاقىرىقلار يۆتكەش مۇلازىمېتىرىغا بىۋاسىتە ئەمەس، %1$s ئارقىلىق يېتىدۇ، شۇڭا ئۇ IP ئىڭىزنى كۆرمەيدۇ. كېچىكىش ئاشىدۇ. يۇقىرىدىكى چاقىرىق يۆتكەشتە turns: ياكى TCP TURN مۇلازىمېتىرى كېرەك.</string>
+    <string name="ns_call_relay_via_network_desc">چاقىرىقلار يۆتكەش مۇلازىمېتىرىغا بىۋاسىتە ئەمەس، %1$s ئارقىلىق يېتىدۇ، شۇڭا ئۇ IP ئىڭىزنى كۆرمەيدۇ. كېچىكىش ئاشىدۇ. يۇقىرىدىكى چاقىرىق يۆتكەشتە turns: مۇلازىمېتىرى كېرەك.</string>
     <string name="ns_call_ringing">سايراۋاتىدۇ…</string>
     <string name="ns_call_ringing_video">سايراۋاتىدۇ · سىن…</string>
     <string name="ns_call_sas_code">كود %1$s · ئالاقىدىشىڭىز بىلەن سېلىشتۇرۇڭ</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">ئىختىيارى. چاقىرىق ئاۋاز ۋە سىننى بۇ مۇلازىمېتىر ئارقىلىق يوللايدۇ، شۇڭا قارشى تەرەپ IP ئىڭىزنى كۆرمەيدۇ. ھەر قۇردا بىر مۇلازىمېتىر، ئىشلەتكۈچى نامى ۋە پارول ئادرېستا بولىدۇ.</string>
     <string name="ns_chat_call_relay_direct_only">چاقىرىق بىۋاسىتە بارغاندا ئىشلىتىلىدۇ. چاقىرىقنى Nym ياكى Tor ئارقىلىق يوللاش ئۈچۈن turns: مۇلازىمېتىرىنىمۇ قوشۇڭ.</string>
     <string name="ns_chat_call_relay_field">TURN مۇلازىمېتىرى</string>
-    <string name="ns_chat_call_relay_invalid">ھەر بىر قۇردا turns:، turn:، stuns: ياكى stun: ۋە مۇلازىمېتىر نامى بولۇشى كېرەك. پورت بەرسىڭىز 1 دىن 65535 گىچە بولسۇن. Google مۇلازىمېتىرلىرى رۇخسەت قىلىنمايدۇ.</string>
+    <string name="ns_chat_call_relay_invalid">ھەر بىر قۇردا turns:، turn:، stuns: ياكى stun: ۋە مۇلازىمېتىر نامى بولۇشى كېرەك. پورت بەرسىڭىز 1 دىن 65535 گىچە بولسۇن. Google مۇلازىمېتىرلىرى رۇخسەت قىلىنمايدۇ. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">تۆۋەندە «چاقىرىق يۆتكەشنى Nym/Tor ئارقىلىق يوللاش» ئېچىلغاندا ئىشلىتىلىدۇ. بىۋاسىتە چاقىرىق ئۈچۈن turn: مۇلازىمېتىرىنىمۇ قوشۇڭ.</string>
     <string name="ns_chat_call_relay_none">يۆتكەش بەلگىلەنمىگەن. قوشمىغۇچە چاقىرىق ئۇلانمايدۇ.</string>
     <string name="ns_chat_call_relay_save">يۆتكەش مۇلازىمېتىرىنى ساقلاش</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">ئىشلىتىش: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">تەخەللۇسىڭىز ھازىر: %1$s</string>
     <string name="chat_channel_joined">قانالغا قوشۇلدى: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi ئاساسىدا قۇرۇلغان</string>
+    <string name="splash_nym_bootstrapping">Nym mixnet غا ئۇلىنىۋاتىدۇ…</string>
+    <string name="splash_nym_failed">Nym mixnet ئۇلىنىشى مەغلۇپ بولدى</string>
+    <string name="splash_nym_continue_without">Nym نى ئىشلەتمەي داۋاملاشتۇرۇش</string>
+    <string name="splash_nym_ready">Nym تەييار</string>
+    <string name="splash_tor_bootstrapping">Tor كۈتۈلۈۋاتىدۇ…</string>
+    <string name="splash_tor_failed">Tor: ئۇلانمىدى</string>
+    <string name="splash_tor_continue_without">Tor نى ئىشلەتمەي داۋاملاشتۇرۇش</string>
+    <string name="splash_tor_ready">Tor تەييار</string>
+    <string name="ns_call_peer_muted">ئالاقىداشىڭىز ئۈنسىز ھالەتتە</string>
+    <string name="ns_call_peer_camera_off">ئالاقىداشىڭىزنىڭ كامېراسى تاقاق</string>
+    <string name="ns_call_waiting_video">قارشى تەرەپنىڭ سىنىسى كۈتۈلۈۋاتىدۇ…</string>
+    <string name="chat_card_not_a_contact">تونۇلمىغان ئالاقىداش. nighthawk://card ئۇلانمىسى ياكى DM ئاممىۋى ئاچقۇچىنى چاپلاڭ.</string>
+    <string name="chat_card_signature_invalid">بۇ ئالاقىداش كارتىسىنىڭ ئىمزاسى ئىناۋەتسىز. ئالاقىداشىڭىزدىن يېڭى كارتا سوراڭ.</string>
+    <string name="ns_chat_nym_unreachable">پاراڭ Nym ئارقىلىق ئۇلىنالمايۋاتىدۇ. بىۋاسىتە ئۇلانسا، پاراڭ مۇلازىمېتىرلىرى IP ئادرېسىڭىزنى كۆرىدۇ.</string>
 </resources>

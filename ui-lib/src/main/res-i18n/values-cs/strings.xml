@@ -417,7 +417,7 @@
     <string name="ns_export_pdf">Exportovat PDF</string>
     <string name="ns_failed">Selhalo</string>
     <string name="ns_fiat_currency">Měna fiat</string>
-    <string name="ns_fiat_currency_body">Zobrazení fiat měny je ve výchozím stavu vypnuté. Kurzy se stahují jen když je Tor zapnutý. Opakovaný pokus o CoinGecko přes clearnet se neprovádí.</string>
+    <string name="ns_fiat_currency_body">Ceny ve fiat měně jsou ve výchozím stavu vypnuté. Po zapnutí se načítají stejnou sítí jako peněženka (Nym nebo Tor, pokud jste nezvolili přímé připojení).</string>
     <string name="ns_finalizing">Dokončování</string>
     <string name="ns_get_started">Začít</string>
     <string name="ns_host">Hostitel</string>
@@ -536,7 +536,7 @@
     <string name="ns_tor_network_section_socks">Koncový bod SOCKS</string>
     <string name="ns_tor_network_section_socks_desc_embedded">Adresa loopback, na které naslouchá vestavěné Arti (výchozí 127.0.0.1:9050). Vestavěný DarkIRC používá tuto proxy pro seed uzly P2P na .onion.</string>
     <string name="ns_tor_network_section_socks_desc_external">Hostitel a port vaší externí proxy Tor nebo SOCKS. Nutné, když je vestavěný Tor vypnutý.</string>
-    <string name="ns_tor_network_settings_row_desc">Provoz peněženky, chatu a uzlu. Ve výchozím stavu mixnet Nym.</string>
+    <string name="ns_tor_network_settings_row_desc">Synchronizační server, přenos hovorů a síť Nym nebo Tor. Výchozí je Nym.</string>
     <string name="ns_tor_network_settings_row_title">Soukromí sítě</string>
     <string name="ns_total_amount">Celková částka</string>
     <string name="ns_transaction_date_error">Není k dispozici</string>
@@ -605,13 +605,13 @@
     <string name="seed_body">Tato slova představují vaše prostředky i zabezpečení, které je chrání.</string>
     <string name="seed_copy">Kopírovat do schránky</string>
     <string name="seed_title">Moje tajná fráze</string>
-    <string name="send_amount_label">Částka (DRK)</string>
+    <string name="send_amount_label">Částka</string>
     <string name="send_body_unavailable">Nativní knihovna peněženky není pro ABI tohoto zařízení načtená. Znovu sestavte jniLibs, nebo použijte emulátor arm64.</string>
     <string name="send_fee_unknown">neznámý</string>
     <string name="send_insufficient_balance" formatted="true">Nedostatečný zůstatek. Tento převod potřebuje asi %1$s (částka + poplatek), ale k dispozici máte jen %2$s. Doplňte prostředky a pokračujte.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">Když je v Pokročilých nastaveních zapnuté experimentální UnifOMR, tento převod vloží detekční stopu UnifOMR, aby příjemce mohl synchronizovat přes lightwalletd s unifomr. Ve výchozím stavu je vypnuté — provozní cestou zůstává zkušební dešifrování.</string>
-    <string name="send_omr_scheme_label">UnifOMR (experimentální)</string>
+    <string name="send_omr_default_hint">V pokročilém nastavení je zapnutý UnifOMR, proto tento převod nese i malou nápovědu pro příjemce, kteří používají UnifOMR na kompatibilním serveru.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (volitelné)</string>
     <string name="send_recipient_label">Adresa příjemce</string>
     <string name="send_scheduled_fee_label">Naplánovaný poplatek (pevný)</string>
     <string name="send_token_label">Token</string>
@@ -627,8 +627,8 @@
     <string name="settings_rescan">Znovu prohledat blockchain</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB potřeba k pokračování </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">Experimentální UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">Vypnuto (výchozí) = zkušební dešifrování s výplní. Platby se najdou přímo ze záznamu (note), včetně plateb z Dark Wallet nebo jiného lightwalletd. Zapnuto = experimentální UnifOMR. Obě peněženky se musí nejdřív zaregistrovat na tomtéž serveru lightwalletd. U adresy, která není registrovaná, je offline nebo patří k jinému serveru, se prostředky nemusí najít. Přes Tor se nahrává velký detekční klíč.</string>
+    <string name="strict_omr_only">UnifOMR v3 (volitelné)</string>
+    <string name="strict_omr_only_detail_msg">Vypnuto (výchozí): zkušební dešifrování najde každou platbu přímo z poznámky (note), i platby z drk nebo z jiného serveru. Zapnuto: UnifOMR v3. Server najde vaše platby, aniž by zjistil, které jsou vaše, ale takto dorazí jen platby od odesílatelů, kteří na tomto serveru také používají UnifOMR. Přes Nym nebo Tor se jednou nahraje detekční klíč o velikosti asi 30 MiB.</string>
     <string name="support_back_content_description">Zpět</string>
     <string name="support_confirmation_dialog_cancel">Zrušit</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -711,7 +711,7 @@
     <string name="ns_call_mic_needed">Pro hovory povolte přístup k mikrofonu.</string>
     <string name="ns_call_mute">Ztlumit</string>
     <string name="ns_call_relay_via_network">Směrovat přenos hovorů přes %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Hovory se k přenosovému serveru dostanou přes %1$s místo přímo, takže nikdy neuvidí vaši IP. Počítejte s větším zpožděním. Výše v Přenosu hovorů je potřeba server turns: nebo TCP TURN.</string>
+    <string name="ns_call_relay_via_network_desc">Hovory se k přenosovému serveru dostanou přes %1$s místo přímo, takže nikdy neuvidí vaši IP. Počítejte s větším zpožděním. Výše v Přenosu hovorů je potřeba server turns:.</string>
     <string name="ns_call_ringing">Vyzvánění…</string>
     <string name="ns_call_ringing_video">Vyzvánění · video…</string>
     <string name="ns_call_sas_code">Kód %1$s · porovnejte s kontaktem</string>
@@ -721,7 +721,7 @@
     <string name="ns_chat_call_relay_desc">Volitelné. Hovory posílají zvuk a video přes tento server, takže kontakt nikdy neuvidí vaši IP. Jeden server na řádek, uživatelské jméno a heslo v adrese.</string>
     <string name="ns_chat_call_relay_direct_only">Použije se, když hovory jdou přímo. Pro směrování hovorů přes Nym nebo Tor přidejte také server turns:.</string>
     <string name="ns_chat_call_relay_field">Server TURN</string>
-    <string name="ns_chat_call_relay_invalid">Každý řádek musí obsahovat turns:, turn:, stuns: nebo stun: a hostitele. Port, pokud ho uvedete, musí být od 1 do 65535. Servery Google nejsou povoleny.</string>
+    <string name="ns_chat_call_relay_invalid">Každý řádek musí obsahovat turns:, turn:, stuns: nebo stun: a hostitele. Port, pokud ho uvedete, musí být od 1 do 65535. Servery Google nejsou povoleny. Pro TCP použijte turns: místo turn:.</string>
     <string name="ns_chat_call_relay_network_only">Použije se, když je níže zapnuto „Směrovat přenos hovorů přes Nym/Tor“. Pro přímé hovory přidejte také server turn:.</string>
     <string name="ns_chat_call_relay_none">Není nastaven žádný přenos. Hovory se nepřipojí, dokud nějaký nepřidáte.</string>
     <string name="ns_chat_call_relay_save">Uložit přenosový server</string>
@@ -1018,4 +1018,19 @@
     <string name="chat_command_usage_msg">Použití: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Vaše přezdívka je nyní: %1$s</string>
     <string name="chat_channel_joined">Vstup do kanálu: %1$s</string>
+    <string name="splash_built_on_darkfi">Postaveno na DarkFi</string>
+    <string name="splash_nym_bootstrapping">Připojování k mixnetu Nym…</string>
+    <string name="splash_nym_failed">Připojení k mixnetu Nym selhalo</string>
+    <string name="splash_nym_continue_without">Pokračovat bez Nymu</string>
+    <string name="splash_nym_ready">Nym je připraven</string>
+    <string name="splash_tor_bootstrapping">Čekání na Tor…</string>
+    <string name="splash_tor_failed">Tor: Nepřipojeno</string>
+    <string name="splash_tor_continue_without">Pokračovat bez Toru</string>
+    <string name="splash_tor_ready">Tor je připraven</string>
+    <string name="ns_call_peer_muted">Váš kontakt má vypnutý mikrofon</string>
+    <string name="ns_call_peer_camera_off">Váš kontakt má vypnutou kameru</string>
+    <string name="ns_call_waiting_video">Čeká se na video kontaktu…</string>
+    <string name="chat_card_not_a_contact">Nerozpoznaný kontakt. Vložte odkaz nighthawk://card nebo veřejný klíč DM.</string>
+    <string name="chat_card_signature_invalid">Podpis této vizitky není platný. Požádejte kontakt o novou vizitku.</string>
+    <string name="ns_chat_nym_unreachable">Chat se nemůže připojit přes Nym. Při přímém připojení uvidí servery chatu vaši IP adresu.</string>
 </resources>

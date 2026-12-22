@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">Επιτρέψτε την πρόσβαση στο μικρόφωνο για να κάνετε κλήσεις.</string>
     <string name="ns_call_mute">Σίγαση</string>
     <string name="ns_call_relay_via_network">Δρομολόγηση αναμετάδοσης κλήσης μέσω %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Οι κλήσεις φτάνουν στον διακομιστή αναμετάδοσης μέσω %1$s αντί απευθείας, ώστε να μη βλέπει ποτέ την IP σας. Αναμένετε μεγαλύτερη καθυστέρηση. Χρειάζεται διακομιστής turns: ή TCP TURN στην Αναμετάδοση κλήσης παραπάνω.</string>
+    <string name="ns_call_relay_via_network_desc">Οι κλήσεις φτάνουν στον διακομιστή αναμετάδοσης μέσω %1$s αντί απευθείας, ώστε να μη βλέπει ποτέ την IP σας. Αναμένετε μεγαλύτερη καθυστέρηση. Χρειάζεται διακομιστής turns: στην Αναμετάδοση κλήσης παραπάνω.</string>
     <string name="ns_call_ringing">Καλεί…</string>
     <string name="ns_call_ringing_video">Καλεί · βίντεο…</string>
     <string name="ns_call_sas_code">Κωδικός %1$s · συγκρίνετε με την επαφή σας</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">Προαιρετικό. Οι κλήσεις στέλνουν ήχο και βίντεο μέσω αυτού του διακομιστή, ώστε η επαφή σας να μη βλέπει ποτέ την IP σας. Ένας διακομιστής ανά γραμμή, με το όνομα χρήστη και τον κωδικό στη διεύθυνση.</string>
     <string name="ns_chat_call_relay_direct_only">Ισχύει όταν οι κλήσεις γίνονται απευθείας. Για δρομολόγηση μέσω Nym ή Tor, προσθέστε και διακομιστή turns:.</string>
     <string name="ns_chat_call_relay_field">Διακομιστής TURN</string>
-    <string name="ns_chat_call_relay_invalid">Κάθε γραμμή χρειάζεται turns:, turn:, stuns: ή stun: και έναν host, με θύρα από 1 έως 65535 αν δώσετε μία. Δεν επιτρέπονται διακομιστές Google.</string>
+    <string name="ns_chat_call_relay_invalid">Κάθε γραμμή χρειάζεται turns:, turn:, stuns: ή stun: και έναν host, με θύρα από 1 έως 65535 αν δώσετε μία. Δεν επιτρέπονται διακομιστές Google. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Ισχύει όταν η «Δρομολόγηση αναμετάδοσης κλήσης μέσω Nym/Tor» είναι ενεργή παρακάτω. Για απευθείας κλήσεις, προσθέστε και διακομιστή turn:.</string>
     <string name="ns_chat_call_relay_none">Δεν έχει οριστεί αναμεταδότης. Οι κλήσεις δεν συνδέονται μέχρι να προσθέσετε έναν.</string>
     <string name="ns_chat_call_relay_save">Αποθήκευση διακομιστή αναμετάδοσης</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">Χρήση: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Το ψευδώνυμό σας είναι πλέον: %1$s</string>
     <string name="chat_channel_joined">Εισήλθατε στο κανάλι: %1$s</string>
+    <string name="splash_built_on_darkfi">Βασισμένο στο DarkFi</string>
+    <string name="splash_nym_bootstrapping">Σύνδεση στο mixnet Nym…</string>
+    <string name="splash_nym_failed">Αποτυχία σύνδεσης στο mixnet Nym</string>
+    <string name="splash_nym_continue_without">Συνέχεια χωρίς Nym</string>
+    <string name="splash_nym_ready">Το Nym είναι έτοιμο</string>
+    <string name="splash_tor_bootstrapping">Αναμονή για το Tor…</string>
+    <string name="splash_tor_failed">Tor: Χωρίς σύνδεση</string>
+    <string name="splash_tor_continue_without">Συνέχεια χωρίς Tor</string>
+    <string name="splash_tor_ready">Το Tor είναι έτοιμο</string>
+    <string name="ns_call_peer_muted">Η επαφή σας είναι σε σίγαση</string>
+    <string name="ns_call_peer_camera_off">Η κάμερα της επαφής σας είναι κλειστή</string>
+    <string name="ns_call_waiting_video">Αναμονή για το βίντεό τους…</string>
+    <string name="chat_card_not_a_contact">Άγνωστη επαφή. Επικολλήστε έναν σύνδεσμο nighthawk://card ή ένα δημόσιο κλειδί DM.</string>
+    <string name="chat_card_signature_invalid">Η υπογραφή αυτής της κάρτας επαφής δεν είναι έγκυρη. Ζητήστε νέα κάρτα από την επαφή σας.</string>
+    <string name="ns_chat_nym_unreachable">Η συνομιλία δεν μπορεί να συνδεθεί μέσω Nym. Με απευθείας σύνδεση οι διακομιστές βλέπουν τη διεύθυνση IP σας.</string>
 </resources>

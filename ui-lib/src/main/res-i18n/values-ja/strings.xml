@@ -432,7 +432,7 @@
     <string name="ns_failed">失敗</string>
     <string name="ns_fiat_balance_desc">法定通貨の残高</string>
     <string name="ns_fiat_currency">法定通貨</string>
-    <string name="ns_fiat_currency_body">法定通貨の表示は既定でオフです。相場は Tor がオンのときだけ取ります。クリアネットで CoinGecko を再試行することはありません。</string>
+    <string name="ns_fiat_currency_body">法定通貨の価格表示は既定でオフです。オンにすると、ウォレットと同じネットワーク（「直接」を選んでいなければ Nym か Tor）で価格を取得します。</string>
     <string name="ns_finalizing">最終処理中</string>
     <string name="ns_get_started">はじめる</string>
     <string name="ns_host">ホスト</string>
@@ -554,7 +554,7 @@
     <string name="ns_tor_network_section_socks">SOCKS エンドポイント</string>
     <string name="ns_tor_network_section_socks_desc_embedded">組み込み Arti が待ち受けるループバックアドレスです（既定は 127.0.0.1:9050）。組み込み DarkIRC は、.onion の P2P シードにこのプロキシを使います。</string>
     <string name="ns_tor_network_section_socks_desc_external">外部の Tor または SOCKS プロキシのホストとポートです。組み込み Tor がオフのときに必要です。</string>
-    <string name="ns_tor_network_settings_row_desc">ウォレット、チャット、ノードの通信。既定は Nym ミックスネットです。</string>
+    <string name="ns_tor_network_settings_row_desc">同期サーバー、通話リレー、Nym または Tor ネットワーク。既定は Nym です。</string>
     <string name="ns_tor_network_settings_row_title">ネットワークのプライバシー</string>
     <string name="ns_total_amount">合計金額</string>
     <string name="ns_transaction_date_error">利用できません</string>
@@ -624,13 +624,13 @@
     <string name="seed_body">これらの単語は、あなたの資金と、それを守る仕組みそのものです。</string>
     <string name="seed_copy">バッファにコピー</string>
     <string name="seed_title">自分のシークレットフレーズ</string>
-    <string name="send_amount_label">金額（DRK）</string>
+    <string name="send_amount_label">金額</string>
     <string name="send_body_unavailable">この端末の ABI 用のネイティブウォレットライブラリが読み込まれていません。jniLibs を再ビルドするか、arm64 のエミュレーターを使ってください。</string>
     <string name="send_fee_unknown">不明</string>
     <string name="send_insufficient_balance">残高が足りません。この送金には約 %1$s（金額と手数料）が必要ですが、使えるのは %2$s です。続けるには資金を追加してください。</string>
     <string name="send_max">最大</string>
-    <string name="send_omr_default_hint">この送金には UnifOMR の検出の手がかりが入っており、受け取る人は lightwalletd でプライベートに同期できます。方式の切り替えはなく、UnifOMR は常にオンです。</string>
-    <string name="send_omr_scheme_label">UnifOMR（既定）</string>
+    <string name="send_omr_default_hint">詳細設定で UnifOMR がオンのため、この送金には、対応サーバーで UnifOMR を使う受取人向けの小さな手がかりも含まれます。</string>
+    <string name="send_omr_scheme_label">UnifOMR v3（オプトイン）</string>
     <string name="send_recipient_label">受取アドレス</string>
     <string name="send_scheduled_fee_label">予定手数料（固定）</string>
     <string name="send_token_label">トークン</string>
@@ -646,8 +646,8 @@
     <string name="settings_rescan">ブロックチェーンを再スキャン</string>
     <string name="space_required_to_continue">続けるには約 %1$s MB 必要です </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">実験的な UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">オフ（既定）は、余白つきのトライアル復号です。支払いはノート自体から見つかり、Dark Wallet や別の lightwalletd から送られたものも含みます。オンは実験的な UnifOMR です。両方のウォレットが、先に同じ lightwalletd へ登録されている必要があります。未登録、オフライン、または別サーバーのアドレスでは、資金を見落とすことがあります。大きな検出鍵を Tor 経由で送ります。</string>
+    <string name="strict_omr_only">UnifOMR v3（オプトイン）</string>
+    <string name="strict_omr_only_detail_msg">オフ（デフォルト）は padded compact-block のトライアル復号を使い、ウォレットの支払いをすべて見つけます。オンにすると UnifOMR v3 + streaming Batch PIR にオプトインします。両方のウォレットが先にこの同じ unifomr lightwalletd に登録する必要があり、Nym/Tor 経由で ~30 MiB の pooled detection key を一度アップロードします。</string>
     <string name="support_back_content_description">戻る</string>
     <string name="support_confirmation_dialog_cancel">キャンセル</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -724,7 +724,7 @@
     <string name="ns_call_mic_needed">通話するには、マイクへのアクセスを許可してください。</string>
     <string name="ns_call_mute">ミュート</string>
     <string name="ns_call_relay_via_network">%1$s経由で通話リレー</string>
-    <string name="ns_call_relay_via_network_desc">通話は直接ではなく%1$s経由でリレーサーバーに届くため、サーバーからIPは見えません。遅延が増えます。上の通話リレーにturns:またはTCPのTURNサーバーが必要です。</string>
+    <string name="ns_call_relay_via_network_desc">通話は直接ではなく%1$s経由でリレーサーバーに届くため、サーバーからIPは見えません。遅延が増えます。上の通話リレーにturns:サーバーが必要です。</string>
     <string name="ns_call_ringing">呼び出し中…</string>
     <string name="ns_call_ringing_video">呼び出し中 · ビデオ…</string>
     <string name="ns_call_sas_code">コード %1$s · 連絡先と照合</string>
@@ -734,7 +734,7 @@
     <string name="ns_chat_call_relay_desc">任意。通話の音声と映像はこのサーバーを通るため、相手にIPは見えません。1行に1サーバー。ユーザー名とパスワードはアドレスに含めます。</string>
     <string name="ns_chat_call_relay_direct_only">直接通話のときに使います。NymまたはTor経由にするには、turns:サーバーも追加してください。</string>
     <string name="ns_chat_call_relay_field">TURNサーバー</string>
-    <string name="ns_chat_call_relay_invalid">各行にはturns:、turn:、stuns:、stun:のいずれかとホストが必要です。ポートを指定する場合は1〜65535です。Googleのサーバーは使えません。</string>
+    <string name="ns_chat_call_relay_invalid">各行にはturns:、turn:、stuns:、stun:のいずれかとホストが必要です。ポートを指定する場合は1〜65535です。Googleのサーバーは使えません。 TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">下の「Nym/Tor経由で通話リレー」がオンのときに使います。直接通話には、turn:サーバーも追加してください。</string>
     <string name="ns_chat_call_relay_none">リレーが未設定です。追加するまで通話は接続できません。</string>
     <string name="ns_chat_call_relay_save">リレーサーバーを保存</string>
@@ -1031,4 +1031,19 @@
     <string name="chat_command_usage_msg">使い方: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">ニックネームは%1$sになりました</string>
     <string name="chat_channel_joined">チャンネルに参加しました: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi 上に構築</string>
+    <string name="splash_nym_bootstrapping">Nym ミックスネットに接続中…</string>
+    <string name="splash_nym_failed">Nym ミックスネットへの接続に失敗しました</string>
+    <string name="splash_nym_continue_without">Nym なしで続ける</string>
+    <string name="splash_nym_ready">Nymの準備完了</string>
+    <string name="splash_tor_bootstrapping">Torを待機中…</string>
+    <string name="splash_tor_failed">Tor: 未接続</string>
+    <string name="splash_tor_continue_without">Tor なしで続ける</string>
+    <string name="splash_tor_ready">Torの準備完了</string>
+    <string name="ns_call_peer_muted">相手はミュート中です</string>
+    <string name="ns_call_peer_camera_off">相手のカメラはオフです</string>
+    <string name="ns_call_waiting_video">相手のビデオを待っています…</string>
+    <string name="chat_card_not_a_contact">認識できない連絡先です。nighthawk://card リンクか DM 公開鍵を貼り付けてください。</string>
+    <string name="chat_card_signature_invalid">この連絡先カードの署名は無効です。相手に新しいカードを送ってもらってください。</string>
+    <string name="ns_chat_nym_unreachable">チャットは Nym 経由で接続できません。直接接続すると、チャットサーバーに IP アドレスが見えます。</string>
 </resources>

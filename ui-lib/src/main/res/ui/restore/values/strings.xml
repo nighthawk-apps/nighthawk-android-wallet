@@ -20,20 +20,15 @@
 
     <!-- Start Flow -->
     <string name="ns_nighthawk_news" translatable="false">Nighthawk is now running DarkFi Testnet.</string>
-    <string name="splash_built_on_darkfi" translatable="false">Built on DarkFi</string>
-    <string name="splash_tor_bootstrapping" translatable="false">Tor bootstrapping…</string>
-    <string name="splash_tor_ready" translatable="false">Tor ready</string>
-    <string name="splash_tor_failed" translatable="false">Tor bootstrap failed</string>
-    <string name="splash_tor_retry" translatable="false">Retry</string>
-    <string name="splash_tor_continue_without" translatable="false">Continue without Tor</string>
-    <string name="splash_tor_continue_without_hint" translatable="false">Uses your regular network. You can re-enable Tor in Settings.</string>
-    <string name="splash_nym_bootstrapping" translatable="false">Connecting to the Nym mixnet…</string>
-    <string name="splash_nym_ready" translatable="false">Nym mixnet ready</string>
-    <string name="splash_nym_failed" translatable="false">Nym mixnet connection failed</string>
-    <string name="splash_nym_continue_without" translatable="false">Continue without Nym</string>
-    <string name="splash_nym_continue_without_hint" translatable="false">Wallet and chat use your regular network. You can switch back to Nym in Settings → Network privacy.</string>
-    <string name="splash_nym_elapsed" translatable="false">%1$d s</string>
-    <string name="splash_nym_slow" translatable="false">Taking longer than usual. Keep waiting, or continue without Nym.</string>
+    <string name="splash_built_on_darkfi">Built on DarkFi</string>
+    <string name="splash_tor_bootstrapping">Waiting for Tor…</string>
+    <string name="splash_tor_ready">Tor is ready</string>
+    <string name="splash_tor_failed">Tor: Not connected</string>
+    <string name="splash_tor_continue_without">Continue without Tor</string>
+    <string name="splash_nym_bootstrapping">Connecting to the Nym mixnet…</string>
+    <string name="splash_nym_ready">Nym is ready</string>
+    <string name="splash_nym_failed">Nym mixnet connection failed</string>
+    <string name="splash_nym_continue_without">Continue without Nym</string>
     <string name="ns_get_started">Get Started</string>
     <string name="ns_landing_text">If it\'s your first time using Nighthawk, you\'ll need to create a wallet. If you are returning to Nighthawk, you can try to restore your previous wallet.</string>
     <string name="ns_landing_footer">This app is free software. Licenses are listed under Settings &gt; About &gt; Licenses.</string>
@@ -788,6 +783,7 @@
     <string name="ns_call_connecting_audio">Connecting audio…</string>
     <string name="ns_call_mute">Mute</string>
     <string name="ns_call_camera_off">Camera off</string>
+    <string name="ns_chat_nym_unreachable">Chat cannot connect through Nym. A direct connection shows your IP address to the chat servers.</string>
     <string name="ns_call_peer_muted">They are muted</string>
     <string name="ns_call_peer_camera_off">Their camera is off</string>
     <string name="ns_call_waiting_video">Waiting for their video…</string>

@@ -210,7 +210,7 @@ internal fun ChatNewDmSheet(
                     when {
                         cardError != null -> {
                             Text(
-                                text = cardError,
+                                text = stringResource(cardError.resId),
                                 color = MaterialTheme.colorScheme.error,
                             )
                         }

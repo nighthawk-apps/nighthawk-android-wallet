@@ -417,7 +417,7 @@
     <string name="ns_export_pdf">Експортувати PDF</string>
     <string name="ns_failed">Не вдалося</string>
     <string name="ns_fiat_currency">Фіатна валюта</string>
-    <string name="ns_fiat_currency_body">Показ фіата типово вимкнено. Котирування запитуються лише коли Tor увімкнено. Повторної спроби через відкриту мережу CoinGecko немає.</string>
+    <string name="ns_fiat_currency_body">Ціни у фіатній валюті типово вимкнені. Якщо їх увімкнути, вони завантажуються через ту саму мережу, що й гаманець (Nym або Tor, якщо ви не вибрали пряме з’єднання).</string>
     <string name="ns_finalizing">Завершення</string>
     <string name="ns_get_started">Почати</string>
     <string name="ns_host">Хост</string>
@@ -536,7 +536,7 @@
     <string name="ns_tor_network_section_socks">Кінцева точка SOCKS</string>
     <string name="ns_tor_network_section_socks_desc_embedded">Адреса loopback, на якій слухає вбудований Arti (типово 127.0.0.1:9050). Вбудований DarkIRC використовує цей проксі для початкових P2P-вузлів .onion.</string>
     <string name="ns_tor_network_section_socks_desc_external">Хост і порт вашого зовнішнього Tor або проксі SOCKS. Потрібні, коли вбудований Tor вимкнено.</string>
-    <string name="ns_tor_network_settings_row_desc">Трафік гаманця, чату та вузла. Типово — мікснет Nym.</string>
+    <string name="ns_tor_network_settings_row_desc">Сервер синхронізації, ретранслятор дзвінків і мережа Nym або Tor. Типово Nym.</string>
     <string name="ns_tor_network_settings_row_title">Приватність мережі</string>
     <string name="ns_total_amount">Загальна сума</string>
     <string name="ns_transaction_date_error">Недоступно</string>
@@ -605,13 +605,13 @@
     <string name="seed_body">Ці слова відповідають вашим коштам і захисту, який їх оберігає.</string>
     <string name="seed_copy">Копіювати в буфер</string>
     <string name="seed_title">Моя секретна фраза</string>
-    <string name="send_amount_label">Сума (DRK)</string>
+    <string name="send_amount_label">Сума</string>
     <string name="send_body_unavailable">Нативну бібліотеку гаманця не завантажено для ABI цього пристрою. Перезберіть jniLibs або скористайтеся емулятором arm64.</string>
     <string name="send_fee_unknown">невідомо</string>
     <string name="send_insufficient_balance" formatted="true">Недостатньо балансу. Для цього переказу потрібно близько %1$s (сума + комісія), а доступно лише %2$s. Додайте кошти, щоб продовжити.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">Коли в розширених налаштуваннях увімкнено експериментальний UnifOMR, цей переказ вбудовує ознаку виявлення UnifOMR, щоб отримувач міг синхронізуватися через lightwalletd з unifomr. Типово вимкнено — робочим шляхом лишається пробне розшифрування.</string>
-    <string name="send_omr_scheme_label">UnifOMR (експериментальний)</string>
+    <string name="send_omr_default_hint">У розширених налаштуваннях увімкнено UnifOMR, тому переказ також містить невелику підказку для одержувачів, які користуються UnifOMR на сумісному сервері.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Адреса отримувача</string>
     <string name="send_scheduled_fee_label">Запланована комісія (фіксована)</string>
     <string name="send_token_label">Токен</string>
@@ -627,8 +627,8 @@
     <string name="settings_rescan">Пересканувати блокчейн</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> МБ потрібно, щоб продовжити </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">Експериментальний UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">Вимкнено (типово) = пробне розшифрування з доповненням. Платежі знаходяться з самої ноти, зокрема надіслані Dark Wallet або іншим lightwalletd. Увімкнено = експериментальний UnifOMR. Обидва гаманці мають спочатку зареєструватися на тому самому сервері lightwalletd. Незареєстрована, офлайн або міжсерверна адреса може пропустити кошти. Завантажує великий ключ виявлення через Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Вимкнено (за замовчуванням) використовує trial decryption для padded compact-block, щоб знаходити кожен платіж гаманця. Увімкніть, щоб підключити UnifOMR v3 + streaming Batch PIR: обидва гаманці мають спочатку зареєструватися на цьому ж unifomr lightwalletd; один раз завантажується pooled detection key ~30 MiB через Nym/Tor.</string>
     <string name="support_back_content_description">Назад</string>
     <string name="support_confirmation_dialog_cancel">Скасувати</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -705,7 +705,7 @@
     <string name="ns_call_mic_needed">Дозвольте доступ до мікрофона, щоб телефонувати.</string>
     <string name="ns_call_mute">Вимкнути мікрофон</string>
     <string name="ns_call_relay_via_network">Скеровувати ретрансляцію дзвінків через %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Дзвінки йдуть на сервер ретрансляції через %1$s, а не напряму, тож він ніколи не бачить вашу IP-адресу. Очікуйте більшу затримку. У розділі «Ретрансляція дзвінків» вище потрібен сервер turns: або TCP TURN.</string>
+    <string name="ns_call_relay_via_network_desc">Дзвінки йдуть на сервер ретрансляції через %1$s, а не напряму, тож він ніколи не бачить вашу IP-адресу. Очікуйте більшу затримку. У розділі «Ретрансляція дзвінків» вище потрібен сервер turns:.</string>
     <string name="ns_call_ringing">Дзвінок…</string>
     <string name="ns_call_ringing_video">Дзвінок · відео…</string>
     <string name="ns_call_sas_code">Код %1$s · порівняйте з контактом</string>
@@ -715,7 +715,7 @@
     <string name="ns_chat_call_relay_desc">Необов\'язково. Дзвінки передають аудіо та відео через цей сервер, тож контакт ніколи не бачить вашу IP-адресу. Один сервер на рядок, з іменем користувача та паролем в адресі.</string>
     <string name="ns_chat_call_relay_direct_only">Використовується, коли дзвінки йдуть напряму. Щоб скеровувати дзвінки через Nym або Tor, додайте також сервер turns:.</string>
     <string name="ns_chat_call_relay_field">Сервер TURN</string>
-    <string name="ns_chat_call_relay_invalid">Кожен рядок має містити turns:, turn:, stuns: або stun: і хост, а якщо вказуєте порт — число від 1 до 65535. Сервери Google заборонені.</string>
+    <string name="ns_chat_call_relay_invalid">Кожен рядок має містити turns:, turn:, stuns: або stun: і хост, а якщо вказуєте порт — число від 1 до 65535. Сервери Google заборонені. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Використовується, коли нижче увімкнено «Скеровувати ретрансляцію дзвінків через Nym/Tor». Для прямих дзвінків додайте також сервер turn:.</string>
     <string name="ns_chat_call_relay_none">Ретрансляцію не задано. Дзвінки не з\'єднаються, доки ви її не додасте.</string>
     <string name="ns_chat_call_relay_save">Зберегти сервер ретрансляції</string>
@@ -1012,4 +1012,19 @@
     <string name="chat_command_usage_msg">Використання: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Ваш нікнейм тепер: %1$s</string>
     <string name="chat_channel_joined">Ви приєдналися до каналу: %1$s</string>
+    <string name="splash_built_on_darkfi">Створено на DarkFi</string>
+    <string name="splash_nym_bootstrapping">Підключення до мікснету Nym…</string>
+    <string name="splash_nym_failed">Не вдалося підключитися до мікснету Nym</string>
+    <string name="splash_nym_continue_without">Продовжити без Nym</string>
+    <string name="splash_nym_ready">Nym готовий</string>
+    <string name="splash_tor_bootstrapping">Очікування Tor…</string>
+    <string name="splash_tor_failed">Tor: Немає з’єднання</string>
+    <string name="splash_tor_continue_without">Продовжити без Tor</string>
+    <string name="splash_tor_ready">Tor готовий</string>
+    <string name="ns_call_peer_muted">У контакту вимкнено мікрофон</string>
+    <string name="ns_call_peer_camera_off">У контакту вимкнено камеру</string>
+    <string name="ns_call_waiting_video">Очікування відео співрозмовника…</string>
+    <string name="chat_card_not_a_contact">Контакт не розпізнано. Вставте посилання nighthawk://card або відкритий ключ для особистих повідомлень.</string>
+    <string name="chat_card_signature_invalid">Підпис цієї картки контакту недійсний. Попросіть у контакта нову картку.</string>
+    <string name="ns_chat_nym_unreachable">Чат не може підключитися через Nym. За прямого підключення сервери чату бачать вашу IP-адресу.</string>
 </resources>

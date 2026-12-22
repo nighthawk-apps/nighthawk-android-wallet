@@ -444,7 +444,7 @@
     <string name="ns_security_pin_locked_short">PIN bloccato: attendi e riprova</string>
     <string name="ns_chat_dm_requires_embedded">Attiva DarkIRC integrato nelle impostazioni della chat per usare i messaggi diretti cifrati.</string>
     <string name="ns_tor_network_settings_row_title">Privacy di rete</string>
-    <string name="ns_tor_network_settings_row_desc">Traffico di portafoglio, chat e nodo. Nym mixnet per impostazione predefinita.</string>
+    <string name="ns_tor_network_settings_row_desc">Server di sincronizzazione, relay delle chiamate e rete Nym o Tor. Nym per impostazione predefinita.</string>
     <string name="ns_tor_network_screen_title">Privacy di rete</string>
     <string name="ns_tor_network_screen_body">Per impostazione predefinita il traffico di portafoglio, chat e nodo passa dalla Nym mixnet, così i server non vedono mai il tuo indirizzo IP. La chat raggiunge i seed pubblici di DarkIRC attraverso lo stesso tunnel. I peer solo onion richiedono Tor. La prima connessione di solito richiede pochi secondi e può arrivare fino a un minuto.</string>
     <string name="ns_privacy_network_section_wallet">Rete dell\'app</string>
@@ -476,7 +476,7 @@
     <string name="ns_rescan_wallet">Riscansiona il portafoglio</string>
     <string name="ns_rescan_wallet_text">Riscansiona i saldi del portafoglio per risolvere i problemi.</string>
     <string name="ns_fiat_currency">Valuta fiat</string>
-    <string name="ns_fiat_currency_body">La visualizzazione in valuta fiat è disattivata per impostazione predefinita. I listini si scaricano solo con Tor attivo. Non c\'è un nuovo tentativo CoinGecko in clearnet.</string>
+    <string name="ns_fiat_currency_body">I prezzi in valuta fiat sono disattivati per impostazione predefinita. Quando sono attivi, vengono recuperati tramite la stessa rete del wallet (Nym o Tor, a meno che tu non abbia scelto Diretto).</string>
     <string name="ns_change_server_body">Collega il portafoglio all\'endpoint di sincronizzazione più vicino a te.\n\nGli endpoint sono infrastruttura di terze parti: usa una VPN o Tor se ti serve più privacy sul trasporto.</string>
     <string name="ns_security">Sicurezza</string>
     <string name="enter_six_digit_pin_code">Inserisci il PIN a sei cifre</string>
@@ -548,8 +548,8 @@
     <string name="dialog_first_use_view_tx_title">Possibile rischio per la privacy</string>
     <string name="keep_screen_on">Tieni lo schermo acceso</string>
     <string name="keep_screen_on_detail_msg">Se non apri il portafoglio da un po\', la sincronizzazione può richiedere tempo. Con lo schermo impostato su «Tieni acceso», il telefono non va in standby durante la sincronizzazione.</string>
-    <string name="strict_omr_only">UnifOMR sperimentale</string>
-    <string name="strict_omr_only_detail_msg">Disattivato (predefinito) = decifrazione di prova con padding. I pagamenti si trovano dalla nota stessa, compresi quelli inviati da Dark Wallet o da un altro lightwalletd. Attivato = UnifOMR sperimentale. Entrambi i portafogli devono prima registrarsi su questo stesso server lightwalletd. Un indirizzo non registrato, offline o su un altro server può far sì che i fondi non risultino. Quando è attivo, carica una chiave di rilevamento di grandi dimensioni tramite Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Disattivato (predefinito) usa la decifrazione di prova su blocchi compatti padded così che ogni pagamento del portafoglio venga trovato. Attivalo per aderire a UnifOMR v3 + streaming Batch PIR: entrambi i portafogli devono registrarsi prima su questo stesso unifomr lightwalletd; carica una volta una chiave di rilevamento pooled da ~30 MiB tramite Nym/Tor.</string>
     <string name="advanced">Avanzate</string>
     <string name="advanced_msg">Impostazioni meno comuni</string>
     <string name="nuke_wallet_caution">ATTENZIONE: questo cancellerà del tutto il portafoglio e non potrai recuperare i fondi senza le parole seed. Assicurati di averle salvate in un posto sicuro prima di continuare</string>
@@ -618,12 +618,12 @@
     <string name="send_scheduled_fee_label">Commissione programmata (fissa)</string>
     <string name="send_recipient_label">Indirizzo del destinatario</string>
     <string name="send_token_label">Token</string>
-    <string name="send_amount_label">Importo (DRK)</string>
+    <string name="send_amount_label">Importo</string>
     <string name="send_max">MAX</string>
     <string name="send_insufficient_balance" formatted="true">Saldo insufficiente. Questo trasferimento richiede circa %1$s (importo + commissione), ma hai solo %2$s disponibili. Aggiungi fondi per continuare.</string>
     <string name="send_fee_unknown">sconosciuta</string>
-    <string name="send_omr_scheme_label">UnifOMR (sperimentale)</string>
-    <string name="send_omr_default_hint">Se UnifOMR sperimentale è attivo nelle impostazioni Avanzate, questo trasferimento incorpora un indizio di rilevamento UnifOMR, così il destinatario può sincronizzarsi tramite un lightwalletd unifomr. Disattivato per impostazione predefinita: la decifrazione di prova resta il metodo usato in produzione.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR è attivo nelle impostazioni avanzate, quindi questo trasferimento contiene anche un piccolo indizio per i destinatari che usano UnifOMR su un server compatibile.</string>
     <string name="send_tx_id_format">Id transazione: %1$s</string>
     <string name="settings_header">Impostazioni</string>
     <string name="settings_back_content_description">Indietro</string>
@@ -709,7 +709,7 @@
     <string name="ns_call_mic_needed">Consenti l\'accesso al microfono per effettuare chiamate.</string>
     <string name="ns_call_mute">Silenzia</string>
     <string name="ns_call_relay_via_network">Instrada il relay delle chiamate tramite %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Le chiamate raggiungono il server di relay tramite %1$s e non in diretta, così non vede mai il tuo IP. Il ritardo è maggiore. Serve un server turns: o TURN TCP in Relay chiamate, sopra.</string>
+    <string name="ns_call_relay_via_network_desc">Le chiamate raggiungono il server di relay tramite %1$s e non in diretta, così non vede mai il tuo IP. Il ritardo è maggiore. Serve un server turns: in Relay chiamate, sopra.</string>
     <string name="ns_call_ringing">Squillo…</string>
     <string name="ns_call_ringing_video">Squillo · video…</string>
     <string name="ns_call_sas_code">Codice %1$s · confronta con il contatto</string>
@@ -719,7 +719,7 @@
     <string name="ns_chat_call_relay_desc">Facoltativo. Le chiamate inviano audio e video tramite questo server, così il contatto non vede mai il tuo IP. Un server per riga, con nome utente e password nell\'indirizzo.</string>
     <string name="ns_chat_call_relay_direct_only">Usato quando le chiamate sono dirette. Per instradarle tramite Nym o Tor, aggiungi anche un server turns:.</string>
     <string name="ns_chat_call_relay_field">Server TURN</string>
-    <string name="ns_chat_call_relay_invalid">Ogni riga richiede turns:, turn:, stuns: o stun: e un host, con una porta da 1 a 65535 se la indichi. I server Google non sono consentiti.</string>
+    <string name="ns_chat_call_relay_invalid">Ogni riga richiede turns:, turn:, stuns: o stun: e un host, con una porta da 1 a 65535 se la indichi. I server Google non sono consentiti. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Usato quando \"Instrada il relay delle chiamate tramite Nym/Tor\" è attivo qui sotto. Per le chiamate dirette, aggiungi anche un server turn:.</string>
     <string name="ns_chat_call_relay_none">Nessun relay impostato. Le chiamate non possono connettersi finché non ne aggiungi uno.</string>
     <string name="ns_chat_call_relay_save">Salva server di relay</string>
@@ -1016,4 +1016,19 @@
     <string name="chat_command_usage_msg">Uso: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Il tuo nickname ora è: %1$s</string>
     <string name="chat_channel_joined">Sei entrato nel canale: %1$s</string>
+    <string name="splash_built_on_darkfi">Basato su DarkFi</string>
+    <string name="splash_nym_bootstrapping">Connessione alla mixnet Nym…</string>
+    <string name="splash_nym_failed">Connessione alla mixnet Nym non riuscita</string>
+    <string name="splash_nym_continue_without">Continua senza Nym</string>
+    <string name="splash_nym_ready">Nym è pronto</string>
+    <string name="splash_tor_bootstrapping">In attesa di Tor…</string>
+    <string name="splash_tor_failed">Tor: Non connesso</string>
+    <string name="splash_tor_continue_without">Continua senza Tor</string>
+    <string name="splash_tor_ready">Tor è pronto</string>
+    <string name="ns_call_peer_muted">Il tuo contatto ha il microfono disattivato</string>
+    <string name="ns_call_peer_camera_off">La fotocamera del tuo contatto è spenta</string>
+    <string name="ns_call_waiting_video">In attesa del video…</string>
+    <string name="chat_card_not_a_contact">Contatto non riconosciuto. Incolla un link nighthawk://card o una chiave pubblica DM.</string>
+    <string name="chat_card_signature_invalid">La firma di questa scheda contatto non è valida. Chiedi al tuo contatto una nuova scheda.</string>
+    <string name="ns_chat_nym_unreachable">La chat non riesce a connettersi tramite Nym. Una connessione diretta mostra il tuo indirizzo IP ai server della chat.</string>
 </resources>

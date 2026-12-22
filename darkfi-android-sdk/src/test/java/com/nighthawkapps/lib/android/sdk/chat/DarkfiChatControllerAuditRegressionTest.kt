@@ -9,11 +9,20 @@ import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.aead.AeadConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoStore
+import com.nighthawkapps.lib.uniffi.blackhawk.DarkircEventCallback
+import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,6 +33,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import java.io.File
+import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -89,6 +99,31 @@ class DarkfiChatControllerAuditRegressionTest {
         val sentCalls = mutableListOf<Triple<String, String, String>>()
         val resentCalls = mutableListOf<Pair<String, String>>()
 
+        var nymPort: Int? = 9_061
+        var statusAfterStart: String = "running"
+        val startedTransports = CopyOnWriteArrayList<DarkircTransport>()
+
+        override suspend fun nymSocksPort(context: Context): Int? = nymPort
+
+        override fun configure(
+            dagsCount: UInt,
+            fastMode: Boolean,
+        ) = Unit
+
+        override fun start(
+            datastorePath: String,
+            transport: DarkircTransport,
+            socksPort: UShort,
+            callback: DarkircEventCallback,
+        ) {
+            startedTransports += transport
+            daemonStatus = statusAfterStart
+        }
+
+        override fun stop() {
+            daemonStatus = "not_running"
+        }
+
         override fun status(): String = daemonStatus
 
         override fun connectionPhase(): String = phase
@@ -132,6 +167,35 @@ class DarkfiChatControllerAuditRegressionTest {
             nativeGateway = gateway,
             ioDispatcher = dispatcher,
         )
+    }
+
+    /** Without a tap on "Continue without Nym" no chat server may ever see the phone's own address. */
+    @Test
+    fun chatConnectsDirectlyOnlyAfterTheUserChoosesIt() {
+        val nymTunnelDown = FakeNativeGateway().apply { nymPort = null }
+        val nymReachesNobody = FakeNativeGateway().apply { statusAfterStart = "failed" }
+        for (gateway in listOf(nymTunnelDown, nymReachesNobody)) {
+            gateway.daemonStatus = "not_running"
+            gateway.phase = "waiting_for_peers"
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val controller = DarkfiChatController(scope, app, queueStore, gateway)
+            try {
+                controller.connectOrRetry()
+                runBlocking { withTimeout(10_000L) { controller.canContinueWithoutNym.first { it } } }
+                assertFalse(DarkircTransport.DIRECT in gateway.startedTransports)
+
+                gateway.statusAfterStart = "running"
+                controller.continueWithoutNym()
+                val deadline = System.currentTimeMillis() + 10_000L
+                while (DarkircTransport.DIRECT !in gateway.startedTransports && System.currentTimeMillis() < deadline) {
+                    Thread.sleep(20L)
+                }
+                assertEquals(DarkircTransport.DIRECT, gateway.startedTransports.last())
+                assertFalse(controller.canContinueWithoutNym.value)
+            } finally {
+                scope.cancel()
+            }
+        }
     }
 
     @Test

@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">Разреши достъп до микрофона, за да провеждаш обаждания.</string>
     <string name="ns_call_mute">Заглуши</string>
     <string name="ns_call_relay_via_network">Насочи релето за обаждания през %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Обажданията достигат до релейния сървър през %1$s вместо директно, затова той никога не вижда IP адреса ви. Очаквайте по-голямо забавяне. Нужен е сървър turns: или TCP TURN в „Реле за обаждания“ по-горе.</string>
+    <string name="ns_call_relay_via_network_desc">Обажданията достигат до релейния сървър през %1$s вместо директно, затова той никога не вижда IP адреса ви. Очаквайте по-голямо забавяне. Нужен е сървър turns: в „Реле за обаждания“ по-горе.</string>
     <string name="ns_call_ringing">Звънене…</string>
     <string name="ns_call_ringing_video">Звънене · видео…</string>
     <string name="ns_call_sas_code">Код %1$s · сравни с контакта</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">По избор. Обажданията изпращат аудио и видео през този сървър, затова контактът ви никога не вижда IP адреса ви. По един сървър на ред, с потребителското име и паролата в адреса.</string>
     <string name="ns_chat_call_relay_direct_only">Използва се, когато обажданията са директни. За насочване през Nym или Tor добавете и сървър turns:.</string>
     <string name="ns_chat_call_relay_field">TURN сървър</string>
-    <string name="ns_chat_call_relay_invalid">Всеки ред трябва да съдържа turns:, turn:, stuns: или stun: и хост, с порт от 1 до 65535, ако посочите такъв. Сървърите на Google не са позволени.</string>
+    <string name="ns_chat_call_relay_invalid">Всеки ред трябва да съдържа turns:, turn:, stuns: или stun: и хост, с порт от 1 до 65535, ако посочите такъв. Сървърите на Google не са позволени. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Използва се, когато „Насочи релето за обаждания през Nym/Tor“ е включено по-долу. За директни обаждания добавете и сървър turn:.</string>
     <string name="ns_chat_call_relay_none">Няма зададено реле. Обажданията не могат да се свържат, докато не добавите такова.</string>
     <string name="ns_chat_call_relay_save">Запази релейния сървър</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">Употреба: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Прякорът ви вече е: %1$s</string>
     <string name="chat_channel_joined">Присъединихте се към канал: %1$s</string>
+    <string name="splash_built_on_darkfi">Изграден върху DarkFi</string>
+    <string name="splash_nym_bootstrapping">Свързване с Nym mixnet…</string>
+    <string name="splash_nym_failed">Неуспешна връзка с Nym mixnet</string>
+    <string name="splash_nym_continue_without">Продължи без Nym</string>
+    <string name="splash_nym_ready">Nym е готов</string>
+    <string name="splash_tor_bootstrapping">Изчакване на Tor…</string>
+    <string name="splash_tor_failed">Tor: Няма връзка</string>
+    <string name="splash_tor_continue_without">Продължи без Tor</string>
+    <string name="splash_tor_ready">Tor е готов</string>
+    <string name="ns_call_peer_muted">Контактът ви е със заглушен микрофон</string>
+    <string name="ns_call_peer_camera_off">Камерата на контакта е изключена</string>
+    <string name="ns_call_waiting_video">Изчакване на видеото на събеседника…</string>
+    <string name="chat_card_not_a_contact">Неразпознат контакт. Поставете връзка nighthawk://card или публичен ключ за лични съобщения.</string>
+    <string name="chat_card_signature_invalid">Подписът на тази карта за контакт е невалиден. Поискайте нова карта от контакта си.</string>
+    <string name="ns_chat_nym_unreachable">Чатът не може да се свърже през Nym. При директна връзка чат сървърите виждат IP адреса ви.</string>
 </resources>

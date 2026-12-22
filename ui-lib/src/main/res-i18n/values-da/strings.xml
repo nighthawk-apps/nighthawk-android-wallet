@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">Tillad mikrofonadgang for at foretage opkald.</string>
     <string name="ns_call_mute">Lyd fra</string>
     <string name="ns_call_relay_via_network">Diriger opkaldsrelay via %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Opkald når relayserveren via %1$s i stedet for direkte, så den aldrig ser din IP. Forvent mere forsinkelse. Kræver en turns:- eller TCP TURN-server i Opkaldsrelay ovenfor.</string>
+    <string name="ns_call_relay_via_network_desc">Opkald når relayserveren via %1$s i stedet for direkte, så den aldrig ser din IP. Forvent mere forsinkelse. Kræver en turns:-server i Opkaldsrelay ovenfor.</string>
     <string name="ns_call_ringing">Ringer…</string>
     <string name="ns_call_ringing_video">Ringer · video…</string>
     <string name="ns_call_sas_code">Kode %1$s · sammenlign med din kontakt</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">Valgfrit. Opkald sender lyd og video gennem denne server, så din kontakt aldrig ser din IP. Én server pr. linje med brugernavn og adgangskode i adressen.</string>
     <string name="ns_chat_call_relay_direct_only">Bruges, når opkald går direkte. For at dirigere opkald via Nym eller Tor skal du også tilføje en turns:-server.</string>
     <string name="ns_chat_call_relay_field">TURN-server</string>
-    <string name="ns_chat_call_relay_invalid">Hver linje skal have turns:, turn:, stuns: eller stun: og en vært, med en port fra 1 til 65535, hvis du angiver en. Google-servere er ikke tilladt.</string>
+    <string name="ns_chat_call_relay_invalid">Hver linje skal have turns:, turn:, stuns: eller stun: og en vært, med en port fra 1 til 65535, hvis du angiver en. Google-servere er ikke tilladt. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Bruges, når \"Diriger opkaldsrelay via Nym/Tor\" er slået til nedenfor. Til direkte opkald skal du også tilføje en turn:-server.</string>
     <string name="ns_chat_call_relay_none">Intet relay angivet. Opkald kan ikke forbindes, før du tilføjer et.</string>
     <string name="ns_chat_call_relay_save">Gem relayserver</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">Brug: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Dit kaldenavn er nu: %1$s</string>
     <string name="chat_channel_joined">Deltog i kanal: %1$s</string>
+    <string name="splash_built_on_darkfi">Bygget på DarkFi</string>
+    <string name="splash_nym_bootstrapping">Opretter forbindelse til Nym-mixnettet…</string>
+    <string name="splash_nym_failed">Forbindelse til Nym-mixnettet mislykkedes</string>
+    <string name="splash_nym_continue_without">Fortsæt uden Nym</string>
+    <string name="splash_nym_ready">Nym er klar</string>
+    <string name="splash_tor_bootstrapping">Venter på Tor…</string>
+    <string name="splash_tor_failed">Tor: Ikke forbundet</string>
+    <string name="splash_tor_continue_without">Fortsæt uden Tor</string>
+    <string name="splash_tor_ready">Tor er klar</string>
+    <string name="ns_call_peer_muted">Din kontakt har slået lyden fra</string>
+    <string name="ns_call_peer_camera_off">Din kontakts kamera er slukket</string>
+    <string name="ns_call_waiting_video">Venter på deres video…</string>
+    <string name="chat_card_not_a_contact">Ukendt kontakt. Indsæt et nighthawk://card-link eller en offentlig DM-nøgle.</string>
+    <string name="chat_card_signature_invalid">Signaturen på dette kontaktkort er ikke gyldig. Bed din kontakt om et nyt kort.</string>
+    <string name="ns_chat_nym_unreachable">Chatten kan ikke oprette forbindelse via Nym. En direkte forbindelse viser din IP-adresse til chatserverne.</string>
 </resources>

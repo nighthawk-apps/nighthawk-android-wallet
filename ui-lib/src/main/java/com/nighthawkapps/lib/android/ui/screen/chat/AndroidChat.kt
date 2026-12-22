@@ -233,6 +233,7 @@ private fun ChatScreen(
     val connectionState by controller.connectionState.collectAsStateWithLifecycle()
     val nodeStatus by controller.embeddedNodeStatus.collectAsStateWithLifecycle()
     val diagnosticText by controller.diagnosticDetail.collectAsStateWithLifecycle()
+    val canContinueWithoutNym by controller.canContinueWithoutNym.collectAsStateWithLifecycle()
     val diagnostic = diagnosticText?.let { stringResource(it.resId) }
     val messages by controller.messagesByChannel.collectAsStateWithLifecycle()
     val dmConversations by controller.dmConversations.collectAsStateWithLifecycle()
@@ -725,6 +726,9 @@ private fun ChatScreen(
                     snapshot = activeCall,
                     controller = controller,
                 )
+            }
+            if (canContinueWithoutNym) {
+                ContinueWithoutNymNotice(onContinue = controller::continueWithoutNym)
             }
             if (showNetworkHud) {
                 AlertDialog(
@@ -1807,6 +1811,21 @@ private fun ChatMessageLine(
                     .width(40.dp)
                     .combinedClickable(onClick = {}, onLongClick = onLongPress),
         )
+    }
+}
+
+/** Chat never connects directly by itself: that shows the user's IP address to the chat servers. */
+@Composable
+private fun ContinueWithoutNymNotice(onContinue: () -> Unit) {
+    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(
+            text = stringResource(R.string.ns_chat_nym_unreachable),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        TextButton(onClick = onContinue) {
+            Text(stringResource(R.string.splash_nym_continue_without))
+        }
     }
 }
 

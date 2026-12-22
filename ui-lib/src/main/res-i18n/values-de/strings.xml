@@ -417,7 +417,7 @@
     <string name="ns_export_pdf">PDF exportieren</string>
     <string name="ns_failed">Fehlgeschlagen</string>
     <string name="ns_fiat_currency">Fiatwährung</string>
-    <string name="ns_fiat_currency_body">Die Fiat-Anzeige ist standardmäßig aus. Kurse werden nur abgerufen, wenn Tor an ist. Es gibt keinen erneuten CoinGecko-Versuch über Clearnet.</string>
+    <string name="ns_fiat_currency_body">Fiat-Preise sind standardmäßig aus. Eingeschaltet werden sie über dasselbe Netzwerk wie die Wallet abgerufen (Nym oder Tor, sofern du nicht Direkt gewählt hast).</string>
     <string name="ns_finalizing">Wird abgeschlossen</string>
     <string name="ns_get_started">Loslegen</string>
     <string name="ns_host">Host</string>
@@ -536,7 +536,7 @@
     <string name="ns_tor_network_section_socks">SOCKS-Endpunkt</string>
     <string name="ns_tor_network_section_socks_desc_embedded">Loopback-Adresse, an der eingebautes Arti lauscht (Standard 127.0.0.1:9050). Eingebettetes DarkIRC nutzt diesen Proxy für .onion-P2P-Seeds.</string>
     <string name="ns_tor_network_section_socks_desc_external">Host und Port deines externen Tor- oder SOCKS-Proxys. Erforderlich, wenn eingebautes Tor aus ist.</string>
-    <string name="ns_tor_network_settings_row_desc">Wallet-, Chat- und Knotenverkehr. Standardmäßig Nym-Mixnet.</string>
+    <string name="ns_tor_network_settings_row_desc">Sync-Server, Anruf-Relay und das Nym- oder Tor-Netzwerk. Standardmäßig Nym.</string>
     <string name="ns_tor_network_settings_row_title">Netzwerk-Datenschutz</string>
     <string name="ns_total_amount">Gesamtbetrag</string>
     <string name="ns_transaction_date_error">Nicht verfügbar</string>
@@ -605,13 +605,13 @@
     <string name="seed_body">Diese Wörter stehen für dein Guthaben und den Schutz, der es absichert.</string>
     <string name="seed_copy">In die Zwischenablage kopieren</string>
     <string name="seed_title">Meine geheime Phrase</string>
-    <string name="send_amount_label">Betrag (DRK)</string>
+    <string name="send_amount_label">Betrag</string>
     <string name="send_body_unavailable">Die native Wallet-Bibliothek ist für diese Geräte-ABI nicht geladen. Baue jniLibs neu oder nutze einen arm64-Emulator.</string>
     <string name="send_fee_unknown">unbekannt</string>
     <string name="send_insufficient_balance" formatted="true">Guthaben reicht nicht aus. Diese Überweisung braucht etwa %1$s (Betrag + Gebühr), verfügbar sind nur %2$s. Füge weiteres Guthaben hinzu, um fortzufahren.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">Wenn experimentelles UnifOMR in den erweiterten Einstellungen aktiv ist, bettet diese Überweisung einen UnifOMR-Erkennungshinweis ein, damit der Empfänger über ein unifomr-lightwalletd synchronisieren kann. Standardmäßig aus – die Trial-Entschlüsselung bleibt der produktive Weg.</string>
-    <string name="send_omr_scheme_label">UnifOMR (experimentell)</string>
+    <string name="send_omr_default_hint">UnifOMR ist in den erweiterten Einstellungen an. Diese Überweisung trägt deshalb auch einen kleinen Hinweis für Empfänger, die UnifOMR auf einem kompatiblen Server nutzen.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Empfängeradresse</string>
     <string name="send_scheduled_fee_label">Geplante Gebühr (fest)</string>
     <string name="send_token_label">Token</string>
@@ -627,8 +627,8 @@
     <string name="settings_rescan">Blockchain neu scannen</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB nötig, um fortzufahren </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">Experimentelles UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">Aus (Standard) = gepolsterte Trial-Entschlüsselung. Zahlungen werden aus der Note selbst gefunden, auch solche von Dark Wallet oder einem anderen lightwalletd. An = experimentelles UnifOMR. Beide Wallets müssen sich zuerst auf genau diesem lightwalletd-Server registrieren. Eine nicht registrierte, offline oder serverübergreifende Adresse kann Zahlungen übersehen. Dabei wird ein großer Erkennungsschlüssel über Tor hochgeladen.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Aus (Standard) nutzt gepolsterte Compact-Block-Trial-Entschlüsselung, damit jede Wallet-Zahlung gefunden wird. Einschalten, um UnifOMR v3 + Streaming Batch PIR zu nutzen: Beide Wallets müssen sich zuerst bei genau diesem unifomr lightwalletd registrieren; einmal wird ein ~30 MiB pooled detection key über Nym/Tor hochgeladen.</string>
     <string name="support_back_content_description">Zurück</string>
     <string name="support_confirmation_dialog_cancel">Abbrechen</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -709,7 +709,7 @@
     <string name="ns_call_mic_needed">Erlaube den Mikrofonzugriff, um anzurufen.</string>
     <string name="ns_call_mute">Stumm</string>
     <string name="ns_call_relay_via_network">Anruf-Relay über %1$s leiten</string>
-    <string name="ns_call_relay_via_network_desc">Anrufe erreichen den Relay-Server über %1$s statt direkt, sodass er deine IP nie sieht. Rechne mit mehr Verzögerung. Dafür brauchst du oben bei Anruf-Relay einen turns:- oder TCP-TURN-Server.</string>
+    <string name="ns_call_relay_via_network_desc">Anrufe erreichen den Relay-Server über %1$s statt direkt, sodass er deine IP nie sieht. Rechne mit mehr Verzögerung. Dafür brauchst du oben bei Anruf-Relay einen turns:-Server.</string>
     <string name="ns_call_ringing">Klingelt…</string>
     <string name="ns_call_ringing_video">Klingelt · Video…</string>
     <string name="ns_call_sas_code">Code %1$s · mit deinem Kontakt abgleichen</string>
@@ -719,7 +719,7 @@
     <string name="ns_chat_call_relay_desc">Optional. Anrufe senden Audio und Video über diesen Server, sodass dein Kontakt deine IP nie sieht. Ein Server pro Zeile, mit Benutzername und Passwort in der Adresse.</string>
     <string name="ns_chat_call_relay_direct_only">Gilt für direkte Anrufe. Um Anrufe über Nym oder Tor zu leiten, füge zusätzlich einen turns:-Server hinzu.</string>
     <string name="ns_chat_call_relay_field">TURN-Server</string>
-    <string name="ns_chat_call_relay_invalid">Jede Zeile braucht turns:, turn:, stuns: oder stun: und einen Host, mit einem Port von 1 bis 65535, falls du einen angibst. Google-Server sind nicht erlaubt.</string>
+    <string name="ns_chat_call_relay_invalid">Jede Zeile braucht turns:, turn:, stuns: oder stun: und einen Host, mit einem Port von 1 bis 65535, falls du einen angibst. Google-Server sind nicht erlaubt. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Gilt, wenn unten „Anruf-Relay über Nym/Tor leiten“ aktiv ist. Für direkte Anrufe füge zusätzlich einen turn:-Server hinzu.</string>
     <string name="ns_chat_call_relay_none">Kein Relay festgelegt. Anrufe können erst verbinden, wenn du eines hinzufügst.</string>
     <string name="ns_chat_call_relay_save">Relay-Server speichern</string>
@@ -1016,4 +1016,19 @@
     <string name="chat_command_usage_msg">Verwendung: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Dein Nickname ist jetzt: %1$s</string>
     <string name="chat_channel_joined">Kanal beigetreten: %1$s</string>
+    <string name="splash_built_on_darkfi">Auf DarkFi aufgebaut</string>
+    <string name="splash_nym_bootstrapping">Verbinden mit dem Nym-Mixnet…</string>
+    <string name="splash_nym_failed">Verbindung zum Nym-Mixnet fehlgeschlagen</string>
+    <string name="splash_nym_continue_without">Ohne Nym fortfahren</string>
+    <string name="splash_nym_ready">Nym ist bereit</string>
+    <string name="splash_tor_bootstrapping">Warte auf Tor…</string>
+    <string name="splash_tor_failed">Tor: Nicht verbunden</string>
+    <string name="splash_tor_continue_without">Ohne Tor fortfahren</string>
+    <string name="splash_tor_ready">Tor ist bereit</string>
+    <string name="ns_call_peer_muted">Dein Kontakt ist stummgeschaltet</string>
+    <string name="ns_call_peer_camera_off">Die Kamera deines Kontakts ist aus</string>
+    <string name="ns_call_waiting_video">Warte auf das Video…</string>
+    <string name="chat_card_not_a_contact">Kontakt nicht erkannt. Füge einen nighthawk://card-Link oder einen öffentlichen DM-Schlüssel ein.</string>
+    <string name="chat_card_signature_invalid">Die Signatur dieser Kontaktkarte ist ungültig. Bitte deinen Kontakt um eine neue Karte.</string>
+    <string name="ns_chat_nym_unreachable">Der Chat kann sich nicht über Nym verbinden. Bei einer direkten Verbindung sehen die Chat-Server deine IP-Adresse.</string>
 </resources>

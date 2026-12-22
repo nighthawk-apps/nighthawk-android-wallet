@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">कॉल करण्यासाठी मायक्रोफोन परवानगी द्या.</string>
     <string name="ns_call_mute">म्यूट</string>
     <string name="ns_call_relay_via_network">%1$s मार्गे कॉल रिले मार्गस्थ करा</string>
-    <string name="ns_call_relay_via_network_desc">कॉल थेट न जाता %1$s वरून रिले सर्व्हरपर्यंत पोहोचतात, त्यामुळे त्याला तुमचा IP कधीच दिसत नाही. अधिक विलंब अपेक्षित आहे. वरील कॉल रिलेमध्ये turns: किंवा TCP TURN सर्व्हर हवा.</string>
+    <string name="ns_call_relay_via_network_desc">कॉल थेट न जाता %1$s वरून रिले सर्व्हरपर्यंत पोहोचतात, त्यामुळे त्याला तुमचा IP कधीच दिसत नाही. अधिक विलंब अपेक्षित आहे. वरील कॉल रिलेमध्ये turns: सर्व्हर हवा.</string>
     <string name="ns_call_ringing">रिंग होत आहे…</string>
     <string name="ns_call_ringing_video">रिंग होत आहे · व्हिडिओ…</string>
     <string name="ns_call_sas_code">कोड %1$s · तुमच्या संपर्काशी तुलना करा</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">ऐच्छिक. कॉल ऑडिओ आणि व्हिडिओ या सर्व्हरमार्गे पाठवतात, त्यामुळे संपर्काला तुमचा IP दिसत नाही. प्रत्येक ओळीत एक सर्व्हर, पत्त्यात वापरकर्तानाव आणि पासवर्ड.</string>
     <string name="ns_chat_call_relay_direct_only">थेट कॉलसाठी वापरले जाते. Nym किंवा Tor मार्गे कॉल नेण्यासाठी turns: सर्व्हरही जोडा.</string>
     <string name="ns_chat_call_relay_field">TURN सर्व्हर</string>
-    <string name="ns_chat_call_relay_invalid">प्रत्येक ओळीत turns:, turn:, stuns: किंवा stun: आणि होस्ट हवा. पोर्ट दिल्यास तो 1 ते 65535 असावा. Google सर्व्हर चालत नाहीत.</string>
+    <string name="ns_chat_call_relay_invalid">प्रत्येक ओळीत turns:, turn:, stuns: किंवा stun: आणि होस्ट हवा. पोर्ट दिल्यास तो 1 ते 65535 असावा. Google सर्व्हर चालत नाहीत. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">खाली \"Nym/Tor मार्गे कॉल रिले मार्गस्थ करा\" सुरू असताना वापरले जाते. थेट कॉलसाठी turn: सर्व्हरही जोडा.</string>
     <string name="ns_chat_call_relay_none">रिले सेट नाही. एक जोडेपर्यंत कॉल जोडू शकत नाहीत.</string>
     <string name="ns_chat_call_relay_save">रिले सर्व्हर जतन करा</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">वापर: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">तुमचे टोपणनाव आता: %1$s</string>
     <string name="chat_channel_joined">चॅनेलमध्ये सामील: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi वर आधारित</string>
+    <string name="splash_nym_bootstrapping">Nym मिक्सनेटशी जोडत आहे…</string>
+    <string name="splash_nym_failed">Nym मिक्सनेट कनेक्शन अयशस्वी</string>
+    <string name="splash_nym_continue_without">Nym शिवाय पुढे जा</string>
+    <string name="splash_nym_ready">Nym तयार आहे</string>
+    <string name="splash_tor_bootstrapping">Tor ची वाट पाहत आहे…</string>
+    <string name="splash_tor_failed">Tor: कनेक्ट केलेले नाही</string>
+    <string name="splash_tor_continue_without">Tor शिवाय पुढे जा</string>
+    <string name="splash_tor_ready">Tor तयार आहे</string>
+    <string name="ns_call_peer_muted">तुमचा संपर्क म्यूट आहे</string>
+    <string name="ns_call_peer_camera_off">तुमच्या संपर्काचा कॅमेरा बंद आहे</string>
+    <string name="ns_call_waiting_video">त्यांचा व्हिडिओ येईपर्यंत वाट पाहत आहे…</string>
+    <string name="chat_card_not_a_contact">अनोळखी संपर्क. nighthawk://card लिंक किंवा DM सार्वजनिक की पेस्ट करा.</string>
+    <string name="chat_card_signature_invalid">या संपर्क कार्डची स्वाक्षरी वैध नाही. तुमच्या संपर्काकडे नवीन कार्ड मागा.</string>
+    <string name="ns_chat_nym_unreachable">चॅट Nym मार्गे कनेक्ट होऊ शकत नाही. थेट कनेक्शनमध्ये चॅट सर्व्हरना तुमचा IP पत्ता दिसतो.</string>
 </resources>

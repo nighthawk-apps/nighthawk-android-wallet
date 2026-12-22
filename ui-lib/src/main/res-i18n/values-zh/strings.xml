@@ -432,7 +432,7 @@
     <string name="ns_failed">失败</string>
     <string name="ns_fiat_balance_desc">法币余额</string>
     <string name="ns_fiat_currency">法币</string>
-    <string name="ns_fiat_currency_body">法币显示默认关闭。仅在 Tor 开启时获取报价。不会通过明网重试 CoinGecko。</string>
+    <string name="ns_fiat_currency_body">法币价格默认关闭。开启后，会通过与钱包相同的网络获取价格（Nym 或 Tor，除非你选择了直连）。</string>
     <string name="ns_finalizing">正在完成</string>
     <string name="ns_get_started">开始使用</string>
     <string name="ns_host">主机</string>
@@ -554,7 +554,7 @@
     <string name="ns_tor_network_section_socks">SOCKS 端点</string>
     <string name="ns_tor_network_section_socks_desc_embedded">内置 Arti 监听的环回地址（默认 127.0.0.1:9050）。内置 DarkIRC 使用此代理连接 .onion P2P 种子。</string>
     <string name="ns_tor_network_section_socks_desc_external">外部 Tor 或 SOCKS 代理的主机和端口。关闭内置 Tor 时必填。</string>
-    <string name="ns_tor_network_settings_row_desc">钱包、聊天和节点流量。默认经由 Nym 混合网。</string>
+    <string name="ns_tor_network_settings_row_desc">同步服务器、通话中继以及 Nym 或 Tor 网络。默认使用 Nym。</string>
     <string name="ns_tor_network_settings_row_title">网络隐私</string>
     <string name="ns_total_amount">总金额</string>
     <string name="ns_transaction_date_error">不可用</string>
@@ -624,13 +624,13 @@
     <string name="seed_body">这些单词代表你的资金，以及用来保护它们的安全措施。</string>
     <string name="seed_copy">复制到缓冲区</string>
     <string name="seed_title">我的秘密短语</string>
-    <string name="send_amount_label">金额（DRK）</string>
+    <string name="send_amount_label">金额</string>
     <string name="send_body_unavailable">此设备 ABI 未加载原生钱包库。请重新构建 jniLibs，或使用 arm64 模拟器。</string>
     <string name="send_fee_unknown">未知</string>
     <string name="send_insufficient_balance">余额不足。这笔转账大约需要 %1$s（金额 + 手续费），但可用余额只有 %2$s。请补充资金后再继续。</string>
     <string name="send_max">最大</string>
-    <string name="send_omr_default_hint">这笔转账嵌入 UnifOMR 检测线索，收款人即可通过 lightwalletd 私密同步。没有方案开关 — UnifOMR 始终开启。</string>
-    <string name="send_omr_scheme_label">UnifOMR（默认）</string>
+    <string name="send_omr_default_hint">高级设置中已开启 UnifOMR，因此这笔转账还会带上一个小线索，供在兼容服务器上使用 UnifOMR 的收款人使用。</string>
+    <string name="send_omr_scheme_label">UnifOMR v3（可选）</string>
     <string name="send_recipient_label">收款地址</string>
     <string name="send_scheduled_fee_label">预定手续费（固定）</string>
     <string name="send_token_label">代币</string>
@@ -646,8 +646,8 @@
     <string name="settings_rescan">重新扫描区块链</string>
     <string name="space_required_to_continue">继续大约还需要 %1$s MB </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">实验性 UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">关闭（默认）= 填充试解密。付款从票据本身找到，包括 Dark Wallet 或其他 lightwalletd 发来的付款。开启 = 实验性 UnifOMR。两个钱包必须先在同一台 lightwalletd 服务器上注册。未注册、离线或跨服务器的地址可能漏掉资金。会通过 Tor 上传一个很大的检测密钥。</string>
+    <string name="strict_omr_only">UnifOMR v3（可选）</string>
+    <string name="strict_omr_only_detail_msg">关闭（默认）使用 padded compact-block 试解密，以找到钱包的每一笔付款。开启即选择 UnifOMR v3 + streaming Batch PIR：两个钱包须先在同一 unifomr lightwalletd 上注册，并会通过 Nym/Tor 一次性上传约 ~30 MiB 的 pooled detection key。</string>
     <string name="support_back_content_description">返回</string>
     <string name="support_confirmation_dialog_cancel">取消</string>
     <string name="support_confirmation_dialog_ok">确定</string>
@@ -724,7 +724,7 @@
     <string name="ns_call_mic_needed">请允许麦克风访问以进行通话。</string>
     <string name="ns_call_mute">静音</string>
     <string name="ns_call_relay_via_network">通过 %1$s 路由通话中继</string>
-    <string name="ns_call_relay_via_network_desc">通话经由 %1$s 到达中继服务器，而不是直接连接，因此服务器看不到你的 IP。延迟会更高。需要在上方的通话中继中配置 turns: 或 TCP TURN 服务器。</string>
+    <string name="ns_call_relay_via_network_desc">通话经由 %1$s 到达中继服务器，而不是直接连接，因此服务器看不到你的 IP。延迟会更高。需要在上方的通话中继中配置 turns: 服务器。</string>
     <string name="ns_call_ringing">呼叫中…</string>
     <string name="ns_call_ringing_video">呼叫中 · 视频…</string>
     <string name="ns_call_sas_code">代码 %1$s · 请与联系人核对</string>
@@ -734,7 +734,7 @@
     <string name="ns_chat_call_relay_desc">可选。通话的音频和视频经此服务器传输，因此联系人看不到你的 IP。每行一个服务器，用户名和密码写在地址中。</string>
     <string name="ns_chat_call_relay_direct_only">用于直连通话。若要经由 Nym 或 Tor 路由通话，还需添加 turns: 服务器。</string>
     <string name="ns_chat_call_relay_field">TURN 服务器</string>
-    <string name="ns_chat_call_relay_invalid">每行须包含 turns:、turn:、stuns: 或 stun: 以及主机；若填写端口，范围为 1 到 65535。不允许使用 Google 服务器。</string>
+    <string name="ns_chat_call_relay_invalid">每行须包含 turns:、turn:、stuns: 或 stun: 以及主机；若填写端口，范围为 1 到 65535。不允许使用 Google 服务器。 TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">用于下方开启“通过 Nym/Tor 路由通话中继”时。若要直连，还需添加 turn: 服务器。</string>
     <string name="ns_chat_call_relay_none">未设置中继。添加后才能接通通话。</string>
     <string name="ns_chat_call_relay_save">保存中继服务器</string>
@@ -1031,4 +1031,19 @@
     <string name="chat_command_usage_msg">用法：/msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">你的昵称现为：%1$s</string>
     <string name="chat_channel_joined">已加入频道：%1$s</string>
+    <string name="splash_built_on_darkfi">基于 DarkFi 构建</string>
+    <string name="splash_nym_bootstrapping">正在连接 Nym 混合网络…</string>
+    <string name="splash_nym_failed">Nym 混合网络连接失败</string>
+    <string name="splash_nym_continue_without">不使用 Nym 继续</string>
+    <string name="splash_nym_ready">Nym 已就绪</string>
+    <string name="splash_tor_bootstrapping">正在等待 Tor…</string>
+    <string name="splash_tor_failed">Tor: 未连接</string>
+    <string name="splash_tor_continue_without">不使用 Tor 继续</string>
+    <string name="splash_tor_ready">Tor 已就绪</string>
+    <string name="ns_call_peer_muted">对方已静音</string>
+    <string name="ns_call_peer_camera_off">对方的摄像头已关闭</string>
+    <string name="ns_call_waiting_video">正在等待对方视频…</string>
+    <string name="chat_card_not_a_contact">无法识别的联系人。请粘贴 nighthawk://card 链接或 DM 公钥。</string>
+    <string name="chat_card_signature_invalid">此联系人名片的签名无效。请向对方索取新的名片。</string>
+    <string name="ns_chat_nym_unreachable">聊天无法通过 Nym 连接。直接连接会让聊天服务器看到你的 IP 地址。</string>
 </resources>

@@ -114,8 +114,14 @@ class DarkfiChatController internal constructor(
         )
     }
 
+    /** The user chose a direct chat connection until the next [stop], see [continueWithoutNym]. */
     @Volatile
     private var chatSessionDirectFallback: Boolean = false
+
+    private val _canContinueWithoutNym = MutableStateFlow(false)
+
+    /** Chat cannot get through Nym. Only [continueWithoutNym] may then open a direct connection. */
+    val canContinueWithoutNym: StateFlow<Boolean> = _canContinueWithoutNym.asStateFlow()
 
     /** Wallet contacts snapshot for [resolveContactTarget]; refreshed off the UI thread. */
     @Volatile
@@ -271,8 +277,8 @@ class DarkfiChatController internal constructor(
         scope.launch(Dispatchers.IO) {
             refreshOutboundSlots()
             maybeNudgeStalledPeers()
-            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+            val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
             if (isReadyForImmediateSend(status, phase)) {
                 drainOutgoingQueue()
                 startResendTicker()
@@ -291,9 +297,9 @@ class DarkfiChatController internal constructor(
     }
 
     private fun maybeNudgeStalledPeers() {
-        val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+        val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
         if (status != "running" && status != "starting") return
-        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
         if (phase != "waiting_for_peers") return
         runCatching { darkircNudgePeers() }
             .onFailure { Twig.warn(it) { "darkircNudgePeers failed" } }
@@ -343,10 +349,10 @@ class DarkfiChatController internal constructor(
         // Daemon already up: keep the existing EventGraph subscription, but
         // always refresh UI connection state (previously we returned while the
         // Compose screen still showed Disconnected after process reuse).
-        val status = darkircStatus()
+        val status = nativeGateway.status()
         if (status == "running" || status == "starting") {
             val wanted = chatTransportFor(SessionTransport.effective(preferences))
-            // A session that fell back to DIRECT for this wanted transport is expected to differ;
+            // A session the user made DIRECT instead of this wanted transport is expected to differ;
             // restartForNetworkChange() would call straight back here and recurse forever.
             if (
                 allowTransportRestart &&
@@ -371,8 +377,8 @@ class DarkfiChatController internal constructor(
             ensureReadJob(connectedState)
             if (readJob?.isActive == true) {
                 scope.launch(Dispatchers.IO) {
-                    val currentStatus = runCatching { darkircStatus() }.getOrDefault(status)
-                    val currentPhase = runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+                    val currentStatus = runCatching { nativeGateway.status() }.getOrDefault(status)
+                    val currentPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("starting")
                     applyDarkircPhaseToUi(connectedState, currentPhase, currentStatus)
                 }
             }
@@ -383,7 +389,7 @@ class DarkfiChatController internal constructor(
         // restarting so the next start_darkirc is clean.
         if (status == "failed" || status == "stopping") {
             try {
-                stopDarkirc()
+                nativeGateway.stop()
             } catch (_: Exception) {
             }
         }
@@ -401,22 +407,21 @@ class DarkfiChatController internal constructor(
         }
     }
 
-    private suspend fun runNativeDarkircSequence(fallbackFromNym: Boolean = false) {
+    private suspend fun runNativeDarkircSequence() {
+        _canContinueWithoutNym.value = false
         val emulatorDirect =
             runningOnEmulator() &&
                 !preferences.disableDirectConnection &&
                 SessionTransport.effective(preferences) == PrivacyNetwork.Nym
         val useDirectFallback =
-            fallbackFromNym ||
-                (chatSessionDirectFallback && !preferences.disableDirectConnection) ||
-                emulatorDirect
+            (chatSessionDirectFallback && !preferences.disableDirectConnection) || emulatorDirect
         // Emulator DIRECT is a session fallback too; without the flag directFallbackMatches()
         // is false and every connectOrRetry() tick restarts the daemon.
         if (emulatorDirect) chatSessionDirectFallback = true
         setConnectionState(DarkfiChatConnectionState.Connecting)
         _diagnosticDetail.value =
             when {
-                emulatorDirect && !fallbackFromNym -> {
+                emulatorDirect -> {
                     ChatText.STATUS_EMULATOR_DIRECT
                 }
 
@@ -463,16 +468,7 @@ class DarkfiChatController internal constructor(
                     DarkircTransport.DIRECT -> 0
                 }
             if (socksPort == null) {
-                if (
-                    transport == DarkircTransport.NYM &&
-                    !useDirectFallback &&
-                    !preferences.disableDirectConnection
-                ) {
-                    Twig.info { "DarkIRC: Nym tunnel is down; opening the DAG directly for this session" }
-                    chatSessionDirectFallback = true
-                    runNativeDarkircSequence(fallbackFromNym = true)
-                    return
-                }
+                offerDirectConnection(transport)
                 _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
                 setConnectionState(DarkfiChatConnectionState.Error)
                 _diagnosticDetail.value =
@@ -518,12 +514,12 @@ class DarkfiChatController internal constructor(
             // and apply persisted darkirc DAG / fast-mode configuration before starting.
             DarkircCryptoManager.syncContactsToNative(app)
             runCatching {
-                configureDarkirc(
+                nativeGateway.configure(
                     preferences.darkircDagsCount.toUInt(),
                     preferences.darkircFastMode,
                 )
             }.onFailure { Twig.warn(it) { "configureDarkirc before start failed" } }
-            startDarkirc(
+            nativeGateway.start(
                 datastorePath = sledDb.absolutePath,
                 transport = transport,
                 socksPort = socksPort.toUShort(),
@@ -544,20 +540,11 @@ class DarkfiChatController internal constructor(
             val connectedState = connectedStateFor(transport)
 
             // Nym's SOCKS proxy can be up while mixnet DNS never reaches the
-            // lilith seeds, so the phase stays waiting_for_peers. Direct TCP
-            // to those seeds still works. This session only.
-            if (
-                transport == DarkircTransport.NYM &&
-                !useDirectFallback &&
-                !preferences.disableDirectConnection &&
-                nymPeersNeverArrived()
-            ) {
-                Twig.info { "DarkIRC: Nym never reached DAG seeds; retrying direct for this session" }
-                chatSessionDirectFallback = true
-                runCatching { stopDarkirc() }
-                awaitDaemonNotRunning(timeoutMs = 10_000L)
-                runNativeDarkircSequence(fallbackFromNym = true)
-                return
+            // lilith seeds, so the phase stays waiting_for_peers. A direct
+            // connection would work but shows them the user's IP address, so
+            // the user decides. Until then chat keeps trying over Nym.
+            if (transport == DarkircTransport.NYM && nymPeersNeverArrived()) {
+                offerDirectConnection(transport)
             }
 
             // Poll fine-grained phase so UI stays on Connecting until peers + DAG sync.
@@ -577,7 +564,7 @@ class DarkfiChatController internal constructor(
      */
     private suspend fun resolveNymSocksPortOrNull(): Int? {
         _diagnosticDetail.value = ChatText.STATUS_WAITING_FOR_NYM
-        return AppNymCoordinator.ensureReady(app)
+        return nativeGateway.nymSocksPort(app)
     }
 
     private fun connectedStateFor(transport: DarkircTransport): DarkfiChatConnectionState =
@@ -599,12 +586,11 @@ class DarkfiChatController internal constructor(
             scope.launch(Dispatchers.IO) {
                 var peerStallPolls = 0
                 while (isActive) {
-                    val status = runCatching { darkircStatus() }.getOrDefault("not_running")
+                    val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
                     when (status) {
                         "failed" -> {
-                            Twig.warn {
-                                "DarkIRC: readJob observed status=failed phase=${runCatching { darkircConnectionPhase() }.getOrNull()}"
-                            }
+                            val phase = runCatching { nativeGateway.connectionPhase() }.getOrNull()
+                            Twig.warn { "DarkIRC: readJob observed status=failed phase=$phase" }
                             setConnectionState(DarkfiChatConnectionState.Error)
                             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
                             break
@@ -612,7 +598,7 @@ class DarkfiChatController internal constructor(
 
                         "running", "starting" -> {
                             val wasConnected = _connectionState.value.isConnected
-                            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("starting")
+                            val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("starting")
                             applyDarkircPhaseToUi(connectedState, phase, status)
                             if (phase == "waiting_for_peers") {
                                 peerStallPolls += 1
@@ -656,8 +642,8 @@ class DarkfiChatController internal constructor(
         daemonStatus: String? = null,
     ) {
         val rawPhase =
-            phaseOverride ?: runCatching { darkircConnectionPhase() }.getOrDefault("starting")
-        val status = daemonStatus ?: runCatching { darkircStatus() }.getOrDefault("not_running")
+            phaseOverride ?: runCatching { nativeGateway.connectionPhase() }.getOrDefault("starting")
+        val status = daemonStatus ?: runCatching { nativeGateway.status() }.getOrDefault("not_running")
         val phase =
             if (rawPhase == "stopped" && (status == "running" || status == "starting")) {
                 "starting"
@@ -671,6 +657,7 @@ class DarkfiChatController internal constructor(
             }
         when (phase) {
             "connected" -> {
+                _canContinueWithoutNym.value = false
                 setConnectionState(connectedState)
                 _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Running
             }
@@ -697,9 +684,9 @@ class DarkfiChatController internal constructor(
 
     fun refreshOutboundSlots(phase: String? = null) {
         val resolvedPhase =
-            phase ?: runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            phase ?: runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
         val running =
-            runCatching { darkircStatus() }.getOrDefault("not_running") in
+            runCatching { nativeGateway.status() }.getOrDefault("not_running") in
                 setOf("running", "starting")
         val nativeJson =
             runCatching { darkircOutboundSlots() }
@@ -713,14 +700,14 @@ class DarkfiChatController internal constructor(
         withContext(Dispatchers.IO) {
             headlessOwnership.claimedByOtherCaller()
             runCatching {
-                configureDarkirc(
+                nativeGateway.configure(
                     preferences.darkircDagsCount.toUInt(),
                     preferences.darkircFastMode,
                 )
             }
             stopAndAwait()
             runNativeDarkircSequence()
-            runCatching { darkircStatus() in setOf("running", "starting") }.getOrDefault(false)
+            runCatching { nativeGateway.status() in setOf("running", "starting") }.getOrDefault(false)
         }
 
     suspend fun configureAndMaybeRestart(
@@ -730,7 +717,7 @@ class DarkfiChatController internal constructor(
     ): Boolean =
         withContext(Dispatchers.IO) {
             runCatching {
-                configureDarkirc(dagsCount.toUInt(), fastMode)
+                nativeGateway.configure(dagsCount.toUInt(), fastMode)
             }.onFailure { Twig.warn(it) { "configureDarkirc failed" } }
             if (restart) {
                 restartDaemon()
@@ -758,9 +745,9 @@ class DarkfiChatController internal constructor(
     /** The controller as the outgoing-queue worker's drain sees it; its connect claims nothing. */
     private val headlessDrainHost =
         object : HeadlessDrainHost {
-            override fun daemonStatus(): String? = runCatching { darkircStatus() }.getOrNull()
+            override fun daemonStatus(): String? = runCatching { nativeGateway.status() }.getOrNull()
 
-            override fun connectionPhase(): String = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            override fun connectionPhase(): String = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
 
             override fun connectInFlight(): Boolean = connectJob?.isActive == true
 
@@ -810,7 +797,7 @@ class DarkfiChatController internal constructor(
                 DarkircTransport.DIRECT -> 0
             }
         val wantedEmbeddedTor = preferences.useEmbeddedTor
-        val running = darkircStatus() in setOf("running", "starting")
+        val running = nativeGateway.status() in setOf("running", "starting")
         val torSubmodeMatch = wanted != DarkircTransport.TOR || activeUseEmbeddedTor == wantedEmbeddedTor
         if (
             !running ||
@@ -832,7 +819,21 @@ class DarkfiChatController internal constructor(
             }
     }
 
-    /** True when the running session is the DIRECT fallback chosen for [wanted]. */
+    private fun offerDirectConnection(failed: DarkircTransport) {
+        _canContinueWithoutNym.value = failed == DarkircTransport.NYM && !preferences.disableDirectConnection
+    }
+
+    /** The user accepts that the chat servers see their IP address, for chat only and until it stops. */
+    fun continueWithoutNym() {
+        if (preferences.disableDirectConnection || !_canContinueWithoutNym.compareAndSet(true, false)) return
+        scope.launch(Dispatchers.IO) {
+            stopAndAwait()
+            chatSessionDirectFallback = true
+            connectOrRetry(allowTransportRestart = false)
+        }
+    }
+
+    /** True when the running session is the direct connection the user chose instead of [wanted]. */
     private fun directFallbackMatches(wanted: DarkircTransport): Boolean =
         chatSessionDirectFallback &&
             !preferences.disableDirectConnection &&
@@ -859,8 +860,8 @@ class DarkfiChatController internal constructor(
         val deadline = System.currentTimeMillis() + limitMs
         var peerSince = 0L
         while (System.currentTimeMillis() < deadline) {
-            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+            val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
             if (status == "failed") return true
             if (
                 phase == "connected" ||
@@ -877,14 +878,14 @@ class DarkfiChatController internal constructor(
             }
             delay(1_000L)
         }
-        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("waiting_for_peers")
+        val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("waiting_for_peers")
         return phase == "waiting_for_peers" || phase == "starting" || phase == "stopped"
     }
 
     private suspend fun awaitDaemonNotRunning(timeoutMs: Long = 5_000) {
         val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
-            when (darkircStatus()) {
+            when (nativeGateway.status()) {
                 "not_running", "failed" -> return
 
                 // If the daemon is stuck in 'starting' for the full timeout,
@@ -893,7 +894,7 @@ class DarkfiChatController internal constructor(
             }
         }
         Twig.warn {
-            "awaitDaemonNotRunning timed out (status=${darkircStatus()}). " +
+            "awaitDaemonNotRunning timed out (status=${nativeGateway.status()}). " +
                 "A start after a stop has been pending replaces a stuck daemon."
         }
     }
@@ -904,6 +905,7 @@ class DarkfiChatController internal constructor(
         // wait for the daemon, so the lock is held only briefly.
         synchronized(connectLaunchLock) {
             chatSessionDirectFallback = false
+            _canContinueWithoutNym.value = false
             connectJob?.cancel()
             connectJob = null
             readJob?.cancel()
@@ -912,7 +914,7 @@ class DarkfiChatController internal constructor(
             _diagnosticDetail.value = null
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.NotUsed
             try {
-                stopDarkirc()
+                nativeGateway.stop()
             } catch (e: Exception) {
                 Twig.error(e) { "Failed to stop darkirc daemon" }
             }
@@ -1298,8 +1300,8 @@ class DarkfiChatController internal constructor(
         scope.launch(callSignalDispatcher) {
             callSignalSendMutex.withLock {
                 val kindTag = wire.take(CALL_KIND_TAG_LEN)
-                val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-                val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+                val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
                 if (!isReadyForImmediateSend(status, phase)) {
                     pendingCallSignals.enqueue(target, wire)
                     android.util.Log.w("DarkfiChatCall", "TX queued $kindTag offline ($status/$phase)")
@@ -1312,8 +1314,8 @@ class DarkfiChatController internal constructor(
                     return@withLock
                 }
                 if (!sendCallSignalImmediate(target, wire, kindTag)) {
-                    val curStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
-                    val curPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                    val curStatus = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+                    val curPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
                     if (!isReadyForImmediateSend(curStatus, curPhase)) {
                         pendingCallSignals.enqueue(target, wire)
                         _diagnosticDetail.value = ChatText.CALL_RECONNECTING
@@ -1384,8 +1386,8 @@ class DarkfiChatController internal constructor(
     private suspend fun drainPendingCallSignals() {
         callSignalSendMutex.withLock {
             if (pendingCallSignals.isEmpty()) return@withLock
-            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+            val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+            val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
             if (!isReadyForImmediateSend(status, phase)) return@withLock
             val activeCallId =
                 com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession.snapshot.value
@@ -1394,15 +1396,15 @@ class DarkfiChatController internal constructor(
             val items = pendingCallSignals.drainFresh(activeCallId = activeCallId, nowUnixS = nowUnixS)
             for (idx in items.indices) {
                 val entry = items[idx]
-                val curStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
-                val curPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                val curStatus = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+                val curPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
                 if (!isReadyForImmediateSend(curStatus, curPhase)) {
                     pendingCallSignals.requeueFront(items.subList(idx, items.size))
                     return@withLock
                 }
                 if (!sendCallSignalImmediate(entry.peerLabel, entry.wire)) {
-                    val afterStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
-                    val afterPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+                    val afterStatus = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+                    val afterPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
                     if (!isReadyForImmediateSend(afterStatus, afterPhase)) {
                         pendingCallSignals.requeueFront(items.subList(idx, items.size))
                         return@withLock
@@ -1736,6 +1738,22 @@ private const val OPTIMISTIC_CLOCK_SKEW_BACKWARD_MS = 60_000L
 private const val OPTIMISTIC_LOCAL_FORWARD_WINDOW_MS = 300_000L
 
 internal interface DarkircNativeGateway {
+    suspend fun nymSocksPort(context: Context): Int? = AppNymCoordinator.ensureReady(context)
+
+    fun configure(
+        dagsCount: UInt,
+        fastMode: Boolean,
+    ) = configureDarkirc(dagsCount, fastMode)
+
+    fun start(
+        datastorePath: String,
+        transport: DarkircTransport,
+        socksPort: UShort,
+        callback: DarkircEventCallback,
+    ) = startDarkirc(datastorePath, transport, socksPort, callback)
+
+    fun stop() = stopDarkirc()
+
     fun status(): String = darkircStatus()
 
     fun connectionPhase(): String = darkircConnectionPhase()

@@ -432,7 +432,7 @@
     <string name="ns_failed">Gagal</string>
     <string name="ns_fiat_balance_desc">Saldo fiat</string>
     <string name="ns_fiat_currency">Mata Uang Fiat</string>
-    <string name="ns_fiat_currency_body">Tampilan fiat Mati secara bawaan. Harga hanya diambil saat Tor aktif. Tidak ada percobaan ulang CoinGecko lewat clearnet.</string>
+    <string name="ns_fiat_currency_body">Harga fiat nonaktif secara bawaan. Saat aktif, harga diambil lewat jaringan yang sama dengan dompet (Nym atau Tor, kecuali Anda memilih Langsung).</string>
     <string name="ns_finalizing">Menyelesaikan</string>
     <string name="ns_get_started">Mulai</string>
     <string name="ns_host">Host</string>
@@ -554,7 +554,7 @@
     <string name="ns_tor_network_section_socks">Endpoint SOCKS</string>
     <string name="ns_tor_network_section_socks_desc_embedded">Alamat loopback tempat Arti bawaan mendengarkan (bawaan 127.0.0.1:9050). DarkIRC tertanam memakai proksi ini untuk seed P2P .onion.</string>
     <string name="ns_tor_network_section_socks_desc_external">Host dan port proksi Tor atau SOCKS eksternal Anda. Diperlukan saat Tor bawaan mati.</string>
-    <string name="ns_tor_network_settings_row_desc">Lalu lintas dompet, obrolan, dan node. Mixnet Nym secara bawaan.</string>
+    <string name="ns_tor_network_settings_row_desc">Server sinkronisasi, relai panggilan, dan jaringan Nym atau Tor. Bawaannya Nym.</string>
     <string name="ns_tor_network_settings_row_title">Privasi jaringan</string>
     <string name="ns_total_amount">Jumlah total</string>
     <string name="ns_transaction_date_error">Tidak tersedia</string>
@@ -624,13 +624,13 @@
     <string name="seed_body">Kata-kata ini mewakili dana Anda dan keamanan yang melindunginya.</string>
     <string name="seed_copy">Salin ke buffer</string>
     <string name="seed_title">Frasa rahasia saya</string>
-    <string name="send_amount_label">Jumlah (DRK)</string>
+    <string name="send_amount_label">Jumlah</string>
     <string name="send_body_unavailable">Pustaka dompet native tidak dimuat untuk ABI perangkat ini. Bangun ulang jniLibs atau gunakan emulator arm64.</string>
     <string name="send_fee_unknown">tidak diketahui</string>
     <string name="send_insufficient_balance">Saldo tidak cukup. Transfer ini butuh sekitar %1$s (jumlah + biaya), tetapi yang tersedia hanya %2$s. Tambah dana untuk melanjutkan.</string>
     <string name="send_max">MAKS</string>
-    <string name="send_omr_default_hint">Transfer ini menyertakan petunjuk deteksi UnifOMR agar penerima dapat sinkron secara privat lewat lightwalletd. Tidak ada pilihan skema — UnifOMR selalu aktif.</string>
-    <string name="send_omr_scheme_label">UnifOMR (bawaan)</string>
+    <string name="send_omr_default_hint">UnifOMR aktif di setelan lanjutan, jadi transfer ini juga membawa petunjuk kecil untuk penerima yang memakai UnifOMR di server yang kompatibel.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Alamat penerima</string>
     <string name="send_scheduled_fee_label">Biaya terjadwal (tetap)</string>
     <string name="send_token_label">Token</string>
@@ -646,8 +646,8 @@
     <string name="settings_rescan">Pindai ulang blockchain</string>
     <string name="space_required_to_continue">~%1$s MB diperlukan untuk melanjutkan </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR eksperimental</string>
-    <string name="strict_omr_only_detail_msg">Mati (bawaan) = dekripsi percobaan dengan padding. Pembayaran ditemukan dari note itu sendiri, termasuk yang dikirim Dark Wallet atau lightwalletd lain. Nyala = UnifOMR eksperimental. Kedua dompet harus mendaftar di server lightwalletd yang sama terlebih dahulu. Alamat yang tidak terdaftar, luring, atau lintas server bisa melewatkan dana. Mengunggah kunci deteksi yang besar lewat Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Mati (bawaan) memakai trial decryption compact-block ber-padding agar setiap pembayaran dompet ditemukan. Nyalakan untuk memilih UnifOMR v3 + streaming Batch PIR: kedua dompet harus mendaftar di unifomr lightwalletd yang sama ini terlebih dahulu, dan mengunggah pooled detection key ~30 MiB sekali melalui Nym/Tor.</string>
     <string name="support_back_content_description">Kembali</string>
     <string name="support_confirmation_dialog_cancel">Batal</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -724,7 +724,7 @@
     <string name="ns_call_mic_needed">Izinkan akses mikrofon untuk melakukan panggilan.</string>
     <string name="ns_call_mute">Bisukan</string>
     <string name="ns_call_relay_via_network">Arahkan relai panggilan melalui %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Panggilan mencapai server relai melalui %1$s, bukan secara langsung, sehingga IP Anda tidak pernah terlihat. Jeda akan lebih lama. Perlu server turns: atau TCP TURN di Relai panggilan di atas.</string>
+    <string name="ns_call_relay_via_network_desc">Panggilan mencapai server relai melalui %1$s, bukan secara langsung, sehingga IP Anda tidak pernah terlihat. Jeda akan lebih lama. Perlu server turns: di Relai panggilan di atas.</string>
     <string name="ns_call_ringing">Berdering…</string>
     <string name="ns_call_ringing_video">Berdering · video…</string>
     <string name="ns_call_sas_code">Kode %1$s · bandingkan dengan kontak Anda</string>
@@ -734,7 +734,7 @@
     <string name="ns_chat_call_relay_desc">Opsional. Panggilan mengirim audio dan video melalui server ini, sehingga kontak tidak melihat IP Anda. Satu server per baris, dengan nama pengguna dan kata sandi di alamat.</string>
     <string name="ns_chat_call_relay_direct_only">Dipakai saat panggilan langsung. Untuk mengarahkan panggilan melalui Nym atau Tor, tambahkan juga server turns:.</string>
     <string name="ns_chat_call_relay_field">Server TURN</string>
-    <string name="ns_chat_call_relay_invalid">Setiap baris perlu turns:, turn:, stuns:, atau stun: dan host, dengan port dari 1 sampai 65535 jika diisi. Server Google tidak diizinkan.</string>
+    <string name="ns_chat_call_relay_invalid">Setiap baris perlu turns:, turn:, stuns:, atau stun: dan host, dengan port dari 1 sampai 65535 jika diisi. Server Google tidak diizinkan. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Dipakai saat \"Arahkan relai panggilan melalui Nym/Tor\" diaktifkan di bawah. Untuk panggilan langsung, tambahkan juga server turn:.</string>
     <string name="ns_chat_call_relay_none">Belum ada relai. Panggilan tidak dapat tersambung sebelum Anda menambahkan satu.</string>
     <string name="ns_chat_call_relay_save">Simpan server relai</string>
@@ -1031,4 +1031,19 @@
     <string name="chat_command_usage_msg">Penggunaan: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Nama panggilan Anda sekarang: %1$s</string>
     <string name="chat_channel_joined">Bergabung ke kanal: %1$s</string>
+    <string name="splash_built_on_darkfi">Dibangun di atas DarkFi</string>
+    <string name="splash_nym_bootstrapping">Menyambungkan ke mixnet Nym…</string>
+    <string name="splash_nym_failed">Koneksi mixnet Nym gagal</string>
+    <string name="splash_nym_continue_without">Lanjutkan tanpa Nym</string>
+    <string name="splash_nym_ready">Nym siap</string>
+    <string name="splash_tor_bootstrapping">Menunggu Tor…</string>
+    <string name="splash_tor_failed">Tor: Tidak terhubung</string>
+    <string name="splash_tor_continue_without">Lanjutkan tanpa Tor</string>
+    <string name="splash_tor_ready">Tor siap</string>
+    <string name="ns_call_peer_muted">Kontak Anda dibisukan</string>
+    <string name="ns_call_peer_camera_off">Kamera kontak Anda mati</string>
+    <string name="ns_call_waiting_video">Menunggu video mereka…</string>
+    <string name="chat_card_not_a_contact">Kontak tidak dikenali. Tempel tautan nighthawk://card atau kunci publik DM.</string>
+    <string name="chat_card_signature_invalid">Tanda tangan kartu kontak ini tidak valid. Minta kartu baru dari kontak Anda.</string>
+    <string name="ns_chat_nym_unreachable">Chat tidak dapat terhubung lewat Nym. Koneksi langsung memperlihatkan alamat IP Anda ke server chat.</string>
 </resources>

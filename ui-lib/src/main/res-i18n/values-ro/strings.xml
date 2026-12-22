@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">Permite accesul la microfon ca să poți efectua apeluri.</string>
     <string name="ns_call_mute">Dezactivează microfonul</string>
     <string name="ns_call_relay_via_network">Dirijează releul de apel prin %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Apelurile ajung la serverul releu prin %1$s, nu direct, astfel încât acesta nu îți vede niciodată IP-ul. Așteaptă-te la o întârziere mai mare. Ai nevoie de un server turns: sau TURN TCP în Releu de apel, mai sus.</string>
+    <string name="ns_call_relay_via_network_desc">Apelurile ajung la serverul releu prin %1$s, nu direct, astfel încât acesta nu îți vede niciodată IP-ul. Așteaptă-te la o întârziere mai mare. Ai nevoie de un server turns: în Releu de apel, mai sus.</string>
     <string name="ns_call_ringing">Sună…</string>
     <string name="ns_call_ringing_video">Sună · video…</string>
     <string name="ns_call_sas_code">Cod %1$s · compară cu contactul</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">Opțional. Apelurile trimit audio și video prin acest server, astfel încât contactul nu îți vede niciodată IP-ul. Câte un server pe linie, cu numele de utilizator și parola în adresă.</string>
     <string name="ns_chat_call_relay_direct_only">Folosit când apelurile merg direct. Pentru a dirija apelurile prin Nym sau Tor, adaugă și un server turns:.</string>
     <string name="ns_chat_call_relay_field">Server TURN</string>
-    <string name="ns_chat_call_relay_invalid">Fiecare linie trebuie să conțină turns:, turn:, stuns: sau stun: și o gazdă, cu un port de la 1 la 65535 dacă indici unul. Serverele Google nu sunt permise.</string>
+    <string name="ns_chat_call_relay_invalid">Fiecare linie trebuie să conțină turns:, turn:, stuns: sau stun: și o gazdă, cu un port de la 1 la 65535 dacă indici unul. Serverele Google nu sunt permise. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Folosit când „Dirijează releul de apel prin Nym/Tor” este activ mai jos. Pentru apeluri directe, adaugă și un server turn:.</string>
     <string name="ns_chat_call_relay_none">Niciun releu setat. Apelurile nu se pot conecta până nu adaugi unul.</string>
     <string name="ns_chat_call_relay_save">Salvează serverul releu</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">Utilizare: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Porecla ta este acum: %1$s</string>
     <string name="chat_channel_joined">Te-ai alăturat canalului: %1$s</string>
+    <string name="splash_built_on_darkfi">Construit pe DarkFi</string>
+    <string name="splash_nym_bootstrapping">Conectare la mixnet-ul Nym…</string>
+    <string name="splash_nym_failed">Conexiunea la mixnet-ul Nym a eșuat</string>
+    <string name="splash_nym_continue_without">Continuă fără Nym</string>
+    <string name="splash_nym_ready">Nym este gata</string>
+    <string name="splash_tor_bootstrapping">Se așteaptă Tor…</string>
+    <string name="splash_tor_failed">Tor: Neconectat</string>
+    <string name="splash_tor_continue_without">Continuă fără Tor</string>
+    <string name="splash_tor_ready">Tor este gata</string>
+    <string name="ns_call_peer_muted">Contactul tău are microfonul oprit</string>
+    <string name="ns_call_peer_camera_off">Camera contactului tău este oprită</string>
+    <string name="ns_call_waiting_video">Se așteaptă videoul…</string>
+    <string name="chat_card_not_a_contact">Contact nerecunoscut. Lipește un link nighthawk://card sau o cheie publică DM.</string>
+    <string name="chat_card_signature_invalid">Semnătura acestui card de contact nu este validă. Cere contactului un card nou.</string>
+    <string name="ns_chat_nym_unreachable">Chatul nu se poate conecta prin Nym. O conexiune directă arată adresa ta IP serverelor de chat.</string>
 </resources>

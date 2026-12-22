@@ -61,6 +61,8 @@ enum class ChatText(
     COMMAND_USAGE_MSG(R.string.chat_command_usage_msg),
     NICK_CHANGED(R.string.chat_nick_changed),
     CHANNEL_JOINED(R.string.chat_channel_joined),
+    CARD_NOT_A_CONTACT(R.string.chat_card_not_a_contact),
+    CARD_SIGNATURE_INVALID(R.string.chat_card_signature_invalid),
     ;
 
     fun resolve(

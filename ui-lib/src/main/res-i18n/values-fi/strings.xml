@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">Salli mikrofonin käyttö puheluita varten.</string>
     <string name="ns_call_mute">Mykistä</string>
     <string name="ns_call_relay_via_network">Reititä puheluvälitys %1$s-verkon kautta</string>
-    <string name="ns_call_relay_via_network_desc">Puhelut kulkevat välityspalvelimelle %1$s-verkon kautta suoran yhteyden sijaan, joten palvelin ei koskaan näe IP-osoitettasi. Viivettä tulee lisää. Yllä olevaan puheluvälitykseen tarvitaan turns:- tai TCP TURN -palvelin.</string>
+    <string name="ns_call_relay_via_network_desc">Puhelut kulkevat välityspalvelimelle %1$s-verkon kautta suoran yhteyden sijaan, joten palvelin ei koskaan näe IP-osoitettasi. Viivettä tulee lisää. Yllä olevaan puheluvälitykseen tarvitaan turns:-palvelin.</string>
     <string name="ns_call_ringing">Soi…</string>
     <string name="ns_call_ringing_video">Soi · video…</string>
     <string name="ns_call_sas_code">Koodi %1$s · vertaa yhteyshenkilön kanssa</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">Valinnainen. Puhelujen ääni ja video kulkevat tämän palvelimen kautta, joten kontaktisi ei koskaan näe IP-osoitettasi. Yksi palvelin riviä kohden, käyttäjätunnus ja salasana osoitteessa.</string>
     <string name="ns_chat_call_relay_direct_only">Käytössä, kun puhelut menevät suoraan. Jos reitität puhelut Nym- tai Tor-verkon kautta, lisää myös turns:-palvelin.</string>
     <string name="ns_chat_call_relay_field">TURN-palvelin</string>
-    <string name="ns_chat_call_relay_invalid">Jokainen rivi tarvitsee turns:, turn:, stuns: tai stun: sekä isännän ja portin väliltä 1–65535, jos annat portin. Googlen palvelimet eivät ole sallittuja.</string>
+    <string name="ns_chat_call_relay_invalid">Jokainen rivi tarvitsee turns:, turn:, stuns: tai stun: sekä isännän ja portin väliltä 1–65535, jos annat portin. Googlen palvelimet eivät ole sallittuja. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Käytössä, kun \"Reititä puheluvälitys Nym/Tor-verkon kautta\" on päällä alla. Lisää suoria puheluita varten myös turn:-palvelin.</string>
     <string name="ns_chat_call_relay_none">Välityspalvelinta ei ole asetettu. Puhelut eivät yhdisty, ennen kuin lisäät sellaisen.</string>
     <string name="ns_chat_call_relay_save">Tallenna välityspalvelin</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">Käyttö: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Nimimerkkisi on nyt: %1$s</string>
     <string name="chat_channel_joined">Liityttiin kanavalle: %1$s</string>
+    <string name="splash_built_on_darkfi">Rakennettu DarkFin päälle</string>
+    <string name="splash_nym_bootstrapping">Yhdistetään Nym-mixnetiin…</string>
+    <string name="splash_nym_failed">Nym-mixnet-yhteys epäonnistui</string>
+    <string name="splash_nym_continue_without">Jatka ilman Nymiä</string>
+    <string name="splash_nym_ready">Nym on valmis</string>
+    <string name="splash_tor_bootstrapping">Odotetaan Toria…</string>
+    <string name="splash_tor_failed">Tor: Ei yhteyttä</string>
+    <string name="splash_tor_continue_without">Jatka ilman Toria</string>
+    <string name="splash_tor_ready">Tor on valmis</string>
+    <string name="ns_call_peer_muted">Yhteystietosi on mykistetty</string>
+    <string name="ns_call_peer_camera_off">Yhteystietosi kamera on pois päältä</string>
+    <string name="ns_call_waiting_video">Odotetaan videota…</string>
+    <string name="chat_card_not_a_contact">Tuntematon yhteystieto. Liitä nighthawk://card-linkki tai julkinen DM-avain.</string>
+    <string name="chat_card_signature_invalid">Tämän yhteystietokortin allekirjoitus ei kelpaa. Pyydä yhteyshenkilöltäsi uusi kortti.</string>
+    <string name="ns_chat_nym_unreachable">Keskustelu ei saa yhteyttä Nymin kautta. Suorassa yhteydessä keskustelupalvelimet näkevät IP-osoitteesi.</string>
 </resources>

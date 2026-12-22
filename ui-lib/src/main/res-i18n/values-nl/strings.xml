@@ -417,7 +417,7 @@
     <string name="ns_export_pdf">PDF exporteren</string>
     <string name="ns_failed">Mislukt</string>
     <string name="ns_fiat_currency">Fiatvaluta</string>
-    <string name="ns_fiat_currency_body">Fiatweergave staat standaard uit. Koersen worden alleen opgehaald terwijl Tor aan staat. Er is geen clearnet-poging via CoinGecko.</string>
+    <string name="ns_fiat_currency_body">Fiatprijzen staan standaard uit. Als je ze aanzet, worden ze opgehaald via hetzelfde netwerk als de wallet (Nym of Tor, tenzij je Direct hebt gekozen).</string>
     <string name="ns_finalizing">Afronden</string>
     <string name="ns_get_started">Aan de slag</string>
     <string name="ns_host">Host</string>
@@ -536,7 +536,7 @@
     <string name="ns_tor_network_section_socks">SOCKS-endpoint</string>
     <string name="ns_tor_network_section_socks_desc_embedded">Loopback-adres waar ingebouwde Arti luistert (standaard 127.0.0.1:9050). Ingebedde DarkIRC gebruikt deze proxy voor .onion-P2P-seeds.</string>
     <string name="ns_tor_network_section_socks_desc_external">Host en poort van je externe Tor- of SOCKS-proxy. Vereist wanneer ingebouwde Tor uit staat.</string>
-    <string name="ns_tor_network_settings_row_desc">Verkeer van wallet, chat en node. Standaard het Nym-mixnet.</string>
+    <string name="ns_tor_network_settings_row_desc">Syncserver, oproeprelay en het Nym- of Tor-netwerk. Standaard Nym.</string>
     <string name="ns_tor_network_settings_row_title">Netwerkprivacy</string>
     <string name="ns_total_amount">Totaalbedrag</string>
     <string name="ns_transaction_date_error">Niet beschikbaar</string>
@@ -605,13 +605,13 @@
     <string name="seed_body">Deze woorden staan voor je tegoeden en de beveiliging die ze beschermt.</string>
     <string name="seed_copy">Naar klembord kopiëren</string>
     <string name="seed_title">Mijn geheime zin</string>
-    <string name="send_amount_label">Bedrag (DRK)</string>
+    <string name="send_amount_label">Bedrag</string>
     <string name="send_body_unavailable">De native walletbibliotheek is niet geladen voor de ABI van dit apparaat. Bouw jniLibs opnieuw of gebruik een arm64-emulator.</string>
     <string name="send_fee_unknown">onbekend</string>
     <string name="send_insufficient_balance" formatted="true">Ontoereikend saldo. Deze overboeking heeft ongeveer %1$s nodig (bedrag + kosten), maar je hebt maar %2$s beschikbaar. Voeg tegoed toe om door te gaan.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">Als experimentele UnifOMR aanstaat bij Geavanceerd, neemt deze overboeking een UnifOMR-detectieaanwijzing op zodat de ontvanger kan synchroniseren via een unifomr-lightwalletd. Standaard uit — proefontsleuteling blijft het productietraject.</string>
-    <string name="send_omr_scheme_label">UnifOMR (experimenteel)</string>
+    <string name="send_omr_default_hint">UnifOMR staat aan in de geavanceerde instellingen, dus deze overboeking bevat ook een kleine aanwijzing voor ontvangers die UnifOMR op een compatibele server gebruiken.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Adres van ontvanger</string>
     <string name="send_scheduled_fee_label">Geplande kosten (vast)</string>
     <string name="send_token_label">Token</string>
@@ -627,8 +627,8 @@
     <string name="settings_rescan">Blockchain opnieuw scannen</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB nodig om door te gaan </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">Experimentele UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">Uit (standaard) = opgevulde proefontsleuteling. Betalingen worden in de note zelf gevonden, ook als ze door Dark Wallet of een andere lightwalletd zijn verstuurd. Aan = experimentele UnifOMR. Beide wallets moeten zich eerst op dezelfde lightwalletd-server registreren. Een adres dat niet is geregistreerd, offline is of op een andere server staat, kan tegoeden missen. Uploadt een grote detectiesleutel via Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Uit (standaard) gebruikt opgevulde compact-block trial decryption zodat elke wallet-betaling wordt gevonden. Zet aan om in te schrijven voor UnifOMR v3 + streaming Batch PIR: beide wallets moeten zich eerst op dezezelfde unifomr lightwalletd registreren; er wordt eenmaal een ~30 MiB pooled detection key geüpload via Nym/Tor.</string>
     <string name="support_back_content_description">Terug</string>
     <string name="support_confirmation_dialog_cancel">Annuleren</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -709,7 +709,7 @@
     <string name="ns_call_mic_needed">Sta microfoontoegang toe om te bellen.</string>
     <string name="ns_call_mute">Dempen</string>
     <string name="ns_call_relay_via_network">Gespreksrelay via %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Gesprekken bereiken de relayserver via %1$s in plaats van rechtstreeks, zodat die je IP nooit ziet. Reken op meer vertraging. Hiervoor is een turns:- of TCP-TURN-server nodig bij Gespreksrelay hierboven.</string>
+    <string name="ns_call_relay_via_network_desc">Gesprekken bereiken de relayserver via %1$s in plaats van rechtstreeks, zodat die je IP nooit ziet. Reken op meer vertraging. Hiervoor is een turns:-server nodig bij Gespreksrelay hierboven.</string>
     <string name="ns_call_ringing">Gaat over…</string>
     <string name="ns_call_ringing_video">Gaat over · video…</string>
     <string name="ns_call_sas_code">Code %1$s · vergelijk met je contact</string>
@@ -719,7 +719,7 @@
     <string name="ns_chat_call_relay_desc">Optioneel. Gesprekken sturen audio en video via deze server, zodat je contact je IP nooit ziet. Eén server per regel, met de gebruikersnaam en het wachtwoord in het adres.</string>
     <string name="ns_chat_call_relay_direct_only">Gebruikt wanneer gesprekken rechtstreeks gaan. Om gesprekken via Nym of Tor te routeren, voeg ook een turns:-server toe.</string>
     <string name="ns_chat_call_relay_field">TURN-server</string>
-    <string name="ns_chat_call_relay_invalid">Elke regel heeft turns:, turn:, stuns: of stun: en een host nodig, met een poort van 1 tot 65535 als je die opgeeft. Google-servers zijn niet toegestaan.</string>
+    <string name="ns_chat_call_relay_invalid">Elke regel heeft turns:, turn:, stuns: of stun: en een host nodig, met een poort van 1 tot 65535 als je die opgeeft. Google-servers zijn niet toegestaan. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Gebruikt wanneer \"Gespreksrelay via Nym/Tor\" hieronder aan staat. Voeg voor rechtstreekse gesprekken ook een turn:-server toe.</string>
     <string name="ns_chat_call_relay_none">Geen relay ingesteld. Gesprekken kunnen geen verbinding maken tot je er een toevoegt.</string>
     <string name="ns_chat_call_relay_save">Relayserver opslaan</string>
@@ -1016,4 +1016,19 @@
     <string name="chat_command_usage_msg">Gebruik: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Je bijnaam is nu: %1$s</string>
     <string name="chat_channel_joined">Kanaal betreden: %1$s</string>
+    <string name="splash_built_on_darkfi">Gebouwd op DarkFi</string>
+    <string name="splash_nym_bootstrapping">Verbinden met het Nym-mixnet…</string>
+    <string name="splash_nym_failed">Verbinding met het Nym-mixnet mislukt</string>
+    <string name="splash_nym_continue_without">Doorgaan zonder Nym</string>
+    <string name="splash_nym_ready">Nym is klaar</string>
+    <string name="splash_tor_bootstrapping">Wachten op Tor…</string>
+    <string name="splash_tor_failed">Tor: Niet verbonden</string>
+    <string name="splash_tor_continue_without">Doorgaan zonder Tor</string>
+    <string name="splash_tor_ready">Tor is klaar</string>
+    <string name="ns_call_peer_muted">Je contact is gedempt</string>
+    <string name="ns_call_peer_camera_off">De camera van je contact staat uit</string>
+    <string name="ns_call_waiting_video">Wachten op hun video…</string>
+    <string name="chat_card_not_a_contact">Contact niet herkend. Plak een nighthawk://card-link of een openbare DM-sleutel.</string>
+    <string name="chat_card_signature_invalid">De handtekening van deze contactkaart is niet geldig. Vraag je contact om een nieuwe kaart.</string>
+    <string name="ns_chat_nym_unreachable">De chat kan niet via Nym verbinden. Bij een directe verbinding zien de chatservers je IP-adres.</string>
 </resources>

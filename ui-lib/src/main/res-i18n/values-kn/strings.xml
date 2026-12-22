@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">ಕರೆ ಮಾಡಲು ಮೈಕ್ರೊಫೋನ್ ಪ್ರವೇಶವನ್ನು ಅನುಮತಿಸಿ.</string>
     <string name="ns_call_mute">ಮೌನ</string>
     <string name="ns_call_relay_via_network">%1$s ಮೂಲಕ ಕರೆ ರಿಲೇ ಮಾರ್ಗಿಸಿ</string>
-    <string name="ns_call_relay_via_network_desc">ಕರೆಗಳು ನೇರವಾಗಿ ಅಲ್ಲದೆ %1$s ಮೂಲಕ ರಿಲೇ ಸರ್ವರ್ ತಲುಪುತ್ತವೆ, ಆದ್ದರಿಂದ ಅದು ನಿಮ್ಮ IP ನೋಡುವುದಿಲ್ಲ. ಹೆಚ್ಚು ವಿಳಂಬವಾಗಬಹುದು. ಮೇಲಿನ ಕರೆ ರಿಲೇಯಲ್ಲಿ turns: ಅಥವಾ TCP TURN ಸರ್ವರ್ ಬೇಕು.</string>
+    <string name="ns_call_relay_via_network_desc">ಕರೆಗಳು ನೇರವಾಗಿ ಅಲ್ಲದೆ %1$s ಮೂಲಕ ರಿಲೇ ಸರ್ವರ್ ತಲುಪುತ್ತವೆ, ಆದ್ದರಿಂದ ಅದು ನಿಮ್ಮ IP ನೋಡುವುದಿಲ್ಲ. ಹೆಚ್ಚು ವಿಳಂಬವಾಗಬಹುದು. ಮೇಲಿನ ಕರೆ ರಿಲೇಯಲ್ಲಿ turns: ಸರ್ವರ್ ಬೇಕು.</string>
     <string name="ns_call_ringing">ಕರೆ ಬರುತ್ತಿದೆ…</string>
     <string name="ns_call_ringing_video">ಕರೆ ಬರುತ್ತಿದೆ · ವೀಡಿಯೊ…</string>
     <string name="ns_call_sas_code">ಕೋಡ್ %1$s · ನಿಮ್ಮ ಸಂಪರ್ಕದೊಂದಿಗೆ ಹೋಲಿಸಿ</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">ಐಚ್ಛಿಕ. ಕರೆಗಳು ಧ್ವನಿ ಮತ್ತು ವೀಡಿಯೊವನ್ನು ಈ ಸರ್ವರ್ ಮೂಲಕ ಕಳುಹಿಸುತ್ತವೆ, ಆದ್ದರಿಂದ ನಿಮ್ಮ ಸಂಪರ್ಕಕ್ಕೆ ನಿಮ್ಮ IP ಕಾಣುವುದಿಲ್ಲ. ಪ್ರತಿ ಸಾಲಿಗೆ ಒಂದು ಸರ್ವರ್; ಬಳಕೆದಾರ ಹೆಸರು ಮತ್ತು ಪಾಸ್‌ವರ್ಡ್ ವಿಳಾಸದಲ್ಲಿರಲಿ.</string>
     <string name="ns_chat_call_relay_direct_only">ಕರೆಗಳು ನೇರವಾಗಿ ಹೋದಾಗ ಇದು ಬಳಕೆಯಾಗುತ್ತದೆ. Nym ಅಥವಾ Tor ಮೂಲಕ ಕಳುಹಿಸಲು turns: ಸರ್ವರ್ ಕೂಡ ಸೇರಿಸಿ.</string>
     <string name="ns_chat_call_relay_field">TURN ಸರ್ವರ್</string>
-    <string name="ns_chat_call_relay_invalid">ಪ್ರತಿ ಸಾಲಿಗೆ turns:, turn:, stuns: ಅಥವಾ stun: ಮತ್ತು ಹೋಸ್ಟ್ ಬೇಕು. ಪೋರ್ಟ್ ಕೊಟ್ಟರೆ ಅದು 1 ರಿಂದ 65535 ಇರಬೇಕು. Google ಸರ್ವರ್‌ಗಳಿಗೆ ಅನುಮತಿ ಇಲ್ಲ.</string>
+    <string name="ns_chat_call_relay_invalid">ಪ್ರತಿ ಸಾಲಿಗೆ turns:, turn:, stuns: ಅಥವಾ stun: ಮತ್ತು ಹೋಸ್ಟ್ ಬೇಕು. ಪೋರ್ಟ್ ಕೊಟ್ಟರೆ ಅದು 1 ರಿಂದ 65535 ಇರಬೇಕು. Google ಸರ್ವರ್‌ಗಳಿಗೆ ಅನುಮತಿ ಇಲ್ಲ. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">ಕೆಳಗೆ \"Nym/Tor ಮೂಲಕ ಕರೆ ರಿಲೇ ಮಾರ್ಗಿಸಿ\" ಆನ್ ಆಗಿದ್ದಾಗ ಇದು ಬಳಕೆಯಾಗುತ್ತದೆ. ನೇರ ಕರೆಗಳಿಗೆ turn: ಸರ್ವರ್ ಕೂಡ ಸೇರಿಸಿ.</string>
     <string name="ns_chat_call_relay_none">ರಿಲೇ ಹೊಂದಿಸಿಲ್ಲ. ಒಂದನ್ನು ಸೇರಿಸುವವರೆಗೆ ಕರೆಗಳು ಸಂಪರ್ಕವಾಗುವುದಿಲ್ಲ.</string>
     <string name="ns_chat_call_relay_save">ರಿಲೇ ಸರ್ವರ್ ಉಳಿಸಿ</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">ಬಳಕೆ: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">ನಿಮ್ಮ ಅಡ್ಡಹೆಸರು ಈಗ: %1$s</string>
     <string name="chat_channel_joined">%1$s ಚಾನೆಲ್‌ಗೆ ಸೇರಿದ್ದೀರಿ</string>
+    <string name="splash_built_on_darkfi">DarkFi ಮೇಲೆ ನಿರ್ಮಿಸಲಾಗಿದೆ</string>
+    <string name="splash_nym_bootstrapping">Nym ಮಿಕ್ಸ್‌ನೆಟ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…</string>
+    <string name="splash_nym_failed">Nym ಮಿಕ್ಸ್‌ನೆಟ್ ಸಂಪರ್ಕ ವಿಫಲವಾಗಿದೆ</string>
+    <string name="splash_nym_continue_without">Nym ಇಲ್ಲದೆ ಮುಂದುವರಿಯಿರಿ</string>
+    <string name="splash_nym_ready">Nym ಸಿದ್ಧವಾಗಿದೆ</string>
+    <string name="splash_tor_bootstrapping">Tor ಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</string>
+    <string name="splash_tor_failed">Tor: ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ</string>
+    <string name="splash_tor_continue_without">Tor ಇಲ್ಲದೆ ಮುಂದುವರಿಯಿರಿ</string>
+    <string name="splash_tor_ready">Tor ಸಿದ್ಧವಾಗಿದೆ</string>
+    <string name="ns_call_peer_muted">ನಿಮ್ಮ ಸಂಪರ್ಕ ಮ್ಯೂಟ್ ಆಗಿದ್ದಾರೆ</string>
+    <string name="ns_call_peer_camera_off">ನಿಮ್ಮ ಸಂಪರ್ಕದ ಕ್ಯಾಮೆರಾ ಆಫ್ ಆಗಿದೆ</string>
+    <string name="ns_call_waiting_video">ಅವರ ವೀಡಿಯೊಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ…</string>
+    <string name="chat_card_not_a_contact">ಗುರುತಿಸಲಾಗದ ಸಂಪರ್ಕ. nighthawk://card ಲಿಂಕ್ ಅಥವಾ DM ಸಾರ್ವಜನಿಕ ಕೀ ಅಂಟಿಸಿ.</string>
+    <string name="chat_card_signature_invalid">ಈ ಸಂಪರ್ಕ ಕಾರ್ಡ್‌ನ ಸಹಿ ಮಾನ್ಯವಾಗಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕದಿಂದ ಹೊಸ ಕಾರ್ಡ್ ಕೇಳಿ.</string>
+    <string name="ns_chat_nym_unreachable">ಚಾಟ್ Nym ಮೂಲಕ ಸಂಪರ್ಕಿಸಲು ಆಗುತ್ತಿಲ್ಲ. ನೇರ ಸಂಪರ್ಕದಲ್ಲಿ ಚಾಟ್ ಸರ್ವರ್‌ಗಳಿಗೆ ನಿಮ್ಮ IP ವಿಳಾಸ ಕಾಣುತ್ತದೆ.</string>
 </resources>

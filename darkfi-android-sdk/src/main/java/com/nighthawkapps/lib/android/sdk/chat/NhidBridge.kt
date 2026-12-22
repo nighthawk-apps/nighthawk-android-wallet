@@ -195,38 +195,23 @@ object NhidBridge {
     /** The first `nighthawk://card?` URI in [text], as posted, for the new-DM sheet to verify again. */
     fun extractCardUri(text: String): String? = CARD_URI_REGEX.find(text)?.value?.let(::stripTrailingPunctuation)
 
-    /**
-     * Explains why a pasted contact card was rejected (e.g., invalid Ed25519 signature or missing DM key),
-     * or returns `null` when [raw] parses into a valid DM contact card.
-     */
+    /** Why [raw] cannot start a DM, or `null` for empty text and for a contact that can. */
     fun diagnoseCardError(
         raw: String,
         provider: Provider = defaultProvider,
-    ): String? {
+    ): ChatText? {
         val trimmed = raw.trim()
         if (trimmed.isEmpty()) return null
         val parsed = parseContactCard(trimmed, provider)
-        if (parsed != null) {
-            return if (parsed.dmPublicKeyBase58.isBlank()) {
-                "Contact card is missing a DM public key."
+        if (parsed != null) return ChatText.CARD_NOT_A_CONTACT.takeIf { parsed.dmPublicKeyBase58.isBlank() }
+        val cardUri = extractCardUri(trimmed)
+        val isSigned =
+            if (cardUri != null) {
+                hasSignatureQueryParam(cardUri)
             } else {
-                null
+                trimmed.startsWith("{") && trimmed.endsWith("}") && trimmed.contains("\"sig\"")
             }
-        }
-        if (CARD_URI_REGEX.containsMatchIn(trimmed) || trimmed.lowercase(Locale.ROOT).startsWith("nighthawk://card")) {
-            val rawUri = CARD_URI_REGEX.find(trimmed)?.value?.let(::stripTrailingPunctuation)
-            if (rawUri != null && hasSignatureQueryParam(rawUri)) {
-                return "Contact card signature verification failed. Ask your contact for a fresh card."
-            }
-            return "Invalid Nighthawk contact card URI."
-        }
-        if (trimmed.startsWith("{") && trimmed.endsWith("}")) {
-            if (trimmed.contains("\"sig\"")) {
-                return "Contact card JSON signature verification failed."
-            }
-            return "Invalid Nighthawk contact card JSON."
-        }
-        return "Paste a valid Nighthawk contact card (nighthawk://card?...) or 32-byte base58 DM public key."
+        return if (isSigned) ChatText.CARD_SIGNATURE_INVALID else ChatText.CARD_NOT_A_CONTACT
     }
 
     fun parseContactCard(

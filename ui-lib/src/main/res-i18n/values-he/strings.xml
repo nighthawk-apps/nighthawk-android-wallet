@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">אפשר גישה למיקרופון כדי לבצע שיחות.</string>
     <string name="ns_call_mute">השתק</string>
     <string name="ns_call_relay_via_network">ניתוב ממסר השיחות דרך %1$s</string>
-    <string name="ns_call_relay_via_network_desc">השיחות מגיעות לשרת הממסר דרך %1$s במקום ישירות, כך שהוא לא רואה את כתובת ה-IP. צפוי עיכוב גדול יותר. נדרש שרת turns: או TCP TURN בממסר השיחות למעלה.</string>
+    <string name="ns_call_relay_via_network_desc">השיחות מגיעות לשרת הממסר דרך %1$s במקום ישירות, כך שהוא לא רואה את כתובת ה-IP. צפוי עיכוב גדול יותר. נדרש שרת turns: בממסר השיחות למעלה.</string>
     <string name="ns_call_ringing">מצלצל…</string>
     <string name="ns_call_ringing_video">מצלצל · וידאו…</string>
     <string name="ns_call_sas_code">קוד %1$s · השווה עם איש הקשר</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">אופציונלי. השיחות מעבירות שמע ווידאו דרך השרת הזה, כך שאיש הקשר לא רואה את כתובת ה-IP. שרת אחד בכל שורה, עם שם המשתמש והסיסמה בכתובת.</string>
     <string name="ns_chat_call_relay_direct_only">בשימוש כשהשיחות עוברות ישירות. כדי לנתב שיחות דרך Nym או Tor, הוסף גם שרת turns:.</string>
     <string name="ns_chat_call_relay_field">שרת TURN</string>
-    <string name="ns_chat_call_relay_invalid">כל שורה צריכה turns:, turn:, stuns: או stun: ומארח, עם פורט מ-1 עד 65535 אם מציינים פורט. שרתי Google אינם מורשים.</string>
+    <string name="ns_chat_call_relay_invalid">כל שורה צריכה turns:, turn:, stuns: או stun: ומארח, עם פורט מ-1 עד 65535 אם מציינים פורט. שרתי Google אינם מורשים. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">בשימוש כשהאפשרות \"ניתוב ממסר השיחות דרך Nym/Tor\" פועלת למטה. לשיחות ישירות, הוסף גם שרת turn:.</string>
     <string name="ns_chat_call_relay_none">לא הוגדר ממסר. אי אפשר לחבר שיחות עד שמוסיפים אחד.</string>
     <string name="ns_chat_call_relay_save">שמור שרת ממסר</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">שימוש: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">הכינוי שלכם כעת: %1$s</string>
     <string name="chat_channel_joined">הצטרפתם לערוץ: %1$s</string>
+    <string name="splash_built_on_darkfi">בנוי על DarkFi</string>
+    <string name="splash_nym_bootstrapping">מתחבר לרשת הערבוב של Nym…</string>
+    <string name="splash_nym_failed">החיבור לרשת הערבוב של Nym נכשל</string>
+    <string name="splash_nym_continue_without">המשך בלי Nym</string>
+    <string name="splash_nym_ready">Nym מוכן</string>
+    <string name="splash_tor_bootstrapping">ממתין ל-Tor…</string>
+    <string name="splash_tor_failed">Tor: לא מחובר</string>
+    <string name="splash_tor_continue_without">המשך בלי Tor</string>
+    <string name="splash_tor_ready">Tor מוכן</string>
+    <string name="ns_call_peer_muted">איש הקשר שלך מושתק</string>
+    <string name="ns_call_peer_camera_off">המצלמה של איש הקשר שלך כבויה</string>
+    <string name="ns_call_waiting_video">ממתינים לווידאו של הצד השני…</string>
+    <string name="chat_card_not_a_contact">איש קשר לא מזוהה. הדביקו קישור nighthawk://card או מפתח DM ציבורי.</string>
+    <string name="chat_card_signature_invalid">החתימה של כרטיס איש הקשר הזה אינה תקפה. בקשו מאיש הקשר כרטיס חדש.</string>
+    <string name="ns_chat_nym_unreachable">הצ׳אט לא מצליח להתחבר דרך Nym. חיבור ישיר חושף את כתובת ה-IP שלך לשרתי הצ׳אט.</string>
 </resources>

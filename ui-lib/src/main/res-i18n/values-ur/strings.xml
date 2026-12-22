@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">کال کرنے کے لیے مائیکروفون کی رسائی دیں۔</string>
     <string name="ns_call_mute">خاموش کریں</string>
     <string name="ns_call_relay_via_network">کال ریلے %1$s کے ذریعے بھیجیں</string>
-    <string name="ns_call_relay_via_network_desc">کالز براہ راست کے بجائے %1$s کے راستے ریلے سرور تک جاتی ہیں، اس لیے وہ آپ کا IP نہیں دیکھتا۔ زیادہ تاخیر ہوگی۔ اوپر کال ریلے میں turns: یا TCP TURN سرور چاہیے۔</string>
+    <string name="ns_call_relay_via_network_desc">کالز براہ راست کے بجائے %1$s کے راستے ریلے سرور تک جاتی ہیں، اس لیے وہ آپ کا IP نہیں دیکھتا۔ زیادہ تاخیر ہوگی۔ اوپر کال ریلے میں turns: سرور چاہیے۔</string>
     <string name="ns_call_ringing">بج رہی ہے…</string>
     <string name="ns_call_ringing_video">بج رہی ہے · ویڈیو…</string>
     <string name="ns_call_sas_code">کوڈ %1$s · اپنے رابطے سے ملائیں</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">اختیاری۔ کالز آڈیو اور ویڈیو اس سرور سے گزرتی ہیں، اس لیے آپ کا رابطہ آپ کا IP نہیں دیکھتا۔ ہر لائن پر ایک سرور، پتے میں صارف نام اور پاس ورڈ کے ساتھ۔</string>
     <string name="ns_chat_call_relay_direct_only">براہ راست کالز کے لیے استعمال ہوتا ہے۔ Nym یا Tor کے ذریعے کال بھیجنے کے لیے turns: سرور بھی شامل کریں۔</string>
     <string name="ns_chat_call_relay_field">TURN سرور</string>
-    <string name="ns_chat_call_relay_invalid">ہر لائن میں turns:، turn:، stuns: یا stun: اور ہوسٹ ضروری ہے، پورٹ ہو تو 1 سے 65535۔ Google سرورز کی اجازت نہیں۔</string>
+    <string name="ns_chat_call_relay_invalid">ہر لائن میں turns:، turn:، stuns: یا stun: اور ہوسٹ ضروری ہے، پورٹ ہو تو 1 سے 65535۔ Google سرورز کی اجازت نہیں۔ TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">نیچے \"کال ریلے Nym/Tor کے ذریعے بھیجیں\" آن ہونے پر استعمال ہوتا ہے۔ براہ راست کالز کے لیے turn: سرور بھی شامل کریں۔</string>
     <string name="ns_chat_call_relay_none">کوئی ریلے سیٹ نہیں۔ جب تک ایک شامل نہ کریں کالز نہیں جڑ سکتیں۔</string>
     <string name="ns_chat_call_relay_save">ریلے سرور محفوظ کریں</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">استعمال: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">آپ کا عرفی نام اب یہ ہے: %1$s</string>
     <string name="chat_channel_joined">چینل میں شامل ہو گئے: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi پر تعمیر شدہ</string>
+    <string name="splash_nym_bootstrapping">Nym مکس نیٹ سے کنکشن ہو رہا ہے…</string>
+    <string name="splash_nym_failed">Nym مکس نیٹ کنکشن ناکام</string>
+    <string name="splash_nym_continue_without">Nym کے بغیر جاری رکھیں</string>
+    <string name="splash_nym_ready">Nym تیار ہے</string>
+    <string name="splash_tor_bootstrapping">Tor کا انتظار…</string>
+    <string name="splash_tor_failed">Tor: منسلک نہیں</string>
+    <string name="splash_tor_continue_without">Tor کے بغیر جاری رکھیں</string>
+    <string name="splash_tor_ready">Tor تیار ہے</string>
+    <string name="ns_call_peer_muted">آپ کا رابطہ خاموش ہے</string>
+    <string name="ns_call_peer_camera_off">آپ کے رابطے کا کیمرا بند ہے</string>
+    <string name="ns_call_waiting_video">ان کی ویڈیو کا انتظار…</string>
+    <string name="chat_card_not_a_contact">نامعلوم رابطہ۔ nighthawk://card لنک یا DM پبلک کی پیسٹ کریں۔</string>
+    <string name="chat_card_signature_invalid">اس رابطہ کارڈ کے دستخط درست نہیں ہیں۔ اپنے رابطے سے نیا کارڈ مانگیں۔</string>
+    <string name="ns_chat_nym_unreachable">چیٹ Nym کے ذریعے کنیکٹ نہیں ہو سکتی۔ براہِ راست کنکشن میں چیٹ سرور آپ کا IP پتہ دیکھ سکتے ہیں۔</string>
 </resources>

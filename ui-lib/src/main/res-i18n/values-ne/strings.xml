@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">कल गर्न माइक्रोफोनको अनुमति दिनुहोस्।</string>
     <string name="ns_call_mute">म्यूट</string>
     <string name="ns_call_relay_via_network">%1$s मार्फत कल रिले</string>
-    <string name="ns_call_relay_via_network_desc">कल सिधै नभई %1$s मार्फत रिले सर्भरमा पुग्छ, त्यसैले त्यसले तपाईंको IP देख्दैन। ढिलाइ बढी हुन सक्छ। माथिको कल रिलेमा turns: वा TCP TURN सर्भर चाहिन्छ।</string>
+    <string name="ns_call_relay_via_network_desc">कल सिधै नभई %1$s मार्फत रिले सर्भरमा पुग्छ, त्यसैले त्यसले तपाईंको IP देख्दैन। ढिलाइ बढी हुन सक्छ। माथिको कल रिलेमा turns: सर्भर चाहिन्छ।</string>
     <string name="ns_call_ringing">घण्टी बज्दै…</string>
     <string name="ns_call_ringing_video">घण्टी बज्दै · भिडियो…</string>
     <string name="ns_call_sas_code">कोड %1$s · सम्पर्कसँग दाँज्नुहोस्</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">वैकल्पिक। कलको अडियो र भिडियो यो सर्भर हुँदै जान्छ, त्यसैले सम्पर्कले तपाईंको IP देख्दैन। हरेक लाइनमा एउटा सर्भर, ठेगानाभित्र प्रयोगकर्ता नाम र पासवर्ड।</string>
     <string name="ns_chat_call_relay_direct_only">सिधा कलमा यो प्रयोग हुन्छ। Nym वा Tor मार्फत पठाउन turns: सर्भर पनि थप्नुहोस्।</string>
     <string name="ns_chat_call_relay_field">TURN सर्भर</string>
-    <string name="ns_chat_call_relay_invalid">हरेक लाइनमा turns:, turn:, stuns: वा stun: र होस्ट चाहिन्छ। पोर्ट दिए 1 देखि 65535 सम्म। Google सर्भर मान्य छैनन्।</string>
+    <string name="ns_chat_call_relay_invalid">हरेक लाइनमा turns:, turn:, stuns: वा stun: र होस्ट चाहिन्छ। पोर्ट दिए 1 देखि 65535 सम्म। Google सर्भर मान्य छैनन्। TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">तल \"Nym/Tor मार्फत कल रिले\" चालु हुँदा प्रयोग हुन्छ। सिधा कलका लागि turn: सर्भर पनि थप्नुहोस्।</string>
     <string name="ns_chat_call_relay_none">रिले सेट छैन। एउटा नथपेसम्म कल जोडिँदैन।</string>
     <string name="ns_chat_call_relay_save">रिले सर्भर सुरक्षित गर्नुहोस्</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">प्रयोग: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">तपाईंको उपनाम अब: %1$s</string>
     <string name="chat_channel_joined">च्यानलमा सामेल: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi मा आधारित</string>
+    <string name="splash_nym_bootstrapping">Nym मिक्सनेटमा जडान हुँदै…</string>
+    <string name="splash_nym_failed">Nym मिक्सनेट जडान असफल</string>
+    <string name="splash_nym_continue_without">Nym बिना जारी राख्नुहोस्</string>
+    <string name="splash_nym_ready">Nym तयार छ</string>
+    <string name="splash_tor_bootstrapping">Tor पर्खिँदै…</string>
+    <string name="splash_tor_failed">Tor: जडान भएको छैन</string>
+    <string name="splash_tor_continue_without">Tor बिना जारी राख्नुहोस्</string>
+    <string name="splash_tor_ready">Tor तयार छ</string>
+    <string name="ns_call_peer_muted">तपाईंको सम्पर्क म्युटमा छ</string>
+    <string name="ns_call_peer_camera_off">तपाईंको सम्पर्कको क्यामेरा बन्द छ</string>
+    <string name="ns_call_waiting_video">उनीहरूको भिडियो पर्खिँदै…</string>
+    <string name="chat_card_not_a_contact">नचिनिएको सम्पर्क। nighthawk://card लिङ्क वा DM सार्वजनिक कुञ्जी टाँस्नुहोस्।</string>
+    <string name="chat_card_signature_invalid">यो सम्पर्क कार्डको हस्ताक्षर मान्य छैन। आफ्नो सम्पर्कसँग नयाँ कार्ड माग्नुहोस्।</string>
+    <string name="ns_chat_nym_unreachable">च्याट Nym मार्फत जडान हुन सकेन। सिधा जडानमा च्याट सर्भरले तपाईंको IP ठेगाना देख्छन्।</string>
 </resources>

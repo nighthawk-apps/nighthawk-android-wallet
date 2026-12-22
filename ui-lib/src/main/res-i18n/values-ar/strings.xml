@@ -432,7 +432,7 @@
     <string name="ns_failed">فشل</string>
     <string name="ns_fiat_balance_desc">رصيد فيات</string>
     <string name="ns_fiat_currency">عملة فيات</string>
-    <string name="ns_fiat_currency_body">عرض عملة فيات متوقف افتراضيًا. تُجلب الأسعار فقط أثناء تشغيل Tor. لا توجد إعادة محاولة إلى CoinGecko عبر الشبكة العلنية.</string>
+    <string name="ns_fiat_currency_body">أسعار العملات متوقفة افتراضيًا. عند تشغيلها تُجلب الأسعار عبر شبكة المحفظة نفسها (Nym أو Tor ما لم تختر الاتصال المباشر).</string>
     <string name="ns_finalizing">جارٍ الإنهاء</string>
     <string name="ns_get_started">ابدأ</string>
     <string name="ns_host">المضيف</string>
@@ -554,7 +554,7 @@
     <string name="ns_tor_network_section_socks">نقطة نهاية SOCKS</string>
     <string name="ns_tor_network_section_socks_desc_embedded">عنوان الجهاز المحلي الذي يستمع عليه Arti المدمج (الافتراضي 127.0.0.1:9050). يستخدم DarkIRC المضمّن هذا الوكيل لبذور P2P على ‎.onion.</string>
     <string name="ns_tor_network_section_socks_desc_external">مضيف ومنفذ وكيل Tor أو SOCKS الخارجي. مطلوب عند إيقاف Tor المدمج.</string>
-    <string name="ns_tor_network_settings_row_desc">حركة المحفظة والدردشة والعقدة. شبكة خلط Nym افتراضيًا.</string>
+    <string name="ns_tor_network_settings_row_desc">خادم المزامنة ومُرحِّل المكالمات وشبكة Nym أو Tor. Nym افتراضيًا.</string>
     <string name="ns_tor_network_settings_row_title">خصوصية الشبكة</string>
     <string name="ns_total_amount">المبلغ الإجمالي</string>
     <string name="ns_transaction_date_error">غير متاح</string>
@@ -624,13 +624,13 @@
     <string name="seed_body">تمثّل هذه الكلمات أموالك والحماية المستخدمة لها.</string>
     <string name="seed_copy">نسخ إلى الحافظة</string>
     <string name="seed_title">عبارتي السرية</string>
-    <string name="send_amount_label">المبلغ (DRK)</string>
+    <string name="send_amount_label">المبلغ</string>
     <string name="send_body_unavailable">مكتبة المحفظة الأصلية غير محمّلة لمعمارية هذا الجهاز. أعد بناء jniLibs أو استخدم محاكي arm64.</string>
     <string name="send_fee_unknown">غير معروف</string>
     <string name="send_insufficient_balance">الرصيد غير كافٍ. يحتاج هذا التحويل إلى نحو ‎%1$s (المبلغ + الرسوم)، بينما المتاح لديك ‎%2$s فقط. أضف المزيد للمتابعة.</string>
     <string name="send_max">الحد الأقصى</string>
-    <string name="send_omr_default_hint">يضمّن هذا التحويل دليل كشف UnifOMR حتى يستطيع المستلم المزامنة بخصوصية عبر lightwalletd. لا يوجد تبديل للآلية — UnifOMR يعمل دائمًا.</string>
-    <string name="send_omr_scheme_label">UnifOMR (الافتراضي)</string>
+    <string name="send_omr_default_hint">UnifOMR مُفعَّل في الإعدادات المتقدمة، لذا يحمل هذا التحويل أيضًا إشارة صغيرة للمستلمين الذين يستخدمون UnifOMR على خادم متوافق.</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (اختياري)</string>
     <string name="send_recipient_label">عنوان المستلم</string>
     <string name="send_scheduled_fee_label">الرسوم المجدولة (ثابتة)</string>
     <string name="send_token_label">الرمز</string>
@@ -646,8 +646,8 @@
     <string name="settings_rescan">إعادة فحص سلسلة الكتل</string>
     <string name="space_required_to_continue">~‎%1$s ميغابايت مطلوبة للمتابعة </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR التجريبي</string>
-    <string name="strict_omr_only_detail_msg">إيقاف (الافتراضي) = فك تشفير تجريبي بحشو. تُكتشف المدفوعات من الملاحظة نفسها، بما فيها المرسلة من Dark Wallet أو من lightwalletd آخر. تشغيل = UnifOMR التجريبي. يجب أن تسجّل كلتا المحفظتين على خادم lightwalletd نفسه أولًا. قد يفوّت عنوان غير مسجّل أو غير متصل أو على خادم آخر بعض الأموال. يرفع مفتاح كشف كبيرًا عبر Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (اختياري)</string>
+    <string name="strict_omr_only_detail_msg">الإيقاف (الافتراضي) يستخدم فك تشفير تجريبيًا لكتل compact-block مبطنة ليعثر على كل دفعة في المحفظة. فعّل للاشتراك في UnifOMR v3 + streaming Batch PIR: يجب أن تسجّل كلتا المحفظتين على نفس unifomr lightwalletd هذا أولًا، ويرفع مرة واحدة مفتاح كشف مجمّع بحجم ~30 MiB عبر Nym/Tor.</string>
     <string name="support_back_content_description">رجوع</string>
     <string name="support_confirmation_dialog_cancel">إلغاء</string>
     <string name="support_confirmation_dialog_ok">حسنًا</string>
@@ -724,7 +724,7 @@
     <string name="ns_call_mic_needed">اسمح بالوصول إلى الميكروفون لإجراء المكالمات.</string>
     <string name="ns_call_mute">كتم</string>
     <string name="ns_call_relay_via_network">توجيه ترحيل المكالمات عبر %1$s</string>
-    <string name="ns_call_relay_via_network_desc">تصل المكالمات إلى خادم الترحيل عبر %1$s لا مباشرة، لذلك لا يرى عنوان IP الخاص بك أبدًا. توقّع مزيدًا من التأخير. يلزم خادم turns: أو TCP TURN في ترحيل المكالمات أعلاه.</string>
+    <string name="ns_call_relay_via_network_desc">تصل المكالمات إلى خادم الترحيل عبر %1$s لا مباشرة، لذلك لا يرى عنوان IP الخاص بك أبدًا. توقّع مزيدًا من التأخير. يلزم خادم turns: في ترحيل المكالمات أعلاه.</string>
     <string name="ns_call_ringing">رنين…</string>
     <string name="ns_call_ringing_video">رنين · فيديو…</string>
     <string name="ns_call_sas_code">الرمز %1$s · قارنه مع جهة اتصالك</string>
@@ -734,7 +734,7 @@
     <string name="ns_chat_call_relay_desc">اختياري. تمر المكالمات بالصوت والفيديو عبر هذا الخادم، فلا ترى جهة الاتصال عنوان IP الخاص بك. خادم واحد في كل سطر، مع اسم المستخدم وكلمة المرور في العنوان.</string>
     <string name="ns_chat_call_relay_direct_only">يُستخدم عند الاتصال المباشر. لتوجيه المكالمات عبر Nym أو Tor، أضف أيضًا خادم turns:.</string>
     <string name="ns_chat_call_relay_field">خادم TURN</string>
-    <string name="ns_chat_call_relay_invalid">يحتاج كل سطر إلى turns: أو turn: أو stuns: أو stun: ومضيف، مع منفذ من 1 إلى 65535 إن حددت واحدًا. خوادم Google غير مسموحة.</string>
+    <string name="ns_chat_call_relay_invalid">يحتاج كل سطر إلى turns: أو turn: أو stuns: أو stun: ومضيف، مع منفذ من 1 إلى 65535 إن حددت واحدًا. خوادم Google غير مسموحة. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">يُستخدم عند تفعيل \"توجيه ترحيل المكالمات عبر Nym/Tor\" أدناه. للمكالمات المباشرة، أضف أيضًا خادم turn:.</string>
     <string name="ns_chat_call_relay_none">لم يُضبط خادم ترحيل. لن تتصل المكالمات حتى تضيف واحدًا.</string>
     <string name="ns_chat_call_relay_save">حفظ خادم الترحيل</string>
@@ -1031,4 +1031,19 @@
     <string name="chat_command_usage_msg">الاستخدام: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">اسمك المستعار الآن: %1$s</string>
     <string name="chat_channel_joined">تم الانضمام إلى القناة: %1$s</string>
+    <string name="splash_built_on_darkfi">مبني على DarkFi</string>
+    <string name="splash_nym_bootstrapping">جارٍ الاتصال بشبكة خلط Nym…</string>
+    <string name="splash_nym_failed">فشل الاتصال بشبكة خلط Nym</string>
+    <string name="splash_nym_continue_without">المتابعة من دون Nym</string>
+    <string name="splash_nym_ready">Nym جاهز</string>
+    <string name="splash_tor_bootstrapping">بانتظار Tor…</string>
+    <string name="splash_tor_failed">Tor: غير متصل</string>
+    <string name="splash_tor_continue_without">المتابعة من دون Tor</string>
+    <string name="splash_tor_ready">Tor جاهز</string>
+    <string name="ns_call_peer_muted">جهة اتصالك كتمت الصوت</string>
+    <string name="ns_call_peer_camera_off">كاميرا جهة اتصالك متوقفة</string>
+    <string name="ns_call_waiting_video">بانتظار الفيديو…</string>
+    <string name="chat_card_not_a_contact">جهة اتصال غير معروفة. الصق رابط nighthawk://card أو مفتاحًا عامًا للمراسلة المباشرة.</string>
+    <string name="chat_card_signature_invalid">توقيع بطاقة جهة الاتصال هذه غير صالح. اطلب بطاقة جديدة من جهة الاتصال.</string>
+    <string name="ns_chat_nym_unreachable">يتعذّر على الدردشة الاتصال عبر Nym. الاتصال المباشر يُظهر عنوان IP الخاص بك لخوادم الدردشة.</string>
 </resources>

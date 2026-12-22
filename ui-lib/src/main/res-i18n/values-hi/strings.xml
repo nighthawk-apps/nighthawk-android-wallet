@@ -417,7 +417,7 @@
     <string name="ns_export_pdf">PDF निर्यात करें</string>
     <string name="ns_failed">विफल</string>
     <string name="ns_fiat_currency">फ़िएट मुद्रा</string>
-    <string name="ns_fiat_currency_body">फ़िएट दिखाना डिफ़ॉल्ट रूप से बंद है। भाव केवल Tor चालू होने पर आते हैं। क्लियरनेट पर CoinGecko की फिर कोशिश नहीं होती।</string>
+    <string name="ns_fiat_currency_body">फ़िएट कीमतें डिफ़ॉल्ट रूप से बंद हैं। चालू करने पर कीमतें उसी नेटवर्क से आती हैं जिसका वॉलेट उपयोग करता है (Nym या Tor, जब तक आपने सीधा कनेक्शन न चुना हो)।</string>
     <string name="ns_finalizing">अंतिम रूप दिया जा रहा है</string>
     <string name="ns_get_started">शुरू करें</string>
     <string name="ns_host">होस्ट</string>
@@ -536,7 +536,7 @@
     <string name="ns_tor_network_section_socks">SOCKS एंडपॉइंट</string>
     <string name="ns_tor_network_section_socks_desc_embedded">लूपबैक पता जहाँ अंतर्निहित Arti सुनता है (डिफ़ॉल्ट 127.0.0.1:9050)। एम्बेडेड DarkIRC .onion P2P सीड के लिए यह प्रॉक्सी इस्तेमाल करता है।</string>
     <string name="ns_tor_network_section_socks_desc_external">आपके बाहरी Tor या SOCKS प्रॉक्सी का होस्ट और पोर्ट। अंतर्निहित Tor बंद होने पर ज़रूरी।</string>
-    <string name="ns_tor_network_settings_row_desc">वॉलेट, चैट और नोड का ट्रैफ़िक। डिफ़ॉल्ट रूप से Nym मिक्सनेट।</string>
+    <string name="ns_tor_network_settings_row_desc">सिंक सर्वर, कॉल रिले और Nym या Tor नेटवर्क। डिफ़ॉल्ट Nym है।</string>
     <string name="ns_tor_network_settings_row_title">नेटवर्क गोपनीयता</string>
     <string name="ns_total_amount">कुल राशि</string>
     <string name="ns_transaction_date_error">उपलब्ध नहीं</string>
@@ -605,13 +605,13 @@
     <string name="seed_body">ये शब्द आपके धन और उसकी सुरक्षा को दर्शाते हैं।</string>
     <string name="seed_copy">क्लिपबोर्ड पर कॉपी करें</string>
     <string name="seed_title">मेरा गुप्त वाक्यांश</string>
-    <string name="send_amount_label">राशि (DRK)</string>
+    <string name="send_amount_label">राशि</string>
     <string name="send_body_unavailable">इस डिवाइस ABI के लिए नेटिव वॉलेट लाइब्रेरी लोड नहीं है। jniLibs फिर बनाएँ या arm64 एमुलेटर इस्तेमाल करें।</string>
     <string name="send_fee_unknown">अज्ञात</string>
     <string name="send_insufficient_balance" formatted="true">बैलेंस कम है। इस ट्रांसफ़र के लिए लगभग %1$s चाहिए (राशि + शुल्क), लेकिन आपके पास केवल %2$s उपलब्ध है। जारी रखने के लिए और धन जोड़ें।</string>
     <string name="send_max">अधिकतम</string>
-    <string name="send_omr_default_hint">जब उन्नत सेटिंग्स में प्रायोगिक UnifOMR चालू हो, तो यह ट्रांसफ़र एक UnifOMR पहचान-संकेत जोड़ता है ताकि प्राप्तकर्ता unifomr lightwalletd से सिंक कर सके। डिफ़ॉल्ट रूप से बंद — ट्रायल डिक्रिप्शन ही उत्पादन मार्ग है।</string>
-    <string name="send_omr_scheme_label">UnifOMR (प्रायोगिक)</string>
+    <string name="send_omr_default_hint">उन्नत सेटिंग में UnifOMR चालू है, इसलिए इस ट्रांसफ़र में उन प्राप्तकर्ताओं के लिए एक छोटा संकेत भी जाता है जो संगत सर्वर पर UnifOMR का उपयोग करते हैं।</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (ऑप्ट-इन)</string>
     <string name="send_recipient_label">प्राप्तकर्ता का पता</string>
     <string name="send_scheduled_fee_label">निर्धारित शुल्क (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
@@ -627,8 +627,8 @@
     <string name="settings_rescan">ब्लॉकचेन फिर स्कैन करें</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> एमबी जारी रखने के लिए चाहिए </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">प्रायोगिक UnifOMR</string>
-    <string name="strict_omr_only_detail_msg">बंद (डिफ़ॉल्ट) = पैडेड ट्रायल डिक्रिप्शन। भुगतान नोट से ही मिलते हैं, Dark Wallet या किसी दूसरे lightwalletd से भेजे गए भी। चालू = प्रायोगिक UnifOMR। दोनों वॉलेट को पहले इसी lightwalletd सर्वर पर रजिस्टर होना होगा। अपंजीकृत, ऑफ़लाइन या दूसरे सर्वर वाले पते पर धन छूट सकता है। Tor पर एक बड़ी डिटेक्शन कुंजी अपलोड होती है।</string>
+    <string name="strict_omr_only">UnifOMR v3 (ऑप्ट-इन)</string>
+    <string name="strict_omr_only_detail_msg">बंद (डिफ़ॉल्ट) padded compact-block ट्रायल डिक्रिप्शन उपयोग करता है ताकि हर वॉलेट भुगतान मिले। चालू करने पर UnifOMR v3 + streaming Batch PIR चुनें: दोनों वॉलेट को पहले इसी unifomr lightwalletd पर पंजीकरण करना होगा, और Nym/Tor से एक बार ~30 MiB pooled detection key अपलोड होती है।</string>
     <string name="support_back_content_description">वापस</string>
     <string name="support_confirmation_dialog_cancel">रद्द करें</string>
     <string name="support_confirmation_dialog_ok">ठीक</string>
@@ -709,7 +709,7 @@
     <string name="ns_call_mic_needed">कॉल करने के लिए माइक्रोफ़ोन एक्सेस दें।</string>
     <string name="ns_call_mute">म्यूट</string>
     <string name="ns_call_relay_via_network">कॉल रिले को %1$s के ज़रिए रूट करें</string>
-    <string name="ns_call_relay_via_network_desc">कॉल सीधे जाने के बजाय %1$s के ज़रिए रिले सर्वर तक पहुँचती हैं, इसलिए सर्वर को आपका IP नहीं दिखता। देरी ज़्यादा हो सकती है। ऊपर कॉल रिले में turns: या TCP TURN सर्वर चाहिए।</string>
+    <string name="ns_call_relay_via_network_desc">कॉल सीधे जाने के बजाय %1$s के ज़रिए रिले सर्वर तक पहुँचती हैं, इसलिए सर्वर को आपका IP नहीं दिखता। देरी ज़्यादा हो सकती है। ऊपर कॉल रिले में turns: सर्वर चाहिए।</string>
     <string name="ns_call_ringing">रिंग हो रही है…</string>
     <string name="ns_call_ringing_video">रिंग हो रही है · वीडियो…</string>
     <string name="ns_call_sas_code">कोड %1$s · अपने संपर्क से मिलाएँ</string>
@@ -719,7 +719,7 @@
     <string name="ns_chat_call_relay_desc">वैकल्पिक। कॉल का ऑडियो और वीडियो इस सर्वर से जाता है, इसलिए आपके संपर्क को आपका IP नहीं दिखता। हर पंक्ति में एक सर्वर, पते में उपयोगकर्ता नाम और पासवर्ड के साथ।</string>
     <string name="ns_chat_call_relay_direct_only">सीधी कॉल पर इसका उपयोग होता है। Nym या Tor के ज़रिए कॉल रूट करने के लिए turns: सर्वर भी जोड़ें।</string>
     <string name="ns_chat_call_relay_field">TURN सर्वर</string>
-    <string name="ns_chat_call_relay_invalid">हर पंक्ति में turns:, turn:, stuns: या stun: और एक होस्ट होना चाहिए। पोर्ट दें, तो वह 1 से 65535 के बीच हो। Google सर्वर की अनुमति नहीं है।</string>
+    <string name="ns_chat_call_relay_invalid">हर पंक्ति में turns:, turn:, stuns: या stun: और एक होस्ट होना चाहिए। पोर्ट दें, तो वह 1 से 65535 के बीच हो। Google सर्वर की अनुमति नहीं है। TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">नीचे \"कॉल रिले को Nym/Tor के ज़रिए रूट करें\" चालू होने पर इसका उपयोग होता है। सीधी कॉल के लिए turn: सर्वर भी जोड़ें।</string>
     <string name="ns_chat_call_relay_none">कोई रिले सेट नहीं। रिले जोड़े बिना कॉल कनेक्ट नहीं होंगी।</string>
     <string name="ns_chat_call_relay_save">रिले सर्वर सहेजें</string>
@@ -1016,4 +1016,19 @@
     <string name="chat_command_usage_msg">उपयोग: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">आपका निकनेम अब है: %1$s</string>
     <string name="chat_channel_joined">चैनल में शामिल हुए: %1$s</string>
+    <string name="splash_built_on_darkfi">DarkFi पर निर्मित</string>
+    <string name="splash_nym_bootstrapping">Nym मिक्सनेट से कनेक्ट हो रहा है…</string>
+    <string name="splash_nym_failed">Nym मिक्सनेट कनेक्शन विफल</string>
+    <string name="splash_nym_continue_without">Nym के बिना जारी रखें</string>
+    <string name="splash_nym_ready">Nym तैयार है</string>
+    <string name="splash_tor_bootstrapping">Tor का इंतज़ार…</string>
+    <string name="splash_tor_failed">Tor: कनेक्ट नहीं है</string>
+    <string name="splash_tor_continue_without">Tor के बिना जारी रखें</string>
+    <string name="splash_tor_ready">Tor तैयार है</string>
+    <string name="ns_call_peer_muted">आपका संपर्क म्यूट है</string>
+    <string name="ns_call_peer_camera_off">आपके संपर्क का कैमरा बंद है</string>
+    <string name="ns_call_waiting_video">उनके वीडियो का इंतज़ार…</string>
+    <string name="chat_card_not_a_contact">अनजान संपर्क। nighthawk://card लिंक या DM सार्वजनिक कुंजी चिपकाएँ।</string>
+    <string name="chat_card_signature_invalid">इस संपर्क कार्ड का हस्ताक्षर मान्य नहीं है। अपने संपर्क से नया कार्ड माँगें।</string>
+    <string name="ns_chat_nym_unreachable">चैट Nym के ज़रिए कनेक्ट नहीं हो पा रही। सीधे कनेक्शन में चैट सर्वर आपका IP पता देख सकते हैं।</string>
 </resources>

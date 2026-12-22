@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">อนุญาตการเข้าถึงไมโครโฟนเพื่อโทร</string>
     <string name="ns_call_mute">ปิดเสียง</string>
     <string name="ns_call_relay_via_network">ส่งรีเลย์สายผ่าน %1$s</string>
-    <string name="ns_call_relay_via_network_desc">สายไปถึงเซิร์ฟเวอร์รีเลย์ผ่าน %1$s แทนการเชื่อมตรง ดังนั้นเซิร์ฟเวอร์จะไม่เห็น IP ของคุณ คาดว่าจะหน่วงกว่าปกติ ต้องมีเซิร์ฟเวอร์ turns: หรือ TCP TURN ในรีเลย์สายด้านบน</string>
+    <string name="ns_call_relay_via_network_desc">สายไปถึงเซิร์ฟเวอร์รีเลย์ผ่าน %1$s แทนการเชื่อมตรง ดังนั้นเซิร์ฟเวอร์จะไม่เห็น IP ของคุณ คาดว่าจะหน่วงกว่าปกติ ต้องมีเซิร์ฟเวอร์ turns: ในรีเลย์สายด้านบน</string>
     <string name="ns_call_ringing">กำลังเรียก…</string>
     <string name="ns_call_ringing_video">กำลังเรียก · วิดีโอ…</string>
     <string name="ns_call_sas_code">รหัส %1$s · เปรียบเทียบกับผู้ติดต่อ</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">ไม่บังคับ สายจะส่งเสียงและวิดีโอผ่านเซิร์ฟเวอร์นี้ ผู้ติดต่อจึงไม่เห็น IP ของคุณ หนึ่งเซิร์ฟเวอร์ต่อบรรทัด พร้อมชื่อผู้ใช้และรหัสผ่านในที่อยู่</string>
     <string name="ns_chat_call_relay_direct_only">ใช้เมื่อสายเชื่อมตรง หากต้องการส่งสายผ่าน Nym หรือ Tor ให้เพิ่มเซิร์ฟเวอร์ turns: ด้วย</string>
     <string name="ns_chat_call_relay_field">เซิร์ฟเวอร์ TURN</string>
-    <string name="ns_chat_call_relay_invalid">แต่ละบรรทัดต้องมี turns:, turn:, stuns: หรือ stun: และโฮสต์ หากระบุพอร์ต ต้องเป็นเลข 1 ถึง 65535 ไม่อนุญาตเซิร์ฟเวอร์ของ Google</string>
+    <string name="ns_chat_call_relay_invalid">แต่ละบรรทัดต้องมี turns:, turn:, stuns: หรือ stun: และโฮสต์ หากระบุพอร์ต ต้องเป็นเลข 1 ถึง 65535 ไม่อนุญาตเซิร์ฟเวอร์ของ Google TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">ใช้เมื่อเปิด \"ส่งรีเลย์สายผ่าน Nym/Tor\" ด้านล่าง สำหรับสายตรง ให้เพิ่มเซิร์ฟเวอร์ turn: ด้วย</string>
     <string name="ns_chat_call_relay_none">ยังไม่ได้ตั้งรีเลย์ สายจะเชื่อมต่อไม่ได้จนกว่าคุณจะเพิ่ม</string>
     <string name="ns_chat_call_relay_save">บันทึกเซิร์ฟเวอร์รีเลย์</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">วิธีใช้: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">ชื่อเล่นของคุณตอนนี้: %1$s</string>
     <string name="chat_channel_joined">เข้าร่วมช่อง: %1$s</string>
+    <string name="splash_built_on_darkfi">สร้างบน DarkFi</string>
+    <string name="splash_nym_bootstrapping">กำลังเชื่อมต่อ Nym mixnet…</string>
+    <string name="splash_nym_failed">เชื่อมต่อ Nym mixnet ไม่สำเร็จ</string>
+    <string name="splash_nym_continue_without">ไปต่อโดยไม่ใช้ Nym</string>
+    <string name="splash_nym_ready">Nym พร้อมแล้ว</string>
+    <string name="splash_tor_bootstrapping">กำลังรอ Tor…</string>
+    <string name="splash_tor_failed">Tor: ไม่ได้เชื่อมต่อ</string>
+    <string name="splash_tor_continue_without">ไปต่อโดยไม่ใช้ Tor</string>
+    <string name="splash_tor_ready">Tor พร้อมแล้ว</string>
+    <string name="ns_call_peer_muted">ผู้ติดต่อของคุณปิดเสียงอยู่</string>
+    <string name="ns_call_peer_camera_off">กล้องของผู้ติดต่อปิดอยู่</string>
+    <string name="ns_call_waiting_video">กำลังรอวิดีโอของอีกฝ่าย…</string>
+    <string name="chat_card_not_a_contact">ไม่รู้จักผู้ติดต่อนี้ วางลิงก์ nighthawk://card หรือกุญแจสาธารณะ DM</string>
+    <string name="chat_card_signature_invalid">ลายเซ็นของบัตรผู้ติดต่อนี้ไม่ถูกต้อง ขอบัตรใหม่จากผู้ติดต่อของคุณ</string>
+    <string name="ns_chat_nym_unreachable">แชทเชื่อมต่อผ่าน Nym ไม่ได้ การเชื่อมต่อโดยตรงจะทำให้เซิร์ฟเวอร์แชทเห็นที่อยู่ IP ของคุณ</string>
 </resources>

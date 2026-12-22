@@ -69,7 +69,7 @@ internal fun RouteNotice(
                 )
             }
             if (route.isFailed) {
-                TextButton(onClick = onRetry) { Text(stringResource(R.string.splash_tor_retry)) }
+                TextButton(onClick = onRetry) { Text(stringResource(R.string.ns_chat_retry)) }
             }
             if (onSkip != null && NymSplashProgress.showContinueWithout(elapsedMs, route.isFailed)) {
                 TextButton(onClick = onSkip) {

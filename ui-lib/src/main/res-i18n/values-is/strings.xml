@@ -345,7 +345,7 @@
     <string name="ns_call_mic_needed">Leyfðu aðgang að hljóðnema til að hringja.</string>
     <string name="ns_call_mute">Þagga</string>
     <string name="ns_call_relay_via_network">Beina símtalamiðlara í gegnum %1$s</string>
-    <string name="ns_call_relay_via_network_desc">Símtöl ná til miðlarans í gegnum %1$s í stað þess að fara beint, svo hann sér aldrei IP-töluna þína. Búist er við meiri töf. Það þarf turns: eða TCP TURN-þjón í Símtalamiðlara hér að ofan.</string>
+    <string name="ns_call_relay_via_network_desc">Símtöl ná til miðlarans í gegnum %1$s í stað þess að fara beint, svo hann sér aldrei IP-töluna þína. Búist er við meiri töf. Það þarf turns:-þjón í Símtalamiðlara hér að ofan.</string>
     <string name="ns_call_ringing">Hringir…</string>
     <string name="ns_call_ringing_video">Hringir · mynd…</string>
     <string name="ns_call_sas_code">Kóði %1$s · berðu saman við tengiliðinn</string>
@@ -359,7 +359,7 @@
     <string name="ns_chat_call_relay_desc">Valfrjálst. Símtöl senda hljóð og mynd í gegnum þennan þjón, svo tengiliðurinn þinn sér aldrei IP-töluna þína. Einn þjónn í hverri línu, með notandanafni og lykilorði í slóðinni.</string>
     <string name="ns_chat_call_relay_direct_only">Notað þegar símtöl fara beint. Til að beina símtölum í gegnum Nym eða Tor skaltu einnig bæta við turns: þjóni.</string>
     <string name="ns_chat_call_relay_field">TURN-þjónn</string>
-    <string name="ns_chat_call_relay_invalid">Hver lína þarf turns:, turn:, stuns: eða stun: og hýsil, með gátt frá 1 til 65535 ef þú tilgreinir hana. Google-þjónar eru ekki leyfðir.</string>
+    <string name="ns_chat_call_relay_invalid">Hver lína þarf turns:, turn:, stuns: eða stun: og hýsil, með gátt frá 1 til 65535 ef þú tilgreinir hana. Google-þjónar eru ekki leyfðir. TCP: turns:</string>
     <string name="ns_chat_call_relay_network_only">Notað þegar \"Beina símtalamiðlara í gegnum Nym/Tor\" er virkt hér að neðan. Fyrir bein símtöl skaltu einnig bæta við turn: þjóni.</string>
     <string name="ns_chat_call_relay_none">Enginn miðlari stilltur. Símtöl geta ekki tengst fyrr en þú bætir einum við.</string>
     <string name="ns_chat_call_relay_save">Vista miðlarþjón</string>
@@ -967,4 +967,19 @@
     <string name="chat_command_usage_msg">Notkun: /msg &lt;target&gt; &lt;message&gt;</string>
     <string name="chat_nick_changed">Gælunafnið þitt er nú: %1$s</string>
     <string name="chat_channel_joined">Gekk í rás: %1$s</string>
+    <string name="splash_built_on_darkfi">Byggt á DarkFi</string>
+    <string name="splash_nym_bootstrapping">Tengist við Nym-mixnetið…</string>
+    <string name="splash_nym_failed">Tenging við Nym-mixnet mistókst</string>
+    <string name="splash_nym_continue_without">Halda áfram án Nym</string>
+    <string name="splash_nym_ready">Nym er tilbúið</string>
+    <string name="splash_tor_bootstrapping">Bíð eftir Tor…</string>
+    <string name="splash_tor_failed">Tor: Ekki tengt</string>
+    <string name="splash_tor_continue_without">Halda áfram án Tor</string>
+    <string name="splash_tor_ready">Tor er tilbúið</string>
+    <string name="ns_call_peer_muted">Tengiliðurinn þinn er með slökkt á hljóðnema</string>
+    <string name="ns_call_peer_camera_off">Slökkt er á myndavél tengiliðarins</string>
+    <string name="ns_call_waiting_video">Bíð eftir mynd þeirra…</string>
+    <string name="chat_card_not_a_contact">Óþekktur tengiliður. Límdu inn nighthawk://card tengil eða opinberan DM-lykil.</string>
+    <string name="chat_card_signature_invalid">Undirskrift þessa tengiliðaspjalds er ekki gild. Biddu tengiliðinn um nýtt spjald.</string>
+    <string name="ns_chat_nym_unreachable">Spjallið nær ekki sambandi um Nym. Með beinni tengingu sjá spjallþjónar IP-tölu þína.</string>
 </resources>
