@@ -1,4 +1,4 @@
-4567ceb9b858e7d80847a20154c71b76038806ea
+5d4ee050f62d6f4c36c4e0c87b09f7371fe04abd
 # nighthawk24/darkfi nighthawk-testnet (same pin as blackhawk third_party/darkfi,
 # lightwalletd, Moonshine, and Android third_party/darkfi).
 # It is upstream git.dark.fi master 0cd5c5d66 merged into the previous pin
