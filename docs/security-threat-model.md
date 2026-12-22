@@ -1,46 +1,52 @@
-# Security threat model
+# Security model
 
-Nighthawk Android holds wallet seed material, chat crypto keys, and optional PIN/biometric gates. Primary assets:
+What the Android app protects, how, and what is left. Report problems privately as described in [SECURITY.md](../SECURITY.md).
 
-| Asset | Storage | Threat |
-|-------|---------|--------|
-| Wallet seed | Encrypted prefs (`PERSISTABLE_DARKFI_WALLET`) | Backup extraction, malware with app UID |
-| Wallet PIN | PBKDF2 hash in encrypted prefs | Brute force, plaintext prefs |
-| Chat identity / IRC password | `DarkfiChatSecureStore` (AES prefs) | Malware with app UID |
-| DM channel secrets | Encrypted prefs + generated `darkirc_config.toml` | On-disk TOML readable to app UID |
-| Offline chat queue | AES-GCM file (`darkfi_chat_outgoing_queue.enc`) | Malware with app UID |
-| Deep links (`drk:`) | Intent → Send prefill | Malicious URIs, log leakage |
+## What is protected
+
+| Asset | Where it is | Protection |
+|---|---|---|
+| 22-word recovery phrase | Encrypted preferences | Tink key in the Android Keystore; shown only after the PIN or biometrics |
+| Wallet database | `wallet.db` | AEGIS-256, see [cache-encryption.md](cache-encryption.md) |
+| Wallet database password | `darkfi_wallet_secure` store | Tink, Android Keystore |
+| PIN | `wallet_pin_secure` store | PBKDF2 with 100,000 rounds, encrypted; the PIN itself is not stored |
+| Chat identity, contact keys, relay login | `darkfi_chat_secure` store | Tink, Android Keystore |
+| Messages, receipts, unsent messages | `*.enc` files | AES-GCM |
+
+Android backups are off (`allowBackup="false"`), so none of this leaves the phone through Google or a cable backup.
 
 ## Trust boundaries
 
-- **User device:** OS, other apps without root cannot read app-private storage; rooted devices are out of scope for strong guarantees.
-- **Network:** Wallet RPC to user-selected endpoints; CoinGecko price API pinned in release builds; optional Tor for HTTP/P2P.
-- **BLE mesh:** Advertisements + GATT carry ciphertext only this pass. Do not log Bluetooth addresses. Share-internet / LWD-over-BLE are off.
-- **Public chat:** DM **public** keys may be posted to `#channels`; users are warned before posting or pasting keys. Public `#` bodies are plaintext inside `Event.content`.
+- **The phone.** Other apps cannot read the private folder. A rooted or compromised phone is out of scope.
+- **The server.** `darkfi-lightwalletd` sees block ranges and broadcasts, never keys. It is identified by a pinned certificate, and the app refuses plain `http://` except on loopback.
+- **The network.** Nym or Tor hides the IP address. See [nym-and-tor.md](nym-and-tor.md).
+- **Chat peers.** Public channels are public. Direct messages are encrypted to the contact; others can see that an encrypted message exists.
+- **Nearby radios.** Bluetooth carries only ciphertext after the handshake. See [nighthawk-mesh.md](nighthawk-mesh.md).
+- **Call relay.** Sees both IP addresses and the traffic pattern, not the sound or picture. See [calls](readme-extended.md#nighthawk-id-and-calls-privacy).
 
-## Controls (2025-06)
+## Controls in the app
 
-- PIN: 6-digit numeric, PBKDF2 (100k iter), lockout after 5 failures (30s).
-- `SecureScreen()` on PIN, seed/backup, chat settings, E2E, new DM sheet.
-- Sensitive clipboard copies auto-clear on background / 60s timeout.
-- Debug-only `IntentConfigurationReceiver` (guarded by `FLAG_DEBUGGABLE`).
-- Embedded daemon stdout logged only on debuggable builds.
-- Deep link parsing: `drk` scheme only, bounded address/memo, no sensitive debug logs.
+- Five wrong PINs lock the app for 30 seconds. Every further lockout doubles the time, up to 30 minutes, and restarting the phone does not clear it.
+- `SecureScreen()` blocks screenshots on the PIN, recovery phrase, chat, chat settings, new-contact and DAO key screens.
+- Sensitive text is cleared from the clipboard after a minute or when the app goes to the background.
+- Answering a call from a notification needs an unlocked app when a PIN is set. The lock screen does not show who is calling.
+- Only `drk:`, `nighthawk://card` and `nighthawk://contact` links are accepted, with limits on every field. An unsigned contact link can add a DM key and nothing else.
+- Fiat prices use a pinned certificate and never go out directly unless Direct is the chosen route.
+- Release builds remove `android.util.Log` calls. Errors shown on screen have hosts and addresses removed.
+- The debug configuration receiver works only in debuggable builds.
 
-## Controls (2026-07 — chain integrity & sync privacy)
+## Controls in the sync engine (Blackhawk)
 
-- **Reorg recovery (R1):** `SyncEngine::rewind_to_height()` rolls back scan cursor; `sync.rs` deletes coins with `creation_height > rollback`, un-spends with `spent_height > rollback`.
-- **Parent-hash chaining (R2):** adjacent compact blocks (`h` then `h+1`) must satisfy `child.prev_hash == parent.hash`. Sparse UnifOMR does not invent parents across skipped heights.
-- **Tip regression detection (R4):** `update_chain_tip_hash()` triggers reorg on `new_tip < prev_tip`.
-- **Block cache invalidation (R3):** `MobileBlockCache::prune_above()` purges cached blocks from orphaned forks. Cache files are `NHC1` XChaCha20-Poly1305 when a wallet pass is present.
-- **OMR inter-match gap scanning (S1):** Trial-decrypt gaps >100 blocks between consecutive OMR matches, plus leading and trailing gaps.
-- **OMR zero-match threshold (S1):** Lowered from 50 to 10 blocks for quicker cross-wallet detection.
-- **OMR downgrade tracking (S2):** `omr_downgrade_warning` and `omr_downgrade_count` in `LightSyncState`; per-session tracking; critical log at >3 toggles.
-- **Server switch identity (S3/S4):** persist `lwd_chain_identity`; mismatch refuses the new server until a full reset. `reset_for_server_switch()` clears tip hash, OMR counters, catch-up atomics.
-- **Windowed OMR failure decay (S5):** `record_omr_success()` halves failure count instead of zeroing, preventing adversarial intermittent-success gaming.
+- Each block must name the previous one as its parent. A mismatch, or a tip that moves backwards, rolls the wallet back: later coins are removed and spends undone.
+- The wallet stores which network and chain it synced from. A server that reports another one is refused.
+- Changing the server drops the tip and UnifOMR state of the old one.
+- With UnifOMR on, a server that stops offering it is refused instead of quietly switching to another method.
+- Requests cover fixed, padded ranges, so the server does not learn the wallet's exact position.
 
-## Residual risks
+## What is left
 
-- `darkirc_config.toml` must remain plaintext for the native `darkirc` binary; file mode restricted to app UID.
-- Certificate pinning for CoinGecko may require pin updates when the CDN rotates certs (`COINGECKO_PINS` overlap window).
-- Biometric unlock skips PIN re-entry for the session (by design).
+- A 6-digit PIN protects against a person holding the phone, not against someone who can copy the Keystore-protected files off a compromised phone.
+- Biometric unlock replaces the PIN for that session.
+- The price service can change its certificate before an app update ships; prices then disappear.
+- With UnifOMR on, payments from senders that do not use it stay invisible until a rescan with it off.
+- A contact who has your Nighthawk ID can recognise you wherever you use it.

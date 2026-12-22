@@ -18,9 +18,18 @@ All contributions _will_ be licensed under the MIT license.
 ## Getting Started
 Our backlog has many items [tagged with "good first issue"](https://github.com/nighthawk-apps/nighthawk-android-wallet/labels/good%20first%20issue).  If you'd like to pick one of these up, please fork the repo and make a pull request for us to review.
 
-Our [Architecture.md](Architecture.md) documentation is a good reference get oriented on the structure of the codebase.
+Our [Architecture.md](docs/Architecture.md) is a good place to get oriented on the structure of the codebase.
 
-### Structuring a PR Commit
+### Checks
+
+Run these before you open a pull request. CI runs them too.
+
+```bash
+./gradlew checkProperties ktlint detektAll :darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest
+python3 scripts/check-docs.py
+```
+
+A change to behaviour, a version or a pin updates the documents in the same pull request. `check-docs.py` finds broken links and versions that no longer match the code.
 
 ## Commit Messages
 

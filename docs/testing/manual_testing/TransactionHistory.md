@@ -1,18 +1,12 @@
-# Check transactions appear in the Transaction History screen
+# Transaction history
 
-## Test Prerequisites
-- Testnet wallet seed phrase mnemonic:
-  `board palm case fever fuel above dinosaur caution erode search ignore damage print rare lady agent stereo tomorrow end thank hurry deputy swamp wild`
-- And its birthday height: `2379900`
-- Install the latest Testnet variant wallet app
-- Open the wallet app and for restoring its previous state, use the wallet information above
+## Before you start
+- A testnet wallet with a little DRK, and a second wallet to pay. [How to get testnet DRK](../../testnet-connection.md#getting-test-drk).
+- The latest testnet build. The testnet must be producing blocks: compare the height with the [explorer](https://explorer.testnet.dark.fi).
 
 ## Test
-- Click on the _Transaction History_ button on the _Home_ screen (an additional scroll down may be needed)
-- **Confirm** there are no transactions displayed. There should be only a text saying that the transaction may 
-  appear once the sync completes.
-- Go back to the _Home_ screen
-- **Wait** for a few minutes to sync completes and _Up-to-date_ is displayed under the current balance text 
-- Go to the _Transaction History_ screen again
-- **Confirm** that there are some transactions displayed. There should be some incoming as well as outgoing 
-  transactions displayed.
+1. Restore a new, empty wallet and open the transaction history from the Wallet tab. It says that there are no transactions yet.
+2. Send 0.1 DRK with a memo from the funded wallet to it. The sender lists the payment as pending.
+3. Wait for a block. Both wallets list the payment with the same amount, height and memo, and the sender also lists the fee.
+4. Tap the payment and open the explorer link. The explorer shows the same transaction.
+5. Settings → Advanced → Rescan. After the scan, the list and the balance are the same as before, with nothing doubled.

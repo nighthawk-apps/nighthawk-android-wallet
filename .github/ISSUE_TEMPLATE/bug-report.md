@@ -10,7 +10,7 @@ assignees: ''
 <!--
 Technical issues for this Android repo belong here.
 
-Security-sensitive reports should use GitHub Security Advisories for this repository (see SECURITY guidance in the README) instead of public issues.
+Report security problems privately by encrypted email instead, as described in SECURITY.md.
 -->
 
 ### Describe the issue

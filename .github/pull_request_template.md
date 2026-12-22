@@ -1,29 +1,29 @@
 <!-- Write any additional comments here when opening the pull request -->
 
 > **Note**
->This code review checklist is intended to serve as a starting point for the author and reviewer, although it may not be appropriate for all types of changes (e.g. fixing a spelling typo in documentation).  For more in-depth discussion of how we think about code review, please see [Code Review Guidelines](../blob/main/docs/CODE_REVIEW_GUIDELINES.md).
+>This code review checklist is intended to serve as a starting point for the author and reviewer, although it may not be appropriate for all types of changes (e.g. fixing a spelling typo in documentation).  For more in-depth discussion of how we think about code review, please see [Code Review Guidelines](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/CODE_REVIEW_GUIDELINES.md).
 
 # Author
 <!-- NOTE: Do not modify these when initially opening the pull request.  This is a checklist template that you tick off AFTER the pull request is created. -->
 
 - [ ] **Self-review** your own code in GitHub's web interface[^1]
 - [ ] Add **automated tests** as appropriate
-- [ ] Update the [**manual tests**](../blob/main/docs/testing/manual_testing)[^2] as appropriate
+- [ ] Update the [**manual tests**](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/testing/manual_testing)[^2] as appropriate
 - [ ] Check the **code coverage**[^3] report for the automated tests
-- [ ] Update **documentation** as appropriate (e.g [README.md](../blob/main/README.md), and [**Architecture.md**](../blob/main/docs/Architecture.md), etc.)
+- [ ] Update **documentation** as appropriate (e.g [README.md](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/README.md), and [**Architecture.md**](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/Architecture.md), etc.)
 - [ ] **Run the app** and try the changes
-- [ ] Pull in the latest changes from the **main** branch and **squash** your commits before assigning a reviewer[^4]
+- [ ] Pull in the latest changes from the **nighthawk-dark** branch and **squash** your commits before assigning a reviewer[^4]
 
 > **Note**
 > It is good practice to provide before and after UI  **screenshots** in the description of this PR. This is only applicable for changes that modify the UI.
 
 # Reviewer
 
-- [ ] Check the code with the [Code Review Guidelines](../blob/main/docs/CODE_REVIEW_GUIDELINES.md) **checklist**
+- [ ] Check the code with the [Code Review Guidelines](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/CODE_REVIEW_GUIDELINES.md) **checklist**
 - [ ] Perform an **ad hoc review**[^5]
 - [ ] Review the **automated tests**
 - [ ] Review the **manual tests**
-- [ ] Review the **documentation**, [**README.md**](../blob/main/README.md), and [**Architecture.md**](../blob/main/docs/Architecture.md) as appropriate
+- [ ] Review the **documentation**, [**README.md**](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/README.md), and [**Architecture.md**](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/Architecture.md) as appropriate
 - [ ] **Run the app** and try the changes[^6]
 
 [^1]: _Code often looks different when reviewing the diff in a browser, making it easier to spot potential bugs._

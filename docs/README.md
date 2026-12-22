@@ -1,63 +1,52 @@
 # Documentation
 
-Index for the Nighthawk Android DarkFi wallet.
+Index for the Nighthawk Android wallet. The version, pins and defaults are in the [README](../README.md) and in [VERSION_LOCKSTEP.md](VERSION_LOCKSTEP.md); `scripts/check-docs.py` compares them with the code in CI.
 
-## Architecture & integration
+## Using and understanding the app
 
-| Document | Description |
-|----------|-------------|
-| [Architecture.md](Architecture.md) | Gradle modules, UI, UniFFI |
-| [darkfi-integration.md](darkfi-integration.md) | Layers, UniFFI 0.32, endpoints, upstream pin |
-| [nighthawk-mesh.md](nighthawk-mesh.md) | Encrypted EventGraph hop over BLE (share-internet off) |
-| [android-darkirc-chat.md](android-darkirc-chat.md) | **Legacy** IRC / desktop reverse-port (not the Chat tab default) |
-| [darkirc-embedded-android.md](darkirc-embedded-android.md) | Optional AGPL `darkirc_exec` packaging |
-| [darkfi-chat-upstream.md](darkfi-chat-upstream.md) | Parity notes vs upstream `bin/darkirc` / `bin/app` |
-| [tor-embedded-android.md](tor-embedded-android.md) | In-process Arti SOCKS |
-| [darkfid-embedded-android.md](darkfid-embedded-android.md) | Optional `darkfid_exec` |
+| Document | What it covers |
+|---|---|
+| [app-features.md](app-features.md) | What the app can do, and what it cannot do yet |
+| [readme-extended.md](readme-extended.md) | Privacy design, native builds, TLS pinning, sync modes, call privacy, known issues |
+| [security-threat-model.md](security-threat-model.md) | What is protected, how, and what is left |
+| [nighthawk-mesh.md](nighthawk-mesh.md) | Encrypted DarkIRC over Bluetooth |
+| [nym-and-tor.md](nym-and-tor.md) | How traffic goes through Nym, Tor or a direct connection |
+| [UnifOMR limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) | Opt-in private detection (kept with the server) |
 
-## Features & planning
+## Code
 
-| Document | Description |
-|----------|-------------|
-| [app-features.md](app-features.md) | Feature catalog |
-| [implementation-plan.md](implementation-plan.md) | P0–P4 |
-| [pending-features.md](pending-features.md) | Short backlog |
-| [dm-implementation-plan.md](dm-implementation-plan.md) | DM history (shipped via UniFFI) |
-| [dao-implementation-plan.md](dao-implementation-plan.md) | DAO hub |
-| [wallet-roadmap.md](wallet-roadmap.md) | Embedded `drk` direction |
-| [drk-native-implementation.md](drk-native-implementation.md) | UniFFI wallet mapping |
+| Document | What it covers |
+|---|---|
+| [Architecture.md](Architecture.md) | Gradle modules, entry points, storage, notifications |
+| [darkfi-integration.md](darkfi-integration.md) | Kotlin SDK, UniFFI, Blackhawk, endpoints, DarkFi pin |
+| [`darkfi-android-sdk`](../darkfi-android-sdk/README.md) | Wallet, DAO, token and chat calls |
+| [cache-encryption.md](cache-encryption.md) | Wallet database and block cache at rest |
+| [darkfid-embedded-android.md](darkfid-embedded-android.md) | The optional full-node binary (not used by the app) |
+| [nighthawk_ui_tokens.md](nighthawk_ui_tokens.md) | Shared layout and colour rules with iOS |
+| [upstream/](upstream/README.md) | DarkFi pin and how to move it |
 
-## Sync / UnifOMR / ops
+## Building and releasing
 
-| Document | Description |
-|----------|-------------|
-| [instant-sync-strategy.md](instant-sync-strategy.md) | Instant sync |
-| [unifomr_mvp_limits.md](unifomr_mvp_limits.md) | UnifOMR limits |
-| [verification-checklist.md](verification-checklist.md) | UnifOMR + mesh rebuild ticks |
-| [e2e-device-matrix.md](e2e-device-matrix.md) | Phones for Nighthawk ↔ DarkFi app messaging and DRK send/receive |
-| [alpha-testnet-connection.md](alpha-testnet-connection.md) | Testnet operators |
-| [darkfi-mainnet-android.md](darkfi-mainnet-android.md) | Mainnet runbook |
-| [fdroid.md](fdroid.md) | F-Droid testnet edition |
-| [Setup.md](Setup.md) | IDE, NDK, emulators |
-| [upstream/](upstream/) | DarkFi pin (`44ec78b6ef…`) & [VERSION_LOCKSTEP.md](VERSION_LOCKSTEP.md) |
-
-## Security
-
-| Document | Description |
-|----------|-------------|
-| [security-threat-model.md](security-threat-model.md) | Assets, mesh BLE ciphertext |
-| [security-audit.md](security-audit.md) | Audit notes |
-| [cache-encryption.md](cache-encryption.md) | Cache at rest |
+| Document | What it covers |
+|---|---|
+| [Setup.md](Setup.md) | IDE, NDK, Gradle properties, emulators |
+| [CI.md](CI.md) | GitHub workflows |
+| [Deployment.md](Deployment.md) | Signing and Google Play |
+| [fdroid.md](fdroid.md) | F-Droid testnet build |
+| [Build integrity.md](Build%20integrity.md) | Dependency locking and verification |
+| [Third party licenses.md](Third%20party%20licenses.md) | Fonts, DarkFi (AGPL) and the in-app licence list |
 
 ## Testing
 
-| Document | Description |
-|----------|-------------|
+| Document | What it covers |
+|---|---|
+| [testing/Testing.md](testing/Testing.md) | Automated tests, coverage, benchmarks |
+| [testing/emulator-instrumented-tests.md](testing/emulator-instrumented-tests.md) | Device and emulator tests |
+| [testing/manual_testing](testing/manual_testing) | Manual test scripts |
+| [testnet-connection.md](testnet-connection.md) | Connecting to the public testnet or your own server |
 | [darkirc-testing.md](darkirc-testing.md) | DarkIRC tests post only in `#random` |
-| [testing/emulator-instrumented-tests.md](testing/emulator-instrumented-tests.md) | Emulator instrumented tests and chat smoke |
+| [e2e-device-matrix.md](e2e-device-matrix.md) | Real-phone runs against the DarkFi app |
 
-## Root
+## Contributing
 
-| Document | Description |
-|----------|-------------|
-| [README.md](../README.md) | Overview, **3.01.12**, toolchain. Trial-decrypt sync, Nym default, Chat opens first |
+[CONTRIBUTING.md](../CONTRIBUTING.md) · [CODE_REVIEW_GUIDELINES.md](../CODE_REVIEW_GUIDELINES.md) · [AI_INSTRUCTIONS.md](../AI_INSTRUCTIONS.md) · [CONTRIBUTING_AI.md](../CONTRIBUTING_AI.md) · [SECURITY.md](../SECURITY.md)

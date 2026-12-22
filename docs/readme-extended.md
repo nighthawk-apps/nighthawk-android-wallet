@@ -1,17 +1,17 @@
 # Nighthawk Android — Extended Documentation
 
-Detailed privacy architecture, prerequisites, native build options, Chat & Mesh tables, TLS pinning, sync/OMR matrices, verification commands, known issues, and disclaimers moved out of [`README.md`](../README.md).
+Detailed privacy architecture, prerequisites, native build options, Chat & Mesh tables, TLS pinning, sync/OMR matrices, verification commands, known issues, and disclaimers that do not fit in the [`README.md`](../README.md).
 
 ## Privacy architecture
 
 - **Shielded-only ZK base layer (DarkFi Halo2):** Every transfer, custom token mint/send, and DAO governance action is shielded inside Halo2 zero-knowledge proofs against the global Merkle tree. Unlike Zcash, there are no transparent `t-addr` pools, no multi-pool value splits, and no TEX-style forced deshielding; unlike Monero (pre-FCMP++), anonymity sets are not limited to finite decoy ring signatures; unlike Namada/Penumbra/Pirate Chain, full-stack privacy extends seamlessly from shielded assets and DAOs into native P2P chat.
 - **Network privacy on by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over the **Nym mixnet** by default, with atomic switching to embedded **Arti (Tor)** and a persistent **Settings → Advanced → Disable Direct Connection** lock. Direct clearnet fallback is blocked for fiat quotes; zero telemetry SDKs exist in any build.
-- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v2 (Param2, ePrint 2026/910)** uses power-of-2 padded windows, a recipient-signed clue-key directory looked up by bucket, and fixed-shape message PIR: one Round-2 request of the same size whether or not anything matched.
+- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v3 (Param2, ePrint 2026/910)** uses power-of-2 padded windows, a recipient-signed clue-key directory looked up by bucket, and fixed-shape message PIR: one Round-2 request of the same size whether or not anything matched.
 - **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
 
 ## Nighthawk ID and calls (privacy)
 
-**Experimental.** Test builds only. Two-phone audio has reached call setup and an SAS code. The media path has not stayed linked on device, so this is not a finished call product.
+**Calls are experimental.** They work between Android and iOS on 3.3.04 or newer, and need a TURN relay that you enter yourself. Tests on two phones cover the call set-up, the safety code and hanging up; sound and picture depend on the relay and the network in between.
 
 **Nighthawk ID (`nhid1…`) is a stable chat name, not a spend key and not a hidden tracker.**
 
@@ -92,7 +92,7 @@ Gradle targets:
 ./gradlew :app:assembleDarkfimainnetRelease -PLIGHTWALLET_TLS_PIN_SHA256=<64hex>
 ```
 
-Optional legacy binaries: `./scripts/build-darkirc-android.sh`, `./scripts/build-darkfid-android.sh`.
+Calls need a second library: `./scripts/build-blackhawk-rtc-android.sh` builds `libblackhawk_rtc.so` and its bindings. The app does not need `./scripts/build-darkfid-android.sh`; see [darkfid-embedded-android.md](darkfid-embedded-android.md).
 
 ## Chat (DarkIRC) & Nighthawk Mesh
 
@@ -102,17 +102,17 @@ Optional legacy binaries: `./scripts/build-darkirc-android.sh`, `./scripts/build
 | Nearby hop | Optional BLE **Nighthawk Mesh** — encrypted EventGraph frames (Noise per GATT neighbor); share-internet is **off** ([`docs/nighthawk-mesh.md`](nighthawk-mesh.md)) |
 | Public channels | `#nighthawk` (default), `#dev` … `#lunardao` (labeled plaintext DAG channels) |
 | E2E DMs | `ChaChaBox` (`chacha_encrypt_dm` / `chacha_decrypt_dm`) + optional **Double Ratchet (`NHDR1:`)**; DM secrets stored in Tink AEAD DataStore and registered in-memory via UniFFI |
-| Chat + Wallet | Inline `drk:` invoice cards, composer Send/Request/Tip sheet with receipt cards, encrypted memos, `NighthawkContactStore` (`nighthawk://contact` QR + safety numbers), encrypted chat history (`chat_history_v1.enc`) & offline outbox, diagnostics HUD, clearnet link guard |
+| Chat + Wallet | Inline `drk:` invoice cards, composer Send/Request/Tip sheet with receipt cards, encrypted memos, `NighthawkContactStore` (signed `nighthawk://card` QR + safety numbers), encrypted chat history (`chat_history_v1.enc`) & offline outbox, diagnostics HUD, clearnet link guard |
 
 ## Architecture & UniFFI bridge
 
 - **UI (`ui-lib` Compose):** Bottom nav **Chat · Wallet · DEX · DAO · Settings** (opens on Chat); Wallet actions **Request · Receive · Send**; themes System (Cyberpunk in dark mode, Paper in light mode), Stealth, Light, Paper, Midnight, Cyberpunk.
-- **SDK (`darkfi-android-sdk`):** `PersistableDarkfiWallet`, `DarkfiMnemonic` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
+- **SDK (`darkfi-android-sdk`):** `PersistableDarkfiWallet`, `DarkfiSeedPhrase` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
 - **RPC defaults:** Testnet defaults to `https://testnet.lightwalletd.com:443` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`); mainnet defaults to `http://127.0.0.1:9067`. Network identity is enforced via `GetLightInfo.chain_name`.
 
 | Piece | Role |
 |---|---|
-| `third_party/blackhawk` | UniFFI `0.32.2` `cdylib` (`blackhawk.udl`) + mesh/transport C ABI |
+| `third_party/blackhawk` | UniFFI `0.33.0` `cdylib` (`blackhawk.udl`) + mesh/transport C ABI |
 | Generated Kotlin | `com.nighthawkapps.lib.uniffi.blackhawk` |
 | `DarkfiMobileFfiApi` | Stable Kotlin façade isolating UI from generated symbols |
 | JNA (`5.19.1`) & `jniLibs/` | Loads `libblackhawk.so` (`arm64-v8a`, `x86_64`) |
@@ -146,7 +146,7 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 | Sync mode | Server learns | Server does not learn |
 |---|---|---|
 | **Trial decrypt (default)** | Padded / gap ranges | Which notes decrypt, spend keys |
-| **UnifOMR v2 (opt-in)** | Encrypted digest + PIR window; the clue-key bucket a send looks up | Which notes decrypt or matched, spend keys, the recipient of a lookup |
+| **UnifOMR v3 (opt-in)** | Encrypted digest + PIR window; the clue-key bucket a send looks up | Which notes decrypt or matched, spend keys, the recipient of a lookup |
 
 ## Verification
 
@@ -163,7 +163,7 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 
 - DarkIRC over Nym dials public clearnet seeds through the mixnet; if chat stalls on "waiting for peers", switch to Tor or use **Continue without Nym**.
 - 64-bit ABIs only (`arm64-v8a`, `x86_64`); 32-bit `armeabi-v7a` and `x86` are no longer built.
-- Experimental strict UnifOMR does not trial-decrypt own change or clue-less `--no-omr` payments — leave default trial decryption enabled for full compatibility.
-- `git.dark.fi` returns HTTP 504; `kvdb-overlay`, RandomX, and `rust-url` are fetched from GitLab, Codeberg, and GitHub.
-- `shortcuts.xml` hard-codes `com.nighthawkwallet.android`; this tree does not migrate data from older package IDs (restore from seed).
-- Funding/on-ramp and third-party exchange shortcuts were removed; fiat hints depend on public APIs (`COIN_GECKO_ASSET_ID`) and may be unavailable.
+- Experimental strict UnifOMR does not trial-decrypt own change or clue-less `--no-omr` payments — leave default trial decryption enabled for full compatibility, or turn UnifOMR off and use Settings → Advanced → Rescan to find them.
+- `kvdb-overlay`, RandomX, and `rust-url` are fetched from GitLab, Codeberg, and GitHub, because `git.dark.fi` was unreliable for automated builds.
+- The app does not migrate data from older package IDs. Restore from the 22 words instead.
+- Fiat hints depend on public APIs (`COIN_GECKO_ASSET_ID`) and may be unavailable.

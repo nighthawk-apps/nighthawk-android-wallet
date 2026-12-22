@@ -51,13 +51,13 @@ Start by making sure the command line with Gradle works first, because **all the
     1. Clone repo in a terminal on your computer `git clone git@github.com:nighthawk-apps/nighthawk-android-wallet.git`
 1. Compile from the command line
     1. Navigate to the repo checkout in a terminal
-    1. **Full project (Kotlin + UniFFI `.so`):** Follow **[Build the project](../README.md#build-the-project)** in the repository `README.md` (Rust **`cargo-ndk`**, NDK **30.0.16248370**, then `./gradlew :app:assemble…`). **`libdarkfi_mobile_ffi.so`** is Git-ignored. Mesh C ABI only: `SKIP_UNIFFI_BINDGEN=1`. If those files already exist on disk, Gradle alone is enough.
+    1. **Full project (Kotlin + UniFFI `.so`):** Follow the **[Quick start](../README.md#quick-start)** in the `README.md` (Rust, **`cargo-ndk`**, NDK **30.0.16248370**, then `./gradlew :app:assemble…`). The libraries `libblackhawk.so` and `libblackhawk_rtc.so` are Git-ignored. Once they are in `artifacts/mobile-ffi/`, Gradle alone is enough.
     1. **Gradle-only (after native libs are present):** `./gradlew assemble` or a specific variant (e.g. `./gradlew :app:assembleDarkfimainnetDebug`).
 1. Compile from Android Studio
     1. Open Android Studio
     1. From within Android Studio, choose to open an existing project and navigate to the root of the checked out repo.  Point Android Studio to the root of the git repo as (do not point it to the `app` module, as that is just a subset of the project and cannot be opened by itself)
         1. Note: When first opening the project, Android Studio will warn that Gradle checksums are not fully supported.  Choose the "Use checksum" option.  This is a security feature that we have explicitly enabled.
-        1. Shortly after opening the project, Android Studio may prompt about updating the Android Gradle Plugin.  DO NOT DO THIS.  If you do so, the build will fail because the project also has dependency locking enabled as a security feature.  To learn more, see [Build integrity.md](Build%20Integrity.md)
+        1. Shortly after opening the project, Android Studio may prompt about updating the Android Gradle Plugin.  DO NOT DO THIS.  If you do so, the build will fail because the project also has dependency locking enabled as a security feature.  To learn more, see [Build integrity.md](Build%20integrity.md)
         1. Android Studio may prompt about updating the Kotlin plugin.  Do this.  Our application often uses a newer version of Kotlin than is bundled with Android Studio.
     1. After Android Studio finishes syncing with Gradle, select which build variant you'd like your built app to have. From the top menu bar, select Build -> Select Built Variant and then choose from variants of Mainnet or Testnet (for more information see section [Build variants](Setup.md#build-variants) below). After build variant selection, look for the green "play" run button in the toolbar. To the left of it, choose the "app" run configuration under the dropdown menu. Then hit the run button
 
@@ -86,7 +86,7 @@ A variety of Gradle tasks are set up within the project, and these tasks are als
  * `dependencyUpdates` - Checks for available dependency updates.  It will only suggest final releases, unless a particular dependency is already using a non-final release (e.g. alpha, beta, RC).
 
 A few notes on running instrumentation tests on the `ui-screenshot-test` module:
- - Screenshots are generated automatically and copied to [/ui-screenshot-test/build/output](../ui-screenshot-test/build/outputs)
+ - Screenshots are generated automatically and copied to `ui-screenshot-test/build/outputs`
  - Running the Android tests on the `ui-screenshot-test` module will erase the data stored by the app. This is because Test Orchestrator is required to reset app state to successfully perform integration tests.
 
 Gradle Managed Devices are also configured with our build scripts.  We have found best results running tests one module at a time, rather than trying to run them all at once.  For example: `./gradlew :ui-lib:pixel2TargetDebugAndroidTest` will run the UI tests on a Pixel 2 sized device using our target API version.
@@ -109,41 +109,32 @@ To enable release signing, a release keystore needs to be provided during the bu
 On a developer machine, these might be set under the user's global properties (e.g. `~/.gradle/gradle.properties` on macOS and Linux).  On a continuous integration machine, these can also be set using environment variables with the prefix `ORG_GRADLE_PROJECT_` (e.g. `ORG_GRADLE_PROJECT_WALLET_RELEASE_KEYSTORE_PATH`).  DO NOT set these in the gradle.properties inside the Git repository, as this will leak your keystore password.
 
 ### Build variants
-Android apps can have build types (`debug`, `release`), build flavors (`mainnet`, `testnet`), and their combination gives us build variants.  
+Android apps can have build types (`debug`, `release`), build flavors (`darkfimainnet`, `darkfitestnet`), and their combination gives us build variants.  
 
-Debug builds are up to 10x slower due to JIT being disabled by Android's runtime, so they should not be used for benchmarks.  Debug builds also have logging enabled.  By convention, debug builds have a different package name, which means that both a release build from Google Play and a debug build for development can be installed simultaneously.  Another difference is that release builds are processed with R8, which performs "tree shaking" to reduce the size of the final app by stripping unused code and performing code-level optimizations.  This tree shaking process means that release builds have a mapping.txt file that helps reconstruct stacktraces (e.g. crashes).
+Debug builds are up to 10x slower due to JIT being disabled by Android's runtime, so they should not be used for benchmarks.  Debug builds also have logging enabled.  The testnet and mainnet editions have different package names and install side by side. A debug and a release build of the same edition share one name, and are signed with different keys, so one must be uninstalled before the other.  Another difference is that release builds are processed with R8, which performs "tree shaking" to reduce the size of the final app by stripping unused code and performing code-level optimizations.  This tree shaking process means that release builds have a mapping.txt file that helps reconstruct stacktraces (e.g. crashes).
 
 "mainnet" (main network) and "testnet" (test network) are terms used in the blockchain ecosystem to describe different blockchain networks.  Mainnet is responsible for executing actual transactions within the network and storing them on the blockchain. In contrast, the testnet provides an alternative environment that mimics the mainnet's functionality to allow developers to build and test projects without needing to facilitate live transactions or the use of cryptocurrencies, for example.
 
 Currently, the `app` module exposes DarkFi-oriented network flavors (`darkfitestnet`, `darkfimainnet`) crossed with `debug`/`release`, for example `darkfitestnetDebug`, `darkfimainnetRelease`. Library modules (`ui-lib`, `test-lib`, …) primarily publish `debug`/`release`; composite/UI-test modules mirror the network dimension where needed. Benchmark-only targets keep their own build types.
 
 Typical `app` variants:
-- `darkfitestnetDebug` — default day-to-day development against mock/test-oriented endpoints (`applicationId` suffix `.testnet`).
-- `darkfimainnetDebug` — main-network packaging while still on debug tooling.
-- `darkfitestnetRelease` / `darkfimainnetRelease` — CI/release pipelines matching Google Play bundle expectations.
+- `darkfitestnetDebug` — day-to-day development against the public testnet (`applicationId` suffix `.testnet`).
+- `darkfimainnetDebug` — the mainnet edition with debug tooling.
+- `darkfitestnetRelease` — the published build, on GitHub and F-Droid.
+- `darkfimainnetRelease` — what the deploy workflow uploads to Google Play testing.
 
-### Included builds
-Gradle [composite builds](https://docs.gradle.org/current/userguide/composite_builds.html) are optional and wired through `settings.gradle.kts` when you need to iterate on local copies of shared convention plugins or SDK modules. Day-to-day development consumes published `darkfi-android-sdk` artifacts from this workspace—no external wallet SDK checkout is required.
+## Testnet DRK
 
-### Emulator WTF
-This section is optional.  
-
-For Continuous Integration, see [CI.md](CI.md).  The rest of this section is regarding local development.
-
-1. Configure emulator.wtf credentials via https://emulator.wtf (individual tokens vary by org policy—coordinate with maintainers if CI keys are required).
-1. Set `WALLET_EMULATOR_WTF_API_KEY` under `~/.gradle/gradle.properties`.
-1. Invoke whatever `:app:test*WithEmulatorWtf` targets remain enabled in `docs/CI.md` / Gradle scripts—names drift as flavors change, so prefer copying commands from active workflows.
-
-## Testnet DRK (development)
-
-DarkFi-style test assets wired through this repo’s mock synchronizer have **no real-world value**. Funding instructions depend entirely on the DarkFi deployment you target once JNI/`darkfid` integration lands; until then rely on local mocks rather than external faucets from unrelated chains.
+Testnet DRK has no value. [testnet-connection.md](testnet-connection.md#getting-test-drk) says how to get some.
 
 # Sideloading
 Although the goal of this document is to enable readers to build the app from source, it is also possible to sideload debug builds created by Continuous Integration.
 
+CI builds do not contain the native libraries, so they show the interface but cannot sync or chat. For a working app, take the APK from the [releases page](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases).
+
 1. Go through the first two setup steps above, "Install Java" and "Install Android Studio and the Android SDK"
 1. Obtain binary
-    1. Look under the [GitHub Actions tab](https://github.com/nighthawk-apps/nighthawk-android-wallet/actions).  Every pull request and merge to the main branch will trigger a workflow that generates builds of the app.  The workflows are called Pull Request and Deploy.
+    1. Look under the [GitHub Actions tab](https://github.com/nighthawk-apps/nighthawk-android-wallet/actions).  Every pull request and every push to `nighthawk-dark` will trigger a workflow that generates builds of the app.  The workflows are called Pull Request and Deploy.
     1. Click on a successful workflow
     1. Scroll down the workflow results page to find an attached build output called Binaries
     1. Download the Binaries file

@@ -2,12 +2,13 @@
 Continuous integration is set up with GitHub Actions.  The workflows are defined in this repo under [/.github/workflows](../.github/workflows).
 
 Workflows exist for:
- * Pull request - On pull request, static analysis and testing is performed.
- * Deploy - On merge to the main branch, a release build is automatically deployed.  Concurrency limits are in place, to ensure that only one release deployment can happen at a time.
+ * Pull request (`pull-request.yml`) — Static analysis, unit tests, and a build with a temporary signing key.
+ * Deploy (`deploy.yml`) — On a push to `nighthawk-dark`, or when started by hand. Builds a release and uploads it to a Google Play testing track, if the Play secrets are set. Only one deployment runs at a time.
+ * DarkFi upstream pin (`darkfi-upstream-pin.yml`) — Weekly, and when the pin changes. Checks that the pinned commit is still downloadable.
 
-## Native / UniFFI libraries
+## Native libraries
 
-GitHub Actions workflows run **Gradle only**; they do **not** invoke **`cargo-ndk`** or regenerate **`libdarkfi_mobile_ffi.so`**. CI APKs therefore ship UniFFI native code only if **`darkfi-android-sdk/src/main/jniLibs/<abi>/libdarkfi_mobile_ffi.so`** is added by a workflow step or cache restore (none today). For local parity with production native behavior, build the Rust library as described in the repository **`README`** section **Build the project**.
+The workflows run Gradle only. They do not build `libblackhawk.so` or `libblackhawk_rtc.so`, so an APK from CI starts but cannot sync or chat. To test the wallet, build the libraries as described in the [README](../README.md#quick-start). Blackhawk's own CI tests the native code.
 
 ## Setup
 When forking this repository, some variables/secrets need to be defined to set up new continuous integration builds.
@@ -22,7 +23,7 @@ To enhance security, [OpenID Connect](https://docs.github.com/en/actions/deploym
 * Secrets
     * `EMULATOR_WTF_API_KEY` - API key for [Emulator.wtf](https://emulator.wtf)
 
-The Pull Request workflow runs `test_kotlin_modules`, `test_android_unit_tests` (`:darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest`), static analysis (`ktlint`, `detekt`, `androidLint`), and Emulator.wtf instrumented tests when `EMULATOR_WTF_API_KEY` is configured. Nighthawk includes no Firebase Test Lab, Crashlytics, or Google Services SDKs in any build or workflow.
+The Pull Request workflow runs `test_kotlin_modules`, `test_android_unit_tests` (`:darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest`), static analysis (`ktlint`, `detekt`, Android lint, and `scripts/check-docs.py`), and Emulator.wtf instrumented tests when `EMULATOR_WTF_API_KEY` is configured. Nighthawk includes no Firebase Test Lab, Crashlytics, or Google Services SDKs in any build or workflow.
 
 Note that pull requests will create a "release" build with a temporary fake signing key so forks can verify release packaging cleanly.
 

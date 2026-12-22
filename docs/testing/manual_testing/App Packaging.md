@@ -1,13 +1,5 @@
-# App packaging sanity checks
+# Packaging
 
-## Debug APK
-1. `./gradlew :app:assembleDarkfitestnetDebug` (or your target variant).
-2. Android Studio → Build → Analyze APK…
-3. Confirm everyday debug artifacts (`META-INF/`, `classes*.dex`, `res/`, etc.) are present. Exact auxiliary files evolve with dependencies—use this pass to spot accidental stripping, not to chase historical protobuf lists from retired stacks.
-
-## Release bundle / universal APK
-1. Temporarily set `IS_SIGN_RELEASE_BUILD_WITH_DEBUG_KEY=true` in `gradle.properties` **only** if you need a locally signed release slice for instrumentation.
-2. Produce artifacts with modern tasks, e.g. `./gradlew :app:bundleDarkfimainnetRelease` plus any universal-APK helper tasks your CI exposes (names change—mirror `.github/workflows` when unsure).
-3. `adb install -r` the universal APK, launch cold, and confirm logging noise stays minimal compared to debug.
-
-Always revert signing overrides after testing.
+1. Build with `./gradlew :app:assembleDarkfitestnetRelease -PIS_SIGN_RELEASE_BUILD_WITH_DEBUG_KEY=true`.
+2. Open it in Android Studio with Build → Analyze APK, and check that `lib/arm64-v8a` and `lib/x86_64` hold `libblackhawk.so` and `libblackhawk_rtc.so`, and that `assets` has no `darkfid`.
+3. Install it on a phone without a testnet wallet that you want to keep. Open Chat, Wallet and DAO.

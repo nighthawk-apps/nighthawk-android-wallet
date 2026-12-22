@@ -39,13 +39,6 @@ To manually deploy a build of the app
 1. Run the Gradle task `./gradlew :app:bundleRelease`
 1. Collect the build artifacts under `app/build` and manually deploy them through the Google Play web interface
 
-## F-Droid (testnet, unsigned)
+## GitHub release and F-Droid
 
-See **[docs/fdroid.md](fdroid.md)** for the `darkfitestnet` / `com.nighthawkwallet.android.testnet` path.
-
-For **3.00.010** (`WALLET_VERSION_CODE=30001810`):
-
-1. Confirm `gradle.properties` versions and Fastlane changelog `fastlane/metadata/android/en-US/changelogs/30001810.txt`.
-2. `git submodule update --init --recursive && ./scripts/vendor-darkfi.sh && ./scripts/build-darkfi-mobile-ffi-android.sh`
-3. `bundle exec fastlane fdroid` (unsigned `assembleDarkfitestnetRelease`).
-4. Tag `v3.00.010` on the commit F-Droid should build. Do not invent fdroid.org listing URLs until the fdroiddata MR merges.
+[fdroid.md](fdroid.md) describes the testnet build, its tag, and the signed APK that belongs on the GitHub release.

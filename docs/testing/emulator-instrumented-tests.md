@@ -1,49 +1,40 @@
-# Emulator instrumented tests
+# Device and emulator tests
 
-## Device selection
-
-Gradle uses `ANDROID_SERIAL` when set. Example:
+These tests run on a phone or emulator. Most need the native libraries, so [build them](../../README.md#quick-start) first; tests that need `libblackhawk.so` are skipped without it.
 
 ```bash
-export ANDROID_SERIAL=emulator-5554
-```
-
-If Gradle targets a disconnected physical device, set `ANDROID_SERIAL` to the running emulator.
-
-## 16KB page-size emulators (`sdk_gphone16k_*`)
-
-`connectedDebugAndroidTest` may report **No compatible devices** when native `.so` files are not yet verified for 16KB alignment. Use the adb scripts instead:
-
-```bash
-export ANDROID_SERIAL=emulator-5554
+export ANDROID_SERIAL=emulator-5554      # when several devices are connected
 ./scripts/run-sdk-instrumented-tests.sh
 ./scripts/run-app-instrumented-tests.sh darkfitestnet
 ```
 
-## SDK tests (JNI, memo, DM parser)
+The scripts install and run the tests with `adb`. `./gradlew connectedDebugAndroidTest` also works, except on emulators with 16 KB pages (`sdk_gphone16k_*`), where Gradle may report "No compatible devices".
 
-- `DarkfiMobileFfiInstrumentedTest` — UniFFI / mnemonic (skipped if native lib missing)
-- `DarkfiPaymentMemoInstrumentedTest` — memo normalization
-- `DarkfiTransferInstrumentedTest` — fee FFI linkage
-- `DarkircDmPubkeyParserInstrumentedTest` — DM pubkey prefix parser
+Device tests of the `app` module run inside the installed app. Do not run them on a phone whose testnet wallet you want to keep.
 
-## App tests
+## `darkfi-android-sdk`
 
-- `AndroidApiTest` — min/target SDK guards
+| Test | Covers |
+|---|---|
+| `DarkfiMobileFfiInstrumentedTest` | The native library loads, and creates and checks a recovery phrase |
+| `DarkfiPaymentMemoInstrumentedTest` | Memo rules |
+| `DarkfiTransferInstrumentedTest` | Fee and transfer calls reach the native library |
+| `DarkircDmPubkeyParserInstrumentedTest` | Direct-message key formats |
+| `MeshPermissionInstrumentedTest` | Bluetooth permissions |
+| `MeshTwoPhoneInstrumentedTest` | Two phones with mesh on |
+| `NymDarkircCoexistenceInstrumentedTest` | Nym and DarkIRC running together |
 
-## Manual chat / DM smoke
+## `app`
 
-1. Install: `./gradlew :app:installDarkfitestnetDebug`
-2. Launch: `adb shell am start -n com.nighthawkwallet.android.testnet/com.nighthawkapps.lib.android.ui.screen.advancesetting.model.OneLauncherAlias`
-3. Open **Chat** tab → confirm **Channels** / **Direct**, **+** (New conversation). Post the smoke message on **`#random`** only. See [darkirc-testing.md](../darkirc-testing.md).
+| Test | Covers |
+|---|---|
+| `AndroidApiTest` | Minimum and target SDK |
+| `ChatCallTwoPhoneE2eInstrumentedTest` | Direct messages and calls between two phones |
 
-Embedded DarkIRC may show **IRC: error** until P2P seeds connect; DM crypto still requires **embedded DarkIRC** enabled in chat settings.
+`ui-lib`, `ui-design-lib`, `spackle-android-lib` and the two storage modules have their own device tests: `./gradlew :ui-lib:connectedDebugAndroidTest`.
 
-## Low storage
+## Trying chat by hand
 
-If `INSTALL_FAILED_INSUFFICIENT_STORAGE`:
-
-```bash
-adb shell pm trim-caches 500M
-adb uninstall com.nighthawkapps.lib.android.sdk.test   # optional
-```
+1. `./gradlew :app:installDarkfitestnetDebug` and open the app. It starts on **Chat**.
+2. Wait until the status line says connected. Over Nym the first connection can take a few minutes.
+3. Post in **`#random`** only, as explained in [darkirc-testing.md](../darkirc-testing.md).

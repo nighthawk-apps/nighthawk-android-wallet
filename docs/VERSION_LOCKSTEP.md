@@ -1,30 +1,30 @@
-# Nighthawk DarkFi Ecosystem Version Lockstep
+# Versions across the Nighthawk repositories
 
-Local working-tree alignment across Nighthawk DarkFi clients and services (2026-12-05).
+Released 2026-12-22. Every repository builds against the same DarkFi commit and the same gRPC protocol, so they move together.
 
-## Component Versions & Pins
+| Component | Version | Default network | Default testnet server |
+|---|---|---|---|
+| Android (`nighthawk-android-wallet`) | `3.3.04` (`30300804`) | Nym | `https://testnet.lightwalletd.com:443` |
+| iOS (`nighthawk-ios-wallet`) | `3.3.04` (`30300804`) | Nym | `https://testnet.lightwalletd.com` |
+| Desktop (`nighthawk-desktop`) | `3.3.4` | Tor | `https://testnet.lightwalletd.com` |
+| Moonshine | `3.3.4` | Tor | `https://testnet.lightwalletd.com` |
+| `darkfi-lightwalletd` | `0.3.24` | – | serves the wallets |
+| `blackhawk` | `0.4.9` | – | shared library for Android, iOS and desktop |
 
-| Component | Repository | App / Crate Version | DarkFi Pin | Arti | UniFFI | Network Default | Lightwalletd Default (Testnet) |
-|-----------|-----------|---------------------|------------|------|--------|-----------------|--------------------------------|
-| **Android** | `nighthawk-android-wallet` | `3.3.02` (`30300802`) | `5d4ee050f` (`nighthawk24/darkfi` `nighthawk-testnet`) | `0.49.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://testnet.lightwalletd.com:443` |
-| **iOS** | `nighthawk-ios-wallet` | `3.3.02` (`30300802`) | `5d4ee050f` | `0.49.0` | `0.32.2` | **Nym** (`nym-smolmix` `5f0dba82`) | `https://testnet.lightwalletd.com` |
-| **Desktop** | `nighthawk-desktop` | `3.3.2` | `5d4ee050f` (via `blackhawk`) | `0.49.0` | `0.32.2` | **Tor** (`use_tor = true`) | `https://testnet.lightwalletd.com` |
-| **Moonshine CLI** | `moonshine` | `3.3.2` | `5d4ee050f` | `0.49.0` | n/a | **Tor** (`use_tor = true`) | `https://testnet.lightwalletd.com` |
-| **darkfi-lightwalletd** | `darkfi-lightwalletd` | `0.3.22` (gRPC proto `3.0.0`) | `5d4ee050f` | n/a | n/a | RPC to `darkfid` | Serves Mac Studio Cloudflare Tunnel endpoint (`:9067` local) |
-| **blackhawk** | `nighthawk-apps/blackhawk` | `0.4.7` | `5d4ee050f` (`third_party/darkfi`) | `0.49.0` | `0.32.2` | Wallet-only default; `darkirc` & `nym` opt-in features | Mempool confirmation via `GetTransaction` before `Broadcasted` |
+| Shared pin | Value |
+|---|---|
+| DarkFi | `5d4ee050f62d6f4c36c4e0c87b09f7371fe04abd` (`nighthawk24/darkfi`, branch `nighthawk-testnet`) |
+| gRPC protocol | `3.0.0` (three byte-identical copies of `lightwallet.proto`) |
+| Arti | `0.49` |
+| UniFFI | `0.33.0` |
+| Nym (`nym-smolmix`) | 2.0.0 at `5f0dba82d7a4c3d32fb21f78a0e3ddb6320b4ae8` |
+| TLS leaf SHA-256 of `testnet.lightwalletd.com` | `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` (certificate expires 2027-02-01) |
 
-## Rotated Testnet TLS Pin (Mac Studio)
+## Rules
 
-- **Endpoint**: `https://testnet.lightwalletd.com` (`:443` on Android)
-- **Leaf TLS SHA-256 Pin**: `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` (Cloudflare edge; previous ngrok pin `d8163009…` retained for overlap)
-
-## Ecosystem Alignment Decisions
-
-1. **Network defaults**: Android and iOS default to **Nym** mixnet; Desktop and Moonshine default to **Tor**.
-2. **Start screen & navigation**: All apps open on the **Chat** tab. Mobile bottom nav: **Chat → Wallet → DEX → DAO → Settings**.
-3. **Android ABIs & NDK**: 64-bit only (`arm64-v8a`, `x86_64`), NDK **`30.0.16248370`**, `cargo-ndk@4.1.2`.
-4. **Zero spyware / telemetry**: No Firebase, Crashlytics, or third-party analytics SDKs in Android, iOS, Desktop, or CI.
-5. **Send confirmation**: Clients report **Broadcasted** only after verifying the transaction in lightwalletd's mempool via `GetTransaction`.
-6. **Addresses**: Wallet/DAO use DarkFi addresses (`drk:` invoices). There is no separate Nighthawk address format.
-7. **Trial decryption default**: Experimental UnifOMR is off unless explicitly enabled.
-8. **CI gates**: Android `./gradlew checkProperties :darkfi-android-sdk:testDebugUnitTest :ui-lib:testDebugUnitTest`; iOS `stealthTests`; Desktop TypeScript + `cargo test`.
+1. Android, iOS and desktop link Blackhawk. Release Blackhawk first, then point the clients at its tag.
+2. Android and iOS default to Nym, desktop and Moonshine to Tor. No client falls back to a direct connection on its own when **Disable Direct Connection** is on.
+3. Trial decryption is the default sync everywhere. UnifOMR v3 is opt-in.
+4. A send is shown as broadcast only after lightwalletd confirms the transaction is in its mempool.
+5. A certificate change on the public server needs a release of every client before the old certificate goes away.
+6. `3.3.03` and older cannot call `3.3.04`: the call messages changed to `NHCALL2`.

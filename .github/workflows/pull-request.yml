@@ -70,6 +70,9 @@ jobs:
         timeout-minutes: 4
         run: |
           ./gradlew checkProperties
+      - name: Check documents
+        timeout-minutes: 1
+        run: python3 scripts/check-docs.py
 
   static_analysis_detekt:
     needs: validate_gradle_wrapper

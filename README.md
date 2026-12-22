@@ -6,11 +6,12 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 ## Highlights
 
-- **Private transfers, tokens & DAOs:** Shielded-only DarkFi transfers (DRK + custom tokens), 22-word mnemonic backup with verification, mempool-verified broadcasts, and DAO Hub (**Chat · Wallet · DEX · DAO · Settings**).
+- **Private transfers, tokens & DAOs:** Shielded-only DarkFi transfers (DRK + custom tokens), 22-word mnemonic backup with verification, mempool-verified broadcasts, and DAO Hub. The DEX tab is a placeholder.
 - **Nym mixnet by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes through in-process **Nym**, with atomic switching to **Arti (Tor)** and a persistent **Disable Direct Connection** lock. Default testnet server: `https://testnet.lightwalletd.com:443` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`).
-- **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWave` progress; opt-in **UnifOMR v2 + streaming Batch PIR** under Settings → Advanced. [`blackhawk`](https://github.com/nighthawk-apps/blackhawk#faster-trial-decryption) includes Zakura's [`zakura-pasta-curves`](https://crates.io/crates/zakura-pasta-curves) curve library and its AArch64 assembly for batched trial decryption: about 2.9× faster per note on a Volla Phone Quintus, with a self-checked fallback to upstream `pasta_curves`.
+- **Trial decryption default:** Compact-block scanning (`omit_omr_clues`, `1024`-block aligned buckets) with `FlowSyncWave` progress; opt-in **UnifOMR v3 + streaming Batch PIR** under Settings → Advanced. [`blackhawk`](https://github.com/nighthawk-apps/blackhawk#faster-trial-decryption) includes Zakura's [`zakura-pasta-curves`](https://crates.io/crates/zakura-pasta-curves) curve library and its AArch64 assembly for batched trial decryption: about 2.9× faster per note on a Volla Phone Quintus, with a self-checked fallback to upstream `pasta_curves`.
 - **In-process DarkIRC + BLE mesh:** Encrypted chat with `ChaChaBox` + **Double Ratchet (`NHDR1:`)** DMs, interactive `drk:` invoice cards, and optional offline BLE **Nighthawk Mesh** EventGraph gossip.
-- **Experimental (test builds):** **Nighthawk ID (`nhid1…`)** and **1:1 voice and video**. The ID is a shareable chat name derived from the 22-word seed, separate from spend keys. Calls are set up inside an encrypted DarkIRC DM. Audio and video stay encrypted on the phones and use a TURN relay by default. Direct phone-to-phone media is opt-in and shows your IP to the peer. Device media is not verified yet. Privacy limits are in the [extended README](docs/readme-extended.md#nighthawk-id-and-calls-privacy).
+- **Nighthawk ID (`nhid1…`):** A shareable chat name derived from the 22-word seed, separate from spend keys, with a signed contact card.
+- **1:1 voice and video (experimental):** Between Android and iOS, version 3.3.04 or newer. Calls are set up inside an encrypted DarkIRC DM, and both phones show a code to compare. Sound and picture are encrypted end to end and go through a TURN relay that you enter, because none is built in. Direct phone-to-phone media is opt-in and shows your IP to the peer. Privacy limits are in the [extended README](docs/readme-extended.md#nighthawk-id-and-calls-privacy).
 - **Zero telemetry:** No Firebase, Crashlytics, or analytics SDKs; release builds strip `android.util.Log`.
 
 ## Download
@@ -26,10 +27,11 @@ Requires **JDK 17+**, **Android SDK + NDK `30.0.16248370`**, **Rust stable** (`a
 # 1) Initialize submodules (darkfi, RandomX, blackhawk) and compile DarkFi zkas proofs
 ./scripts/vendor-darkfi.sh
 
-# 2) Build libblackhawk.so (64-bit ABIs) and regenerate Kotlin UniFFI bindings
-export ANDROID_HOME="$HOME/Library/Android/sdk"
+# 2) Build libblackhawk.so and libblackhawk_rtc.so (64-bit ABIs) and regenerate the Kotlin bindings
+export ANDROID_HOME="$HOME/Library/Android/sdk"   # Linux: $HOME/Android/Sdk
 export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
 ./scripts/build-darkfi-mobile-ffi-android.sh
+./scripts/build-blackhawk-rtc-android.sh
 
 # 3) Install debug APK (testnet side-by-side or mainnet)
 ./gradlew :app:installDarkfitestnetDebug
@@ -43,11 +45,11 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
 
 - [Extended README](docs/readme-extended.md) — privacy architecture, prerequisites, manual `cargo-ndk` builds, DarkIRC & BLE mesh, TLS pinning, sync/OMR matrices, verification, known issues, and disclaimers
 - [Setup guide](docs/Setup.md) · [F-Droid builds](docs/fdroid.md) · [Version lockstep](docs/VERSION_LOCKSTEP.md)
-- [Feature catalog](docs/app-features.md) · [Nighthawk Mesh](docs/nighthawk-mesh.md) · [UnifOMR limits](docs/unifomr_mvp_limits.md) · [Contributing](CONTRIBUTING.md)
+- [All documents](docs/README.md) · [Architecture](docs/Architecture.md) · [Feature catalog](docs/app-features.md) · [Nighthawk Mesh](docs/nighthawk-mesh.md) · [UnifOMR limits](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr_mvp_limits.md) · [Contributing](CONTRIBUTING.md)
 
 ## Related projects
 
-[`blackhawk`](../blackhawk) · [`darkfi-lightwalletd`](../darkfi-lightwalletd) · [`moonshine`](../moonshine) · [`nighthawk-desktop`](../nighthawk-desktop) · [`nighthawk-ios-wallet`](../nighthawk-ios-wallet)
+[`blackhawk`](https://github.com/nighthawk-apps/blackhawk) · [`darkfi-lightwalletd`](https://github.com/nighthawk-apps/darkfi-lightwalletd) · [`moonshine`](https://github.com/nighthawk-apps/moonshine) · [`nighthawk-desktop`](https://github.com/nighthawk-apps/nighthawk-desktop) · [`nighthawk-ios-wallet`](https://github.com/nighthawk-apps/nighthawk-ios-wallet)
 
 ## Support & license
 

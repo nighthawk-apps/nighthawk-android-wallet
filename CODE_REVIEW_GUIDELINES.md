@@ -12,7 +12,7 @@
 # User Facing Documentation:
 
 - What is the "changelog" entry for this change? (All changes should include this.)
-- Are there any changes which require updates to user facing documentation?  If so, does the new documentation make sense? (documentation should be placed in [.](/docs) folder of the repo)
+- Are there any changes which require updates to user facing documentation?  If so, does the new documentation make sense? (documentation belongs in the [docs](docs/README.md) folder)
 
 # Testing:
 

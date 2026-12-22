@@ -1,6 +1,4 @@
 # Design and Architecture
-_Note: This document will continue to be updated as the app is implemented._
-
 # Gradle
  * Versions are declared in [gradle.properties](../gradle.properties).  There's still enough inconsistency in how versions are handled in Gradle, that this is as close as we can get to a universal system.  A version catalog is used for dependencies and is configured in [settings.gradle.kts](../settings.gradle.kts), but other versions like Gradle Plug-ins, the NDK version, Java version, and Android SDK versions don't fit into the version catalog model and are read directly from the properties
  * Much of the Gradle configuration lives in [build-conventions-stealth](../build-conventions-stealth/) to prevent repetitive configuration as additional modules are added to the project
@@ -18,83 +16,68 @@ Note: Test coverage for multiplatform modules behaves differently than coverage 
 
 # App
 The main entrypoints of the application are:
- * [NighthawkWalletApplication.kt](../app/src/main/java/com/nighthawkwallet/android/NighthawkWalletApplication.kt) — Root `Application` type (`DarkFi`/wallet bootstrap hooks land here).
- * [MainActivity.kt](../ui-lib/src/main/java/com/nighthawkapps/lib/android/ui/MainActivity.kt) — Primary Compose Activity (hosted in `ui-lib`; launcher aliases reference this class).
+ * [NighthawkWalletApplication.kt](../app/src/main/java/com/nighthawkwallet/android/NighthawkWalletApplication.kt) — `Application` class: logging, chat, network and wallet start-up.
+ * [MainActivity.kt](../ui-lib/src/main/java/com/nighthawkapps/lib/android/ui/MainActivity.kt) — The only Activity. The launcher icons are aliases of it, and it also receives `drk:`, `nighthawk://card` and `nighthawk://contact` links.
 
 # Modules
-The logical components of the app are implemented as Gradle modules.
+The logical components of the app are Gradle modules, listed in [settings.gradle.kts](../settings.gradle.kts).
 
- * `app` — Packages modules into the final APK/AAB. Kotlin sources live under `com.nighthawkwallet.android`; `applicationId` comes from `WALLET_RELEASE_PACKAGE_NAME` in [gradle.properties](../gradle.properties).
- * `build-info-lib` — Collects information from the build environment (e.g. Git SHA, Git commit count) and compiles them into the application.  Can also be used for injection of API keys or other secrets.
- * configuration
-     * `configuration-api-lib` — Multiplatform interfaces for remote configuration.
-     * `configuration-impl-android-lib` — Android-specific implementation for remote configuration storage.
- * crash — For collecting and reporting exceptions and crashes
-     * `crash-lib` — Common crash collection logic for Kotlin and JVM.  This is not fully-featured by itself, but the long-term plan is multiplatform support.
-     * `crash-android-lib` — Android-specific crash collection logic, built on top of the common and JVM implementation in `crash-lib`
+ * `app` — Packages the modules into the APK/AAB. Kotlin sources live under `com.nighthawkwallet.android`; the `applicationId` comes from `WALLET_RELEASE_PACKAGE_NAME` in [gradle.properties](../gradle.properties), and the `darkfitestnet` flavor adds `.testnet`.
+ * `build-info-lib` — Compiles build facts such as the Git SHA into the app.
+ * configuration — remote configuration (feature toggles)
+     * `configuration-api-lib` — Multiplatform interfaces.
+     * `configuration-impl-android-lib` — Android storage.
+ * preference — key-value storage
+     * `preference-api-lib` — Multiplatform interfaces.
+     * `preference-impl-android-lib` — Android storage, encrypted with Tink.
+ * `darkfi-android-sdk` — Everything between the UI and the native library: wallet, sync, DAO, chat, calls, mesh, Nym and Tor. See [darkfi-integration.md](darkfi-integration.md).
  * ui
-     * `ui-design` — Contains UI theme elements only. Besides offering modularization, this allows for hide of some Material Design components behind our own custom components.
-     * `ui-lib` — User interface that the user interacts with.  This contains 99% of the UI code, along with localizations, icons, and other assets.
-* ui-test
-    * `ui-integration-test` — Is a pure test module dedicated for integration tests only. It has Android Test Orchestrator turned on — it allows us to run each of our tests within its own invocation of Instrumentation, and thus brings us benefits for the testing environment (minimal shared state, crashes are isolated, permissions are reset).
-    * `ui-screenshot-test` — Is also a pure test module, whose purpose is to provide a wrapper for the ui screenshot tests. It has the Android Test Orchestrator turned on too.
-    * `ui-benchmark-test` — Test module, which we use to run macrobenchmark tests against the `app` module. Benchmarking is a way to inspect and monitor the performance of our application. We regularly run benchmarks to help analyze and debug performance problems and ensure that we don't introduce regressions in recent changes.
- * preference
-     * `preference-api-lib` — Multiplatform interfaces for key-value storage of preferences.
-     * `preference-impl-android-lib` — Android-specific implementation for preference storage.
- * wallet façade
-     * `darkfi-android-sdk` — Kotlin wallet/session/sync façade (`PersistableDarkfiWallet`, coordinators, native synchronizer when `.so` present); **UniFFI 0.32** + JNA — **`jniLibs` must contain `libdarkfi_mobile_ffi.so` per ABI**. Chat is in-process `start_darkirc`; mesh C ABI is separate from UniFFI.
-     * `rust/darkfi-mobile-ffi` — UniFFI `cdylib` for the supported native API surface.
-     * `rust/darkfi-android-bridge` — Legacy minimal crate (optional experiments; not used by the UniFFI path).
- * spackle — Random utilities, to fill in the cracks in the frameworks.
-     * `spackle-lib` — Multiplatform implementation for Kotlin and JVM
-     * `spackle-android-lib` — Android-specific additions.
+     * `ui-design-lib` — Theme and shared components.
+     * `ui-lib` — Screens, navigation, strings and translations.
+ * ui-test
+    * `ui-integration-test` — Integration tests that run each test in its own process (Android Test Orchestrator).
+    * `ui-screenshot-test` — Takes screenshots, also with the Orchestrator.
+    * `ui-benchmark-test` — Macrobenchmarks against the `app` module.
+ * `test-lib` — Shared test helpers.
+ * spackle — Small utilities that the frameworks lack
+     * `spackle-lib` — Kotlin and JVM.
+     * `spackle-android-lib` — Android additions.
+
+Outside Gradle:
+
+ * [`third_party/blackhawk`](https://github.com/nighthawk-apps/blackhawk) — The shared Rust library. [`scripts/build-darkfi-mobile-ffi-android.sh`](../scripts/build-darkfi-mobile-ffi-android.sh) and [`scripts/build-blackhawk-rtc-android.sh`](../scripts/build-blackhawk-rtc-android.sh) build `libblackhawk.so` and `libblackhawk_rtc.so` for `arm64-v8a` and `x86_64` into `artifacts/mobile-ffi/`, and Gradle packages them.
+ * `third_party/darkfi` and `third_party/RandomX` — DarkFi at the pinned commit, and the RandomX source it needs.
 
 The following diagram shows a rough depiction of dependencies between the modules.  Gradle build files are the authoritative source on dependencies.
 
 ```mermaid
   flowchart TB;
-      subgraph walletFacade
-          darkfiSdk[[darkfi-android-sdk]];
-      end
+      blackhawk[(libblackhawk.so)] --> darkfiSdk[[darkfi-android-sdk]];
+      rtc[(libblackhawk_rtc.so)] --> darkfiSdk;
       subgraph configuration
-          configurationApiLib[[configuration-api-lib]];
-          configurationImplAndroidLib[[configuration-impl-android-lib]];
+          configurationApiLib[[configuration-api-lib]] --> configurationImplAndroidLib[[configuration-impl-android-lib]];
       end
-      configurationApiLib[[configuration-api-lib]] --> configurationImplAndroidLib[[configuration-impl-android-lib]];
       subgraph preference
-          preferenceApiLib[[preference-api-lib]];
-          preferenceImplAndroidLib[[preference-impl-android-lib]];
+          preferenceApiLib[[preference-api-lib]] --> preferenceImplAndroidLib[[preference-impl-android-lib]];
       end
-      preferenceApiLib[[preference-api-lib]] --> preferenceImplAndroidLib[[preference-impl-android-lib]];
-      subgraph crash
-          crashLib[[crash-lib]];
-          crashAndroidLib[[crash-android-lib]];
+      subgraph spackle
+          spackleLib[[spackle-lib]] --> spackleAndroidLib[[spackle-android-lib]];
       end
-      crashLib[[crash-lib]] --> crashAndroidLib[[crash-android-lib]];
       subgraph ui
-          uiDesignLib[[ui-design-lib]];
-          uiLib[[ui-lib]];
+          uiDesignLib[[ui-design-lib]] --> uiLib[[ui-lib]];
       end
-      uiDesignLib[[ui-design-lib]] --> uiLib[[ui-lib]];
-      darkfiSdk[[darkfi-android-sdk]] --> uiLib[[ui-lib]];
       subgraph ui-test
           uiIntegrationTest[[ui-integration-test]];
           uiScreenshotTest[[ui-screenshot-test]];
           uiBenchmarkTest[[ui-benchmark-test]];
       end
-      subgraph spackle
-          spackleLib[[spackle-lib]];
-          spackleAndroidLib[[spackle-android-lib]];
-      end
-      spackleLib[[spackle-lib]] --> spackleAndroidLib[[spackle-android-lib]];
-      configuration --> ui[[ui]];
-      preference --> ui[[ui]];
-      walletFacade --> ui[[ui]];
-      spackle[[spackle]] --> ui[[ui]];
-      ui[[ui]] --> ui-test[[ui-test]]; 
-      ui[[ui]] --> app{app};
-      crash[[crash]] --> app{app};
+      darkfiSdk --> uiLib;
+      buildInfo[[build-info-lib]] --> uiLib;
+      configuration --> ui;
+      preference --> ui;
+      spackle --> ui;
+      ui --> ui-test;
+      ui --> app{app};
 ```
 
 # Test Fixtures
@@ -109,20 +92,53 @@ To set a configuration value manually, run the following shell command replacing
 
 `adb shell am broadcast -n $APP_ID/com.nighthawkapps.lib.android.configuration.internal.intent.IntentConfigurationReceiver --es key "$SOME_KEY" --es value "$NEW_VALUE"`
 
-As an example, the payment-request surface may remain gated behind feature toggles. Your project's debug toggle keys should match what `configuration-api-lib` exposes; replace `$FEATURE_REQUEST_PAYMENTS_ENABLED` with the actual key from source:
+The keys are in [ConfigurationEntries.kt](../ui-lib/src/main/java/com/nighthawkapps/lib/android/ui/configuration/ConfigurationEntries.kt). For example, to hide the update check:
 
-`adb shell am broadcast -n $APP_ID/com.nighthawkapps.lib.android.configuration.internal.intent.IntentConfigurationReceiver --es key "$FEATURE_REQUEST_PAYMENTS_ENABLED" --es value "true"`
+`adb shell am broadcast -n $APP_ID/com.nighthawkapps.lib.android.configuration.internal.intent.IntentConfigurationReceiver --es key "is_update_check_enabled" --es value "false"`
 
 # Shared Resources
-There are some app-wide resources that share a common namespace, and these should be documented here to make it easy to ensure there are no collisions.
+These names are shared by the whole app. Add new ones here so they do not collide.
 
-* SharedPreferences
-    * "com.nighthawkapps.lib.android.encrypted" is defined as a preference file in `EncryptedPreferenceSingleton.kt`
-* Databases
-    * Wallet persistence today uses encrypted preferences / files managed by `darkfi-android-sdk`; native-backed databases arrive with JNI integration.
-* Notification IDs
-    * No notification IDs are currently defined
-* Notification Channels
-    * No notification channels are currently defined
-* WorkManager Tags
-    * "com.nighthawkapps.lib.android.background_sync" is defined in `WorkIds.kt`
+## Encrypted storage
+
+| File | Written by | Holds |
+|---|---|---|
+| `com.nighthawkapps.lib.android.encrypted` | `EncryptedPreferenceSingleton` | Wallet words, birthday, server, app settings |
+| `darkfi_wallet_secure.preferences_pb` | `DrkWalletPassStore` | Password of the wallet database |
+| `darkfi_chat_secure.preferences_pb` | `DarkfiChatSecureStore` | Chat identity, contacts, relay credentials |
+| `wallet_pin_secure.preferences_pb` | `WalletPinSecureStore` | PIN hash and lockout state |
+| `chat_history_v1.enc`, `chat_receipts_v1.enc` | `ChatHistoryStore`, `ChatReceiptStore` | Messages and payment receipts |
+| `darkfi_chat_outgoing_queue.enc` | `DarkfiChatOutgoingQueueStore` | Messages waiting to be sent |
+| `wallet.db` | Blackhawk | Wallet database, see [cache-encryption.md](cache-encryption.md) |
+
+## Plain preferences (nothing secret)
+
+| File | Written by | Holds |
+|---|---|---|
+| `com.nighthawkapps.lib.android` | `StandardPreferenceSingleton`, `MeshPersist` | Display, sync and mesh settings |
+| `darkfi_chat_transport` | `DarkfiChatPreferences` | Network route, SOCKS host, nickname, chat switches |
+| `darkfi_chat_delivered` | `ChatDeliveryStore` | IDs of delivered messages |
+| `darkfi_daemon_prefs` | `DarkfiDaemonPreferences` | Embedded full-node switch |
+| `darkfi_lightwallet_security` | `LightwalletTlsPin` | Certificate pin override |
+| `nighthawk_mesh` | `MeshPersist` | Mesh switches |
+| `nighthawk_onboarding` | `MainActivity` | Onboarding progress |
+| `nighthawk_debug` | `EncryptedPreferenceSingleton` | Debug builds only |
+
+## Notifications
+
+| ID | Channel | Shown by |
+|---|---|---|
+| 2 | `syncNotificationChannelId` | `SyncNotificationWorker`, sync reminder |
+| 10042 | `darkirc_daemon` | `DarkircDaemonService`, chat connected |
+| 10043 | `nh_call_ring_v3` (ringing), `nh_call` (ongoing) | `NhCallForegroundService`, calls |
+| 10044 | `darkirc_messages` | `ChatMessageNotifier`, new message |
+| 10045 | `darkfid_daemon` | `DarkfidDaemonService`, embedded full node |
+| 10086 | `nighthawk_mesh` | `NighthawkMeshService`, Bluetooth mesh |
+
+## WorkManager
+
+| Name | Defined in |
+|---|---|
+| `com.nighthawkapps.lib.android.background_sync` | `WorkIds.kt` |
+| `constants.tag_sync_notification` | `WorkIds.kt` |
+| `com.nighthawkapps.lib.android.chat.outgoing_reconnect` | `OutgoingChatReconnectWorker.kt` |

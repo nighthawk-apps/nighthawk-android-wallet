@@ -2,7 +2,7 @@
 
 Nearby phones can carry **DarkIRC EventGraph** traffic when Tor/clearnet P2P is slow or unavailable. Mesh is **not** a second chat protocol: the UI still only reads `start_darkirc` / `event_pub`. If DarkIRC is not running, mesh does not invent messages.
 
-This pass is **EventGraph-only**. SoftAP internet sharing, BLE lightwalletd control, unsigned gateway announce/caps, and UnifOMR bulk over radio are **disabled**.
+Mesh is **EventGraph-only**. SoftAP internet sharing, BLE lightwalletd control, unsigned gateway announce/caps, and UnifOMR bulk over radio are **disabled**.
 
 ## Architecture vs Nym and BitChat
 
@@ -36,7 +36,9 @@ BLE advertisements carry a Nighthawk-only GATT UUID plus a rotating 8-byte link 
 
 A decrypted neighbor is an EventGraph peer (same observer model as DarkIRC p2p). Public `#` channels remain plaintext **inside** `Event.content`. DMs stay saltbox **inside** `Privmsg` before `Event::new`.
 
-## Wire (Rust `darkfi-mobile-ffi` mesh engine)
+## Wire (mesh engine in Blackhawk)
+
+Code: [`crates/blackhawk/src/mesh`](https://github.com/nighthawk-apps/blackhawk/tree/main/crates/blackhawk/src/mesh).
 
 | Piece | Behavior |
 |-------|----------|
@@ -79,7 +81,7 @@ There is **no** Android Virtual BLE / 3-AVD GATT harness (emulator radio is not 
 In-process star topology `A — relay — G` with real handshake, reseal, EventPut, DagSync, link loss, and relay wipe:
 
 ```bash
-cd rust && cargo test -p darkfi-mobile-ffi --release --all-features --lib mesh::tests::three_device
+cd third_party/blackhawk && cargo test -p blackhawk --features darkirc,nym --locked --lib mesh::tests::three_device
 ```
 
 Covers: `three_device_connect_handshake`, `three_device_chat_via_relay`, `three_device_relay_reseals_not_forwards_ciphertext`, `three_device_periodic_dag_sync`, `three_device_link_lost_and_reconnect`, `three_device_relay_reset`.
@@ -100,7 +102,7 @@ This does **not** prove crypto reseal — that is the Rust suite.
 
 ## Rebuild native lib (mesh C ABI, no UniFFI regen)
 
-Mesh neighbor APIs are C ABI, not UniFFI UDL. After `rust/darkfi-mobile-ffi/src/mesh/` changes:
+Mesh neighbor APIs are C functions, not part of the UniFFI definition. After a change in Blackhawk's `src/mesh/`:
 
 ```bash
 SKIP_UNIFFI_BINDGEN=1 MOBILE_FFI_ABIS=arm64-v8a ./scripts/build-darkfi-mobile-ffi-android.sh
@@ -108,17 +110,17 @@ SKIP_UNIFFI_BINDGEN=1 MOBILE_FFI_ABIS=arm64-v8a ./scripts/build-darkfi-mobile-ff
 SKIP_UNIFFI_BINDGEN=1 MOBILE_FFI_ABIS=x86_64 ./scripts/build-darkfi-mobile-ffi-android.sh
 ```
 
-Keep Android and iOS `rust/darkfi-mobile-ffi/src/mesh/` **lockstep** (`rsync` after edits). Do not regenerate UniFFI Kotlin/Swift unless `darkfi_mobile_ffi.udl` changed.
+iOS uses the same engine from the same Blackhawk commit. UniFFI bindings only need regenerating when `blackhawk.udl` changes.
 
-Host tests (after `make contracts` / proofs once in the vendored DarkFi tree):
+Host tests (after `./scripts/vendor-darkfi.sh`, which compiles the proofs):
 
 ```bash
-cd rust && cargo test -p darkfi-mobile-ffi --release --all-features --lib mesh
+cd third_party/blackhawk && cargo test -p blackhawk --features darkirc,nym --locked --lib mesh
 ```
 
 Gradle: `./gradlew :darkfi-android-sdk:testDebugUnitTest` (inbox ingest, plaintext DAG ignored, `publishChat` no-op, `MeshRadioScenario`).
 
-## Out of scope this pass
+## Out of scope
 
 - BLE LWD control / plaintext `NH_LWD_CTRL` originate
 - SoftAP / UnifOMR bulk / share-internet

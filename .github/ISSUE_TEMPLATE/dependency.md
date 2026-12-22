@@ -13,6 +13,7 @@ For a Gradle dependency:
     1. For Gradle plugins: `./gradlew dependencies --write-locks`
     1. For Gradle dependencies: `./gradlew resolveAll --write-locks`
 1. Verify no unexpected entries appear in the lockfiles. _A supply chain attack could occur during this stage. The lockfile narrows the supply chain attack window to this very moment (as opposed to every time a build occurs)_
+1. Refresh the licence list that the app shows, as described in [Third party licenses.md](https://github.com/nighthawk-apps/nighthawk-android-wallet/blob/nighthawk-dark/docs/Third%20party%20licenses.md)
 1. Are there any new APIs or possible migrations for this dependency?
 
 For Gradle itself:
