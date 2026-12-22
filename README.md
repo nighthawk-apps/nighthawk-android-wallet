@@ -51,6 +51,6 @@ export ANDROID_NDK_HOME="$ANDROID_HOME/ndk/30.0.16248370"
 
 ## Support & license
 
-- Security: [GitHub Security Advisories](https://github.com/nighthawk-apps/nighthawk-android-wallet/security) or `nighthawkwallet@protonmail.com`
+- Security: `nighthawkwallet@protonmail.com` (PGP and details in [`SECURITY.md`](SECURITY.md))
 - Support: GitHub Issues · [@NighthawkWallet on X](https://x.com/nighthawkwallet) · [Crowdin translations](https://crowdin.com/project/nighthawk-wallet/)
 - License: **MIT** ([`LICENSE`](LICENSE)).

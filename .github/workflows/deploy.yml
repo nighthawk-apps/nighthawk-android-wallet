@@ -26,6 +26,9 @@ on:
 
 concurrency: deploy
 
+permissions:
+  contents: read
+
 jobs:
   validate_gradle_wrapper:
     permissions:

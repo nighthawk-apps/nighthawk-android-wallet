@@ -1,0 +1,10 @@
+# Security-critical paths require review from Nighthawk owners.
+# A team handle can replace these users once the team is visible and has write access.
+/.github/ @nighthawk24 @tw0po1nt
+/darkfi-android-sdk/src/main/java/com/nighthawkapps/lib/android/sdk/chat/ @nighthawk24 @tw0po1nt
+/tools/detekt.yml @nighthawk24 @tw0po1nt
+/third_party/ @nighthawk24 @tw0po1nt
+/gradle.properties @nighthawk24 @tw0po1nt
+/scripts/ @nighthawk24 @tw0po1nt
+/SECURITY.md @nighthawk24 @tw0po1nt
+/fastlane/ @nighthawk24 @tw0po1nt
