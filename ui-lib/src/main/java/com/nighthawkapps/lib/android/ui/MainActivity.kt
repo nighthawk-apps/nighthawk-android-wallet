@@ -17,30 +17,21 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.annotation.VisibleForTesting
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -49,7 +40,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -62,20 +52,18 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.NavHostController
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.mesh.MeshCoordinator
 import com.nighthawkapps.lib.android.sdk.mesh.restoreOnResume
 import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
 import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
-import com.nighthawkapps.lib.android.sdk.tor.TorBootstrapUiState
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.BindCompLocalProvider
 import com.nighthawkapps.lib.android.ui.common.CyberpunkWallpaper
 import com.nighthawkapps.lib.android.ui.common.ShortcutAction
 import com.nighthawkapps.lib.android.ui.configuration.RemoteConfig
-import com.nighthawkapps.lib.android.ui.design.component.BodySmall
 import com.nighthawkapps.lib.android.ui.design.component.ConfigurationOverride
 import com.nighthawkapps.lib.android.ui.design.component.Override
 import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
@@ -91,7 +79,8 @@ import com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view.SeedBac
 import com.nighthawkapps.lib.android.ui.screen.pin.AndroidPin
 import com.nighthawkapps.lib.android.ui.screen.warning.WrapNotEnoughSpace
 import com.nighthawkapps.lib.android.ui.screen.warning.viewmodel.StorageCheckViewModel
-import com.nighthawkapps.lib.android.ui.splash.NymSplashProgress
+import com.nighthawkapps.lib.android.ui.splash.RouteBootstrap
+import com.nighthawkapps.lib.android.ui.splash.RouteNotice
 import com.nighthawkapps.lib.android.work.WorkIds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -104,10 +93,6 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import android.graphics.Color as AndroidColor
-
-// ARGB colour literal.
-@Suppress("MagicNumber")
-private val RouteBannerScrim = Color(0xCC05060A)
 
 class MainActivity : FragmentActivity() {
     private val homeViewModel by viewModels<HomeViewModel>()
@@ -287,8 +272,8 @@ class MainActivity : FragmentActivity() {
                     splashHost.addView(this, lp)
                 }
 
-            fun applyState(splash: SplashNetworkState) {
-                val label = splashLabelRes(splash)?.let(::getString)
+            fun applyState(splash: RouteBootstrap) {
+                val label = splash.labelRes?.let(::getString)
                 if (label == null) {
                     statusView.visibility = View.GONE
                 } else {
@@ -297,7 +282,7 @@ class MainActivity : FragmentActivity() {
                 }
             }
             applyState(
-                SplashNetworkState.of(
+                RouteBootstrap.of(
                     AppNymCoordinator.bootstrapState.value,
                     AppTorCoordinator.bootstrapState.value,
                 ),
@@ -306,7 +291,7 @@ class MainActivity : FragmentActivity() {
                 combine(
                     AppNymCoordinator.bootstrapState,
                     AppTorCoordinator.bootstrapState,
-                    SplashNetworkState::of,
+                    RouteBootstrap::of,
                 ).collectLatest { applyState(it) }
             }
         }
@@ -331,181 +316,6 @@ class MainActivity : FragmentActivity() {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
         )
-    }
-
-    /** Bootstrap state of the network the splash waits on: Nym when it carries the wallet, else Tor. */
-    private data class SplashNetworkState(
-        val state: TorBootstrapUiState,
-        val isNym: Boolean,
-    ) {
-        val isPending: Boolean
-            get() =
-                state == TorBootstrapUiState.Bootstrapping ||
-                    state == TorBootstrapUiState.Idle ||
-                    state == TorBootstrapUiState.Failed
-
-        companion object {
-            fun of(
-                nym: TorBootstrapUiState,
-                tor: TorBootstrapUiState,
-            ): SplashNetworkState =
-                if (nym != TorBootstrapUiState.Disabled) {
-                    SplashNetworkState(nym, isNym = true)
-                } else {
-                    SplashNetworkState(tor, isNym = false)
-                }
-        }
-    }
-
-    private fun splashLabelRes(splash: SplashNetworkState): Int? =
-        when (splash.state) {
-            TorBootstrapUiState.Bootstrapping,
-            TorBootstrapUiState.Idle,
-            -> if (splash.isNym) R.string.splash_nym_bootstrapping else R.string.splash_tor_bootstrapping
-
-            TorBootstrapUiState.Ready -> if (splash.isNym) R.string.splash_nym_ready else R.string.splash_tor_ready
-
-            TorBootstrapUiState.Failed -> if (splash.isNym) R.string.splash_nym_failed else R.string.splash_tor_failed
-
-            TorBootstrapUiState.Disabled -> null
-        }
-
-    @Composable
-    private fun SplashConnectingScreen(splash: SplashNetworkState) {
-        val context = LocalContext.current
-        val label = splashLabelRes(splash)?.let { stringResource(it) }
-        val nymStartedAt by AppNymCoordinator.bootstrapStartedAtMs.collectAsStateWithLifecycle()
-        var nowMs by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(splash.isNym, splash.state) {
-            while (splash.isNym && splash.state == TorBootstrapUiState.Bootstrapping) {
-                nowMs = System.currentTimeMillis()
-                delay(SPLASH_TICK_MS)
-            }
-        }
-        val elapsedSec = NymSplashProgress.elapsedSeconds(nymStartedAt, nowMs)
-        val failed = splash.state == TorBootstrapUiState.Failed
-        val nymStuck = splash.isNym && !failed && NymSplashProgress.isStuck(elapsedSec * 1_000L)
-        val directDisabled =
-            remember {
-                com.nighthawkapps.lib.android.sdk.chat
-                    .DarkfiChatPreferences(context.applicationContext)
-                    .disableDirectConnection
-            }
-        val showDisable =
-            !directDisabled &&
-                if (splash.isNym) {
-                    splash.isPending && NymSplashProgress.showContinueWithout(elapsedSec * 1_000L, failed)
-                } else {
-                    splash.isPending
-                }
-        Box(modifier = Modifier.fillMaxSize()) {
-            Column(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.wallpaper_wordmark_clearance)))
-                Spacer(modifier = Modifier.weight(1f))
-                if (label != null) {
-                    BodySmall(
-                        text = label,
-                        textAlign = TextAlign.Center,
-                        color = colorResource(R.color.splash_tagline_text),
-                        modifier = Modifier.padding(top = 12.dp),
-                    )
-                }
-                if (splash.isNym && splash.state != TorBootstrapUiState.Disabled && !failed) {
-                    val ready = splash.state == TorBootstrapUiState.Ready
-                    LinearProgressIndicator(
-                        progress = { NymSplashProgress.fraction(elapsedSec * 1_000L, ready) },
-                        modifier =
-                            Modifier
-                                .padding(top = 12.dp)
-                                .width(220.dp),
-                    )
-                    if (!ready) {
-                        BodySmall(
-                            text = stringResource(R.string.splash_nym_elapsed, elapsedSec),
-                            textAlign = TextAlign.Center,
-                            color = colorResource(R.color.splash_tagline_text),
-                            modifier = Modifier.padding(top = 6.dp),
-                        )
-                    }
-                    if (nymStuck) {
-                        BodySmall(
-                            text = stringResource(R.string.splash_nym_slow),
-                            textAlign = TextAlign.Center,
-                            color = colorResource(R.color.splash_tagline_text),
-                            modifier = Modifier.padding(top = 8.dp),
-                        )
-                    }
-                }
-                if (splash.state == TorBootstrapUiState.Failed) {
-                    TextButton(
-                        onClick = {
-                            if (splash.isNym) {
-                                AppNymCoordinator.warmStartIfEnabled(context)
-                            } else {
-                                AppTorCoordinator.warmStartIfEnabled(context)
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.splash_tor_retry))
-                    }
-                }
-                Spacer(modifier = Modifier.weight(1f))
-            }
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .padding(bottom = 24.dp, start = 24.dp, end = 24.dp),
-            ) {
-                if (showDisable) {
-                    TextButton(
-                        onClick = {
-                            if (splash.isNym) {
-                                AppNymCoordinator.disableFromSplash(context)
-                            } else {
-                                AppTorCoordinator.disableTorFromSplash(context)
-                            }
-                            lifecycleScope.launch {
-                                AppWalletCoordinator.get(context).reloadSynchronizer()
-                            }
-                            DarkfiChatConnectionBridge.requestReconnect()
-                        },
-                    ) {
-                        Text(
-                            stringResource(
-                                if (splash.isNym) {
-                                    R.string.splash_nym_continue_without
-                                } else {
-                                    R.string.splash_tor_continue_without
-                                },
-                            ),
-                        )
-                    }
-                    Text(
-                        text =
-                            stringResource(
-                                if (splash.isNym) {
-                                    R.string.splash_nym_continue_without_hint
-                                } else {
-                                    R.string.splash_tor_continue_without_hint
-                                },
-                            ),
-                        color = colorResource(R.color.splash_tagline_text),
-                        fontSize = 11.sp,
-                        textAlign = TextAlign.Center,
-                    )
-                }
-                SplashVersionFooter()
-            }
-        }
     }
 
     @SuppressLint("NewApi")
@@ -590,6 +400,42 @@ class MainActivity : FragmentActivity() {
         }
     }
 
+    /** [RouteNotice] while Nym or Tor connects. Skipping it lasts for this session only. */
+    @Composable
+    private fun PendingRouteNotice(
+        route: RouteBootstrap,
+        modifier: Modifier = Modifier,
+    ) {
+        val context = LocalContext.current.applicationContext
+        val nymStartedAt by AppNymCoordinator.bootstrapStartedAtMs.collectAsStateWithLifecycle()
+        val prefs = remember(context) { DarkfiChatPreferences(context) }
+        val directDisabled by
+            prefs.observeDisableDirectConnection().collectAsState(initial = prefs.disableDirectConnection)
+        val skip = {
+            if (route.isNym) {
+                AppNymCoordinator.disableFromSplash(context)
+            } else {
+                AppTorCoordinator.disableTorFromSplash(context)
+            }
+            lifecycleScope.launch { AppWalletCoordinator.get(context).reloadSynchronizer() }
+            DarkfiChatConnectionBridge.requestReconnect()
+            Unit
+        }
+        RouteNotice(
+            route = route,
+            startedAtMs = nymStartedAt,
+            onRetry = {
+                if (route.isNym) {
+                    AppNymCoordinator.warmStartIfEnabled(context)
+                } else {
+                    AppTorCoordinator.warmStartIfEnabled(context)
+                }
+            },
+            onSkip = skip.takeUnless { directDisabled },
+            modifier = modifier,
+        )
+    }
+
     @Composable
     private fun MainContent() {
         val configuration = homeViewModel.configurationFlow.collectAsStateWithLifecycle().value
@@ -597,7 +443,7 @@ class MainActivity : FragmentActivity() {
 
         val torState by AppTorCoordinator.bootstrapState.collectAsStateWithLifecycle()
         val nymState by AppNymCoordinator.bootstrapState.collectAsStateWithLifecycle()
-        val splash = SplashNetworkState.of(nymState, torState)
+        val splash = RouteBootstrap.of(nymState, torState)
         val onboardingPrefs =
             remember {
                 getSharedPreferences("nighthawk_onboarding", MODE_PRIVATE)
@@ -638,7 +484,9 @@ class MainActivity : FragmentActivity() {
 
                         SecretState.None -> {
                             Box(modifier = Modifier.fillMaxSize().safeDrawingPadding()) {
-                                WrapOnBoarding()
+                                WrapOnBoarding {
+                                    if (splash.isPending) PendingRouteNotice(splash)
+                                }
                             }
                         }
 
@@ -668,60 +516,9 @@ class MainActivity : FragmentActivity() {
                         }
                     }
                 }
-                val showRouteBanner =
-                    splash.isPending &&
-                        (
-                            secretState == SecretState.None ||
-                                (secretState is SecretState.Ready && onboardingDone)
-                        )
-                if (showRouteBanner) {
-                    val bannerContext = LocalContext.current
-                    // Centered so it never sits on the wordmark, tabs or status bar.
-                    Column(
-                        modifier =
-                            Modifier
-                                .align(Alignment.Center)
-                                .padding(horizontal = 24.dp)
-                                .background(RouteBannerScrim, RoundedCornerShape(16.dp))
-                                .padding(horizontal = 20.dp, vertical = 16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        Text(
-                            text =
-                                stringResource(
-                                    if (splash.isNym) {
-                                        R.string.splash_nym_bootstrapping
-                                    } else {
-                                        R.string.splash_tor_bootstrapping
-                                    },
-                                ),
-                            color = colorResource(R.color.splash_tagline_text),
-                            textAlign = TextAlign.Center,
-                        )
-                        val bannerPrefs =
-                            remember(bannerContext) {
-                                com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences(
-                                    bannerContext.applicationContext,
-                                )
-                            }
-                        val bannerDirectDisabled by
-                            bannerPrefs
-                                .observeDisableDirectConnection()
-                                .collectAsState(initial = bannerPrefs.disableDirectConnection)
-                        if (splash.isNym && !bannerDirectDisabled) {
-                            TextButton(
-                                onClick = {
-                                    AppNymCoordinator.disableFromSplash(bannerContext)
-                                    lifecycleScope.launch {
-                                        AppWalletCoordinator.get(bannerContext).reloadSynchronizer()
-                                    }
-                                    DarkfiChatConnectionBridge.requestReconnect()
-                                },
-                            ) {
-                                Text(stringResource(R.string.splash_nym_continue_without))
-                            }
-                        }
-                    }
+                // Over the tabs, clear of the wordmark and the tab bar. Onboarding has its own place for it.
+                if (splash.isPending && secretState is SecretState.Ready && onboardingDone) {
+                    PendingRouteNotice(splash, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
                 }
             }
         }
@@ -775,7 +572,5 @@ class MainActivity : FragmentActivity() {
     companion object {
         @VisibleForTesting
         internal val SPLASH_SCREEN_DELAY = 0.seconds
-
-        private const val SPLASH_TICK_MS = 500L
     }
 }

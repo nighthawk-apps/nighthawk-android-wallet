@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.MaterialTheme
@@ -54,6 +56,7 @@ fun GetStarted(
     onRestore: () -> Unit,
     createWalletError: String? = null,
     isCreatingWallet: Boolean = false,
+    routeNotice: @Composable () -> Unit = {},
 ) {
     Box(
         modifier = Modifier.fillMaxSize(),
@@ -68,23 +71,30 @@ fun GetStarted(
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Spacer(modifier = Modifier.fillMaxSize(0.1f))
-                TitleMedium(
-                    text = stringResource(id = R.string.ns_get_started),
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.text_margin)))
-                BodyMedium(
-                    text = stringResource(id = R.string.ns_landing_text),
-                    modifier = Modifier.fillMaxWidth(0.7f),
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.height(64.dp))
-                BodySmall(
-                    text = stringResource(id = R.string.ns_landing_footer),
-                    modifier = Modifier.fillMaxWidth(0.7f),
-                    textAlign = TextAlign.Center
-                )
-                Spacer(modifier = Modifier.weight(1f))
+                // Scrolls on small screens and large fonts; the buttons below stay in view.
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    TitleMedium(
+                        text = stringResource(id = R.string.ns_get_started),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.text_margin)))
+                    BodyMedium(
+                        text = stringResource(id = R.string.ns_landing_text),
+                        modifier = Modifier.fillMaxWidth(0.7f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
+                    BodySmall(
+                        text = stringResource(id = R.string.ns_landing_footer),
+                        modifier = Modifier.fillMaxWidth(0.7f),
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(32.dp))
+                    routeNotice()
+                }
                 if (isCreatingWallet) {
                     BodySmall(
                         text = stringResource(id = R.string.ns_create_wallet_fetching_birthday),

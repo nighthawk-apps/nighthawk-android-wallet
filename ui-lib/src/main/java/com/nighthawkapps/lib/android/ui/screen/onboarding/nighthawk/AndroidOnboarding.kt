@@ -11,23 +11,36 @@ import com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view.Restore
 import com.nighthawkapps.lib.android.ui.screen.onboarding.viewmodel.OnboardingViewModel
 
 @Composable
-internal fun MainActivity.WrapOnBoarding() {
-    WrapOnBoarding(this)
+internal fun MainActivity.WrapOnBoarding(routeNotice: @Composable () -> Unit) {
+    WrapOnBoarding(this, routeNotice)
 }
 
 @Composable
-internal fun WrapOnBoarding(activity: ComponentActivity) {
+internal fun WrapOnBoarding(
+    activity: ComponentActivity,
+    routeNotice: @Composable () -> Unit,
+) {
     val walletViewModel by activity.viewModels<WalletViewModel>()
     val onBoardingViewModel by activity.viewModels<OnboardingViewModel>()
 
     if (!onBoardingViewModel.isImporting.collectAsStateWithLifecycle().value) {
-        val createWalletError = walletViewModel.createWalletError.collectAsStateWithLifecycle().value
-        val isCreatingWallet = walletViewModel.isCreatingWallet.collectAsStateWithLifecycle().value
+        val createWalletError =
+            walletViewModel.newWallet.error
+                .collectAsStateWithLifecycle()
+                .value
+        val isCreatingWallet =
+            walletViewModel.newWallet.isCreating
+                .collectAsStateWithLifecycle()
+                .value
         GetStarted(
-            onCreateWallet = { walletViewModel.persistNewWallet() },
-            onRestore = { onBoardingViewModel.setIsImporting(true) },
+            onCreateWallet = { walletViewModel.newWallet.start() },
+            onRestore = {
+                walletViewModel.newWallet.cancel()
+                onBoardingViewModel.setIsImporting(true)
+            },
             createWalletError = createWalletError,
             isCreatingWallet = isCreatingWallet,
+            routeNotice = routeNotice,
         )
     } else {
         RestoreWallet(activity)

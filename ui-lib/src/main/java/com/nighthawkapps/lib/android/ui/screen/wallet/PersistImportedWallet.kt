@@ -13,7 +13,7 @@ internal fun WalletViewModel.persistImportedWallet(
 ) {
     val application = getApplication<Application>()
     val network = darkfiNetworkFromPackage(application)
-    persistExistingWallet(
+    persistRestoredWallet(
         PersistableDarkfiWallet(
             seedPhrase = seedWords,
             network = network,
