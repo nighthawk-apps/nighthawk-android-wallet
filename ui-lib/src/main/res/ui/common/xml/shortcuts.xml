@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Static shortcuts cannot substitute ${applicationId} inside android:targetPackage (manifest merging does not expand it here).
-     Keep explicit package aligned with applicationId (currently com.nighthawkwallet.android). Test/mainnet-specific shortcuts would
-     require generating this XML per flavor at build time—see README “Shortcuts” note. -->
+<!-- targetPackage cannot use ${applicationId}. The testnet edition overrides this file in
+     app/src/darkfitestnet/res/xml. Keep the two the same apart from the package. -->
 <shortcuts xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     app:background="@color/colorPrimary">
