@@ -409,51 +409,16 @@ class DarkfiChatController internal constructor(
 
     private suspend fun runNativeDarkircSequence() {
         _canContinueWithoutNym.value = false
-        val emulatorDirect =
-            runningOnEmulator() &&
-                !preferences.disableDirectConnection &&
-                SessionTransport.effective(preferences) == PrivacyNetwork.Nym
-        val useDirectFallback =
-            (chatSessionDirectFallback && !preferences.disableDirectConnection) || emulatorDirect
-        // Emulator DIRECT is a session fallback too; without the flag directFallbackMatches()
-        // is false and every connectOrRetry() tick restarts the daemon.
-        if (emulatorDirect) chatSessionDirectFallback = true
         setConnectionState(DarkfiChatConnectionState.Connecting)
-        _diagnosticDetail.value =
-            when {
-                emulatorDirect -> {
-                    ChatText.STATUS_EMULATOR_DIRECT
-                }
-
-                useDirectFallback -> {
-                    ChatText.STATUS_NYM_FALLBACK
-                }
-
-                else -> {
-                    ChatText.STATUS_CONNECTING
-                }
-            }
-
         try {
+            val transport = chooseTransport()
             // If a previous daemon is still winding down, wait for it to fully
             // stop before starting a new one, otherwise the native start is
             // rejected while the status is still "stopping".
             awaitDaemonNotRunning()
 
-            val root = File(app.filesDir, "darkirc")
-            root.mkdirs()
-            val sledDb = File(root, "darkirc_db")
-            sledDb.mkdirs()
-
-            // Chat P2P follows the app network. Nym and Tor need their SOCKS proxy carrying
-            // traffic before the daemon starts; otherwise fail loudly rather than silently
-            // leaking over clearnet.
-            val transport =
-                if (useDirectFallback) {
-                    DarkircTransport.DIRECT
-                } else {
-                    chatTransportFor(SessionTransport.effective(preferences))
-                }
+            // Nym and Tor need their SOCKS proxy carrying traffic before the daemon starts;
+            // otherwise fail loudly rather than silently leaking over clearnet.
             val configuredPort =
                 when (transport) {
                     DarkircTransport.NYM -> preferences.nymSocksPort
@@ -468,63 +433,11 @@ class DarkfiChatController internal constructor(
                     DarkircTransport.DIRECT -> 0
                 }
             if (socksPort == null) {
-                offerDirectConnection(transport)
-                _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
-                setConnectionState(DarkfiChatConnectionState.Error)
-                _diagnosticDetail.value =
-                    if (transport == DarkircTransport.NYM) {
-                        ChatText.STATUS_NYM_NOT_CONNECTED
-                    } else {
-                        ChatText.STATUS_TOR_UNREACHABLE
-                    }
+                reportNoProxy(transport)
                 return
             }
 
-            val callback =
-                object : DarkircEventCallback {
-                    override fun onMessage(
-                        eventId: String,
-                        channel: String,
-                        nick: String,
-                        message: String,
-                        timestamp: ULong,
-                        isOutgoing: Boolean,
-                    ) {
-                        val rawMsg =
-                            ChatChannelMessage(
-                                eventId = eventId,
-                                channel = channel,
-                                nick = nick,
-                                text = message,
-                                timestampMs = timestamp.toLong(),
-                                isOutgoing = isOutgoing,
-                            )
-                        ingestIncomingMessage(rawMsg)
-                    }
-
-                    override fun onDelivered(
-                        channel: String,
-                        messageId: String,
-                    ) {
-                        handleDelivered(messageId)
-                    }
-                }
-
-            // Register DM contacts in native daemon memory without writing secrets to disk,
-            // and apply persisted darkirc DAG / fast-mode configuration before starting.
-            DarkircCryptoManager.syncContactsToNative(app)
-            runCatching {
-                nativeGateway.configure(
-                    preferences.darkircDagsCount.toUInt(),
-                    preferences.darkircFastMode,
-                )
-            }.onFailure { Twig.warn(it) { "configureDarkirc before start failed" } }
-            nativeGateway.start(
-                datastorePath = sledDb.absolutePath,
-                transport = transport,
-                socksPort = socksPort.toUShort(),
-                callback = callback,
-            )
+            startDaemon(transport, socksPort)
             activeWantedTransport = chatTransportFor(SessionTransport.effective(preferences))
             activeTransport = transport
             activeConfiguredSocksPort = configuredPort
@@ -535,10 +448,6 @@ class DarkfiChatController internal constructor(
             }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Starting
 
-            // The connected posture must reflect the transport actually in use
-            // so the UI's network indicator is honest.
-            val connectedState = connectedStateFor(transport)
-
             // Nym's SOCKS proxy can be up while mixnet DNS never reaches the
             // lilith seeds, so the phase stays waiting_for_peers. A direct
             // connection would work but shows them the user's IP address, so
@@ -548,7 +457,9 @@ class DarkfiChatController internal constructor(
             }
 
             // Poll fine-grained phase so UI stays on Connecting until peers + DAG sync.
-            ensureReadJob(connectedState)
+            // The connected posture must reflect the transport actually in use
+            // so the UI's network indicator is honest.
+            ensureReadJob(connectedStateFor(transport))
         } catch (e: Exception) {
             Twig.error(e) { "DarkIRC connect failed via FFI" }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
@@ -556,6 +467,85 @@ class DarkfiChatController internal constructor(
             _diagnosticDetail.value = ChatText.STATUS_FAILED
         }
     }
+
+    /** Chat P2P follows the app network, unless the user chose a direct connection for this session. */
+    private fun chooseTransport(): DarkircTransport {
+        val wanted = chatTransportFor(SessionTransport.effective(preferences))
+        val directAllowed = !preferences.disableDirectConnection
+        val emulatorDirect = directAllowed && wanted == DarkircTransport.NYM && runningOnEmulator()
+        val direct = emulatorDirect || (directAllowed && chatSessionDirectFallback)
+        // Emulator DIRECT is a session fallback too; without the flag directFallbackMatches()
+        // is false and every connectOrRetry() tick restarts the daemon.
+        if (emulatorDirect) chatSessionDirectFallback = true
+        _diagnosticDetail.value =
+            when {
+                emulatorDirect -> ChatText.STATUS_EMULATOR_DIRECT
+                direct -> ChatText.STATUS_NYM_FALLBACK
+                else -> ChatText.STATUS_CONNECTING
+            }
+        return if (direct) DarkircTransport.DIRECT else wanted
+    }
+
+    private fun reportNoProxy(transport: DarkircTransport) {
+        offerDirectConnection(transport)
+        _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
+        setConnectionState(DarkfiChatConnectionState.Error)
+        _diagnosticDetail.value =
+            if (transport == DarkircTransport.NYM) {
+                ChatText.STATUS_NYM_NOT_CONNECTED
+            } else {
+                ChatText.STATUS_TOR_UNREACHABLE
+            }
+    }
+
+    private fun startDaemon(
+        transport: DarkircTransport,
+        socksPort: Int,
+    ) {
+        val datastore = darkircDatastoreDir()
+        datastore.mkdirs()
+        // Register DM contacts in native daemon memory without writing secrets to disk,
+        // and apply persisted darkirc DAG / fast-mode configuration before starting.
+        DarkircCryptoManager.syncContactsToNative(app)
+        runCatching {
+            nativeGateway.configure(
+                preferences.darkircDagsCount.toUInt(),
+                preferences.darkircFastMode,
+            )
+        }.onFailure { Twig.warn(it) { "configureDarkirc before start failed" } }
+        nativeGateway.start(
+            datastorePath = datastore.absolutePath,
+            transport = transport,
+            socksPort = socksPort.toUShort(),
+            callback = daemonEvents(),
+        )
+    }
+
+    private fun daemonEvents(): DarkircEventCallback =
+        object : DarkircEventCallback {
+            override fun onMessage(
+                eventId: String,
+                channel: String,
+                nick: String,
+                message: String,
+                timestamp: ULong,
+                isOutgoing: Boolean,
+            ) = ingestIncomingMessage(
+                ChatChannelMessage(
+                    eventId = eventId,
+                    channel = channel,
+                    nick = nick,
+                    text = message,
+                    timestampMs = timestamp.toLong(),
+                    isOutgoing = isOutgoing,
+                ),
+            )
+
+            override fun onDelivered(
+                channel: String,
+                messageId: String,
+            ) = handleDelivered(messageId)
+        }
 
     /**
      * Resolve a reachable Tor SOCKS5 port for the chat daemon, or null if none

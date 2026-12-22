@@ -30,7 +30,6 @@
     <ID>CyclomaticComplexMethod:DarkfiChatController.kt$DarkfiChatController$private fun connectOrRetry(allowTransportRestart: Boolean)</ID>
     <ID>CyclomaticComplexMethod:DarkfiChatController.kt$DarkfiChatController$private fun ensureReadJob(connectedState: DarkfiChatConnectionState)</ID>
     <ID>CyclomaticComplexMethod:DarkfiChatController.kt$DarkfiChatController$private fun ingestIncomingMessage(rawMsg: ChatChannelMessage)</ID>
-    <ID>CyclomaticComplexMethod:DarkfiChatController.kt$DarkfiChatController$private suspend fun runNativeDarkircSequence(fallbackFromNym: Boolean = false)</ID>
     <ID>CyclomaticComplexMethod:DarkfiDaemonLifecycleCoordinator.kt$DarkfiDaemonLifecycleCoordinator$private fun startReconnectLoop()</ID>
     <ID>CyclomaticComplexMethod:DeepLinkUtil.kt$DeepLinkUtil$fun getSendDeepLinkData(uri: Uri): SendDeepLinkData?</ID>
     <ID>CyclomaticComplexMethod:FlowSyncWave.kt$FlowStreamSampler$fun ingest( scannedHeight: Long, unifomr: Boolean, statusMessage: String, nowMs: Double, startupFlight: Boolean = false, ): FlowGrid</ID>
@@ -60,7 +59,6 @@
     <ID>LongMethod:ChatMessageNotifier.kt$ChatMessageNotifier$fun maybeNotify( context: Context, channel: String, nick: String, preview: String, isOutgoing: Boolean = false, timestampMs: Long = System.currentTimeMillis(), ownNick: String? = null, )</ID>
     <ID>LongMethod:DarkfiChatController.kt$DarkfiChatController$fun sendToChannel( channel: String, text: String )</ID>
     <ID>LongMethod:DarkfiChatController.kt$DarkfiChatController$private fun ingestIncomingMessage(rawMsg: ChatChannelMessage)</ID>
-    <ID>LongMethod:DarkfiChatController.kt$DarkfiChatController$private suspend fun runNativeDarkircSequence(fallbackFromNym: Boolean = false)</ID>
     <ID>LongMethod:DarkfidEmbeddedConfigGenerator.kt$DarkfidEmbeddedConfigGenerator$private fun netSectionFor( network: DarkfiNetwork, networkLabel: String, p2pRoot: String, p2pTransport: DarkfidP2pTransport, ): String</ID>
     <ID>LongMethod:LocalnetMoonshineE2eTest.kt$LocalnetMoonshineE2eTest$private fun runLocalnet()</ID>
     <ID>LongMethod:MainActivity.kt$MainActivity$private fun setupUiContent()</ID>
