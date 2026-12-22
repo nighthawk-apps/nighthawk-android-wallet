@@ -12,8 +12,10 @@ class CallRelayRouteTest {
         network: PrivacyNetwork = PrivacyNetwork.Tor,
         embedded: Boolean = false,
         host: String = "127.0.0.1",
+        directDisabled: Boolean = false,
     ) = callRelayRoute(
         relayOverPrivacyNetwork = relay,
+        disableDirectConnection = directDisabled,
         network = network,
         tor = TorProxySettings(embedded = embedded, host = host, port = 9150),
         nymSocksPort = 1080,
@@ -62,6 +64,16 @@ class CallRelayRouteTest {
     }
 
     @Test
+    fun disablingDirectConnectionsCoversTheCallRelay() {
+        assertEquals(CallRelayRoute.Socks(9150, useInProcessAuth = false), route(relay = false, directDisabled = true))
+        assertEquals(
+            CallRelayRoute.Socks(1080),
+            route(relay = false, network = PrivacyNetwork.Nym, directDisabled = true),
+        )
+        assertEquals(CallRelayRoute.Blocked, route(network = PrivacyNetwork.Direct, directDisabled = true))
+    }
+
+    @Test
     fun unreachableRelayGivesTheEngineNoServersAndStaysRelayOnly() {
         val config =
             NhCallIceConfig(
@@ -72,7 +84,6 @@ class CallRelayRouteTest {
         assertTrue(config.preferredIceServers().isEmpty())
         assertTrue(config.requiresTurnRelay)
         assertFalse(config.hasTurnServer)
-        assertFalse(config.allowsCandidate(NhCallSignal.IceCandidateType.Host))
         assertEquals(NhCallIceConfig.RELAY_MISSING, config.policySummary())
     }
 }

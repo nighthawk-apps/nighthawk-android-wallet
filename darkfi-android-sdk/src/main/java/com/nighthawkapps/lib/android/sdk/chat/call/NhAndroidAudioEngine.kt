@@ -11,170 +11,161 @@ import android.media.AudioRecord
 import android.media.AudioTrack
 import android.media.MediaRecorder
 import android.media.audiofx.AcousticEchoCanceler
+import android.media.audiofx.AudioEffect
 import android.media.audiofx.NoiseSuppressor
 import androidx.core.content.ContextCompat
 import com.nighthawkapps.lib.android.spackle.Twig
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.concurrent.atomic.AtomicBoolean
 
-private const val BYTES_PER_SAMPLE = 2
+private const val SAMPLE_RATE_HZ = 48_000
+private const val FRAME_MS = 20L
+
+/** 20 ms of 48 kHz mono 16-bit speech. */
+private const val FRAME_BYTES = 1_920
 private const val BUFFERED_FRAMES = 4
-private const val PLAYBACK_IDLE_POLL_MS = 10L
 
 /**
- * 48 kHz mono 20 ms (960 samples) `AudioRecord` / `AudioTrack` voice bridge
- * for `blackhawk_rtc::CallEngine`.
+ * Microphone and speaker of a call, in 20 ms frames of 48 kHz mono 16-bit little-endian speech.
  *
- * Uses `VOICE_COMMUNICATION` + platform `AcousticEchoCanceler` / `NoiseSuppressor`
- * when available, and degrades gracefully to silent 20 ms keepalive frames if
- * `RECORD_AUDIO` permission or mic hardware is unavailable.
+ * Records with `VOICE_COMMUNICATION` plus the phone's echo canceller and noise suppressor. Without
+ * a usable microphone it sends silence, so the call goes on and the peer sees no difference.
+ *
+ * @param pull20ms the next frame to play, silence included. Null once the call is over.
  */
 internal class NhAndroidAudioEngine(
     private val context: Context,
     private val scope: CoroutineScope,
-    private val pushPcm20ms: (List<Short>, Long) -> Unit,
-    private val popPcm20ms: () -> List<Short>?,
+    private val push20ms: (ByteArray) -> Unit,
+    private val pull20ms: () -> ByteArray?,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val running = AtomicBoolean(false)
-    private var captureJob: Job? = null
-    private var playbackJob: Job? = null
     private var previousAudioMode: Int? = null
-    private var aec: AcousticEchoCanceler? = null
-    private var ns: NoiseSuppressor? = null
 
     fun start() {
         if (!running.compareAndSet(false, true)) return
-
-        val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-        if (audioManager != null) {
-            previousAudioMode = runCatching { audioManager.mode }.getOrNull()
-            runCatching {
-                audioManager.mode = AudioManager.MODE_IN_COMMUNICATION
-            }
+        audioManager()?.let { manager ->
+            previousAudioMode = manager.mode
+            runCatching { manager.mode = AudioManager.MODE_IN_COMMUNICATION }
         }
-
-        captureJob = scope.launch(Dispatchers.IO) { runCaptureLoop() }
-        playbackJob = scope.launch(Dispatchers.IO) { runPlaybackLoop() }
+        launchLoop("capture") { capture() }
+        launchLoop("playback") { play() }
     }
 
     fun stop() {
         if (!running.compareAndSet(true, false)) return
-        captureJob?.cancel()
-        playbackJob?.cancel()
-        captureJob = null
-        playbackJob = null
-
-        runCatching { aec?.release() }
-        runCatching { ns?.release() }
-        aec = null
-        ns = null
-
-        val prev = previousAudioMode
+        previousAudioMode?.let { mode -> runCatching { audioManager()?.mode = mode } }
         previousAudioMode = null
-        if (prev != null) {
-            val audioManager = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
-            runCatching { audioManager?.mode = prev }
+    }
+
+    @Suppress("TooGenericExceptionCaught")
+    private fun launchLoop(
+        name: String,
+        loop: suspend () -> Unit,
+    ) {
+        scope.launch(dispatcher) {
+            // The call may be over before its turn comes: leave the microphone alone then.
+            if (!running.get()) return@launch
+            try {
+                loop()
+            } catch (t: Exception) {
+                Twig.warn(t) { "Call audio $name stopped" }
+            }
         }
     }
 
+    private suspend fun capture() {
+        val recorder = openRecorder()
+        val effects = recorder?.let { voiceEffects(it.audioSessionId) }.orEmpty()
+        val silence = ByteArray(FRAME_BYTES)
+        val frame = ByteArray(FRAME_BYTES)
+        try {
+            while (running.get()) {
+                if (recorder != null && recorder.readFully(frame)) {
+                    push20ms(frame)
+                } else {
+                    push20ms(silence)
+                    delay(FRAME_MS)
+                }
+            }
+        } finally {
+            effects.forEach { it.release() }
+            recorder?.release()
+        }
+    }
+
+    private fun AudioRecord.readFully(frame: ByteArray): Boolean {
+        var filled = 0
+        while (filled < frame.size) {
+            val read = read(frame, filled, frame.size - filled)
+            if (read <= 0) return false
+            filled += read
+        }
+        return true
+    }
+
+    /** Null without the microphone permission, or when another app holds the microphone. */
     @SuppressLint("MissingPermission")
-    private suspend fun runCaptureLoop() {
-        val hasMicPerm =
+    private fun openRecorder(): AudioRecord? {
+        val allowed =
             ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) ==
                 PackageManager.PERMISSION_GRANTED
-        val minBufBytes =
+        if (!allowed) return null
+        val smallest =
             AudioRecord.getMinBufferSize(
                 SAMPLE_RATE_HZ,
                 AudioFormat.CHANNEL_IN_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
             )
-        var recorder: AudioRecord? = null
-        if (hasMicPerm && minBufBytes > 0) {
-            val bufBytes = maxOf(minBufBytes, FRAME_SAMPLES * BYTES_PER_SAMPLE * BUFFERED_FRAMES)
-            recorder =
-                runCatching {
-                    AudioRecord(
-                        MediaRecorder.AudioSource.VOICE_COMMUNICATION,
-                        SAMPLE_RATE_HZ,
-                        AudioFormat.CHANNEL_IN_MONO,
-                        AudioFormat.ENCODING_PCM_16BIT,
-                        bufBytes,
-                    )
-                }.getOrNull()
-            if (recorder?.state != AudioRecord.STATE_INITIALIZED) {
-                runCatching { recorder?.release() }
-                recorder = null
-            } else {
-                val sessionId = recorder.audioSessionId
-                if (AcousticEchoCanceler.isAvailable()) {
-                    aec =
-                        runCatching {
-                            AcousticEchoCanceler.create(sessionId)?.apply { enabled = true }
-                        }.getOrNull()
-                }
-                if (NoiseSuppressor.isAvailable()) {
-                    ns =
-                        runCatching {
-                            NoiseSuppressor.create(sessionId)?.apply { enabled = true }
-                        }.getOrNull()
-                }
-                runCatching { recorder.startRecording() }
-            }
-        }
+        val recorder =
+            runCatching {
+                AudioRecord(
+                    MediaRecorder.AudioSource.VOICE_COMMUNICATION,
+                    SAMPLE_RATE_HZ,
+                    AudioFormat.CHANNEL_IN_MONO,
+                    AudioFormat.ENCODING_PCM_16BIT,
+                    maxOf(smallest, FRAME_BYTES * BUFFERED_FRAMES),
+                )
+            }.getOrNull() ?: return null
+        val started =
+            recorder.state == AudioRecord.STATE_INITIALIZED &&
+                runCatching { recorder.startRecording() }.isSuccess
+        if (!started) recorder.release()
+        return recorder.takeIf { started }
+    }
 
-        val buf = ShortArray(FRAME_SAMPLES)
-        val silence = List(FRAME_SAMPLES) { 0.toShort() }
-        var timestampMs = 0L
+    private fun voiceEffects(sessionId: Int): List<AudioEffect> =
+        listOfNotNull(
+            if (AcousticEchoCanceler.isAvailable()) AcousticEchoCanceler.create(sessionId) else null,
+            if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(sessionId) else null,
+        ).onEach { effect -> runCatching { effect.enabled = true } }
 
+    /** [AudioTrack.write] blocks until there is room, which sets the pace. */
+    private fun play() {
+        val track = openTrack() ?: return
         try {
-            while (scope.isActive && running.get()) {
-                val rec = recorder
-                if (rec != null) {
-                    var offset = 0
-                    while (offset < FRAME_SAMPLES && running.get()) {
-                        val read = rec.read(buf, offset, FRAME_SAMPLES - offset)
-                        if (read > 0) {
-                            offset += read
-                        } else {
-                            break
-                        }
-                    }
-                    if (offset == FRAME_SAMPLES) {
-                        val list = ArrayList<Short>(FRAME_SAMPLES)
-                        for (s in buf) list.add(s)
-                        runCatching { pushPcm20ms(list, timestampMs) }
-                    } else {
-                        runCatching { pushPcm20ms(silence, timestampMs) }
-                        delay(FRAME_MS)
-                    }
-                } else {
-                    runCatching { pushPcm20ms(silence, timestampMs) }
-                    delay(FRAME_MS)
-                }
-                timestampMs += FRAME_MS
+            track.play()
+            while (running.get()) {
+                val frame = pull20ms() ?: return
+                if (track.write(frame, 0, frame.size) < 0) return
             }
-        } catch (t: Throwable) {
-            Twig.warn(t) { "Audio capture loop stopped" }
         } finally {
-            runCatching { recorder?.stop() }
-            runCatching { recorder?.release() }
+            track.release()
         }
     }
 
-    private suspend fun runPlaybackLoop() {
-        val minBufBytes =
+    private fun openTrack(): AudioTrack? {
+        val smallest =
             AudioTrack.getMinBufferSize(
                 SAMPLE_RATE_HZ,
                 AudioFormat.CHANNEL_OUT_MONO,
                 AudioFormat.ENCODING_PCM_16BIT,
             )
-        if (minBufBytes <= 0) return
-
         val track =
             runCatching {
                 AudioTrack
@@ -192,41 +183,14 @@ internal class NhAndroidAudioEngine(
                             .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
                             .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
                             .build(),
-                    ).setBufferSizeInBytes(maxOf(minBufBytes, FRAME_SAMPLES * BYTES_PER_SAMPLE * BUFFERED_FRAMES))
+                    ).setBufferSizeInBytes(maxOf(smallest, FRAME_BYTES * BUFFERED_FRAMES))
                     .setTransferMode(AudioTrack.MODE_STREAM)
                     .build()
-            }.getOrNull() ?: return
-
-        if (track.state != AudioTrack.STATE_INITIALIZED) {
-            runCatching { track.release() }
-            return
-        }
-
-        val outBuf = ShortArray(FRAME_SAMPLES)
-        try {
-            track.play()
-            while (scope.isActive && running.get()) {
-                val frame = runCatching { popPcm20ms() }.getOrNull()
-                if (frame != null && frame.size == FRAME_SAMPLES) {
-                    for (i in 0 until FRAME_SAMPLES) {
-                        outBuf[i] = frame[i]
-                    }
-                    track.write(outBuf, 0, FRAME_SAMPLES)
-                } else {
-                    delay(PLAYBACK_IDLE_POLL_MS)
-                }
-            }
-        } catch (t: Throwable) {
-            Twig.warn(t) { "Audio playback loop stopped" }
-        } finally {
-            runCatching { track.stop() }
-            runCatching { track.release() }
-        }
+            }.getOrNull() ?: return null
+        val usable = track.state == AudioTrack.STATE_INITIALIZED
+        if (!usable) track.release()
+        return track.takeIf { usable }
     }
 
-    companion object {
-        const val SAMPLE_RATE_HZ = 48_000
-        const val FRAME_SAMPLES = 960
-        const val FRAME_MS = 20L
-    }
+    private fun audioManager() = context.getSystemService(Context.AUDIO_SERVICE) as? AudioManager
 }

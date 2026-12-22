@@ -707,7 +707,7 @@ private fun ChatScreen(
                         }
                     },
                     onDecline = {
-                        controller.declineActiveCall()
+                        controller.hangupActiveCall()
                         controller.clearEndedCall()
                     },
                     onEnd = {

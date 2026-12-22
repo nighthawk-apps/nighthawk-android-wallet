@@ -1,7 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat.call
 
 /**
- * Holds remote `NHCALL1:C` candidates that arrive before the call they belong to exists.
+ * Holds remote `NHCALL2:C` candidates that arrive before the call they belong to exists.
  *
  * DarkIRC delivers EventGraph events in DAG order, not send order, so a trickled candidate can
  * land a few milliseconds before its offer. Without this buffer the callee drops it and never

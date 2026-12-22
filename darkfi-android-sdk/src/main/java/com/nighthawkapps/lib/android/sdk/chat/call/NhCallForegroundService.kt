@@ -494,7 +494,7 @@ class NhCallActionReceiver : BroadcastReceiver() {
             }
 
             NhCallForegroundService.ACTION_DECLINE -> {
-                DarkfiChatController.getOrCreate(app).declineActiveCall()
+                DarkfiChatController.getOrCreate(app).hangupActiveCall()
             }
 
             NhCallForegroundService.ACTION_HANGUP -> {

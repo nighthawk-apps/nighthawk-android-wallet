@@ -9,11 +9,6 @@
     <ID>ComplexCondition:DarkfiExplorer.kt$DarkfiExplorer$trimmed.any { it == '/' || it == '?' || it == '#' || it == '\\' }</ID>
     <ID>ComplexCondition:DarkircPhaseLabels.kt$DarkircPhaseLabels$phase == "connected" || phase == "failed" || phase == "stopped" || phase == "stopping"</ID>
     <ID>ComplexCondition:FudTransfer.kt$FudUri.Companion$name.isEmpty() || name == "." || name == ".." || name.length &gt; 255</ID>
-    <ID>ComplexCondition:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$!running.get() || !videoEnabled.get() || uiCameraAttached.get() || cameraDevice != null</ID>
-    <ID>ComplexCondition:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$!running.get() || !videoEnabled.get() || width &lt;= 0 || height &lt;= 0</ID>
-    <ID>ComplexCondition:NhCallSession.kt$NhCallSession$!isOutgoing &amp;&amp; current != null &amp;&amp; current.callId == frame.callId &amp;&amp; current.phase != Phase.Ended &amp;&amp; current.phase != Phase.Idle</ID>
-    <ID>ComplexCondition:NhCallSession.kt$NhCallSession$!isOutgoing &amp;&amp; current != null &amp;&amp; current.callId == frame.callId &amp;&amp; current.phase == Phase.Outgoing</ID>
-    <ID>ComplexCondition:NhCallSession.kt$NhCallSession$!isOutgoing &amp;&amp; current != null &amp;&amp; current.callId == frame.callId &amp;&amp; current.phase == Phase.Outgoing &amp;&amp; !current.peerRinging</ID>
     <ID>ComplexCondition:build.gradle.kts$isReleaseTask &amp;&amp; (tlsPin.isEmpty() || tlsPin == "0".repeat(64) || tlsPin.equals("PLACEHOLDER", true))</ID>
     <ID>ComposableNaming:MeshSettingsSection.kt$MeshSettingsBits$Handler</ID>
     <ID>ComposableParamOrder:EnterAmount.kt$EnterAmount</ID>
@@ -39,12 +34,7 @@
     <ID>CyclomaticComplexMethod:DarkfiDaemonLifecycleCoordinator.kt$DarkfiDaemonLifecycleCoordinator$private fun startReconnectLoop()</ID>
     <ID>CyclomaticComplexMethod:DeepLinkUtil.kt$DeepLinkUtil$fun getSendDeepLinkData(uri: Uri): SendDeepLinkData?</ID>
     <ID>CyclomaticComplexMethod:FlowSyncWave.kt$FlowStreamSampler$fun ingest( scannedHeight: Long, unifomr: Boolean, statusMessage: String, nowMs: Double, startupFlight: Boolean = false, ): FlowGrid</ID>
-    <ID>CyclomaticComplexMethod:NhAndroidAudioEngine.kt$NhAndroidAudioEngine$@SuppressLint("MissingPermission") private suspend fun runCaptureLoop()</ID>
-    <ID>CyclomaticComplexMethod:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$@SuppressLint("MissingPermission") private fun startFallbackCamera()</ID>
     <ID>CyclomaticComplexMethod:NhCallForegroundService.kt$NhCallForegroundService.Companion$internal fun buildCallNotification( context: Context, spec: CallNotificationSpec, ): Notification</ID>
-    <ID>CyclomaticComplexMethod:NhCallSession.kt$NhCallSession$fun applyIncoming( peerLabel: String, frame: NhCallSignal.Frame, isOutgoing: Boolean, iceConfig: NhCallIceConfig = NhCallIceConfig(), ): Transition</ID>
-    <ID>CyclomaticComplexMethod:NhCallSignal.kt$NhCallSignal$fun decode( raw: String, nowUnixS: Long ): Frame?</ID>
-    <ID>CyclomaticComplexMethod:NhCallSignal.kt$NhCallSignal$fun decodeCandidate( raw: String, nowUnixS: Long ): IceCandidate?</ID>
     <ID>CyclomaticComplexMethod:NhidBridge.kt$NhidBridge$private fun parseLegacyContactUri(rawUri: String): NhidParsedCard?</ID>
     <ID>FunctionOnlyReturningConstant:AppTorCoordinator.kt$AppTorCoordinator$fun isKeepingSplash(): Boolean</ID>
     <ID>FunctionOnlyReturningConstant:DarkircCryptoManager.kt$DarkircCryptoManager$fun hasBundledDarkirc(context: Context): Boolean</ID>
@@ -74,12 +64,8 @@
     <ID>LongMethod:DarkfidEmbeddedConfigGenerator.kt$DarkfidEmbeddedConfigGenerator$private fun netSectionFor( network: DarkfiNetwork, networkLabel: String, p2pRoot: String, p2pTransport: DarkfidP2pTransport, ): String</ID>
     <ID>LongMethod:LocalnetMoonshineE2eTest.kt$LocalnetMoonshineE2eTest$private fun runLocalnet()</ID>
     <ID>LongMethod:MainActivity.kt$MainActivity$private fun setupUiContent()</ID>
-    <ID>LongMethod:NhAndroidAudioEngine.kt$NhAndroidAudioEngine$@SuppressLint("MissingPermission") private suspend fun runCaptureLoop()</ID>
-    <ID>LongMethod:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$@SuppressLint("MissingPermission") private fun startFallbackCamera()</ID>
     <ID>LongMethod:NhCallForegroundService.kt$NhCallForegroundService$private fun promote( video: Boolean, ringing: Boolean, incoming: Boolean, peerLabel: String?, ): Boolean</ID>
     <ID>LongMethod:NhCallForegroundService.kt$NhCallForegroundService.Companion$internal fun buildCallNotification( context: Context, spec: CallNotificationSpec, ): Notification</ID>
-    <ID>LongMethod:NhCallSession.kt$NhCallSession$fun applyIncoming( peerLabel: String, frame: NhCallSignal.Frame, isOutgoing: Boolean, iceConfig: NhCallIceConfig = NhCallIceConfig(), ): Transition</ID>
-    <ID>LongMethod:NhCallSignalTest.kt$NhCallSignalTest$@Test fun callSessionLifecycleReplayGuardAndCandidateFiltering()</ID>
     <ID>LongMethod:NymDarkircCoexistenceInstrumentedTest.kt$NymDarkircCoexistenceInstrumentedTest$private fun httpsStatusOverSocks(host: String): Int</ID>
     <ID>LongMethod:PdfUtil.kt$PdfUtil$fun exportPasswordProtectedPdf( context: Context, password: String, seedWords: List&lt;String&gt;, birthDay: Long? )</ID>
     <ID>LongParameterList:CertificateVerifier.kt$CertificateVerifier$( @Suppress("UNUSED_PARAMETER") context: Context, serverName: String, authMethod: String, allowedEkus: Array&lt;String&gt;, ocspResponse: ByteArray?, time: Long, certChain: Array&lt;ByteArray&gt;, )</ID>
@@ -89,7 +75,6 @@
     <ID>LoopWithTooManyJumpStatements:CertificateVerifier.kt$CertificateVerifier$while</ID>
     <ID>LoopWithTooManyJumpStatements:ChatCallTwoPhoneE2eInstrumentedTest.kt$ChatCallTwoPhoneE2eInstrumentedTest$while</ID>
     <ID>LoopWithTooManyJumpStatements:DarkfiChatController.kt$DarkfiChatController$while</ID>
-    <ID>LoopWithTooManyJumpStatements:NhRtcMediaBridge.kt$NhRtcMediaBridge$while</ID>
     <ID>LoopWithTooManyJumpStatements:NhidBridge.kt$NhidBridge$for</ID>
     <ID>MagicNumber:AndroidChat.kt$3</ID>
     <ID>MagicNumber:AndroidChat.kt$8</ID>
@@ -256,9 +241,6 @@
     <ID>NestedBlockDepth:DarkfiChatController.kt$DarkfiChatController$fun sendToChannel( channel: String, text: String )</ID>
     <ID>NestedBlockDepth:DarkfiChatController.kt$DarkfiChatController$private fun ingestIncomingMessage(rawMsg: ChatChannelMessage)</ID>
     <ID>NestedBlockDepth:EmbeddedPackagedExecutable.kt$EmbeddedPackagedExecutable$private fun sha256Hex(file: File): String?</ID>
-    <ID>NestedBlockDepth:NhAndroidAudioEngine.kt$NhAndroidAudioEngine$@SuppressLint("MissingPermission") private suspend fun runCaptureLoop()</ID>
-    <ID>NestedBlockDepth:NhAndroidAudioEngine.kt$NhAndroidAudioEngine$private suspend fun runPlaybackLoop()</ID>
-    <ID>NestedBlockDepth:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$private fun drainEncoderLocked(enc: MediaCodec)</ID>
     <ID>ParameterNaming:AdvanceSetting.kt$onLogoPreferenceChanged</ID>
     <ID>ParameterNaming:AdvanceSetting.kt$onScreenOnEnabledChanged</ID>
     <ID>ParameterNaming:AdvanceSetting.kt$onStrictOmrOnlyChanged</ID>
@@ -330,10 +312,7 @@
     <ID>ReturnCount:EmbeddedPackagedExecutable.kt$EmbeddedPackagedExecutable$private fun verifyOrNull(file: File): File?</ID>
     <ID>ReturnCount:FlowSyncWave.kt$FlowStreamSampler$fun ingest( scannedHeight: Long, unifomr: Boolean, statusMessage: String, nowMs: Double, startupFlight: Boolean = false, ): FlowGrid</ID>
     <ID>ReturnCount:FudTransfer.kt$FudUri.Companion$fun parse(raw: String): FudUri?</ID>
-    <ID>ReturnCount:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$@SuppressLint("MissingPermission") private fun startFallbackCamera()</ID>
     <ID>ReturnCount:NhCallForegroundService.kt$NhCallForegroundService$override fun onStartCommand( intent: Intent?, flags: Int, startId: Int, ): Int</ID>
-    <ID>ReturnCount:NhCallSignal.kt$NhCallSignal$fun decode( raw: String, nowUnixS: Long ): Frame?</ID>
-    <ID>ReturnCount:NhCallSignal.kt$NhCallSignal$fun decodeCandidate( raw: String, nowUnixS: Long ): IceCandidate?</ID>
     <ID>ReturnCount:NhidBridge.kt$NhidBridge$fun diagnoseCardError( raw: String, provider: Provider = defaultProvider, ): String?</ID>
     <ID>ReturnCount:NhidBridge.kt$NhidBridge$fun parseContactCard( raw: String, provider: Provider = defaultProvider, ): NhidParsedCard?</ID>
     <ID>SwallowedException:CertificateVerifier.kt$CertificateVerifier$e: CertificateException</ID>
@@ -353,11 +332,8 @@
     <ID>TooGenericExceptionCaught:Extensions.kt$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:HomeViewModel.kt$HomeViewModel$e: Exception</ID>
     <ID>TooGenericExceptionCaught:LocalnetMoonshineE2eTest.kt$LocalnetMoonshineE2eTest$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:NhAndroidAudioEngine.kt$NhAndroidAudioEngine$t: Throwable</ID>
-    <ID>TooGenericExceptionCaught:NhAndroidVideoBridge.kt$NhAndroidVideoBridge$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:NhCallForegroundService.kt$NhCallForegroundService$e: Exception</ID>
     <ID>TooGenericExceptionCaught:NhCallForegroundService.kt$NhCallForegroundService.Companion$e: Exception</ID>
-    <ID>TooGenericExceptionCaught:NhRtcMediaBridge.kt$NhRtcMediaBridge$t: Throwable</ID>
     <ID>TooGenericExceptionCaught:PdfUtil.kt$PdfUtil$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SecureDataStoreSerializer.kt$SecureDataStoreSerializer$e: Exception</ID>
     <ID>TooGenericExceptionCaught:SecurePreferencesSerializer.kt$SecurePreferencesSerializer$e: Exception</ID>
@@ -372,10 +348,6 @@
     <ID>TooManyFunctions:DarkircCryptoManager.kt$DarkircCryptoManager</ID>
     <ID>TooManyFunctions:MainActivity.kt$MainActivity : FragmentActivity</ID>
     <ID>TooManyFunctions:MeshNative.kt$MeshNative</ID>
-    <ID>TooManyFunctions:NhAndroidVideoBridge.kt$NhAndroidVideoBridge</ID>
-    <ID>TooManyFunctions:NhCallSession.kt$NhCallSession</ID>
-    <ID>TooManyFunctions:NhCallSignal.kt$NhCallSignal</ID>
-    <ID>TooManyFunctions:NhRtcMediaBridge.kt$NhRtcMediaBridge</ID>
     <ID>TooManyFunctions:NhidBridge.kt$NhidBridge</ID>
     <ID>TooManyFunctions:NhidBridge.kt$NhidBridge$ReflectionProvider : Provider</ID>
     <ID>TooManyFunctions:NighthawkMeshService.kt$NighthawkMeshService : Service</ID>

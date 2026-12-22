@@ -302,8 +302,8 @@ class DarkfiChatPreferences(
 
     /**
      * Opt-in: reach the call's TURN relay over TCP/TLS through the Nym or Tor SOCKS proxy, so
-     * the relay never sees this device's IP. Needs a `turns:` or `?transport=tcp` server and
-     * adds latency (most on Nym). Default false.
+     * the relay never sees this device's IP. Needs a `turns:` server and adds latency (most on
+     * Nym). Default false. [disableDirectConnection] implies it.
      */
     var rtcRelayOverPrivacyNetwork: Boolean
         get() = sp.getBoolean(KEY_RTC_RELAY_OVER_PRIVACY_NETWORK, false)
@@ -318,6 +318,7 @@ class DarkfiChatPreferences(
     fun callRelayRoute(): com.nighthawkapps.lib.android.sdk.chat.call.CallRelayRoute =
         com.nighthawkapps.lib.android.sdk.chat.call.callRelayRoute(
             relayOverPrivacyNetwork = rtcRelayOverPrivacyNetwork,
+            disableDirectConnection = disableDirectConnection,
             network =
                 com.nighthawkapps.lib.android.sdk.net.SessionTransport
                     .effective(this),

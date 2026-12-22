@@ -100,7 +100,15 @@ internal open class ForeignBytes : Structure() {
     class ByValue : ForeignBytes(), Structure.ByValue
 }
 
-// Converter for `&[u8]` / `[ByRef] bytes` arguments.
+// Converter for `&[u8]` / `[ByRef] bytes` AND `&mut [u8]` / `[ByMutRef] bytes`
+// arguments.
+//
+// Both take the identical zero-copy path: a direct `ByteBuffer`'s native
+// address is handed to Rust as a borrow for the duration of the (synchronous)
+// call. For `&mut [u8]` arguments Rust may WRITE through this pointer, and the
+// writes land directly in the caller's `ByteBuffer` — there is no read-only
+// direct-buffer distinction at the JNA layer, so callers that pass a buffer
+// they expect to stay unmodified must not use a `&mut [u8]` function.
 //
 // Only `lower` is valid — zero-copy byte buffers only flow foreign -> Rust,
 // and only in argument position. `lift`, `read`, `write`, and
@@ -110,6 +118,7 @@ internal open class ForeignBytes : Structure() {
 //
 // The provided `ByteBuffer` MUST be direct — only direct buffers have a
 // stable native address that JNA can expose via `getDirectBufferPointer`.
+// Rust borrows [position, limit); position and limit are not changed.
 // The returned `ForeignBytes.ByValue` is only valid for the duration of
 // the FFI call; the Rust side treats it as a borrow.
 internal object FfiConverterByRefBytes : FfiConverter<java.nio.ByteBuffer, ForeignBytes.ByValue> {
@@ -120,7 +129,8 @@ internal object FfiConverterByRefBytes : FfiConverter<java.nio.ByteBuffer, Forei
         fb.len = remaining
         // Zero-length direct buffers: skip getDirectBufferPointer (platform-variable behavior)
         // and pass null. The Rust side treats (null, 0) as &[].
-        fb.data = if (remaining == 0) null else com.sun.jna.Native.getDirectBufferPointer(value)
+        // getDirectBufferPointer ignores position(), so offset the pointer by it.
+        fb.data = if (remaining == 0) null else com.sun.jna.Native.getDirectBufferPointer(value)?.share(value.position().toLong())
         return fb
     }
 
@@ -262,23 +272,71 @@ interface UniffiRustCallStatusErrorHandler<E> {
     fun lift(error_buf: RustBuffer.ByValue): E;
 }
 
+/**
+ * Reusable native memory for the `RustCallStatus` out-parameter of Kotlin -> Rust calls.
+ *
+ * Every FFI function that can fail takes a pointer to a `RustCallStatus`, which Rust writes to
+ * only when the call fails. Passing a `UniffiRustCallStatus` JNA `Structure` for it means
+ * allocating the Structure (and its nested `RustBuffer` and native `Memory`) on every call, and
+ * JNA copying it to and from native memory by reflection before and after the call. That costs
+ * far more than the call itself. Instead, FFI functions take the status as a plain `Pointer` to
+ * this buffer, and a `Structure` is only built when Rust reports an error.
+ *
+ * Rust expects the caller to have set the status to success before the call, and leaves it alone
+ * when the call succeeds. One buffer per thread is enough, even when a call re-enters Rust from a
+ * callback interface on the same thread, as long as whoever reads a failure also resets the
+ * buffer (`takeFailure`). The buffer is then all zeros at every moment except between Rust
+ * writing a failure and the caller reading it, so an inner call's failure can't become the
+ * result of the call it's nested in, and a successful call reads the zeros Rust left untouched.
+ *
+ * Thread safety: each thread has its own buffer (a `ThreadLocal`), and Rust only writes to the
+ * status during the call, on the calling thread, so a buffer is never shared between threads.
+ *
+ * @suppress
+ */
+internal object UniffiRustCallStatusBuffer {
+    private val size: Int = UniffiRustCallStatus().size()
+
+    // Not `ThreadLocal.withInitial`, which needs Android API level 26.
+    private val buffer = object : ThreadLocal<com.sun.jna.Memory>() {
+        override fun initialValue() = com.sun.jna.Memory(size.toLong()).also { it.clear() }
+    }
+
+    // get() is nullable on some platforms (Android) and not on others (JDK).
+    // `!!` ensures it works in both environments.
+    // `get()` never returns a null value since we implement `initialValue()`.
+    fun get(): Pointer = buffer.get()!!
+
+    /** Copy a failed call's status out for the error handlers and reset the buffer to success. */
+    fun takeFailure(buffer: Pointer): UniffiRustCallStatus {
+        val status = UniffiRustCallStatus()
+        status.pointer.write(0, buffer.getByteArray(0, size), 0, size)
+        status.read()
+        buffer.setByte(0, UNIFFI_CALL_SUCCESS)
+        return status
+    }
+}
+
 // Helpers for calling Rust
 // In practice we usually need to be synchronized to call this safely, so it doesn't
 // synchronize itself
 
 // Call a rust function that returns a Result<>.  Pass in the Error class companion that corresponds to the Err
-private inline fun <U, E: kotlin.Exception> uniffiRustCallWithError(errorHandler: UniffiRustCallStatusErrorHandler<E>, callback: (UniffiRustCallStatus) -> U): U {
-    var status = UniffiRustCallStatus()
+//
+// `callback` receives a pointer to the `RustCallStatus` to pass to the FFI function.
+private inline fun <U, E: kotlin.Exception> uniffiRustCallWithError(errorHandler: UniffiRustCallStatusErrorHandler<E>, callback: (Pointer) -> U): U {
+    val status = UniffiRustCallStatusBuffer.get()
     val return_value = callback(status)
-    uniffiCheckCallStatus(errorHandler, status)
+    // `code` is the first field, a single byte.
+    if (status.getByte(0) != UNIFFI_CALL_SUCCESS) {
+        uniffiHandleCallError(errorHandler, UniffiRustCallStatusBuffer.takeFailure(status))
+    }
     return return_value
 }
 
-// Check UniffiRustCallStatus and throw an error if the call wasn't successful
-private fun<E: kotlin.Exception> uniffiCheckCallStatus(errorHandler: UniffiRustCallStatusErrorHandler<E>, status: UniffiRustCallStatus) {
-    if (status.isSuccess()) {
-        return
-    } else if (status.isError()) {
+// Throw the exception for a failed call's UniffiRustCallStatus
+private fun<E: kotlin.Exception> uniffiHandleCallError(errorHandler: UniffiRustCallStatusErrorHandler<E>, status: UniffiRustCallStatus): Nothing {
+    if (status.isError()) {
         throw errorHandler.lift(status.error_buf)
     } else if (status.isPanic()) {
         // when the rust code sees a panic, it tries to construct a rustbuffer
@@ -290,7 +348,7 @@ private fun<E: kotlin.Exception> uniffiCheckCallStatus(errorHandler: UniffiRustC
             throw InternalException("Rust panic")
         }
     } else {
-        throw InternalException("Unknown rust call status: $status.code")
+        throw InternalException("Unknown rust call status: ${status.code}")
     }
 }
 
@@ -307,7 +365,7 @@ object UniffiNullRustCallStatusErrorHandler: UniffiRustCallStatusErrorHandler<In
 }
 
 // Call a rust function that returns a plain value
-private inline fun <U> uniffiRustCall(callback: (UniffiRustCallStatus) -> U): U {
+private inline fun <U> uniffiRustCall(callback: (Pointer) -> U): U {
     return uniffiRustCallWithError(UniffiNullRustCallStatusErrorHandler, callback)
 }
 
@@ -318,7 +376,7 @@ internal inline fun<T> uniffiTraitInterfaceCall(
 ) {
     try {
         writeReturn(makeCall())
-    } catch(e: kotlin.Exception) {
+    } catch(e: kotlin.Throwable) {
         val err = try { e.stackTraceToString() } catch(_: Throwable) { "" }
         callStatus.code = UNIFFI_CALL_UNEXPECTED_ERROR
         callStatus.error_buf = FfiConverterString.lower(err)
@@ -333,7 +391,7 @@ internal inline fun<T, reified E: Throwable> uniffiTraitInterfaceCallWithError(
 ) {
     try {
         writeReturn(makeCall())
-    } catch(e: kotlin.Exception) {
+    } catch(e: kotlin.Throwable) {
         if (e is E) {
             callStatus.code = UNIFFI_CALL_ERROR
             callStatus.error_buf = lowerError(e)
@@ -675,8 +733,6 @@ internal object IntegrityCheckingUniffiLib {
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_blackhawk_rtc_checksum_func_derive_call_sas(
-    ): Int
     external fun uniffi_blackhawk_rtc_checksum_func_rtc_engine_version(
     ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_accept_incoming(
@@ -685,25 +741,21 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_end(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_local_dtls_fingerprint_hex(
-    ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_local_ice_ufrag(
-    ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_poll(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_pop_encoded_video(
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_pop_video(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_pop_pcm_20ms(
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_pull_audio(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_push_encoded_video(
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_push_audio(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms(
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_push_video(
     ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_set_muted(
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_set_camera_on(
     ): Int
-    external fun uniffi_blackhawk_rtc_checksum_method_callengine_set_video_enabled(
+    external fun uniffi_blackhawk_rtc_checksum_method_callengine_set_muted(
     ): Int
     external fun uniffi_blackhawk_rtc_checksum_method_callengine_start_outgoing(
     ): Int
@@ -725,55 +777,50 @@ internal object UniffiLib {
 
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "blackhawk_rtc"))
+        uniffiEnsureInitialized()
         
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_blackhawk_rtc_fn_clone_callengine(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_clone_callengine(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_blackhawk_rtc_fn_free_callengine(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_free_callengine(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_rtc_fn_constructor_callengine_new(`config`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_constructor_callengine_new(`config`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_accept_incoming(`ptr`: Long,`nowUnixS`: Long,`acceptVideo`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_apply_signal(`ptr`: Long,`wire`: RustBuffer.ByValue,`nowUnixS`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_end(`ptr`: Long,`nowUnixS`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_local_dtls_fingerprint_hex(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_local_ice_ufrag(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_poll(`ptr`: Long,`nowUnixS`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_pop_encoded_video(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_pop_pcm_20ms(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_push_encoded_video(`ptr`: Long,`frame`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_accept_incoming(`ptr`: Long,`video`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_push_pcm_20ms(`ptr`: Long,`samples`: RustBuffer.ByValue,`timestampMs`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_apply_signal(`ptr`: Long,`wire`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(`ptr`: Long,`nowUnixS`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_end(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_set_muted(`ptr`: Long,`muted`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_poll(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_pop_video(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_pull_audio(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_push_audio(`ptr`: Long,`pcm`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_set_video_enabled(`ptr`: Long,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_push_video(`ptr`: Long,`frame`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_rtc_fn_method_callengine_start_outgoing(`ptr`: Long,`callId`: RustBuffer.ByValue,`nowUnixS`: Long,`video`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_func_derive_call_sas(`callId`: RustBuffer.ByValue,`fpA`: RustBuffer.ByValue,`fpB`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_rtc_fn_func_rtc_engine_version(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun ffi_blackhawk_rtc_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun ffi_blackhawk_rtc_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    external fun ffi_blackhawk_rtc_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Unit
-    external fun ffi_blackhawk_rtc_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_set_camera_on(`ptr`: Long,`on`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_set_muted(`ptr`: Long,`muted`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_blackhawk_rtc_fn_method_callengine_start_outgoing(`ptr`: Long,`callId`: RustBuffer.ByValue,`video`: Byte,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun uniffi_blackhawk_rtc_fn_func_rtc_engine_version(uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun ffi_blackhawk_rtc_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun ffi_blackhawk_rtc_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
+    external fun ffi_blackhawk_rtc_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
+    external fun ffi_blackhawk_rtc_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_blackhawk_rtc_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -781,7 +828,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_u8(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_u8(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rtc_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -789,7 +836,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_i8(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_i8(`handle`: Long,uniffi_out_err: Pointer, 
     ): Byte
     external fun ffi_blackhawk_rtc_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -797,7 +844,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_u16(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_u16(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rtc_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -805,7 +852,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_i16(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_i16(`handle`: Long,uniffi_out_err: Pointer, 
     ): Short
     external fun ffi_blackhawk_rtc_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -813,7 +860,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_u32(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_u32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rtc_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -821,7 +868,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_i32(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_i32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rtc_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -829,7 +876,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_u64(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_u64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun ffi_blackhawk_rtc_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -837,7 +884,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_i64(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_i64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun ffi_blackhawk_rtc_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -845,7 +892,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_f32(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_f32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Float
     external fun ffi_blackhawk_rtc_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -853,7 +900,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_f64(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_f64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Double
     external fun ffi_blackhawk_rtc_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -861,7 +908,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_rust_buffer(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_blackhawk_rtc_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -869,7 +916,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rtc_rust_future_free_void(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rtc_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rtc_rust_future_complete_void(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
 
         
@@ -877,7 +924,7 @@ internal object UniffiLib {
 
 private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
     // Get the bindings contract version from our ComponentInterface
-    val bindings_contract_version = 30
+    val bindings_contract_version = 33
     // Get the scaffolding contract version by calling the into the dylib
     val scaffolding_contract_version = lib.ffi_blackhawk_rtc_uniffi_contract_version()
     if (bindings_contract_version != scaffolding_contract_version) {
@@ -886,55 +933,46 @@ private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
 }
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
-    if ((lib.uniffi_blackhawk_rtc_checksum_func_derive_call_sas() and 0xFFFF) != 22279) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
     if ((lib.uniffi_blackhawk_rtc_checksum_func_rtc_engine_version() and 0xFFFF) != 21921) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_accept_incoming() and 0xFFFF) != 46616) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_accept_incoming() and 0xFFFF) != 5084) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_apply_signal() and 0xFFFF) != 5402) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_apply_signal() and 0xFFFF) != 22232) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_end() and 0xFFFF) != 27221) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_end() and 0xFFFF) != 5405) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_local_dtls_fingerprint_hex() and 0xFFFF) != 24178) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_poll() and 0xFFFF) != 50493) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_local_ice_ufrag() and 0xFFFF) != 25247) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_pop_video() and 0xFFFF) != 8586) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_poll() and 0xFFFF) != 55752) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_pull_audio() and 0xFFFF) != 14497) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_pop_encoded_video() and 0xFFFF) != 51160) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_push_audio() and 0xFFFF) != 57130) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_pop_pcm_20ms() and 0xFFFF) != 58052) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_push_video() and 0xFFFF) != 11116) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_push_encoded_video() and 0xFFFF) != 55448) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice() and 0xFFFF) != 51561) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_push_pcm_20ms() and 0xFFFF) != 45748) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_set_camera_on() and 0xFFFF) != 13002) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_regather_ice() and 0xFFFF) != 54863) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_set_muted() and 0xFFFF) != 37403) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_set_muted() and 0xFFFF) != 64646) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_start_outgoing() and 0xFFFF) != 24483) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_set_video_enabled() and 0xFFFF) != 51150) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_blackhawk_rtc_checksum_method_callengine_start_outgoing() and 0xFFFF) != 33450) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if ((lib.uniffi_blackhawk_rtc_checksum_constructor_callengine_new() and 0xFFFF) != 36802) {
+    if ((lib.uniffi_blackhawk_rtc_checksum_constructor_callengine_new() and 0xFFFF) != 33100) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1064,35 +1102,8 @@ private class UniffiJnaCleanable(
 }
 
 
-// We decide at uniffi binding generation time whether we were
-// using Android or not.
-// There are further runtime checks to chose the correct implementation
-// of the cleaner.
-private fun UniffiCleaner.Companion.create(): UniffiCleaner =
-    try {
-        // For safety's sake: if the library hasn't been run in android_cleaner = true
-        // mode, but is being run on Android, then we still need to think about
-        // Android API versions.
-        // So we check if java.lang.ref.Cleaner is there, and use that…
-        java.lang.Class.forName("java.lang.ref.Cleaner")
-        JavaLangRefCleaner()
-    } catch (e: ClassNotFoundException) {
-        // … otherwise, fallback to the JNA cleaner.
-        UniffiJnaCleaner()
-    }
+private fun UniffiCleaner.Companion.create(): UniffiCleaner = UniffiJnaCleaner()
 
-private class JavaLangRefCleaner : UniffiCleaner {
-    val cleaner = java.lang.ref.Cleaner.create()
-
-    override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
-        JavaLangRefCleanable(cleaner.register(value, cleanUpTask))
-}
-
-private class JavaLangRefCleanable(
-    val cleanable: java.lang.ref.Cleaner.Cleanable
-) : UniffiCleaner.Cleanable {
-    override fun clean() = cleanable.clean()
-}
 
 /**
  * @suppress
@@ -1118,29 +1129,6 @@ public object FfiConverterUShort: FfiConverter<UShort, Short> {
 
     override fun write(value: UShort, buf: ByteBuffer) {
         buf.putShort(value.toShort())
-    }
-}
-
-/**
- * @suppress
- */
-public object FfiConverterShort: FfiConverter<Short, Short> {
-    override fun lift(value: Short): Short {
-        return value
-    }
-
-    override fun read(buf: ByteBuffer): Short {
-        return buf.getShort()
-    }
-
-    override fun lower(value: Short): Short {
-        return value
-    }
-
-    override fun allocationSize(value: Short) = 2UL
-
-    override fun write(value: Short, buf: ByteBuffer) {
-        buf.putShort(value)
     }
 }
 
@@ -1387,33 +1375,29 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 
 public interface CallEngineInterface {
     
-    fun `acceptIncoming`(`nowUnixS`: kotlin.ULong, `acceptVideo`: kotlin.Boolean): kotlin.String?
+    fun `acceptIncoming`(`video`: kotlin.Boolean)
     
-    fun `applySignal`(`wire`: kotlin.String, `nowUnixS`: kotlin.ULong): List<kotlin.String>
+    fun `applySignal`(`wire`: kotlin.String)
     
-    fun `end`(`nowUnixS`: kotlin.ULong): kotlin.String?
+    fun `end`(): kotlin.String?
     
-    fun `localDtlsFingerprintHex`(): kotlin.String
+    fun `poll`(): RtcCallStatus
     
-    fun `localIceUfrag`(): kotlin.String
+    fun `popVideo`(): RtcVideoFrame?
     
-    fun `poll`(`nowUnixS`: kotlin.ULong): RtcPollResult
+    fun `pullAudio`(): kotlin.ByteArray?
     
-    fun `popEncodedVideo`(): RtcVideoFrame?
+    fun `pushAudio`(`pcm`: kotlin.ByteArray)
     
-    fun `popPcm20ms`(): List<kotlin.Short>?
+    fun `pushVideo`(`frame`: RtcVideoFrame)
     
-    fun `pushEncodedVideo`(`frame`: RtcVideoFrame)
+    fun `regatherIce`()
     
-    fun `pushPcm20ms`(`samples`: List<kotlin.Short>, `timestampMs`: kotlin.ULong)
-    
-    fun `regatherIce`(`nowUnixS`: kotlin.ULong): List<kotlin.String>
+    fun `setCameraOn`(`on`: kotlin.Boolean)
     
     fun `setMuted`(`muted`: kotlin.Boolean)
     
-    fun `setVideoEnabled`(`enabled`: kotlin.Boolean)
-    
-    fun `startOutgoing`(`callId`: kotlin.String, `nowUnixS`: kotlin.ULong, `video`: kotlin.Boolean): kotlin.String
+    fun `startOutgoing`(`callId`: kotlin.String, `video`: kotlin.Boolean)
     
     companion object
 }
@@ -1457,6 +1441,11 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
 
     private val wasDestroyed = AtomicBoolean(false)
     private val callCounter = AtomicLong(1)
+    /**
+     * @suppress
+     */
+    @Volatile
+    public var reachabilityFenceWorkaround: Boolean = false
 
     /**
      * Whether the current object has been destroyed and its reference is gone in the Rust side.
@@ -1524,62 +1513,49 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_blackhawk_rtc_fn_clone_callengine(handle, status)
+            UniffiLib.uniffi_blackhawk_rtc_fn_clone_callengine(handle, status).also {
+                // We want to ensure this object isn't finalized while `handle` is "in-flight" to the Rust side of things. 
+                // However, the `java_8_compatible` flag is set, so we can't use `reachabilityFence`.
+                // Mutate a volatile variable instead, which achieves the same thing at the cost of some performance
+                reachabilityFenceWorkaround = !reachabilityFenceWorkaround
+            }
         }
     }
 
     
-    @Throws(RtcEngineException::class)override fun `acceptIncoming`(`nowUnixS`: kotlin.ULong, `acceptVideo`: kotlin.Boolean): kotlin.String? {
-            return FfiConverterOptionalString.lift(
+    @Throws(RtcEngineException::class)override fun `acceptIncoming`(`video`: kotlin.Boolean)
+        = 
     callWithHandle {
     uniffiRustCallWithError(RtcEngineException) { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_accept_incoming(
         it,
         
-        FfiConverterULong.lower(`nowUnixS`),
-        FfiConverterBoolean.lower(`acceptVideo`),_status)
+        FfiConverterBoolean.lower(`video`),_status)
 }
     }
-    )
-    }
+    
     
 
     
-    @Throws(RtcEngineException::class)override fun `applySignal`(`wire`: kotlin.String, `nowUnixS`: kotlin.ULong): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
+    @Throws(RtcEngineException::class)override fun `applySignal`(`wire`: kotlin.String)
+        = 
     callWithHandle {
     uniffiRustCallWithError(RtcEngineException) { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_apply_signal(
         it,
         
-        FfiConverterString.lower(`wire`),
-        FfiConverterULong.lower(`nowUnixS`),_status)
+        FfiConverterString.lower(`wire`),_status)
 }
     }
-    )
-    }
+    
     
 
-    override fun `end`(`nowUnixS`: kotlin.ULong): kotlin.String? {
+    override fun `end`(): kotlin.String? {
             return FfiConverterOptionalString.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_end(
         it,
-        
-        FfiConverterULong.lower(`nowUnixS`),_status)
-}
-    }
-    )
-    }
-    
-
-    override fun `localDtlsFingerprintHex`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_local_dtls_fingerprint_hex(
-        it,
         _status)
 }
     }
@@ -1587,38 +1563,24 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
     }
     
 
-    override fun `localIceUfrag`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_local_ice_ufrag(
-        it,
-        _status)
-}
-    }
-    )
-    }
-    
-
-    override fun `poll`(`nowUnixS`: kotlin.ULong): RtcPollResult {
-            return FfiConverterTypeRtcPollResult.lift(
+    override fun `poll`(): RtcCallStatus {
+            return FfiConverterTypeRtcCallStatus.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_poll(
         it,
-        
-        FfiConverterULong.lower(`nowUnixS`),_status)
+        _status)
 }
     }
     )
     }
     
 
-    override fun `popEncodedVideo`(): RtcVideoFrame? {
+    override fun `popVideo`(): RtcVideoFrame? {
             return FfiConverterOptionalTypeRtcVideoFrame.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_pop_encoded_video(
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_pop_video(
         it,
         _status)
 }
@@ -1627,11 +1589,11 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
     }
     
 
-    override fun `popPcm20ms`(): List<kotlin.Short>? {
-            return FfiConverterOptionalSequenceShort.lift(
+    override fun `pullAudio`(): kotlin.ByteArray? {
+            return FfiConverterOptionalByteArray.lift(
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_pop_pcm_20ms(
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_pull_audio(
         it,
         _status)
 }
@@ -1641,11 +1603,25 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
     
 
     
-    @Throws(RtcEngineException::class)override fun `pushEncodedVideo`(`frame`: RtcVideoFrame)
+    @Throws(RtcEngineException::class)override fun `pushAudio`(`pcm`: kotlin.ByteArray)
         = 
     callWithHandle {
     uniffiRustCallWithError(RtcEngineException) { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_push_encoded_video(
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_push_audio(
+        it,
+        
+        FfiConverterByteArray.lower(`pcm`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(RtcEngineException::class)override fun `pushVideo`(`frame`: RtcVideoFrame)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(RtcEngineException) { _status ->
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_push_video(
         it,
         
         FfiConverterTypeRtcVideoFrame.lower(`frame`),_status)
@@ -1654,33 +1630,29 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
     
     
 
-    
-    @Throws(RtcEngineException::class)override fun `pushPcm20ms`(`samples`: List<kotlin.Short>, `timestampMs`: kotlin.ULong)
+    override fun `regatherIce`()
         = 
     callWithHandle {
-    uniffiRustCallWithError(RtcEngineException) { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_push_pcm_20ms(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(
         it,
-        
-        FfiConverterSequenceShort.lower(`samples`),
-        FfiConverterULong.lower(`timestampMs`),_status)
+        _status)
 }
     }
     
     
 
-    override fun `regatherIce`(`nowUnixS`: kotlin.ULong): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
+    override fun `setCameraOn`(`on`: kotlin.Boolean)
+        = 
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_regather_ice(
+    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_set_camera_on(
         it,
         
-        FfiConverterULong.lower(`nowUnixS`),_status)
+        FfiConverterBoolean.lower(`on`),_status)
 }
     }
-    )
-    }
+    
     
 
     override fun `setMuted`(`muted`: kotlin.Boolean)
@@ -1696,34 +1668,19 @@ open class CallEngine: Disposable, AutoCloseable, CallEngineInterface
     
     
 
-    override fun `setVideoEnabled`(`enabled`: kotlin.Boolean)
+    
+    @Throws(RtcEngineException::class)override fun `startOutgoing`(`callId`: kotlin.String, `video`: kotlin.Boolean)
         = 
-    callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_set_video_enabled(
-        it,
-        
-        FfiConverterBoolean.lower(`enabled`),_status)
-}
-    }
-    
-    
-
-    
-    @Throws(RtcEngineException::class)override fun `startOutgoing`(`callId`: kotlin.String, `nowUnixS`: kotlin.ULong, `video`: kotlin.Boolean): kotlin.String {
-            return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(RtcEngineException) { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_method_callengine_start_outgoing(
         it,
         
         FfiConverterString.lower(`callId`),
-        FfiConverterULong.lower(`nowUnixS`),
         FfiConverterBoolean.lower(`video`),_status)
 }
     }
-    )
-    }
+    
     
 
     
@@ -1766,9 +1723,80 @@ public object FfiConverterTypeCallEngine: FfiConverter<CallEngine, Long> {
 
 
 
-data class RtcEngineConfig (
-    var `video`: kotlin.Boolean
+data class RtcCallStatus (
+    var `state`: RtcEngineCallState
     , 
+    var `endReason`: RtcCallEndReason?
+    , 
+    var `mediaLinked`: kotlin.Boolean
+    , 
+    var `sasCode`: kotlin.String?
+    , 
+    var `peerMuted`: kotlin.Boolean
+    , 
+    var `peerCameraOn`: kotlin.Boolean
+    , 
+    var `keyframeWanted`: kotlin.Boolean
+    , 
+    var `videoBitrateBps`: kotlin.UInt
+    , 
+    var `outgoingSignals`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRtcCallStatus: FfiConverterRustBuffer<RtcCallStatus> {
+    override fun read(buf: ByteBuffer): RtcCallStatus {
+        return RtcCallStatus(
+            FfiConverterTypeRtcEngineCallState.read(buf),
+            FfiConverterOptionalTypeRtcCallEndReason.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: RtcCallStatus) = (
+            FfiConverterTypeRtcEngineCallState.allocationSize(value.`state`) +
+            FfiConverterOptionalTypeRtcCallEndReason.allocationSize(value.`endReason`) +
+            FfiConverterBoolean.allocationSize(value.`mediaLinked`) +
+            FfiConverterOptionalString.allocationSize(value.`sasCode`) +
+            FfiConverterBoolean.allocationSize(value.`peerMuted`) +
+            FfiConverterBoolean.allocationSize(value.`peerCameraOn`) +
+            FfiConverterBoolean.allocationSize(value.`keyframeWanted`) +
+            FfiConverterUInt.allocationSize(value.`videoBitrateBps`) +
+            FfiConverterSequenceString.allocationSize(value.`outgoingSignals`)
+    )
+
+    override fun write(value: RtcCallStatus, buf: ByteBuffer) {
+            FfiConverterTypeRtcEngineCallState.write(value.`state`, buf)
+            FfiConverterOptionalTypeRtcCallEndReason.write(value.`endReason`, buf)
+            FfiConverterBoolean.write(value.`mediaLinked`, buf)
+            FfiConverterOptionalString.write(value.`sasCode`, buf)
+            FfiConverterBoolean.write(value.`peerMuted`, buf)
+            FfiConverterBoolean.write(value.`peerCameraOn`, buf)
+            FfiConverterBoolean.write(value.`keyframeWanted`, buf)
+            FfiConverterUInt.write(value.`videoBitrateBps`, buf)
+            FfiConverterSequenceString.write(value.`outgoingSignals`, buf)
+    }
+}
+
+
+
+data class RtcEngineConfig (
     var `icePolicy`: RtcEngineIcePolicy
     , 
     var `iceServers`: List<kotlin.String>
@@ -1779,9 +1807,9 @@ data class RtcEngineConfig (
     , 
     var `relaySocksPort`: kotlin.UShort?
     , 
-    var `relaySocksUsername`: kotlin.String? = null 
+    var `relaySocksUsername`: SecretString? = null 
     , 
-    var `relaySocksPassword`: kotlin.String? = null 
+    var `relaySocksPassword`: SecretString? = null 
     
 ){
     
@@ -1798,120 +1826,34 @@ data class RtcEngineConfig (
 public object FfiConverterTypeRtcEngineConfig: FfiConverterRustBuffer<RtcEngineConfig> {
     override fun read(buf: ByteBuffer): RtcEngineConfig {
         return RtcEngineConfig(
-            FfiConverterBoolean.read(buf),
             FfiConverterTypeRtcEngineIcePolicy.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalTypeRtcTurnCredentials.read(buf),
             FfiConverterOptionalUShort.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeSecretString.read(buf),
+            FfiConverterOptionalTypeSecretString.read(buf),
         )
     }
 
     override fun allocationSize(value: RtcEngineConfig) = (
-            FfiConverterBoolean.allocationSize(value.`video`) +
             FfiConverterTypeRtcEngineIcePolicy.allocationSize(value.`icePolicy`) +
             FfiConverterSequenceString.allocationSize(value.`iceServers`) +
             FfiConverterBoolean.allocationSize(value.`disableDirectConnection`) +
             FfiConverterOptionalTypeRtcTurnCredentials.allocationSize(value.`turnCredentials`) +
             FfiConverterOptionalUShort.allocationSize(value.`relaySocksPort`) +
-            FfiConverterOptionalString.allocationSize(value.`relaySocksUsername`) +
-            FfiConverterOptionalString.allocationSize(value.`relaySocksPassword`)
+            FfiConverterOptionalTypeSecretString.allocationSize(value.`relaySocksUsername`) +
+            FfiConverterOptionalTypeSecretString.allocationSize(value.`relaySocksPassword`)
     )
 
     override fun write(value: RtcEngineConfig, buf: ByteBuffer) {
-            FfiConverterBoolean.write(value.`video`, buf)
             FfiConverterTypeRtcEngineIcePolicy.write(value.`icePolicy`, buf)
             FfiConverterSequenceString.write(value.`iceServers`, buf)
             FfiConverterBoolean.write(value.`disableDirectConnection`, buf)
             FfiConverterOptionalTypeRtcTurnCredentials.write(value.`turnCredentials`, buf)
             FfiConverterOptionalUShort.write(value.`relaySocksPort`, buf)
-            FfiConverterOptionalString.write(value.`relaySocksUsername`, buf)
-            FfiConverterOptionalString.write(value.`relaySocksPassword`, buf)
-    }
-}
-
-
-
-data class RtcPollResult (
-    var `state`: RtcEngineCallState
-    , 
-    var `mediaLinked`: kotlin.Boolean
-    , 
-    var `outgoingSignals`: List<kotlin.String>
-    , 
-    var `sasCode`: kotlin.String?
-    , 
-    var `remoteUfrag`: kotlin.String
-    , 
-    var `remoteDtlsFpHex`: kotlin.String
-    , 
-    var `remoteCandidateCount`: kotlin.UInt
-    , 
-    var `audioTxFrames`: kotlin.ULong
-    , 
-    var `audioRxFrames`: kotlin.ULong
-    , 
-    var `videoTxFrames`: kotlin.ULong
-    , 
-    var `videoRxFrames`: kotlin.ULong
-    
-){
-    
-
-    
-
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeRtcPollResult: FfiConverterRustBuffer<RtcPollResult> {
-    override fun read(buf: ByteBuffer): RtcPollResult {
-        return RtcPollResult(
-            FfiConverterTypeRtcEngineCallState.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterSequenceString.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: RtcPollResult) = (
-            FfiConverterTypeRtcEngineCallState.allocationSize(value.`state`) +
-            FfiConverterBoolean.allocationSize(value.`mediaLinked`) +
-            FfiConverterSequenceString.allocationSize(value.`outgoingSignals`) +
-            FfiConverterOptionalString.allocationSize(value.`sasCode`) +
-            FfiConverterString.allocationSize(value.`remoteUfrag`) +
-            FfiConverterString.allocationSize(value.`remoteDtlsFpHex`) +
-            FfiConverterUInt.allocationSize(value.`remoteCandidateCount`) +
-            FfiConverterULong.allocationSize(value.`audioTxFrames`) +
-            FfiConverterULong.allocationSize(value.`audioRxFrames`) +
-            FfiConverterULong.allocationSize(value.`videoTxFrames`) +
-            FfiConverterULong.allocationSize(value.`videoRxFrames`)
-    )
-
-    override fun write(value: RtcPollResult, buf: ByteBuffer) {
-            FfiConverterTypeRtcEngineCallState.write(value.`state`, buf)
-            FfiConverterBoolean.write(value.`mediaLinked`, buf)
-            FfiConverterSequenceString.write(value.`outgoingSignals`, buf)
-            FfiConverterOptionalString.write(value.`sasCode`, buf)
-            FfiConverterString.write(value.`remoteUfrag`, buf)
-            FfiConverterString.write(value.`remoteDtlsFpHex`, buf)
-            FfiConverterUInt.write(value.`remoteCandidateCount`, buf)
-            FfiConverterULong.write(value.`audioTxFrames`, buf)
-            FfiConverterULong.write(value.`audioRxFrames`, buf)
-            FfiConverterULong.write(value.`videoTxFrames`, buf)
-            FfiConverterULong.write(value.`videoRxFrames`, buf)
+            FfiConverterOptionalTypeSecretString.write(value.`relaySocksUsername`, buf)
+            FfiConverterOptionalTypeSecretString.write(value.`relaySocksPassword`, buf)
     }
 }
 
@@ -1921,8 +1863,6 @@ data class RtcTurnCredentials (
     var `username`: SecretString
     , 
     var `credential`: SecretString
-    , 
-    var `ttlS`: kotlin.ULong
     
 ){
     
@@ -1941,31 +1881,28 @@ public object FfiConverterTypeRtcTurnCredentials: FfiConverterRustBuffer<RtcTurn
         return RtcTurnCredentials(
             FfiConverterTypeSecretString.read(buf),
             FfiConverterTypeSecretString.read(buf),
-            FfiConverterULong.read(buf),
         )
     }
 
     override fun allocationSize(value: RtcTurnCredentials) = (
             FfiConverterTypeSecretString.allocationSize(value.`username`) +
-            FfiConverterTypeSecretString.allocationSize(value.`credential`) +
-            FfiConverterULong.allocationSize(value.`ttlS`)
+            FfiConverterTypeSecretString.allocationSize(value.`credential`)
     )
 
     override fun write(value: RtcTurnCredentials, buf: ByteBuffer) {
             FfiConverterTypeSecretString.write(value.`username`, buf)
             FfiConverterTypeSecretString.write(value.`credential`, buf)
-            FfiConverterULong.write(value.`ttlS`, buf)
     }
 }
 
 
 
 data class RtcVideoFrame (
-    var `codec`: RtcVideoCodec
-    , 
     var `keyframe`: kotlin.Boolean
     , 
-    var `timestamp90khz`: kotlin.UInt
+    var `timestampUs`: kotlin.ULong
+    , 
+    var `rotation`: RtcVideoRotation
     , 
     var `payload`: kotlin.ByteArray
     
@@ -1984,27 +1921,64 @@ data class RtcVideoFrame (
 public object FfiConverterTypeRtcVideoFrame: FfiConverterRustBuffer<RtcVideoFrame> {
     override fun read(buf: ByteBuffer): RtcVideoFrame {
         return RtcVideoFrame(
-            FfiConverterTypeRtcVideoCodec.read(buf),
             FfiConverterBoolean.read(buf),
-            FfiConverterUInt.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterTypeRtcVideoRotation.read(buf),
             FfiConverterByteArray.read(buf),
         )
     }
 
     override fun allocationSize(value: RtcVideoFrame) = (
-            FfiConverterTypeRtcVideoCodec.allocationSize(value.`codec`) +
             FfiConverterBoolean.allocationSize(value.`keyframe`) +
-            FfiConverterUInt.allocationSize(value.`timestamp90khz`) +
+            FfiConverterULong.allocationSize(value.`timestampUs`) +
+            FfiConverterTypeRtcVideoRotation.allocationSize(value.`rotation`) +
             FfiConverterByteArray.allocationSize(value.`payload`)
     )
 
     override fun write(value: RtcVideoFrame, buf: ByteBuffer) {
-            FfiConverterTypeRtcVideoCodec.write(value.`codec`, buf)
             FfiConverterBoolean.write(value.`keyframe`, buf)
-            FfiConverterUInt.write(value.`timestamp90khz`, buf)
+            FfiConverterULong.write(value.`timestampUs`, buf)
+            FfiConverterTypeRtcVideoRotation.write(value.`rotation`, buf)
             FfiConverterByteArray.write(value.`payload`, buf)
     }
 }
+
+
+
+
+enum class RtcCallEndReason {
+    
+    LOCAL,
+    PEER_HUNG_UP,
+    PEER_REJECTED,
+    CONNECTION_LOST,
+    VERIFICATION_FAILED;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeRtcCallEndReason: FfiConverterRustBuffer<RtcCallEndReason> {
+    override fun read(buf: ByteBuffer) = try {
+        RtcCallEndReason.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: RtcCallEndReason) = 4UL
+
+    override fun write(value: RtcCallEndReason, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
 
 
 
@@ -2151,9 +2125,12 @@ public object FfiConverterTypeRtcEngineIcePolicy: FfiConverterRustBuffer<RtcEngi
 
 
 
-enum class RtcVideoCodec {
+enum class RtcVideoRotation {
     
-    H264;
+    DEG0,
+    DEG90,
+    DEG180,
+    DEG270;
 
     
 
@@ -2165,16 +2142,16 @@ enum class RtcVideoCodec {
 /**
  * @suppress
  */
-public object FfiConverterTypeRtcVideoCodec: FfiConverterRustBuffer<RtcVideoCodec> {
+public object FfiConverterTypeRtcVideoRotation: FfiConverterRustBuffer<RtcVideoRotation> {
     override fun read(buf: ByteBuffer) = try {
-        RtcVideoCodec.values()[buf.getInt() - 1]
+        RtcVideoRotation.values()[buf.getInt() - 1]
     } catch (e: IndexOutOfBoundsException) {
         throw RuntimeException("invalid enum value, something is very wrong!!", e)
     }
 
-    override fun allocationSize(value: RtcVideoCodec) = 4UL
+    override fun allocationSize(value: RtcVideoRotation) = 4UL
 
-    override fun write(value: RtcVideoCodec, buf: ByteBuffer) {
+    override fun write(value: RtcVideoRotation, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -2251,6 +2228,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
 /**
  * @suppress
  */
+public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteArray?> {
+    override fun read(buf: ByteBuffer): kotlin.ByteArray? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterByteArray.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.ByteArray?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterByteArray.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.ByteArray?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterByteArray.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeRtcTurnCredentials: FfiConverterRustBuffer<RtcTurnCredentials?> {
     override fun read(buf: ByteBuffer): RtcTurnCredentials? {
         if (buf.get().toInt() == 0) {
@@ -2315,28 +2324,28 @@ public object FfiConverterOptionalTypeRtcVideoFrame: FfiConverterRustBuffer<RtcV
 /**
  * @suppress
  */
-public object FfiConverterOptionalSequenceShort: FfiConverterRustBuffer<List<kotlin.Short>?> {
-    override fun read(buf: ByteBuffer): List<kotlin.Short>? {
+public object FfiConverterOptionalTypeRtcCallEndReason: FfiConverterRustBuffer<RtcCallEndReason?> {
+    override fun read(buf: ByteBuffer): RtcCallEndReason? {
         if (buf.get().toInt() == 0) {
             return null
         }
-        return FfiConverterSequenceShort.read(buf)
+        return FfiConverterTypeRtcCallEndReason.read(buf)
     }
 
-    override fun allocationSize(value: List<kotlin.Short>?): ULong {
+    override fun allocationSize(value: RtcCallEndReason?): ULong {
         if (value == null) {
             return 1UL
         } else {
-            return 1UL + FfiConverterSequenceShort.allocationSize(value)
+            return 1UL + FfiConverterTypeRtcCallEndReason.allocationSize(value)
         }
     }
 
-    override fun write(value: List<kotlin.Short>?, buf: ByteBuffer) {
+    override fun write(value: RtcCallEndReason?, buf: ByteBuffer) {
         if (value == null) {
             buf.put(0)
         } else {
             buf.put(1)
-            FfiConverterSequenceShort.write(value, buf)
+            FfiConverterTypeRtcCallEndReason.write(value, buf)
         }
     }
 }
@@ -2347,24 +2356,28 @@ public object FfiConverterOptionalSequenceShort: FfiConverterRustBuffer<List<kot
 /**
  * @suppress
  */
-public object FfiConverterSequenceShort: FfiConverterRustBuffer<List<kotlin.Short>> {
-    override fun read(buf: ByteBuffer): List<kotlin.Short> {
-        val len = buf.getInt()
-        return List<kotlin.Short>(len) {
-            FfiConverterShort.read(buf)
+public object FfiConverterOptionalTypeSecretString: FfiConverterRustBuffer<SecretString?> {
+    override fun read(buf: ByteBuffer): SecretString? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeSecretString.read(buf)
+    }
+
+    override fun allocationSize(value: SecretString?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeSecretString.allocationSize(value)
         }
     }
 
-    override fun allocationSize(value: List<kotlin.Short>): ULong {
-        val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterShort.allocationSize(it) }.sum()
-        return sizeForLength + sizeForItems
-    }
-
-    override fun write(value: List<kotlin.Short>, buf: ByteBuffer) {
-        buf.putInt(value.size)
-        value.iterator().forEach {
-            FfiConverterShort.write(it, buf)
+    override fun write(value: SecretString?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeSecretString.write(value, buf)
         }
     }
 }
@@ -2402,20 +2415,7 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 public typealias SecretString = kotlin.String
 public typealias FfiConverterTypeSecretString = FfiConverterString
 
-fun `deriveCallSas`(`callId`: kotlin.String, `fpA`: kotlin.String, `fpB`: kotlin.String): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_rtc_fn_func_derive_call_sas(
-    
-        
-        FfiConverterString.lower(`callId`),
-        FfiConverterString.lower(`fpA`),
-        FfiConverterString.lower(`fpB`),_status)
-}
-    )
-    }
-    
- fun `rtcEngineVersion`(): kotlin.String {
+fun `rtcEngineVersion`(): kotlin.String {
             return FfiConverterString.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_blackhawk_rtc_fn_func_rtc_engine_version(

@@ -100,7 +100,15 @@ internal open class ForeignBytes : Structure() {
     class ByValue : ForeignBytes(), Structure.ByValue
 }
 
-// Converter for `&[u8]` / `[ByRef] bytes` arguments.
+// Converter for `&[u8]` / `[ByRef] bytes` AND `&mut [u8]` / `[ByMutRef] bytes`
+// arguments.
+//
+// Both take the identical zero-copy path: a direct `ByteBuffer`'s native
+// address is handed to Rust as a borrow for the duration of the (synchronous)
+// call. For `&mut [u8]` arguments Rust may WRITE through this pointer, and the
+// writes land directly in the caller's `ByteBuffer` — there is no read-only
+// direct-buffer distinction at the JNA layer, so callers that pass a buffer
+// they expect to stay unmodified must not use a `&mut [u8]` function.
 //
 // Only `lower` is valid — zero-copy byte buffers only flow foreign -> Rust,
 // and only in argument position. `lift`, `read`, `write`, and
@@ -110,6 +118,7 @@ internal open class ForeignBytes : Structure() {
 //
 // The provided `ByteBuffer` MUST be direct — only direct buffers have a
 // stable native address that JNA can expose via `getDirectBufferPointer`.
+// Rust borrows [position, limit); position and limit are not changed.
 // The returned `ForeignBytes.ByValue` is only valid for the duration of
 // the FFI call; the Rust side treats it as a borrow.
 internal object FfiConverterByRefBytes : FfiConverter<java.nio.ByteBuffer, ForeignBytes.ByValue> {
@@ -120,7 +129,8 @@ internal object FfiConverterByRefBytes : FfiConverter<java.nio.ByteBuffer, Forei
         fb.len = remaining
         // Zero-length direct buffers: skip getDirectBufferPointer (platform-variable behavior)
         // and pass null. The Rust side treats (null, 0) as &[].
-        fb.data = if (remaining == 0) null else com.sun.jna.Native.getDirectBufferPointer(value)
+        // getDirectBufferPointer ignores position(), so offset the pointer by it.
+        fb.data = if (remaining == 0) null else com.sun.jna.Native.getDirectBufferPointer(value)?.share(value.position().toLong())
         return fb
     }
 
@@ -262,23 +272,71 @@ interface UniffiRustCallStatusErrorHandler<E> {
     fun lift(error_buf: RustBuffer.ByValue): E;
 }
 
+/**
+ * Reusable native memory for the `RustCallStatus` out-parameter of Kotlin -> Rust calls.
+ *
+ * Every FFI function that can fail takes a pointer to a `RustCallStatus`, which Rust writes to
+ * only when the call fails. Passing a `UniffiRustCallStatus` JNA `Structure` for it means
+ * allocating the Structure (and its nested `RustBuffer` and native `Memory`) on every call, and
+ * JNA copying it to and from native memory by reflection before and after the call. That costs
+ * far more than the call itself. Instead, FFI functions take the status as a plain `Pointer` to
+ * this buffer, and a `Structure` is only built when Rust reports an error.
+ *
+ * Rust expects the caller to have set the status to success before the call, and leaves it alone
+ * when the call succeeds. One buffer per thread is enough, even when a call re-enters Rust from a
+ * callback interface on the same thread, as long as whoever reads a failure also resets the
+ * buffer (`takeFailure`). The buffer is then all zeros at every moment except between Rust
+ * writing a failure and the caller reading it, so an inner call's failure can't become the
+ * result of the call it's nested in, and a successful call reads the zeros Rust left untouched.
+ *
+ * Thread safety: each thread has its own buffer (a `ThreadLocal`), and Rust only writes to the
+ * status during the call, on the calling thread, so a buffer is never shared between threads.
+ *
+ * @suppress
+ */
+internal object UniffiRustCallStatusBuffer {
+    private val size: Int = UniffiRustCallStatus().size()
+
+    // Not `ThreadLocal.withInitial`, which needs Android API level 26.
+    private val buffer = object : ThreadLocal<com.sun.jna.Memory>() {
+        override fun initialValue() = com.sun.jna.Memory(size.toLong()).also { it.clear() }
+    }
+
+    // get() is nullable on some platforms (Android) and not on others (JDK).
+    // `!!` ensures it works in both environments.
+    // `get()` never returns a null value since we implement `initialValue()`.
+    fun get(): Pointer = buffer.get()!!
+
+    /** Copy a failed call's status out for the error handlers and reset the buffer to success. */
+    fun takeFailure(buffer: Pointer): UniffiRustCallStatus {
+        val status = UniffiRustCallStatus()
+        status.pointer.write(0, buffer.getByteArray(0, size), 0, size)
+        status.read()
+        buffer.setByte(0, UNIFFI_CALL_SUCCESS)
+        return status
+    }
+}
+
 // Helpers for calling Rust
 // In practice we usually need to be synchronized to call this safely, so it doesn't
 // synchronize itself
 
 // Call a rust function that returns a Result<>.  Pass in the Error class companion that corresponds to the Err
-private inline fun <U, E: kotlin.Exception> uniffiRustCallWithError(errorHandler: UniffiRustCallStatusErrorHandler<E>, callback: (UniffiRustCallStatus) -> U): U {
-    var status = UniffiRustCallStatus()
+//
+// `callback` receives a pointer to the `RustCallStatus` to pass to the FFI function.
+private inline fun <U, E: kotlin.Exception> uniffiRustCallWithError(errorHandler: UniffiRustCallStatusErrorHandler<E>, callback: (Pointer) -> U): U {
+    val status = UniffiRustCallStatusBuffer.get()
     val return_value = callback(status)
-    uniffiCheckCallStatus(errorHandler, status)
+    // `code` is the first field, a single byte.
+    if (status.getByte(0) != UNIFFI_CALL_SUCCESS) {
+        uniffiHandleCallError(errorHandler, UniffiRustCallStatusBuffer.takeFailure(status))
+    }
     return return_value
 }
 
-// Check UniffiRustCallStatus and throw an error if the call wasn't successful
-private fun<E: kotlin.Exception> uniffiCheckCallStatus(errorHandler: UniffiRustCallStatusErrorHandler<E>, status: UniffiRustCallStatus) {
-    if (status.isSuccess()) {
-        return
-    } else if (status.isError()) {
+// Throw the exception for a failed call's UniffiRustCallStatus
+private fun<E: kotlin.Exception> uniffiHandleCallError(errorHandler: UniffiRustCallStatusErrorHandler<E>, status: UniffiRustCallStatus): Nothing {
+    if (status.isError()) {
         throw errorHandler.lift(status.error_buf)
     } else if (status.isPanic()) {
         // when the rust code sees a panic, it tries to construct a rustbuffer
@@ -290,7 +348,7 @@ private fun<E: kotlin.Exception> uniffiCheckCallStatus(errorHandler: UniffiRustC
             throw InternalException("Rust panic")
         }
     } else {
-        throw InternalException("Unknown rust call status: $status.code")
+        throw InternalException("Unknown rust call status: ${status.code}")
     }
 }
 
@@ -307,7 +365,7 @@ object UniffiNullRustCallStatusErrorHandler: UniffiRustCallStatusErrorHandler<In
 }
 
 // Call a rust function that returns a plain value
-private inline fun <U> uniffiRustCall(callback: (UniffiRustCallStatus) -> U): U {
+private inline fun <U> uniffiRustCall(callback: (Pointer) -> U): U {
     return uniffiRustCallWithError(UniffiNullRustCallStatusErrorHandler, callback)
 }
 
@@ -318,7 +376,7 @@ internal inline fun<T> uniffiTraitInterfaceCall(
 ) {
     try {
         writeReturn(makeCall())
-    } catch(e: kotlin.Exception) {
+    } catch(e: kotlin.Throwable) {
         val err = try { e.stackTraceToString() } catch(_: Throwable) { "" }
         callStatus.code = UNIFFI_CALL_UNEXPECTED_ERROR
         callStatus.error_buf = FfiConverterString.lower(err)
@@ -333,7 +391,7 @@ internal inline fun<T, reified E: Throwable> uniffiTraitInterfaceCallWithError(
 ) {
     try {
         writeReturn(makeCall())
-    } catch(e: kotlin.Exception) {
+    } catch(e: kotlin.Throwable) {
         if (e is E) {
             callStatus.code = UNIFFI_CALL_ERROR
             callStatus.error_buf = lowerError(e)
@@ -913,193 +971,194 @@ internal object UniffiLib {
 
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "blackhawk"))
+        uniffiEnsureInitialized()
         uniffiCallbackInterfaceDarkircEventCallback.register(this)
         uniffiCallbackInterfaceReorgEventCallback.register(this)
         
     }
 
     internal fun ensureInitialized() = Unit
-    external fun uniffi_blackhawk_fn_clone_darkfiwallethandle(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_clone_darkfiwallethandle(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_blackhawk_fn_free_darkfiwallethandle(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_free_darkfiwallethandle(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_constructor_darkfiwallethandle_new(`config`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_constructor_darkfiwallethandle_new(`config`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_broadcast_transfer(`ptr`: Long,`txBytes`: RustBuffer.ByValue,`paymentMemo`: RustBuffer.ByValue,`recipientAddress`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_broadcast_transfer(`ptr`: Long,`txBytes`: RustBuffer.ByValue,`paymentMemo`: RustBuffer.ByValue,`recipientAddress`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_build_transfer(`ptr`: Long,`recipientAddress`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,`paymentMemo`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_build_transfer(`ptr`: Long,`recipientAddress`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,`paymentMemo`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_confirmed_balance_atomic(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_confirmed_balance_atomic(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_create(`ptr`: Long,`name`: RustBuffer.ByValue,`proposerLimit`: RustBuffer.ByValue,`quorum`: RustBuffer.ByValue,`earlyExecQuorum`: RustBuffer.ByValue,`approvalRatio`: Double,`govTokenId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_create(`ptr`: Long,`name`: RustBuffer.ByValue,`proposerLimit`: RustBuffer.ByValue,`quorum`: RustBuffer.ByValue,`earlyExecQuorum`: RustBuffer.ByValue,`approvalRatio`: Double,`govTokenId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_exec(`ptr`: Long,`proposalBullaB58`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_exec(`ptr`: Long,`proposalBullaB58`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_export_role(`ptr`: Long,`daoName`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_export_role(`ptr`: Long,`daoName`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_fund(`ptr`: Long,`daoName`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_fund(`ptr`: Long,`daoName`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_import(`ptr`: Long,`name`: RustBuffer.ByValue,`toml`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_import(`ptr`: Long,`name`: RustBuffer.ByValue,`toml`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_propose_transfer(`ptr`: Long,`daoName`: RustBuffer.ByValue,`durationBlockwindows`: Long,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,`recipientAddress`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_propose_transfer(`ptr`: Long,`daoName`: RustBuffer.ByValue,`durationBlockwindows`: Long,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,`recipientAddress`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_treasury(`ptr`: Long,`daoName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_treasury(`ptr`: Long,`daoName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_vote(`ptr`: Long,`proposalBullaB58`: RustBuffer.ByValue,`voteYes`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_dao_vote(`ptr`: Long,`proposalBullaB58`: RustBuffer.ByValue,`voteYes`: Byte,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_estimate_transfer_fee(`ptr`: Long,`recipientAddress`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,`paymentMemo`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_estimate_transfer_fee(`ptr`: Long,`recipientAddress`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`tokenId`: RustBuffer.ByValue,`paymentMemo`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Long
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_generate_new_address(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_generate_new_address(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_get_proposal(`ptr`: Long,`proposalBullaB58`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_get_proposal(`ptr`: Long,`proposalBullaB58`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_handle_reorg_recovery(`ptr`: Long,`rewindToHeight`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_handle_reorg_recovery(`ptr`: Long,`rewindToHeight`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_light_sync_snapshot(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_light_sync_snapshot(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_addresses(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_addresses(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_daos(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_daos(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_mint_authorities(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_mint_authorities(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_proposals(`ptr`: Long,`daoName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_proposals(`ptr`: Long,`daoName`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_token_balances(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_token_balances(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_transactions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_transactions(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_reorg_callback(`ptr`: Long,`callback`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_reorg_callback(`ptr`: Long,`callback`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_strict_omr_only(`ptr`: Long,`strict`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_strict_omr_only(`ptr`: Long,`strict`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_strict_omr_only(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_strict_omr_only(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_sync_snapshot(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_sync_snapshot(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_freeze(`ptr`: Long,`tokenId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_freeze(`ptr`: Long,`tokenId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_generate(`ptr`: Long,`alias`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_generate(`ptr`: Long,`alias`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_mint(`ptr`: Long,`tokenId`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`recipientAddress`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_mint(`ptr`: Long,`tokenId`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`recipientAddress`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_transaction_payment_memo(`ptr`: Long,`txHash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_transaction_payment_memo(`ptr`: Long,`txHash`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_transaction_recipient(`ptr`: Long,`txHash`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_transaction_recipient(`ptr`: Long,`txHash`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_init_callback_vtable_darkirceventcallback(`vtable`: UniffiVTableCallbackInterfaceDarkircEventCallback,
     ): Unit
     external fun uniffi_blackhawk_fn_init_callback_vtable_reorgeventcallback(`vtable`: UniffiVTableCallbackInterfaceReorgEventCallback,
     ): Unit
-    external fun uniffi_blackhawk_fn_func_bridge_ping(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_bridge_ping(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_bridge_version(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_bridge_version(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_chacha_decrypt_dm(`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`ciphertextB58`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_chacha_decrypt_dm(`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`ciphertextB58`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_chacha_encrypt_dm(`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`plaintext`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_chacha_encrypt_dm(`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`plaintext`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_clear_dm_contacts(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_clear_dm_contacts(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_configure_darkirc(`dagsCount`: Int,`fastMode`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_configure_darkirc(`dagsCount`: Int,`fastMode`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_darkirc_connection_phase(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_darkirc_connection_phase(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_darkirc_nudge_peers(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_darkirc_nudge_peers(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_darkirc_outbound_slots(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_darkirc_outbound_slots(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_darkirc_status(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_darkirc_status(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_decode_chat_entropy(`phrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_decode_chat_entropy(`phrase`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_derive_nh_identity(`nhidRoot`: RustBuffer.ByValue,`personaIndex`: Int,`dmEpoch`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_derive_nh_identity(`nhidRoot`: RustBuffer.ByValue,`personaIndex`: Int,`dmEpoch`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_dm_retry_delay_secs(`attempt`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_dm_retry_delay_secs(`attempt`: Int,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_format_contact_card(`nhidRoot`: RustBuffer.ByValue,`personaIndex`: Int,`dmEpoch`: Long,`nick`: RustBuffer.ByValue,`capabilities`: RustBuffer.ByValue,`timestampUnix`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_format_contact_card(`nhidRoot`: RustBuffer.ByValue,`personaIndex`: Int,`dmEpoch`: Long,`nick`: RustBuffer.ByValue,`capabilities`: RustBuffer.ByValue,`timestampUnix`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_generate_bip39_chat_mnemonic(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_generate_bip39_chat_mnemonic(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_generate_darkfi_mnemonic(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_generate_darkfi_mnemonic(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_generate_dm_keypair(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_generate_dm_keypair(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_is_arti_running(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_is_arti_running(uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_is_nym_running(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_is_nym_running(uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_lightwallet_chain_tip(`lightwalletServerUrl`: RustBuffer.ByValue,`lightwalletTlsPinSha256`: RustBuffer.ByValue,`useTor`: Byte,`torSocksPort`: Short,`useNym`: Byte,`nymSocksPort`: Short,`cachePath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_lightwallet_chain_tip(`lightwalletServerUrl`: RustBuffer.ByValue,`lightwalletTlsPinSha256`: RustBuffer.ByValue,`useTor`: Byte,`torSocksPort`: Short,`useNym`: Byte,`nymSocksPort`: Short,`cachePath`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Int
-    external fun uniffi_blackhawk_fn_func_mesh_clear_pinned_peers(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_mesh_clear_pinned_peers(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_mesh_pin_peer_key(`staticPublic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_mesh_pin_peer_key(`staticPublic`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_mesh_set_require_pinned_control(`required`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_mesh_set_require_pinned_control(`required`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_mesh_unpin_peer_key(`staticPublic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_mesh_unpin_peer_key(`staticPublic`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_nhid_root_from_wallet_mnemonic(`mnemonic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_nhid_root_from_wallet_mnemonic(`mnemonic`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_nym_status(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_nym_status(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_parse_contact_card(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_parse_contact_card(`raw`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_register_dm_contact(`nick`: RustBuffer.ByValue,`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`theirPqPublic`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_register_dm_contact(`nick`: RustBuffer.ByValue,`mySecret`: RustBuffer.ByValue,`theirPublic`: RustBuffer.ByValue,`theirPqPublic`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_resend_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_resend_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_safety_number_for_nhids(`localNhid`: RustBuffer.ByValue,`peerNhid`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_safety_number_for_nhids(`localNhid`: RustBuffer.ByValue,`peerNhid`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_send_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_send_chat_message(`channel`: RustBuffer.ByValue,`nick`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_set_network_storage_dir(`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_set_network_storage_dir(`path`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_start_arti_proxy(`socksListen`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_start_arti_proxy(`socksListen`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_start_darkirc(`datastorePath`: RustBuffer.ByValue,`transport`: RustBuffer.ByValue,`socksPort`: Short,`callback`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_start_darkirc(`datastorePath`: RustBuffer.ByValue,`transport`: RustBuffer.ByValue,`socksPort`: Short,`callback`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_start_nym_proxy(`socksListen`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_start_nym_proxy(`socksListen`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_stop_arti_proxy(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_stop_arti_proxy(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_stop_darkirc(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_stop_darkirc(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_stop_nym_proxy(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_stop_nym_proxy(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_clear_session_override(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_clear_session_override(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_continue_without_nym(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_continue_without_nym(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_is_direct_disabled(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_is_direct_disabled(uniffi_out_err: Pointer, 
     ): Byte
-    external fun uniffi_blackhawk_fn_func_transport_on_background(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_on_background(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_on_foreground(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_on_foreground(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_on_network_changed(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_on_network_changed(uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_set_direct_disabled(`disabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_set_direct_disabled(`disabled`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_set_mesh_enabled(`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_set_mesh_enabled(`on`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_transport_snapshot_json(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_snapshot_json(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_transport_socks_auth_json(uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_transport_socks_auth_json(uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun uniffi_blackhawk_fn_func_unregister_dm_contact(`nick`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_unregister_dm_contact(`nick`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_func_validate_darkfi_mnemonic(`phrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_blackhawk_fn_func_validate_darkfi_mnemonic(`phrase`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
-    external fun ffi_blackhawk_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rustbuffer_alloc(`size`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun ffi_blackhawk_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
-    external fun ffi_blackhawk_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rustbuffer_free(`buf`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun ffi_blackhawk_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rustbuffer_reserve(`buf`: RustBuffer.ByValue,`additional`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_blackhawk_rust_future_poll_u8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1107,7 +1166,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_u8(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_u8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_u8(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rust_future_poll_i8(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1115,7 +1174,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_i8(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_i8(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_i8(`handle`: Long,uniffi_out_err: Pointer, 
     ): Byte
     external fun ffi_blackhawk_rust_future_poll_u16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1123,7 +1182,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_u16(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_u16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_u16(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rust_future_poll_i16(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1131,7 +1190,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_i16(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_i16(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_i16(`handle`: Long,uniffi_out_err: Pointer, 
     ): Short
     external fun ffi_blackhawk_rust_future_poll_u32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1139,7 +1198,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_u32(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_u32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_u32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rust_future_poll_i32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1147,7 +1206,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_i32(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_i32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_i32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Int
     external fun ffi_blackhawk_rust_future_poll_u64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1155,7 +1214,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_u64(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_u64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_u64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun ffi_blackhawk_rust_future_poll_i64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1163,7 +1222,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_i64(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_i64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_i64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Long
     external fun ffi_blackhawk_rust_future_poll_f32(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1171,7 +1230,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_f32(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_f32(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_f32(`handle`: Long,uniffi_out_err: Pointer, 
     ): Float
     external fun ffi_blackhawk_rust_future_poll_f64(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1179,7 +1238,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_f64(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_f64(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_f64(`handle`: Long,uniffi_out_err: Pointer, 
     ): Double
     external fun ffi_blackhawk_rust_future_poll_rust_buffer(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1187,7 +1246,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_rust_buffer(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_rust_buffer(`handle`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun ffi_blackhawk_rust_future_poll_void(`handle`: Long,`callback`: UniffiRustFutureContinuationCallback,`callbackData`: Long,
     ): Unit
@@ -1195,7 +1254,7 @@ internal object UniffiLib {
     ): Unit
     external fun ffi_blackhawk_rust_future_free_void(`handle`: Long,
     ): Unit
-    external fun ffi_blackhawk_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    external fun ffi_blackhawk_rust_future_complete_void(`handle`: Long,uniffi_out_err: Pointer, 
     ): Unit
 
         
@@ -1203,7 +1262,7 @@ internal object UniffiLib {
 
 private fun uniffiCheckContractApiVersion(lib: IntegrityCheckingUniffiLib) {
     // Get the bindings contract version from our ComponentInterface
-    val bindings_contract_version = 30
+    val bindings_contract_version = 33
     // Get the scaffolding contract version by calling the into the dylib
     val scaffolding_contract_version = lib.ffi_blackhawk_uniffi_contract_version()
     if (bindings_contract_version != scaffolding_contract_version) {
@@ -1218,16 +1277,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_bridge_version() and 0xFFFF) != 32753) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_chacha_decrypt_dm() and 0xFFFF) != 23625) {
+    if ((lib.uniffi_blackhawk_checksum_func_chacha_decrypt_dm() and 0xFFFF) != 17025) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_chacha_encrypt_dm() and 0xFFFF) != 61392) {
+    if ((lib.uniffi_blackhawk_checksum_func_chacha_encrypt_dm() and 0xFFFF) != 49341) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_clear_dm_contacts() and 0xFFFF) != 37649) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_configure_darkirc() and 0xFFFF) != 55989) {
+    if ((lib.uniffi_blackhawk_checksum_func_configure_darkirc() and 0xFFFF) != 52487) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_darkirc_connection_phase() and 0xFFFF) != 31971) {
@@ -1242,16 +1301,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_darkirc_status() and 0xFFFF) != 9837) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_decode_chat_entropy() and 0xFFFF) != 6046) {
+    if ((lib.uniffi_blackhawk_checksum_func_decode_chat_entropy() and 0xFFFF) != 4084) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_derive_nh_identity() and 0xFFFF) != 44036) {
+    if ((lib.uniffi_blackhawk_checksum_func_derive_nh_identity() and 0xFFFF) != 48021) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_dm_retry_delay_secs() and 0xFFFF) != 62245) {
+    if ((lib.uniffi_blackhawk_checksum_func_dm_retry_delay_secs() and 0xFFFF) != 34711) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_format_contact_card() and 0xFFFF) != 54791) {
+    if ((lib.uniffi_blackhawk_checksum_func_format_contact_card() and 0xFFFF) != 19406) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_generate_bip39_chat_mnemonic() and 0xFFFF) != 43874) {
@@ -1269,52 +1328,52 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_is_nym_running() and 0xFFFF) != 48682) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_lightwallet_chain_tip() and 0xFFFF) != 21233) {
+    if ((lib.uniffi_blackhawk_checksum_func_lightwallet_chain_tip() and 0xFFFF) != 10850) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_mesh_clear_pinned_peers() and 0xFFFF) != 36773) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_mesh_pin_peer_key() and 0xFFFF) != 16787) {
+    if ((lib.uniffi_blackhawk_checksum_func_mesh_pin_peer_key() and 0xFFFF) != 21085) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_mesh_set_require_pinned_control() and 0xFFFF) != 21512) {
+    if ((lib.uniffi_blackhawk_checksum_func_mesh_set_require_pinned_control() and 0xFFFF) != 8829) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_mesh_unpin_peer_key() and 0xFFFF) != 4086) {
+    if ((lib.uniffi_blackhawk_checksum_func_mesh_unpin_peer_key() and 0xFFFF) != 61733) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_nhid_root_from_wallet_mnemonic() and 0xFFFF) != 46792) {
+    if ((lib.uniffi_blackhawk_checksum_func_nhid_root_from_wallet_mnemonic() and 0xFFFF) != 45941) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_nym_status() and 0xFFFF) != 8093) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_parse_contact_card() and 0xFFFF) != 14676) {
+    if ((lib.uniffi_blackhawk_checksum_func_parse_contact_card() and 0xFFFF) != 64972) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_register_dm_contact() and 0xFFFF) != 56961) {
+    if ((lib.uniffi_blackhawk_checksum_func_register_dm_contact() and 0xFFFF) != 19523) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_resend_chat_message() and 0xFFFF) != 15630) {
+    if ((lib.uniffi_blackhawk_checksum_func_resend_chat_message() and 0xFFFF) != 27374) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_safety_number_for_nhids() and 0xFFFF) != 6386) {
+    if ((lib.uniffi_blackhawk_checksum_func_safety_number_for_nhids() and 0xFFFF) != 1510) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_send_chat_message() and 0xFFFF) != 56301) {
+    if ((lib.uniffi_blackhawk_checksum_func_send_chat_message() and 0xFFFF) != 21963) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_set_network_storage_dir() and 0xFFFF) != 27872) {
+    if ((lib.uniffi_blackhawk_checksum_func_set_network_storage_dir() and 0xFFFF) != 59109) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_start_arti_proxy() and 0xFFFF) != 52349) {
+    if ((lib.uniffi_blackhawk_checksum_func_start_arti_proxy() and 0xFFFF) != 8039) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_start_darkirc() and 0xFFFF) != 52849) {
+    if ((lib.uniffi_blackhawk_checksum_func_start_darkirc() and 0xFFFF) != 45312) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_start_nym_proxy() and 0xFFFF) != 40567) {
+    if ((lib.uniffi_blackhawk_checksum_func_start_nym_proxy() and 0xFFFF) != 56663) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_stop_arti_proxy() and 0xFFFF) != 3993) {
@@ -1344,10 +1403,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_transport_on_network_changed() and 0xFFFF) != 42293) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_transport_set_direct_disabled() and 0xFFFF) != 29931) {
+    if ((lib.uniffi_blackhawk_checksum_func_transport_set_direct_disabled() and 0xFFFF) != 49249) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_transport_set_mesh_enabled() and 0xFFFF) != 18158) {
+    if ((lib.uniffi_blackhawk_checksum_func_transport_set_mesh_enabled() and 0xFFFF) != 6488) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_func_transport_snapshot_json() and 0xFFFF) != 26080) {
@@ -1356,55 +1415,55 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_func_transport_socks_auth_json() and 0xFFFF) != 47591) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_unregister_dm_contact() and 0xFFFF) != 30556) {
+    if ((lib.uniffi_blackhawk_checksum_func_unregister_dm_contact() and 0xFFFF) != 25065) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_func_validate_darkfi_mnemonic() and 0xFFFF) != 30383) {
+    if ((lib.uniffi_blackhawk_checksum_func_validate_darkfi_mnemonic() and 0xFFFF) != 46682) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_broadcast_transfer() and 0xFFFF) != 28819) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_broadcast_transfer() and 0xFFFF) != 49286) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_build_transfer() and 0xFFFF) != 33499) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_build_transfer() and 0xFFFF) != 56920) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_confirmed_balance_atomic() and 0xFFFF) != 57179) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_create() and 0xFFFF) != 53557) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_create() and 0xFFFF) != 18574) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_exec() and 0xFFFF) != 3838) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_exec() and 0xFFFF) != 36936) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_export_role() and 0xFFFF) != 2967) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_export_role() and 0xFFFF) != 56081) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_fund() and 0xFFFF) != 8604) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_fund() and 0xFFFF) != 15345) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_import() and 0xFFFF) != 58462) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_import() and 0xFFFF) != 7100) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_propose_transfer() and 0xFFFF) != 37905) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_propose_transfer() and 0xFFFF) != 62021) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_treasury() and 0xFFFF) != 51830) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_treasury() and 0xFFFF) != 34096) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_vote() and 0xFFFF) != 46777) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_dao_vote() and 0xFFFF) != 61594) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_estimate_transfer_fee() and 0xFFFF) != 39507) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_estimate_transfer_fee() and 0xFFFF) != 37139) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_generate_new_address() and 0xFFFF) != 41436) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_get_proposal() and 0xFFFF) != 19420) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_get_proposal() and 0xFFFF) != 1573) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_handle_reorg_recovery() and 0xFFFF) != 25622) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_handle_reorg_recovery() and 0xFFFF) != 43002) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_light_sync_snapshot() and 0xFFFF) != 21294) {
@@ -1419,7 +1478,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_list_mint_authorities() and 0xFFFF) != 59622) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_list_proposals() and 0xFFFF) != 12136) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_list_proposals() and 0xFFFF) != 45169) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_list_token_balances() and 0xFFFF) != 35591) {
@@ -1431,10 +1490,10 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() and 0xFFFF) != 16707) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() and 0xFFFF) != 25726) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() and 0xFFFF) != 3054) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only() and 0xFFFF) != 39409) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only() and 0xFFFF) != 11321) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only() and 0xFFFF) != 31802) {
@@ -1443,31 +1502,31 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_snapshot() and 0xFFFF) != 4326) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_token_freeze() and 0xFFFF) != 38379) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_token_freeze() and 0xFFFF) != 58476) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_token_generate() and 0xFFFF) != 51967) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_token_generate() and 0xFFFF) != 37207) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_token_mint() and 0xFFFF) != 7620) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_token_mint() and 0xFFFF) != 62963) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_payment_memo() and 0xFFFF) != 12026) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_payment_memo() and 0xFFFF) != 62333) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient() and 0xFFFF) != 57272) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient() and 0xFFFF) != 23097) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new() and 0xFFFF) != 28963) {
+    if ((lib.uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new() and 0xFFFF) != 13693) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkirceventcallback_on_message() and 0xFFFF) != 41091) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkirceventcallback_on_message() and 0xFFFF) != 12996) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered() and 0xFFFF) != 26480) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkirceventcallback_on_delivered() and 0xFFFF) != 33730) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg() and 0xFFFF) != 45537) {
+    if ((lib.uniffi_blackhawk_checksum_method_reorgeventcallback_on_reorg() and 0xFFFF) != 2164) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1628,35 +1687,8 @@ private class UniffiJnaCleanable(
 }
 
 
-// We decide at uniffi binding generation time whether we were
-// using Android or not.
-// There are further runtime checks to chose the correct implementation
-// of the cleaner.
-private fun UniffiCleaner.Companion.create(): UniffiCleaner =
-    try {
-        // For safety's sake: if the library hasn't been run in android_cleaner = true
-        // mode, but is being run on Android, then we still need to think about
-        // Android API versions.
-        // So we check if java.lang.ref.Cleaner is there, and use that…
-        java.lang.Class.forName("java.lang.ref.Cleaner")
-        JavaLangRefCleaner()
-    } catch (e: ClassNotFoundException) {
-        // … otherwise, fallback to the JNA cleaner.
-        UniffiJnaCleaner()
-    }
+private fun UniffiCleaner.Companion.create(): UniffiCleaner = UniffiJnaCleaner()
 
-private class JavaLangRefCleaner : UniffiCleaner {
-    val cleaner = java.lang.ref.Cleaner.create()
-
-    override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
-        JavaLangRefCleanable(cleaner.register(value, cleanUpTask))
-}
-
-private class JavaLangRefCleanable(
-    val cleanable: java.lang.ref.Cleaner.Cleanable
-) : UniffiCleaner.Cleanable {
-    override fun clean() = cleanable.clean()
-}
 
 /**
  * @suppress
@@ -2103,6 +2135,11 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
 
     private val wasDestroyed = AtomicBoolean(false)
     private val callCounter = AtomicLong(1)
+    /**
+     * @suppress
+     */
+    @Volatile
+    public var reachabilityFenceWorkaround: Boolean = false
 
     /**
      * Whether the current object has been destroyed and its reference is gone in the Rust side.
@@ -2170,7 +2207,12 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
             throw InternalException("uniffiCloneHandle() called on NoHandle object");
         }
         return uniffiRustCall() { status ->
-            UniffiLib.uniffi_blackhawk_fn_clone_darkfiwallethandle(handle, status)
+            UniffiLib.uniffi_blackhawk_fn_clone_darkfiwallethandle(handle, status).also {
+                // We want to ensure this object isn't finalized while `handle` is "in-flight" to the Rust side of things. 
+                // However, the `java_8_compatible` flag is set, so we can't use `reachabilityFence`.
+                // Mutate a volatile variable instead, which achieves the same thing at the cost of some performance
+                reachabilityFenceWorkaround = !reachabilityFenceWorkaround
+            }
         }
     }
 

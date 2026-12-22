@@ -122,7 +122,8 @@ internal fun TorNetworkSettingsScreen(
             TorSectionDivider()
             CallRelayViaNetworkSwitchRow(
                 network = privacyNetwork,
-                checked = callRelayViaNetwork,
+                checked = callRelayViaNetwork || directDisabled,
+                enabled = !directDisabled,
                 onCheckedChange = { enabled ->
                     callRelayViaNetwork = enabled
                     prefs.rtcRelayOverPrivacyNetwork = enabled
@@ -299,6 +300,7 @@ private fun PrivacyNetworkOption(
 private fun CallRelayViaNetworkSwitchRow(
     network: PrivacyNetwork,
     checked: Boolean,
+    enabled: Boolean,
     onCheckedChange: (Boolean) -> Unit,
 ) {
     val networkName = if (network == PrivacyNetwork.Tor) "Tor" else "Nym"
@@ -308,7 +310,7 @@ private fun CallRelayViaNetworkSwitchRow(
                 text = stringResource(R.string.ns_call_relay_via_network, networkName),
                 modifier = Modifier.weight(1f),
             )
-            Switch(checked = checked, onCheckedChange = onCheckedChange)
+            Switch(checked = checked, enabled = enabled, onCheckedChange = onCheckedChange)
         }
         BodyMedium(
             text = stringResource(R.string.ns_call_relay_via_network_desc, networkName),

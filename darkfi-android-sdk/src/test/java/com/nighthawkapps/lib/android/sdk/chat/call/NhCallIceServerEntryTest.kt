@@ -17,6 +17,8 @@ class NhCallIceServerEntryTest {
             "turn:[2001:db8::1]:3478",
             "stun:stun.example.org:3478",
             "stuns:stun.example.org",
+            "turn:turn.nighthawkapps.com:3478?transport=udp",
+            "turn:nighthawk:pa?transport=tcp@turn.nighthawkapps.com:3478",
         ).forEach { assertTrue(it, NhCallIceConfig.isSupportedServerUri(it)) }
     }
 
@@ -33,6 +35,8 @@ class NhCallIceServerEntryTest {
             "turn:turn.night hawkapps.com",
             "stun:stun.l.google.com:19302",
             "turn:user:pass@google.com",
+            "turn:turn.nighthawkapps.com:3478?transport=tcp",
+            "turn:turn.nighthawkapps.com:3478?ttl=1&Transport=TCP",
         ).forEach { assertFalse(it, NhCallIceConfig.isSupportedServerUri(it)) }
     }
 
@@ -53,7 +57,8 @@ class NhCallIceServerEntryTest {
         assertEquals(RelayCoverage.StunOnly, NhCallIceConfig.relayCoverage(listOf("stun:stun.example.org")))
         assertEquals(RelayCoverage.DirectOnly, NhCallIceConfig.relayCoverage(listOf(udp)))
         assertEquals(RelayCoverage.PrivacyNetworkOnly, NhCallIceConfig.relayCoverage(listOf(tls)))
-        assertEquals(RelayCoverage.PrivacyNetworkOnly, NhCallIceConfig.relayCoverage(listOf(tcp)))
+        // Cleartext TURN over TCP: the engine dials it neither way.
+        assertEquals(RelayCoverage.None, NhCallIceConfig.relayCoverage(listOf(tcp)))
         assertEquals(RelayCoverage.Both, NhCallIceConfig.relayCoverage(listOf(tls, udp)))
         // A Google relay never counts.
         assertEquals(RelayCoverage.None, NhCallIceConfig.relayCoverage(listOf("turn:u:p@google.com")))

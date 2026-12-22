@@ -1,7 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat.call
 
 /**
- * Bounded in-memory FIFO queue for `NHCALL1:` signaling frames emitted during a
+ * Bounded in-memory FIFO queue for `NHCALL2:` signaling frames emitted during a
  * brief DarkIRC disconnect. Never persisted to disk or rendered as chat bubbles.
  */
 internal class PendingCallSignalQueue(
@@ -61,10 +61,7 @@ internal class PendingCallSignalQueue(
             val drained = ArrayList<Entry>(entries.size)
             while (entries.isNotEmpty()) {
                 val item = entries.removeFirst()
-                val stillFresh =
-                    NhCallSignal.decode(item.wire, nowUnixS) != null ||
-                        NhCallSignal.decodeCandidate(item.wire, nowUnixS) != null
-                if (!stillFresh) continue
+                if (NhCallSignal.decode(item.wire, nowUnixS) == null) continue
                 val matchesActive =
                     item.isTerminal ||
                         item.callId == null ||

@@ -393,7 +393,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         }
         if (verifyMedia) {
             if (wantRinging) {
-                assertTrue("expected remote ring (NHCALL1:R)", sawRinging)
+                assertTrue("expected remote ring (NHCALL2:R)", sawRinging)
             }
             logMediaLinkedOutgoing()
             if (callerShouldHangUp()) {
@@ -422,14 +422,14 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         delay(1_500)
         val linkedSnap = awaitAudioFrames()
         assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
-        assertTrue("expected audio sent, tx=${linkedSnap.audioTxFrames}", linkedSnap.audioTxFrames > 0L)
-        assertTrue("expected audio received, rx=${linkedSnap.audioRxFrames}", linkedSnap.audioRxFrames > 0L)
+        assertTrue("expected audio sent, tx=${linkedSnap.media.audioTxFrames}", linkedSnap.media.audioTxFrames > 0L)
+        assertTrue("expected audio received, rx=${linkedSnap.media.audioRxFrames}", linkedSnap.media.audioRxFrames > 0L)
         assertNotNull("expected live SAS code", linkedSnap.sasCode)
         android.util.Log.i(
             TAG,
             "MEDIA_LINKED_OUT_OK sas=${linkedSnap.sasCode} " +
-                "tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
-                "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
+                "tx=${linkedSnap.media.audioTxFrames} rx=${linkedSnap.media.audioRxFrames} " +
+                "videoTx=${linkedSnap.media.videoTxFrames} videoRx=${linkedSnap.media.videoRxFrames}",
         )
     }
 
@@ -437,14 +437,14 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         delay(2_500)
         val linkedSnap = awaitAudioFrames()
         assertTrue("expected mediaLinked=true", linkedSnap.mediaLinked)
-        assertTrue("expected audio sent, tx=${linkedSnap.audioTxFrames}", linkedSnap.audioTxFrames > 0L)
-        assertTrue("expected audio received, rx=${linkedSnap.audioRxFrames}", linkedSnap.audioRxFrames > 0L)
+        assertTrue("expected audio sent, tx=${linkedSnap.media.audioTxFrames}", linkedSnap.media.audioTxFrames > 0L)
+        assertTrue("expected audio received, rx=${linkedSnap.media.audioRxFrames}", linkedSnap.media.audioRxFrames > 0L)
         assertNotNull("expected live SAS code", linkedSnap.sasCode)
         android.util.Log.i(
             TAG,
             "MEDIA_LINKED_IN_OK sas=${linkedSnap.sasCode} " +
-                "tx=${linkedSnap.audioTxFrames} rx=${linkedSnap.audioRxFrames} " +
-                "videoTx=${linkedSnap.videoTxFrames} videoRx=${linkedSnap.videoRxFrames}",
+                "tx=${linkedSnap.media.audioTxFrames} rx=${linkedSnap.media.audioRxFrames} " +
+                "videoTx=${linkedSnap.media.videoTxFrames} videoRx=${linkedSnap.media.videoRxFrames}",
         )
     }
 
@@ -454,7 +454,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         var snap = NhCallSession.snapshot.value!!
         while (System.currentTimeMillis() < deadline) {
             snap = NhCallSession.snapshot.value ?: snap
-            if (snap.audioTxFrames > 0L && snap.audioRxFrames > 0L) break
+            if (snap.media.audioTxFrames > 0L && snap.media.audioRxFrames > 0L) break
             delay(250)
         }
         return snap
@@ -479,23 +479,23 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
         val snap = NhCallSession.snapshot.value
         android.util.Log.i(
             TAG,
-            "CALL_HOLD_DONE role=$role tx=${snap?.audioTxFrames} rx=${snap?.audioRxFrames} " +
-                "videoTx=${snap?.videoTxFrames} videoRx=${snap?.videoRxFrames} " +
-                "midTx=${mid?.audioTxFrames} midRx=${mid?.audioRxFrames} " +
-                "midVideoTx=${mid?.videoTxFrames} midVideoRx=${mid?.videoRxFrames}",
+            "CALL_HOLD_DONE role=$role tx=${snap?.media?.audioTxFrames} rx=${snap?.media?.audioRxFrames} " +
+                "videoTx=${snap?.media?.videoTxFrames} videoRx=${snap?.media?.videoRxFrames} " +
+                "midTx=${mid?.media?.audioTxFrames} midRx=${mid?.media?.audioRxFrames} " +
+                "midVideoTx=${mid?.media?.videoTxFrames} midVideoRx=${mid?.media?.videoRxFrames}",
         )
         if (hold < 20_000L) return
-        val midTx = mid?.audioTxFrames ?: 0L
-        val midRx = mid?.audioRxFrames ?: 0L
-        val endTx = snap?.audioTxFrames ?: 0L
-        val endRx = snap?.audioRxFrames ?: 0L
+        val midTx = mid?.media?.audioTxFrames ?: 0L
+        val midRx = mid?.media?.audioRxFrames ?: 0L
+        val endTx = snap?.media?.audioTxFrames ?: 0L
+        val endRx = snap?.media?.audioRxFrames ?: 0L
         assertTrue("audio kept flowing after ${midAt}ms ($role) tx $midTx -> $endTx", endTx > midTx)
         assertTrue("audio kept flowing after ${midAt}ms ($role) rx $midRx -> $endRx", endRx > midRx)
         if (start?.video == true) {
-            val midVtx = mid?.videoTxFrames ?: 0L
-            val midVrx = mid?.videoRxFrames ?: 0L
-            val endVtx = snap?.videoTxFrames ?: 0L
-            val endVrx = snap?.videoRxFrames ?: 0L
+            val midVtx = mid?.media?.videoTxFrames ?: 0L
+            val midVrx = mid?.media?.videoRxFrames ?: 0L
+            val endVtx = snap?.media?.videoTxFrames ?: 0L
+            val endVrx = snap?.media?.videoRxFrames ?: 0L
             assertTrue("video kept flowing after ${midAt}ms ($role) tx $midVtx -> $endVtx", endVtx > midVtx)
             assertTrue("video kept flowing after ${midAt}ms ($role) rx $midVrx -> $endVrx", endVrx > midVrx)
         }
@@ -591,7 +591,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
             }
         } else {
             android.util.Log.i(TAG, "CALL_ANSWER_OK phase=${NhCallSession.snapshot.value?.phase}")
-            // Keep DarkIRC alive long enough to flush NHCALL1:R / NHCALL1:A back to caller.
+            // Keep DarkIRC alive long enough to flush NHCALL2:R / NHCALL2:A back to caller.
             delay(6_000)
         }
     }

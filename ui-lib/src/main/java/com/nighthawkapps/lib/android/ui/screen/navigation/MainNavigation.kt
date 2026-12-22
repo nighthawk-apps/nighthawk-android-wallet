@@ -236,7 +236,7 @@ internal fun MainActivity.MainNavigation(
                     answerWithPermissions(true)
                 },
                 onDecline = {
-                    chatController.declineActiveCall()
+                    chatController.hangupActiveCall()
                     chatController.clearEndedCall()
                 },
                 onEnd = {

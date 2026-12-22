@@ -4,7 +4,7 @@ import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 
 /** How the call's TURN relay is reached. */
 sealed interface CallRelayRoute {
-    /** Plain UDP TURN from this device: relay-over-privacy is off, or chat runs Direct by choice. */
+    /** Plain UDP TURN from this device: relay-over-privacy is off or chat runs Direct, both by choice. */
     data object PlainUdp : CallRelayRoute
 
     /** TURN over TCP/TLS through the local Nym or Tor SOCKS proxy on 127.0.0.1:[port]. */
@@ -13,7 +13,7 @@ sealed interface CallRelayRoute {
         val useInProcessAuth: Boolean = true,
     ) : CallRelayRoute
 
-    /** Relay-over-privacy is on but no usable proxy is on this device: the call must not start. */
+    /** The relay must go through Nym or Tor, but no usable proxy is on this device: the call must not start. */
     data object Blocked : CallRelayRoute
 }
 
@@ -33,17 +33,18 @@ data class TorProxySettings(
 }
 
 /**
- * Chooses the call relay route. When the user asked for the relay to go through Nym or Tor and
- * that cannot be honoured (an external Tor proxy on another host, or on IPv6 `::1`, which the
- * engine cannot dial), the answer is [CallRelayRoute.Blocked], never plain UDP.
+ * Chooses the call relay route. The relay has to go through Nym or Tor when the user asked for it or
+ * disabled direct connections. If that cannot be honoured (an external Tor proxy on another host, or
+ * on IPv6 `::1`, which the engine cannot dial), the answer is [CallRelayRoute.Blocked], never plain UDP.
  */
 fun callRelayRoute(
     relayOverPrivacyNetwork: Boolean,
+    disableDirectConnection: Boolean,
     network: PrivacyNetwork,
     tor: TorProxySettings,
     nymSocksPort: Int,
 ): CallRelayRoute {
-    if (!relayOverPrivacyNetwork) return CallRelayRoute.PlainUdp
+    if (!relayOverPrivacyNetwork && !disableDirectConnection) return CallRelayRoute.PlainUdp
     return when (network) {
         PrivacyNetwork.Nym -> {
             CallRelayRoute.Socks(nymSocksPort, useInProcessAuth = true)
@@ -58,7 +59,7 @@ fun callRelayRoute(
         }
 
         PrivacyNetwork.Direct -> {
-            CallRelayRoute.PlainUdp
+            if (disableDirectConnection) CallRelayRoute.Blocked else CallRelayRoute.PlainUdp
         }
     }
 }

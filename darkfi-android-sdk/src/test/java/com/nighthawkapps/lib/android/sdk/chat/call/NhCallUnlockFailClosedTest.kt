@@ -85,12 +85,10 @@ class NhCallUnlockFailClosedTest {
                 callId = "0011223344556677",
                 unixS = 1_700_000_000L,
                 video = false,
-                iceUfrag = "Peer1234",
-                dtlsFpHex = "ab".repeat(32),
             )
         assertEquals(
             NhCallSession.Transition.IncomingOffer,
-            NhCallSession.applyIncoming("alice", offer, isOutgoing = false),
+            NhCallSession.applyIncoming("alice", offer),
         )
         ChatNotificationPolicy.callAnswerNeedsUnlock = { error("PIN store unavailable") }
 

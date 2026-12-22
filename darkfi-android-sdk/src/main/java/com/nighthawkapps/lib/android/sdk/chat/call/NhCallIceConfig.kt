@@ -49,8 +49,8 @@ data class NhCallIceConfig(
 
     /**
      * True when at least one relay the call engine can use is configured: a plain UDP `turn:`
-     * entry normally, or a `turns:` / `?transport=tcp` entry when the relay goes through
-     * [relaySocksPort]. Anything else must not report "Relayed".
+     * entry normally, or a `turns:` entry when the relay goes through [relaySocksPort]. Anything
+     * else must not report "Relayed".
      */
     val hasTurnServer: Boolean
         get() =
@@ -87,13 +87,6 @@ data class NhCallIceConfig(
             }.sortedBy { it.first }
             .map { it.second }
 
-    fun allowsCandidate(type: NhCallSignal.IceCandidateType): Boolean =
-        if (requiresTurnRelay) {
-            type == NhCallSignal.IceCandidateType.Relay
-        } else {
-            true
-        }
-
     fun policySummary(): String =
         when {
             hasTurnServer && requiresTurnRelay -> RELAYED
@@ -113,7 +106,7 @@ data class NhCallIceConfig(
         /** A plain UDP `turn:` server: calls that go direct to the relay. */
         DirectOnly,
 
-        /** A `turns:` or `?transport=tcp` server: calls whose relay goes through Nym or Tor. */
+        /** A `turns:` server: calls whose relay goes through Nym or Tor. */
         PrivacyNetworkOnly,
 
         /** Both kinds. */
@@ -134,7 +127,8 @@ data class NhCallIceConfig(
         /**
          * A `turns:`, `turn:`, `stuns:` or `stun:` URI the call engine can dial: a host, an
          * optional numeric port, and no Google host. Credentials go in the URI, as
-         * `turns:user:password@host:443?transport=tcp`.
+         * `turns:user:password@host:443?transport=tcp`. Never `turn:` over TCP, which would show
+         * the login to the Tor exit.
          */
         fun isSupportedServerUri(raw: String): Boolean {
             val lower = raw.trim().lowercase(Locale.ROOT)
@@ -143,6 +137,7 @@ data class NhCallIceConfig(
             return lower.isNotEmpty() &&
                 lower.none { it.isWhitespace() } &&
                 SERVER_SCHEMES.any { lower.startsWith(it) } &&
+                (!lower.startsWith("turn:") || isPlainUdpTurn(lower)) &&
                 host.isNotEmpty() &&
                 !isProhibitedGoogleHost(host) &&
                 (port == null || port.toIntOrNull() in 1..MAX_PORT)
@@ -200,16 +195,16 @@ data class NhCallIceConfig(
                 h.endsWith(".googleusercontent.com")
         }
 
-        /** `turn:` without `transport=tcp`: the only relay form blackhawk-rtc dials. */
+        /** `turn:` without `transport=tcp`: what the engine dials from its own UDP port. */
         internal fun isPlainUdpTurn(uriLower: String): Boolean {
             if (!uriLower.startsWith("turn:")) return false
-            val query = uriLower.substringAfter('?', "")
+            // Credentials first: a password may hold a `?`.
+            val query = uriLower.substringAfterLast('@').substringAfter('?', "")
             return query.split('&').none { it == "transport=tcp" }
         }
 
-        /** `turns:` or `turn:...?transport=tcp`: what the engine dials through a SOCKS proxy. */
-        internal fun isStreamTurn(uriLower: String): Boolean =
-            uriLower.startsWith("turns:") || (uriLower.startsWith("turn:") && !isPlainUdpTurn(uriLower))
+        /** `turns:`: what the engine dials through a SOCKS proxy. */
+        internal fun isStreamTurn(uriLower: String): Boolean = uriLower.startsWith("turns:")
 
         internal fun extractHost(uriLower: String): String {
             val idx = uriLower.indexOf(':')

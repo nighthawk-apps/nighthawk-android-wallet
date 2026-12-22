@@ -191,6 +191,7 @@ internal fun CallStatusBanner(
                     val metaParts =
                         buildList {
                             snapshot.sasCode?.let { add(stringResource(R.string.ns_call_sas_code, it)) }
+                            if (snapshot.media.peerMuted) add(stringResource(R.string.ns_call_peer_muted))
                         }
                     if (metaParts.isNotEmpty()) {
                         Text(

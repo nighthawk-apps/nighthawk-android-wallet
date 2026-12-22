@@ -15,11 +15,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -38,15 +41,20 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+import com.nighthawkapps.lib.android.sdk.chat.call.CameraFrame
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallCameraLifecycle
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
+import com.nighthawkapps.lib.android.sdk.chat.call.YuvPlane
+import com.nighthawkapps.lib.android.ui.R
 import java.util.concurrent.Executors
+
+private const val NANOS_PER_MICRO = 1_000L
 
 /**
  * Compact live video strip rendered below [CallStatusBanner] during active video calls.
  *
- * Shows the remote H.264 `SurfaceView` (with a clean placeholder until peer frames arrive)
- * and an optional CameraX front-camera preview + I420 frame feed when camera is enabled.
+ * Shows the peer's picture, or why there is none, and our own front camera while it is on.
+ * That camera also feeds the call.
  */
 @Composable
 internal fun CallVideoStrip(
@@ -134,15 +142,13 @@ internal fun CallVideoStrip(
                             )
                         }
                     },
-                    modifier = Modifier.fillMaxSize(),
+                    // Shaped like their picture, or the decoder would stretch it to fill the strip.
+                    modifier =
+                        snapshot.media.peerVideoAspect
+                            ?.let { Modifier.fillMaxSize().wrapContentSize().aspectRatio(it) }
+                            ?: Modifier.fillMaxSize(),
                 )
-                if (snapshot.videoRxFrames <= 0L) {
-                    Text(
-                        text = if (snapshot.mediaLinked) "Waiting for their video…" else "Connecting video…",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                RemoteVideoStatus(snapshot)
             }
 
             // Camera only after answer; never open it while the call is still ringing.
@@ -236,13 +242,7 @@ internal fun CallVideoStrip(
                                                 .also { ia ->
                                                     ia.setAnalyzer(analysisExecutor) { image ->
                                                         try {
-                                                            val i420 = yuv420ToI420(image)
-                                                            controller.pushLocalCameraI420Frame(
-                                                                i420 = i420,
-                                                                width = image.width,
-                                                                height = image.height,
-                                                                timestampUs = image.imageInfo.timestamp / 1000L,
-                                                            )
+                                                            controller.pushLocalCameraFrame(cameraFrame(image))
                                                         } finally {
                                                             image.close()
                                                         }
@@ -273,38 +273,33 @@ internal fun CallVideoStrip(
     }
 }
 
-private fun yuv420ToI420(image: ImageProxy): ByteArray {
-    val w = image.width
-    val h = image.height
-    val ySize = w * h
-    val uvSize = (w / 2) * (h / 2)
-    val out = ByteArray(ySize + uvSize * 2)
-
-    val yPlane = image.planes[0]
-    val uPlane = image.planes[1]
-    val vPlane = image.planes[2]
-
-    var pos = 0
-    val yBuf = yPlane.buffer
-    for (row in 0 until h) {
-        val rowStart = row * yPlane.rowStride
-        for (col in 0 until w) {
-            out[pos++] = yBuf.get(rowStart + col * yPlane.pixelStride)
+/** Covers the last picture when there is no newer one to show. */
+@Composable
+private fun RemoteVideoStatus(snapshot: NhCallSession.Snapshot) {
+    val status =
+        when {
+            !snapshot.mediaLinked -> R.string.ns_call_connecting_video
+            !snapshot.media.peerCameraOn -> R.string.ns_call_peer_camera_off
+            snapshot.media.peerVideoAspect == null -> R.string.ns_call_waiting_video
+            else -> return
         }
+    Box(
+        modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = stringResource(status),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
-    val uBuf = uPlane.buffer
-    for (row in 0 until h / 2) {
-        val rowStart = row * uPlane.rowStride
-        for (col in 0 until w / 2) {
-            out[pos++] = uBuf.get(rowStart + col * uPlane.pixelStride)
-        }
-    }
-    val vBuf = vPlane.buffer
-    for (row in 0 until h / 2) {
-        val rowStart = row * vPlane.rowStride
-        for (col in 0 until w / 2) {
-            out[pos++] = vBuf.get(rowStart + col * vPlane.pixelStride)
-        }
-    }
-    return out
 }
+
+private fun cameraFrame(image: ImageProxy) =
+    CameraFrame.fromYuv420(
+        planes = image.planes.map { YuvPlane(it.buffer, it.rowStride, it.pixelStride) },
+        width = image.width,
+        height = image.height,
+        timestampUs = image.imageInfo.timestamp / NANOS_PER_MICRO,
+        rotationDegrees = image.imageInfo.rotationDegrees,
+    )

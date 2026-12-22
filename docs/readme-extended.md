@@ -23,18 +23,18 @@ Detailed privacy architecture, prerequisites, native build options, Chat & Mesh 
 
 **Voice and video are not a Nighthawk account server.**
 
-- Setup is a short `NHCALL1` message inside the encrypted DarkIRC direct message (who is calling, audio or video, and the fingerprints behind the safety code).
+- Setup is a short `NHCALL2` message inside the encrypted DarkIRC direct message (who is calling, audio or video, and the fingerprints behind the safety code). Both sides fix their share of the safety code before they see the other's, so nobody in the middle can try codes until one matches. Versions before `NHCALL2` cannot call these.
 - Sound and picture are encrypted on the two phones (DTLS, then SRTP). Voice is Opus. Video is H.264.
 - The default path sends those encrypted packets through a **TURN relay**. The other phone does not see your IP. The relay sees IP addresses, packet sizes, and timing. It does not get the call keys.
 - Direct phone-to-phone media is opt-in. That path shows your IP to the peer. Google STUN/TURN hosts are rejected.
-- Set the relay in **Settings → Network → Call relay (TURN)**, one address per line with the username and password in it, for example `turns:user:password@turn.example.com:443?transport=tcp`. A plain `turn:` server is used for direct calls. A `turns:` or `?transport=tcp` server is used when **Route call relay through Nym/Tor** is on further down the same screen. No relay is built in, so calls cannot connect until one is set.
+- Set the relay in **Settings → Network → Call relay (TURN)**, one address per line with the username and password in it, for example `turns:user:password@turn.example.com:443?transport=tcp`. A plain `turn:` server is used for direct calls. A `turns:` server is used when **Route call relay through Nym/Tor** is on further down the same screen, or when **Disable direct connections** is on in **Settings → Advanced**. No relay is built in, so calls cannot connect until one is set.
 - The lock-screen call notification uses a generic title. The peer name stays off the lock screen.
 
 ### Who sees your IP during a call, including unanswered calls
 
 **Default (TURN relay only):** the contact never gets your IP, whether or not the call is picked up.
 
-- The `NHCALL1` offer carries no addresses. It holds only the call ID, the ICE login values, the DTLS fingerprint, and the audio/video flag.
+- The `NHCALL2` offer carries no addresses. It holds only the call ID, the time, the ICE login values, the DTLS fingerprint, the commitment to the safety code, and the audio/video flag.
 - In relay-only mode the phone never creates a candidate for its own address. The only candidate it sends is the relay address the TURN server gives it: the TURN server's IP and port, not yours.
 - **Caller:** the relay candidate goes out with the offer, before the other phone is answered. The contact learns only which TURN server you use.
 - **Callee:** nothing is sent back while the phone rings. Candidates go out only after you accept.
