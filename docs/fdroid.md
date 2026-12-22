@@ -47,9 +47,11 @@ Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is b
 | `WALLET_VERSION_CODE` | `30300804` |
 | Git tag | `v3.3.04` |
 | What's New | `fastlane/metadata/android/en-US/changelogs/30300804.txt` |
-| Blackhawk | `0.4.9` (`third_party/blackhawk` at `4cd62e6ecbf71af4117b545c0e61169f9786801d`), DarkFi `5d4ee050f` |
+| Blackhawk on this branch | `0.4.9` (`third_party/blackhawk` at `098bd3f9873e9306a9a25d0e8014ce0428039fc2`), DarkFi `5d4ee050f` |
 
-Update this table with every version. Earlier versions are in the [changelog](https://nighthawkwallet.com/changelog/) and in the git history of this file.
+F-Droid builds the tag, and the tag pins its own Blackhawk commit. Between releases this branch can be ahead of it.
+
+Update this table with every version and every Blackhawk update. Earlier versions are in the [changelog](https://nighthawkwallet.com/changelog/) and in the git history of this file.
 
 ## Build notes
 

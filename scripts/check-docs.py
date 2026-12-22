@@ -28,11 +28,15 @@ def read(path, pattern):
     return match.group(1)
 
 
+def git(*args):
+    return subprocess.run(["git", "-C", *args], capture_output=True, text=True, check=True).stdout
+
+
 def gitlink(path):
-    out = subprocess.run(
-        ["git", "-C", ROOT, "ls-files", "--stage", path], capture_output=True, text=True, check=True
-    ).stdout
-    return out.split()[1]
+    # The checked-out commit, so an update is checked before it is staged.
+    if (ROOT / path / ".git").exists():
+        return git(ROOT / path, "rev-parse", "HEAD").strip()
+    return git(ROOT, "ls-files", "--stage", path).split()[1]
 
 
 VERSION = read("gradle.properties", r"^WALLET_VERSION_NAME=(.+)$")
