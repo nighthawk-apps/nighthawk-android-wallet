@@ -15,6 +15,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletHandle
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletNativeException
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkBootstrapConfig
+import java.io.File
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgePing as ffiBridgePing
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgeVersion as ffiBridgeVersion
 import com.nighthawkapps.lib.uniffi.blackhawk.lightwalletChainTip as ffiLightwalletChainTip
@@ -139,8 +140,8 @@ object DarkfiMobileFfiApi {
     /**
      * Opens a native wallet session from persisted bootstrap fields (mirrors upstream **`Drk::new`**).
      *
-     * Stale turso/kvdb files (passphrase rotation, schema upgrade, leftover flock) are wiped
-     * once and retried when the local database cannot be opened.
+     * When the local files cannot be opened (passphrase rotation, schema upgrade, damage) it
+     * recovers as [openWithRecovery] describes.
      *
      * @throws DarkfiWalletNativeException when bootstrap validation fails or the library is broken.
      */
@@ -164,49 +165,65 @@ object DarkfiMobileFfiApi {
             liveHandle = null
             liveUsers = 0
 
-            var last: DarkfiWalletNativeException.NativeDrkUnavailable? = null
-            repeat(WALLET_OPEN_ATTEMPTS) { attempt ->
-                try {
-                    val prefs = DarkfiChatPreferences(app)
-                    TransportNative.setDirectDisabled(prefs.disableDirectConnection)
-                    val config = buildBootstrapConfig(app, wallet)
-                    if (config.useNym) {
-                        PlatformTls.ensureInitialized(app)
-                    }
-                    val handle = DarkfiWalletHandle(config)
-                    liveHandle = handle
-                    liveUsers = 1
-                    runCatching { DarkfiChatIdentity(app).syncFromWalletMnemonic(wallet.seedPhrase) }
-                    return handle
-                } catch (e: DarkfiWalletNativeException.NativeDrkUnavailable) {
-                    val transient = isTransientNetworkOpenFailure(e.message)
-                    if (!transient && !isRecoverableWalletOpenFailure(e.message)) {
-                        throw e
-                    }
-                    last = e
-                    if (!transient && shouldWipeBeforeRetry(e.message)) {
-                        android.util.Log.w(
-                            "DarkfiMobileFfiApi",
-                            "native wallet open failed; wiping local DB",
-                        )
-                        DrkWalletPaths.wipeLocalState(app)
-                    } else {
-                        android.util.Log.w(
-                            "DarkfiMobileFfiApi",
-                            "native wallet open failed; retrying without wipe",
-                        )
-                    }
-                    // Fjall Drop / exclusive lock can lag behind UniFFI destroy().
-                    try {
-                        Thread.sleep(WALLET_OPEN_BACKOFF_MS * (attempt + 1))
-                    } catch (_: InterruptedException) {
-                        Thread.currentThread().interrupt()
-                    }
+            return openWithRecovery(app) {
+                val prefs = DarkfiChatPreferences(app)
+                TransportNative.setDirectDisabled(prefs.disableDirectConnection)
+                val config = buildBootstrapConfig(app, wallet)
+                if (config.useNym) {
+                    PlatformTls.ensureInitialized(app)
+                }
+                val handle = DarkfiWalletHandle(config)
+                liveHandle = handle
+                liveUsers = 1
+                runCatching { DarkfiChatIdentity(app).syncFromWalletMnemonic(wallet.seedPhrase) }
+                handle
+            }
+        }
+    }
+
+    /**
+     * Runs [open], up to [WALLET_OPEN_ATTEMPTS] times. Only the last try starts without the old
+     * wallet DB, and if that fails too the old DB goes back where it was.
+     */
+    internal fun <T> openWithRecovery(
+        context: android.content.Context,
+        open: () -> T,
+    ): T {
+        var last: DarkfiWalletNativeException.NativeDrkUnavailable? = null
+        var aside: File? = null
+        for (attempt in 0 until WALLET_OPEN_ATTEMPTS) {
+            try {
+                return open()
+            } catch (e: DarkfiWalletNativeException.NativeDrkUnavailable) {
+                last = e
+            }
+            val step = openRecoveryFor(last.message, attempt)
+            android.util.Log.w("DarkfiMobileFfiApi", "native wallet open failed; next: $step")
+            when (step) {
+                OpenRecovery.GiveUp -> {
+                    break
+                }
+
+                OpenRecovery.Retry -> {}
+
+                OpenRecovery.ClearCache -> {
+                    DrkWalletPaths.clearCache(context)
+                }
+
+                OpenRecovery.SetWalletAside -> {
+                    aside = DrkWalletPaths.setWalletDbAside(context)
+                    DrkWalletPaths.clearCache(context)
                 }
             }
-            throw last
-                ?: DarkfiWalletNativeException.NativeDrkUnavailable("native wallet open failed")
+            // Fjall Drop / exclusive lock can lag behind UniFFI destroy().
+            try {
+                Thread.sleep(WALLET_OPEN_BACKOFF_MS * (attempt + 1))
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            }
         }
+        aside?.let { DrkWalletPaths.restoreWalletDb(context, it) }
+        throw last ?: DarkfiWalletNativeException.NativeDrkUnavailable("native wallet open failed")
     }
 
     /**
@@ -233,25 +250,36 @@ object DarkfiMobileFfiApi {
         }
     }
 
+    internal enum class OpenRecovery { GiveUp, Retry, ClearCache, SetWalletAside }
+
     /**
-     * Lock conflicts and transient lightwalletd errors are retried without deleting
-     * `wallet.db`. Wiping on `ConnectionFailed` / `InitializationFailed` destroyed
-     * healthy wallets when the server was briefly unreachable.
+     * What to do after open attempt [attempt] (from 0) failed with [message]. An unreachable
+     * server or a lock says nothing about the files. A Fjall error is about the cache alone. For
+     * the rest the message does not tell a full disk from a damaged DB, so the wallet DB stays
+     * until just before the last try.
      */
-    internal fun shouldWipeBeforeRetry(message: String?): Boolean {
-        if (isTransientNetworkOpenFailure(message)) {
-            return false
+    internal fun openRecoveryFor(
+        message: String?,
+        attempt: Int,
+    ): OpenRecovery {
+        val lower = message?.lowercase().orEmpty()
+        val filesAreFine =
+            isTransientNetworkOpenFailure(message) ||
+                lower.contains("lock") ||
+                lower.contains("resource temporarily unavailable")
+        return when {
+            attempt >= WALLET_OPEN_ATTEMPTS - 1 -> OpenRecovery.GiveUp
+            filesAreFine -> OpenRecovery.Retry
+            !isRecoverableWalletOpenFailure(message) -> OpenRecovery.GiveUp
+            lower.contains("fjall") -> OpenRecovery.ClearCache
+            attempt < WALLET_OPEN_ATTEMPTS - 2 -> OpenRecovery.Retry
+            else -> OpenRecovery.SetWalletAside
         }
-        val lower = message?.lowercase() ?: return false
-        return !lower.contains("locked") &&
-            !lower.contains("could not acquire lock") &&
-            !lower.contains("resource temporarily unavailable")
     }
 
     /**
      * True when [message] from `Drk::new` / `WalletDb` is worth retrying.
-     * Corrupt local DB errors may also be wiped; transient connection and
-     * initialization failures are not — see [shouldWipeBeforeRetry].
+     * [openRecoveryFor] decides what happens to the local files.
      */
     internal fun isRecoverableWalletOpenFailure(message: String?): Boolean {
         val lower = message?.lowercase() ?: return false
@@ -269,7 +297,7 @@ object DarkfiMobileFfiApi {
             lower.contains("queryexecution")
     }
 
-    /** Transient network/bootstrap errors — retry without wiping disk. */
+    /** Transient network/bootstrap errors: retry and leave the disk alone. */
     internal fun isTransientNetworkOpenFailure(message: String?): Boolean {
         val lower = message?.lowercase() ?: return false
         return lower.contains("connectionfailed") ||

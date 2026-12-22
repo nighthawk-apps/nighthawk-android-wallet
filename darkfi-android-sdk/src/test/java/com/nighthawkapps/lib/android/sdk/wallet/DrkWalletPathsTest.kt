@@ -1,12 +1,15 @@
 package com.nighthawkapps.lib.android.sdk.wallet
 
 import android.app.Application
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
@@ -32,16 +35,39 @@ class DrkWalletPathsTest {
     }
 
     @Test
-    fun wipeLocalState_removesDbSidecarsAndRecreatesCache() {
+    fun aWalletDbSetAsideKeepsItsFilesAndCanComeBack() {
         DrkWalletPaths.ensureDirectories(context)
         val db = DrkWalletPaths.walletDb(context)
-        db.writeText("stale")
-        java.io.File(db.path + "-wal").writeText("wal")
-        java.io.File(DrkWalletPaths.cacheDir(context), "lock").writeText("x")
-        DrkWalletPaths.wipeLocalState(context)
-        org.junit.Assert.assertFalse(db.exists())
-        org.junit.Assert.assertFalse(java.io.File(db.path + "-wal").exists())
-        assertTrue(DrkWalletPaths.cacheDir(context).isDirectory)
-        org.junit.Assert.assertEquals(0, DrkWalletPaths.cacheDir(context).list()?.size ?: 0)
+        val wal = File(db.path + "-wal")
+        db.writeText("keys")
+        wal.writeText("wal")
+
+        val aside = DrkWalletPaths.setWalletDbAside(context)!!
+
+        assertFalse(db.exists())
+        assertFalse(wal.exists())
+        assertEquals("keys", File(aside, db.name).readText())
+
+        db.writeText("new and empty")
+        DrkWalletPaths.restoreWalletDb(context, aside)
+
+        assertEquals("keys", db.readText())
+        assertEquals("wal", wal.readText())
+        assertFalse(aside.exists())
+        db.delete()
+        wal.delete()
+    }
+
+    @Test
+    fun clearCacheEmptiesOnlyTheCache() {
+        DrkWalletPaths.ensureDirectories(context)
+        val db = DrkWalletPaths.walletDb(context).apply { writeText("keys") }
+        File(DrkWalletPaths.cacheDir(context), "lock").writeText("x")
+
+        DrkWalletPaths.clearCache(context)
+
+        assertEquals(0, DrkWalletPaths.cacheDir(context).list()!!.size)
+        assertEquals("keys", db.readText())
+        db.delete()
     }
 }

@@ -3,11 +3,13 @@ package com.nighthawkapps.lib.android.sdk.uniffi
 import android.app.Application
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
+import com.nighthawkapps.lib.android.sdk.uniffi.DarkfiMobileFfiApi.OpenRecovery
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiNetwork
 import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPassStore
 import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPaths
 import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
+import com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletNativeException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -16,6 +18,11 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
+import java.io.File
+import kotlin.test.assertFailsWith
+
+private const val QUERY_FAILED =
+    "native drk unavailable: Drk::new: Database error: WalletDbError::QueryExecutionFailed"
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
@@ -149,14 +156,74 @@ class RecoverableWalletOpenFailureTest {
         val message =
             "native drk unavailable: Drk::new: Database error: WalletDbError::InitializationFailed"
         assertTrue(DarkfiMobileFfiApi.isTransientNetworkOpenFailure(message))
-        assertFalse(DarkfiMobileFfiApi.shouldWipeBeforeRetry(message))
+        assertEquals(OpenRecovery.Retry, DarkfiMobileFfiApi.openRecoveryFor(message, attempt = 1))
     }
 
     @Test
     fun connectionFailed_retriesWithoutWipingDb() {
         val message = "native drk unavailable: ConnectionFailed: lightwalletd unreachable"
         assertTrue(DarkfiMobileFfiApi.isTransientNetworkOpenFailure(message))
-        assertFalse(DarkfiMobileFfiApi.shouldWipeBeforeRetry(message))
+        assertEquals(OpenRecovery.Retry, DarkfiMobileFfiApi.openRecoveryFor(message, attempt = 1))
+    }
+
+    /** What a full disk looks like: DAO keys are only in this file, so it must survive. */
+    @Test
+    fun aWalletThatNeverOpensKeepsItsDatabase() {
+        val db = walletDb()
+        var tries = 0
+
+        assertFailsWith<DarkfiWalletNativeException.NativeDrkUnavailable> {
+            DarkfiMobileFfiApi.openWithRecovery(context) {
+                tries += 1
+                throw DarkfiWalletNativeException.NativeDrkUnavailable(QUERY_FAILED)
+            }
+        }
+
+        assertEquals(3, tries)
+        assertEquals("dao keys", db.readText())
+        db.delete()
+    }
+
+    @Test
+    fun anErrorThatPassesNeverTouchesTheDatabase() {
+        val db = walletDb()
+        var tries = 0
+
+        DarkfiMobileFfiApi.openWithRecovery(context) {
+            tries += 1
+            if (tries == 1) throw DarkfiWalletNativeException.NativeDrkUnavailable(QUERY_FAILED)
+        }
+
+        assertEquals(2, tries)
+        assertEquals("dao keys", db.readText())
+        db.delete()
+    }
+
+    @Test
+    fun aDamagedDatabaseIsReplacedButKept() {
+        val db = walletDb()
+
+        DarkfiMobileFfiApi.openWithRecovery(context) {
+            if (db.exists()) throw DarkfiWalletNativeException.NativeDrkUnavailable(QUERY_FAILED)
+        }
+
+        val kept = DrkWalletPaths.root(context).walk().single { it.isFile && it.readText() == "dao keys" }
+        assertTrue(kept.parentFile!!.name.startsWith("set-aside-"))
+        kept.parentFile!!.deleteRecursively()
+    }
+
+    @Test
+    fun aCacheErrorOnlyClearsTheCache() {
+        val message = "native drk unavailable: Drk::new: Fjall error: FjallError: Corrupted"
+        assertEquals(OpenRecovery.ClearCache, DarkfiMobileFfiApi.openRecoveryFor(message, attempt = 1))
+    }
+
+    private val context: Application
+        get() = RuntimeEnvironment.getApplication() as Application
+
+    private fun walletDb(): File {
+        DrkWalletPaths.ensureDirectories(context)
+        return DrkWalletPaths.walletDb(context).apply { writeText("dao keys") }
     }
 
     @Test
