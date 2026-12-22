@@ -219,8 +219,13 @@ class DaoTxFlowStateTest {
         assertNull(flow.yesShare)
         assertFalse(flow.canContinue)
 
+        // The chain keeps whole percents: 66.5 would become a rule nobody entered.
         flow = flow.copy(yesSharePercent = "66.5")
-        assertEquals(0.665, flow.yesShare!!, 0.0001)
+        assertNull(flow.yesShare)
+        flow = flow.copy(yesSharePercent = "100")
+        assertEquals(1.0, flow.yesShare!!, 0.0)
+        flow = flow.copy(yesSharePercent = "67.0")
+        assertEquals(0.67, flow.yesShare!!, 0.0)
         assertEquals(DaoTxStep.Review, flow.next().step)
         assertEquals("10", flow.quorumValue)
         assertEquals("20", flow.earlyValue)

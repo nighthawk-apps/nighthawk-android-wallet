@@ -1,7 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.chat.fud
 
 import java.io.File
-import java.util.Locale
 
 /**
  * Parsed `fud://<infohash>/<filename>` offer. Geode bytes are not fetched here.
@@ -28,13 +27,8 @@ data class FudUri(
                 } else {
                     sanitizeFileName(path) ?: return null
                 }
-            val canonical =
-                if (name == null) {
-                    "fud://${host.lowercase(Locale.US)}"
-                } else {
-                    "fud://${host.lowercase(Locale.US)}/$name"
-                }
-            return FudUri(host.lowercase(Locale.US), name, canonical)
+            // The hash is base58, where upper and lower case are different digits.
+            return FudUri(host, name, if (name == null) "fud://$host" else "fud://$host/$name")
         }
 
         internal fun isValidInfoHash(host: String): Boolean {

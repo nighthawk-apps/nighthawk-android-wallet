@@ -18,6 +18,14 @@ class FudTransferTest {
     }
 
     @Test
+    fun parseKeepsTheLetterCaseOfTheHash() {
+        val hash = "4L33PJPqRTAnyVTKGcFVFN8ZC7xk2WEKQXnGFnBbqTc3"
+        val uri = FudUri.parse("FUD://$hash/Notes.txt")
+        assertEquals(hash, uri?.infoHash)
+        assertEquals("fud://$hash/Notes.txt", uri?.raw)
+    }
+
+    @Test
     fun parseRejectsShortHashAndTraversal() {
         assertNull(FudUri.parse("fud://ab/file.png"))
         assertNull(FudUri.parse("fud://abcdef01/../secret"))

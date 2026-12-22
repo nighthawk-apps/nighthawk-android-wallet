@@ -48,5 +48,5 @@ Android backups are off (`allowBackup="false"`), so none of this leaves the phon
 - A 6-digit PIN protects against a person holding the phone, not against someone who can copy the Keystore-protected files off a compromised phone.
 - Biometric unlock replaces the PIN for that session.
 - The price service can change its certificate before an app update ships; prices then disappear.
-- With UnifOMR on, payments from senders that do not use it stay invisible until a rescan with it off.
+- With UnifOMR on, payments from senders that do not use it stay invisible until it is switched off. The wallet then checks those blocks again by itself.
 - A contact who has your Nighthawk ID can recognise you wherever you use it.

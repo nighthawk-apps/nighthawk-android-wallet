@@ -3,7 +3,6 @@ package com.nighthawkapps.lib.android.ui.screen.dao.model
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoSummary
 import java.math.BigDecimal
-import java.math.RoundingMode
 
 /** Which DAO transaction a [DaoTxFlowState] builds. */
 sealed interface DaoTxKind {
@@ -81,12 +80,11 @@ data class DaoTxFlowState(
             return wanted > have
         }
 
-    /** Yes share as a ratio with two decimals (51 → 0.51), or null outside 0–100. */
+    /** Yes share as a ratio (51 → 0.51), or null outside 1–100. The DAO stores whole percents only. */
     val yesShare: Double?
         get() {
-            val percent = positiveDaoAmount(yesSharePercent) ?: return null
-            if (percent > HUNDRED) return null
-            return percent.divide(HUNDRED, RATIO_SCALE, RoundingMode.HALF_UP).toDouble()
+            val percent = positiveDaoAmount(yesSharePercent)?.takeIf { it.scale() <= 0 && it <= HUNDRED }
+            return percent?.movePointLeft(2)?.toDouble()
         }
 
     val quorumValue: String? get() = positiveDaoAmount(quorum)?.plainAmount()
@@ -145,7 +143,6 @@ data class DaoTxFlowState(
 
     companion object {
         private val HUNDRED = BigDecimal(100)
-        private const val RATIO_SCALE = 4
 
         fun steps(kind: DaoTxKind): List<DaoTxStep> =
             when (kind) {

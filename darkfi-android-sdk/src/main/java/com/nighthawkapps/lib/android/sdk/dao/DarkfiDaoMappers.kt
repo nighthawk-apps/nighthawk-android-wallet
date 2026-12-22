@@ -3,6 +3,7 @@ package com.nighthawkapps.lib.android.sdk.dao
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkDaoProposalDetail as FfiProposalDetail
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkDaoProposalSummary as FfiProposalSummary
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkDaoSummary as FfiDaoSummary
+import com.nighthawkapps.lib.uniffi.blackhawk.DrkDaoTally as FfiTally
 
 internal fun FfiDaoSummary.toSdk(): DarkfiDaoSummary =
     DarkfiDaoSummary(
@@ -30,6 +31,22 @@ internal fun FfiProposalSummary.toSdk(): DarkfiDaoProposalSummary =
         execHeight = execHeight.takeIf { it >= 0 },
         isExecuted = isExecuted,
         summaryLine = summaryLine,
+        tally = tally?.toSdk(),
+    )
+
+internal fun FfiTally.toSdk(): DarkfiDaoTally =
+    DarkfiDaoTally(
+        yesDisplay = yesDisplay,
+        noDisplay = noDisplay,
+        quorumDisplay = quorumDisplay,
+        missingDisplay = missingDisplay,
+        yesPercent = yesPercent,
+        neededPercent = neededPercent,
+        turnoutPercent = turnoutPercent,
+        passing = passing,
+        passingEarly = passingEarly,
+        ownVote = ownVote,
+        ownVotePending = ownVotePending,
     )
 
 internal fun FfiProposalDetail.toSdk(): DarkfiDaoProposalDetail {
@@ -45,6 +62,7 @@ internal fun FfiProposalDetail.toSdk(): DarkfiDaoProposalDetail {
             execHeight = execHeight.takeIf { it >= 0 },
             isExecuted = isExecuted,
             summaryLine = summaryLine,
+            tally = tally?.toSdk(),
         )
     return DarkfiDaoProposalDetail(
         summary = summary,

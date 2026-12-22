@@ -3003,6 +3003,8 @@ data class DrkDaoProposalDetail (
     , 
     var `summaryLine`: kotlin.String
     , 
+    var `tally`: DrkDaoTally?
+    , 
     var `proposeTxHash`: kotlin.String?
     , 
     var `execTxHash`: kotlin.String?
@@ -3034,6 +3036,7 @@ public object FfiConverterTypeDrkDaoProposalDetail: FfiConverterRustBuffer<DrkDa
             FfiConverterLong.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalTypeDrkDaoTally.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
@@ -3051,6 +3054,7 @@ public object FfiConverterTypeDrkDaoProposalDetail: FfiConverterRustBuffer<DrkDa
             FfiConverterLong.allocationSize(value.`execHeight`) +
             FfiConverterBoolean.allocationSize(value.`isExecuted`) +
             FfiConverterString.allocationSize(value.`summaryLine`) +
+            FfiConverterOptionalTypeDrkDaoTally.allocationSize(value.`tally`) +
             FfiConverterOptionalString.allocationSize(value.`proposeTxHash`) +
             FfiConverterOptionalString.allocationSize(value.`execTxHash`) +
             FfiConverterBoolean.allocationSize(value.`hasPlaintextData`)
@@ -3067,6 +3071,7 @@ public object FfiConverterTypeDrkDaoProposalDetail: FfiConverterRustBuffer<DrkDa
             FfiConverterLong.write(value.`execHeight`, buf)
             FfiConverterBoolean.write(value.`isExecuted`, buf)
             FfiConverterString.write(value.`summaryLine`, buf)
+            FfiConverterOptionalTypeDrkDaoTally.write(value.`tally`, buf)
             FfiConverterOptionalString.write(value.`proposeTxHash`, buf)
             FfiConverterOptionalString.write(value.`execTxHash`, buf)
             FfiConverterBoolean.write(value.`hasPlaintextData`, buf)
@@ -3095,6 +3100,8 @@ data class DrkDaoProposalSummary (
     var `isExecuted`: kotlin.Boolean
     , 
     var `summaryLine`: kotlin.String
+    , 
+    var `tally`: DrkDaoTally?
     
 ){
     
@@ -3121,6 +3128,7 @@ public object FfiConverterTypeDrkDaoProposalSummary: FfiConverterRustBuffer<DrkD
             FfiConverterLong.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalTypeDrkDaoTally.read(buf),
         )
     }
 
@@ -3134,7 +3142,8 @@ public object FfiConverterTypeDrkDaoProposalSummary: FfiConverterRustBuffer<DrkD
             FfiConverterLong.allocationSize(value.`mintHeight`) +
             FfiConverterLong.allocationSize(value.`execHeight`) +
             FfiConverterBoolean.allocationSize(value.`isExecuted`) +
-            FfiConverterString.allocationSize(value.`summaryLine`)
+            FfiConverterString.allocationSize(value.`summaryLine`) +
+            FfiConverterOptionalTypeDrkDaoTally.allocationSize(value.`tally`)
     )
 
     override fun write(value: DrkDaoProposalSummary, buf: ByteBuffer) {
@@ -3148,6 +3157,7 @@ public object FfiConverterTypeDrkDaoProposalSummary: FfiConverterRustBuffer<DrkD
             FfiConverterLong.write(value.`execHeight`, buf)
             FfiConverterBoolean.write(value.`isExecuted`, buf)
             FfiConverterString.write(value.`summaryLine`, buf)
+            FfiConverterOptionalTypeDrkDaoTally.write(value.`tally`, buf)
     }
 }
 
@@ -3226,6 +3236,89 @@ public object FfiConverterTypeDrkDaoSummary: FfiConverterRustBuffer<DrkDaoSummar
             FfiConverterBoolean.write(value.`canPropose`, buf)
             FfiConverterBoolean.write(value.`canVote`, buf)
             FfiConverterBoolean.write(value.`canExec`, buf)
+    }
+}
+
+
+
+data class DrkDaoTally (
+    var `yesDisplay`: kotlin.String
+    , 
+    var `noDisplay`: kotlin.String
+    , 
+    var `quorumDisplay`: kotlin.String
+    , 
+    var `missingDisplay`: kotlin.String
+    , 
+    var `yesPercent`: kotlin.Double
+    , 
+    var `neededPercent`: kotlin.Double
+    , 
+    var `turnoutPercent`: kotlin.Double
+    , 
+    var `passing`: kotlin.Boolean
+    , 
+    var `passingEarly`: kotlin.Boolean
+    , 
+    var `ownVote`: kotlin.Boolean?
+    , 
+    var `ownVotePending`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDrkDaoTally: FfiConverterRustBuffer<DrkDaoTally> {
+    override fun read(buf: ByteBuffer): DrkDaoTally {
+        return DrkDaoTally(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterDouble.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DrkDaoTally) = (
+            FfiConverterString.allocationSize(value.`yesDisplay`) +
+            FfiConverterString.allocationSize(value.`noDisplay`) +
+            FfiConverterString.allocationSize(value.`quorumDisplay`) +
+            FfiConverterString.allocationSize(value.`missingDisplay`) +
+            FfiConverterDouble.allocationSize(value.`yesPercent`) +
+            FfiConverterDouble.allocationSize(value.`neededPercent`) +
+            FfiConverterDouble.allocationSize(value.`turnoutPercent`) +
+            FfiConverterBoolean.allocationSize(value.`passing`) +
+            FfiConverterBoolean.allocationSize(value.`passingEarly`) +
+            FfiConverterOptionalBoolean.allocationSize(value.`ownVote`) +
+            FfiConverterBoolean.allocationSize(value.`ownVotePending`)
+    )
+
+    override fun write(value: DrkDaoTally, buf: ByteBuffer) {
+            FfiConverterString.write(value.`yesDisplay`, buf)
+            FfiConverterString.write(value.`noDisplay`, buf)
+            FfiConverterString.write(value.`quorumDisplay`, buf)
+            FfiConverterString.write(value.`missingDisplay`, buf)
+            FfiConverterDouble.write(value.`yesPercent`, buf)
+            FfiConverterDouble.write(value.`neededPercent`, buf)
+            FfiConverterDouble.write(value.`turnoutPercent`, buf)
+            FfiConverterBoolean.write(value.`passing`, buf)
+            FfiConverterBoolean.write(value.`passingEarly`, buf)
+            FfiConverterOptionalBoolean.write(value.`ownVote`, buf)
+            FfiConverterBoolean.write(value.`ownVotePending`, buf)
     }
 }
 
@@ -4147,6 +4240,38 @@ public object FfiConverterOptionalULong: FfiConverterRustBuffer<kotlin.ULong?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalBoolean: FfiConverterRustBuffer<kotlin.Boolean?> {
+    override fun read(buf: ByteBuffer): kotlin.Boolean? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterBoolean.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.Boolean?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterBoolean.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.Boolean?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterBoolean.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
     override fun read(buf: ByteBuffer): kotlin.String? {
         if (buf.get().toInt() == 0) {
@@ -4169,6 +4294,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         } else {
             buf.put(1)
             FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeDrkDaoTally: FfiConverterRustBuffer<DrkDaoTally?> {
+    override fun read(buf: ByteBuffer): DrkDaoTally? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeDrkDaoTally.read(buf)
+    }
+
+    override fun allocationSize(value: DrkDaoTally?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeDrkDaoTally.allocationSize(value)
+        }
+    }
+
+    override fun write(value: DrkDaoTally?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeDrkDaoTally.write(value, buf)
         }
     }
 }

@@ -3,21 +3,28 @@
 package com.nighthawkapps.lib.android.ui.screen.dao.view
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.dimensionResource
@@ -26,7 +33,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalDetail
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiMintAuthority
@@ -41,12 +47,14 @@ import com.nighthawkapps.lib.android.ui.design.component.TitleLarge
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoNextStep
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoPayment
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoProposalPhase
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoStanding
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTokenNames
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTreasury
-import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoVotingClock
 import com.nighthawkapps.lib.android.ui.screen.dao.model.isUnimported
+import com.nighthawkapps.lib.android.ui.screen.dao.model.nextStepFor
 import com.nighthawkapps.lib.android.ui.screen.dao.viewmodel.DaoViewModel
 
 // ── Hub ─────────────────────────────────────────────────────────────────
@@ -54,8 +62,9 @@ import com.nighthawkapps.lib.android.ui.screen.dao.viewmodel.DaoViewModel
 @Composable
 fun DaoHubScreen(
     viewModel: DaoViewModel,
-    onBack: (() -> Unit)? = null,
     onSelectDao: (String) -> Unit,
+    onSelectProposal: (String) -> Unit,
+    onBack: (() -> Unit)? = null,
 ) {
     val loading by viewModel.loading.collectAsStateWithLifecycle()
     val error by viewModel.error.collectAsStateWithLifecycle()
@@ -80,7 +89,7 @@ fun DaoHubScreen(
     DaoScaffold(title = stringResource(R.string.ns_dao_hub_title), onBack = onBack) {
         BodyMedium(text = stringResource(R.string.ns_dao_hub_intro), color = WalletTheme.colors.secondaryTitleText)
         Spacer(modifier = Modifier.height(16.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        DaoButtons {
             PrimaryButton(
                 onClick = viewModel::startCreate,
                 text = stringResource(R.string.ns_dao_start),
@@ -94,9 +103,18 @@ fun DaoHubScreen(
         }
         Spacer(modifier = Modifier.height(20.dp))
         when {
-            loading -> DaoLoading()
-            error != null -> DaoMessage(error.orEmpty())
-            else -> DaoList(daos, openVotesByDao(daos, allProposals, tip), onSelectDao)
+            loading -> {
+                DaoLoading()
+            }
+
+            error != null -> {
+                DaoMessage(error.orEmpty())
+            }
+
+            else -> {
+                NeedsYou(waitingItems(daos, allProposals, tip), names, onSelectProposal)
+                DaoList(daos, openVotesByDao(daos, allProposals, tip), onSelectDao)
+            }
         }
         Spacer(modifier = Modifier.height(16.dp))
         GovernanceTokens(authorities, names, busy, tokenActions)
@@ -123,6 +141,64 @@ private fun openVotesByDao(
 ): Map<String, Int> {
     val open = proposals.filter { DaoProposalPhase.of(it, tip) is DaoProposalPhase.Voting }
     return daos.associate { dao -> dao.bullaB58 to open.count { it.daoBullaB58 == dao.bullaB58 } }
+}
+
+/** A proposal that waits for this member. */
+private data class WaitingItem(
+    val dao: DarkfiDaoSummary,
+    val proposal: DarkfiDaoProposalSummary,
+    val step: DaoNextStep,
+)
+
+/** Votes and payouts that wait for this member, over all DAOs. */
+private fun waitingItems(
+    daos: List<DarkfiDaoSummary>,
+    proposals: List<DarkfiDaoProposalSummary>,
+    tip: Long?,
+): List<WaitingItem> =
+    daos.flatMap { dao ->
+        proposals.filter { it.daoBullaB58 == dao.bullaB58 }.mapNotNull { proposal ->
+            nextStepFor(dao, proposal, DaoProposalPhase.of(proposal, tip))?.let { WaitingItem(dao, proposal, it) }
+        }
+    }
+
+@Composable
+private fun NeedsYou(
+    items: List<WaitingItem>,
+    names: DaoTokenNames,
+    onSelectProposal: (String) -> Unit,
+) {
+    if (items.isEmpty()) return
+    DaoCard(highlight = true) {
+        TitleMedium(text = stringResource(R.string.ns_dao_needs_you))
+        items.forEach { (dao, proposal, step) ->
+            val action =
+                stringResource(
+                    if (step == DaoNextStep.Vote) R.string.ns_dao_needs_vote else R.string.ns_dao_needs_payout,
+                )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable { onSelectProposal(proposal.proposalBullaB58) }
+                        .padding(vertical = 8.dp),
+            ) {
+                StarSignArt(dao.bullaB58, size = 36.dp)
+                Column(modifier = Modifier.weight(1f)) {
+                    BodyMedium(text = paymentTitle(proposal, names))
+                    DaoHint("${dao.name} · $action")
+                }
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+    Spacer(modifier = Modifier.height(16.dp))
 }
 
 @Composable
@@ -154,16 +230,24 @@ private fun DaoSummaryCard(
     onClick: () -> Unit,
 ) {
     DaoCard(onClick = onClick) {
-        TitleMedium(text = dao.name)
-        BodySmall(text = dao.roleSummary())
-        DaoHint(dao.rulesSummary())
-        when {
-            openVotes > 0 -> {
-                DaoPill(pluralStringResource(R.plurals.ns_dao_open_votes, openVotes, openVotes), highlight = true)
-            }
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+            StarSignArt(dao.bullaB58)
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) {
+                TitleMedium(text = dao.name)
+                BodySmall(text = dao.roleSummary())
+                DaoHint(dao.rulesSummary())
+                when {
+                    openVotes > 0 -> {
+                        DaoPill(
+                            pluralStringResource(R.plurals.ns_dao_open_votes, openVotes, openVotes),
+                            highlight = true,
+                        )
+                    }
 
-            dao.mintHeight == null -> {
-                DaoPill(stringResource(R.string.ns_dao_phase_pending), highlight = false)
+                    dao.mintHeight == null -> {
+                        DaoPill(stringResource(R.string.ns_dao_phase_pending), highlight = false)
+                    }
+                }
             }
         }
     }
@@ -289,7 +373,10 @@ fun DaoDetailScreen(
             }
 
             else -> {
-                BodySmall(text = group.roleSummary())
+                DaoIntro(group.bullaB58) {
+                    BodySmall(text = group.roleSummary())
+                    DaoHint(group.rulesSummary())
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 TreasuryCard(group, treasury, names, onPropose = viewModel::startPropose, onFund = viewModel::startFund)
                 Spacer(modifier = Modifier.height(20.dp))
@@ -304,6 +391,18 @@ fun DaoDetailScreen(
     }
     roleExport?.let { RoleExportDialog(payload = it, onDismiss = viewModel::clearRoleExport) }
     DaoTxFlowHost(flow, remember(viewModel) { viewModel.flowActions() })
+}
+
+/** The star sign of a DAO next to what is said about it. */
+@Composable
+internal fun DaoIntro(
+    bullaB58: String,
+    content: @Composable () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        StarSignArt(bullaB58)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.weight(1f)) { content() }
+    }
 }
 
 @Composable
@@ -326,7 +425,7 @@ private fun TreasuryCard(
             treasury.note?.let { BodyMedium(text = treasuryNote(it)) }
         }
         Spacer(modifier = Modifier.height(8.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        DaoButtons {
             if (dao.canPropose) {
                 PrimaryButton(
                     onClick = onPropose,
@@ -342,18 +441,23 @@ private fun TreasuryCard(
     }
 }
 
-private val phaseGroups: List<Pair<Int, (DaoProposalPhase) -> Boolean>> =
+private typealias PhasedProposal = Pair<DarkfiDaoProposalSummary, DaoProposalPhase>
+
+private val PhasedProposal.lost: Boolean get() = DaoStanding.of(second, first.tally) == DaoStanding.Failed
+
+private val phaseGroups: List<Pair<Int, (PhasedProposal) -> Boolean>> =
     listOf(
-        R.string.ns_dao_group_voting to { it is DaoProposalPhase.Voting },
-        R.string.ns_dao_group_ended to { it == DaoProposalPhase.Ended },
-        R.string.ns_dao_group_pending to { it == DaoProposalPhase.Pending },
-        R.string.ns_dao_group_paid to { it == DaoProposalPhase.Paid },
+        R.string.ns_dao_group_voting to { it.second is DaoProposalPhase.Voting },
+        R.string.ns_dao_group_ended to { it.second == DaoProposalPhase.Ended && !it.lost },
+        R.string.ns_dao_group_pending to { it.second == DaoProposalPhase.Pending },
+        R.string.ns_dao_group_paid to { it.second == DaoProposalPhase.Paid },
+        R.string.ns_dao_not_passed to { it.lost },
     )
 
 @Composable
 private fun ProposalGroups(
     canPropose: Boolean,
-    proposals: List<Pair<DarkfiDaoProposalSummary, DaoProposalPhase>>,
+    proposals: List<PhasedProposal>,
     names: DaoTokenNames,
     onSelectProposal: (String) -> Unit,
 ) {
@@ -364,7 +468,7 @@ private fun ProposalGroups(
             DaoHint(stringResource(empty))
         }
         phaseGroups.forEach { (titleRes, matches) ->
-            val items = proposals.filter { matches(it.second) }
+            val items = proposals.filter(matches)
             if (items.isNotEmpty()) {
                 Spacer(modifier = Modifier.height(2.dp))
                 DaoHint(stringResource(titleRes).uppercase())
@@ -388,13 +492,13 @@ private fun ProposalCard(
         DaoPayment.parse(proposal.summaryLine)?.let {
             DaoHint(stringResource(R.string.ns_dao_to_recipient, it.recipientShort))
         }
-        val color =
-            if (phase is DaoProposalPhase.Voting) {
-                WalletTheme.colors.onBackgroundHeader
-            } else {
-                WalletTheme.colors.secondaryTitleText
-            }
-        BodySmall(text = phaseDetail(phase), color = color)
+        val standing = DaoStanding.of(phase, proposal.tally)
+        if (standing != DaoStanding.None) {
+            proposal.tally?.let { VoteBar(it) }
+            val ownVote = ownVoteText(proposal.tally)
+            BodySmall(text = listOfNotNull(standingText(standing, proposal.tally), ownVote).joinToString(" · "))
+        }
+        if (standing != DaoStanding.Passed && standing != DaoStanding.Failed) DaoHint(phaseDetail(phase))
     }
 }
 
@@ -438,158 +542,9 @@ private fun ShareAccess(
     }
 }
 
-// ── One proposal ────────────────────────────────────────────────────────
-
-@Composable
-fun DaoProposalDetailScreen(
-    viewModel: DaoViewModel,
-    onBack: () -> Unit,
-) {
-    val loading by viewModel.loading.collectAsStateWithLifecycle()
-    val error by viewModel.error.collectAsStateWithLifecycle()
-    val detail by viewModel.proposalDetail.collectAsStateWithLifecycle()
-    val names by viewModel.tokenNames.collectAsStateWithLifecycle()
-    val dao by viewModel.selectedDao.collectAsStateWithLifecycle()
-    val tip by viewModel.chainTip.collectAsStateWithLifecycle()
-    val flow by viewModel.flow.collectAsStateWithLifecycle()
-
-    DaoScaffold(title = stringResource(R.string.ns_dao_proposal_title), onBack = onBack) {
-        val current = detail
-        when {
-            loading -> {
-                DaoLoading()
-            }
-
-            error != null -> {
-                DaoMessage(error.orEmpty())
-            }
-
-            current == null -> {
-                DaoMessage(stringResource(R.string.ns_dao_proposal_missing))
-            }
-
-            else -> {
-                val phase = DaoProposalPhase.of(current.summary, tip)
-                ProposalHeader(current.summary, phase, names, current.hasPlaintextData)
-                ProposalActions(
-                    roles =
-                        ProposalRoles(
-                            canVote = dao?.canVote == true,
-                            canExec = dao?.canExec == true,
-                            hasPaymentDetails = current.hasPlaintextData,
-                        ),
-                    phase = phase,
-                    onVote = viewModel::startVote,
-                    onPayOut = viewModel::startPayOut,
-                )
-                ProposalDetails(current)
-            }
-        }
-    }
-    DaoTxFlowHost(flow, remember(viewModel) { viewModel.flowActions() })
-}
-
-@Composable
-private fun ProposalHeader(
-    proposal: DarkfiDaoProposalSummary,
-    phase: DaoProposalPhase,
-    names: DaoTokenNames,
-    hasPaymentDetails: Boolean,
-) {
-    Column {
-        TitleLarge(text = paymentTitle(proposal, names))
-        DaoPayment.parse(proposal.summaryLine)?.let {
-            DaoHint(stringResource(R.string.ns_dao_to_recipient, it.recipientShort))
-        }
-        if (!hasPaymentDetails) {
-            DaoHint(stringResource(R.string.ns_dao_no_payment_details))
-        }
-        DaoHint(proposal.daoName)
-        Spacer(modifier = Modifier.height(16.dp))
-        DaoCard {
-            TitleMedium(text = phaseTitle(phase))
-            DaoHint(phaseDetail(phase))
-        }
-        Spacer(modifier = Modifier.height(16.dp))
-    }
-}
-
-/** Which keys this wallet holds for the proposal's DAO. */
-private data class ProposalRoles(
-    val canVote: Boolean,
-    val canExec: Boolean,
-    /** Paying out needs the proposal's plaintext calls, which only some wallets hold. */
-    val hasPaymentDetails: Boolean,
-)
-
-@Composable
-private fun ProposalActions(
-    roles: ProposalRoles,
-    phase: DaoProposalPhase,
-    onVote: (Boolean) -> Unit,
-    onPayOut: () -> Unit,
-) {
-    val voting = phase is DaoProposalPhase.Voting
-    val ended = phase == DaoProposalPhase.Ended
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
-        if (roles.canVote && voting) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PrimaryButton(onClick = { onVote(true) }, text = stringResource(R.string.ns_dao_vote_yes))
-                SecondaryButton(onClick = { onVote(false) }, text = stringResource(R.string.ns_dao_vote_no))
-            }
-            DaoHint(stringResource(R.string.ns_dao_vote_hint))
-        }
-        if (roles.canExec && (voting || ended)) {
-            PayOutAction(hasPaymentDetails = roles.hasPaymentDetails, ended = ended, onPayOut = onPayOut)
-        }
-        if (!roles.canVote && !roles.canExec && phase != DaoProposalPhase.Paid) {
-            DaoHint(stringResource(R.string.ns_dao_follow_only))
-        }
-    }
-}
-
-/** Pay out once voting ends, or early with the early key. Needs the proposal's payment details. */
-@Composable
-private fun PayOutAction(
-    hasPaymentDetails: Boolean,
-    ended: Boolean,
-    onPayOut: () -> Unit,
-) {
-    when {
-        !hasPaymentDetails -> {
-            DaoHint(stringResource(R.string.ns_dao_pay_out_needs_details))
-        }
-
-        ended -> {
-            PrimaryButton(onClick = onPayOut, text = stringResource(R.string.ns_dao_pay_out))
-            DaoHint(stringResource(R.string.ns_dao_pay_out_hint))
-        }
-
-        else -> {
-            SecondaryButton(onClick = onPayOut, text = stringResource(R.string.ns_dao_pay_out_early))
-            DaoHint(stringResource(R.string.ns_dao_pay_out_early_hint))
-        }
-    }
-}
-
-@Composable
-private fun ProposalDetails(detail: DarkfiDaoProposalDetail) {
-    val context = LocalContext.current
-    val proposal = detail.summary
-    DaoDisclosure(stringResource(R.string.ns_dao_details)) {
-        CopyableDetailLine(context, stringResource(R.string.ns_dao_proposal_id), proposal.proposalBullaB58)
-        DetailLine(stringResource(R.string.ns_dao_voting_time), windowsText(proposal.durationBlockwindows))
-        BlockLine(R.string.ns_dao_proposed_at, proposal.mintHeight)
-        BlockLine(R.string.ns_dao_voting_closes, DaoVotingClock.endHeight(proposal))
-        BlockLine(R.string.ns_dao_paid_at, proposal.execHeight)
-        detail.proposeTxHash?.let { CopyableDetailLine(context, stringResource(R.string.ns_dao_propose_tx), it) }
-        detail.execTxHash?.let { CopyableDetailLine(context, stringResource(R.string.ns_dao_exec_tx), it) }
-    }
-}
-
 /** "Label: block N", skipped when the height is unknown. */
 @Composable
-private fun BlockLine(
+internal fun BlockLine(
     @StringRes label: Int,
     height: Long?,
 ) {
@@ -599,7 +554,7 @@ private fun BlockLine(
 // ── Scaffold ────────────────────────────────────────────────────────────
 
 @Composable
-private fun DaoScaffold(
+internal fun DaoScaffold(
     title: String,
     onBack: (() -> Unit)? = null,
     content: @Composable () -> Unit,

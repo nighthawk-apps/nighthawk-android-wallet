@@ -18,6 +18,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferResult
 import com.nighthawkapps.lib.android.sdk.wallet.validateAddressStub
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoProposalPhase
+import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoStanding
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTokenChoice
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTokenNames
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTreasury
@@ -25,6 +26,7 @@ import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowActions
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowState
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxKind
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxStep
+import com.nighthawkapps.lib.android.ui.screen.dao.model.UnissuedToken
 import com.nighthawkapps.lib.android.ui.screen.dao.model.plainAmount
 import com.nighthawkapps.lib.android.ui.screen.dao.model.positiveDaoAmount
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -99,20 +101,26 @@ class DaoViewModel(
     val roleExport: StateFlow<String?> = _roleExport.asStateFlow()
 
     private var flowJob: Job? = null
+    private val unissuedToken = UnissuedToken()
 
-    /** DAO and proposal pages on screen; only these are reloaded as blocks arrive. */
+    /** DAO pages on screen; only these are reloaded as blocks arrive. */
     private val openPages = MutableStateFlow(OpenPages())
 
     private data class OpenPages(
+        val hub: Boolean = false,
         val dao: Boolean = false,
         val proposal: Boolean = false,
     ) {
-        val any: Boolean get() = dao || proposal
+        val any: Boolean get() = hub || dao || proposal
     }
 
     init {
         refreshPendingAsSyncAdvances()
         refreshOpenPagesAsSyncAdvances()
+    }
+
+    fun onHubVisible(visible: Boolean) {
+        openPages.update { it.copy(hub = visible) }
     }
 
     fun onDaoPageVisible(visible: Boolean) {
@@ -148,6 +156,9 @@ class DaoViewModel(
     private suspend fun refreshOpenPages(sync: DarkfiSynchronizer) {
         val pages = openPages.value
         chainTipOf(sync)?.let { _chainTip.value = it }
+        if (pages.hub && _allProposals.value.any(::isLive)) {
+            runCatching { sync.listProposals(null) }.onSuccess { _allProposals.value = it }
+        }
         val dao = _selectedDao.value
         if (pages.dao && dao != null) {
             runCatching { sync.listProposals(dao.name) }.onSuccess { _proposals.value = it }
@@ -202,6 +213,12 @@ class DaoViewModel(
     }
 
     private fun phaseOf(proposal: DarkfiDaoProposalSummary) = DaoProposalPhase.of(proposal, _chainTip.value)
+
+    /** The proposal can still get votes, a block or a payout. */
+    private fun isLive(proposal: DarkfiDaoProposalSummary): Boolean {
+        val phase = phaseOf(proposal)
+        return phase != DaoProposalPhase.Paid && DaoStanding.of(phase, proposal.tally) != DaoStanding.Failed
+    }
 
     fun clearActionResult() {
         _actionResult.value = null
@@ -258,9 +275,14 @@ class DaoViewModel(
             val sync = requireSync() ?: return@launch
             try {
                 _chainTip.value = chainTipOf(sync)
-                _proposalDetail.value = sync.getProposal(proposalBullaB58)
-                if (_proposalDetail.value == null) {
+                val detail = sync.getProposal(proposalBullaB58)
+                _proposalDetail.value = detail
+                if (detail == null) {
                     _error.value = text(R.string.ns_dao_proposal_missing)
+                } else {
+                    // The hub opens a proposal without going through its DAO.
+                    val daos = _daos.value.ifEmpty { sync.listDaos().also { _daos.value = it } }
+                    _selectedDao.value = daos.find { it.bullaB58 == detail.summary.daoBullaB58 }
                 }
             } catch (e: Exception) {
                 _error.value = e.message ?: text(R.string.ns_dao_proposal_load_failed)
@@ -513,10 +535,18 @@ class DaoViewModel(
         recipient: String,
     ) {
         val value = positiveDaoAmount(amount)?.plainAmount() ?: return
+        val name = alias?.trim()?.takeIf { it.isNotEmpty() }
         runDaoAction(success = text(R.string.ns_dao_token_issued), refreshHub = false) { sync ->
-            when (val created = sync.tokenGenerate(alias?.trim()?.takeIf { it.isNotEmpty() })) {
-                is DarkfiTransferResult.Failure -> created
-                is DarkfiTransferResult.Success -> sync.tokenMint(created.value, value, recipient.trim())
+            when (val created = unissuedToken.create(name) { sync.tokenGenerate(name) }) {
+                is DarkfiTransferResult.Failure -> {
+                    created
+                }
+
+                is DarkfiTransferResult.Success -> {
+                    sync.tokenMint(created.value, value, recipient.trim()).also { minted ->
+                        if (minted is DarkfiTransferResult.Success) unissuedToken.clear()
+                    }
+                }
             }
         }
     }

@@ -298,6 +298,9 @@ internal fun MainActivity.MainNavigation(
                     onOpenDao = { name ->
                         navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoDetail(name))
                     },
+                    onOpenProposal = { bulla ->
+                        navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoProposal(bulla))
+                    },
                 )
             }
             composable(BottomNavItem.Settings.route) {
@@ -367,6 +370,9 @@ internal fun MainActivity.MainNavigation(
                     onBack = { navHostController.popBackStackJustOnce(DAO_HUB) },
                     onOpenDao = { name ->
                         navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoDetail(name))
+                    },
+                    onOpenProposal = { bulla ->
+                        navHostController.navigateJustOnce(NavigationTargets.navigationRouteDaoProposal(bulla))
                     },
                 )
             }

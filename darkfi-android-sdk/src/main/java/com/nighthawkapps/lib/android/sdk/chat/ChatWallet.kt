@@ -201,7 +201,7 @@ object ChatNotificationPolicy {
      * The app installs this; the SDK cannot see the PIN store.
      */
     @Volatile
-    var callAnswerNeedsUnlock: () -> Boolean = { false }
+    var callAnswerNeedsUnlock: () -> Boolean = { true }
 
     fun shouldAlert(
         isOutgoing: Boolean,

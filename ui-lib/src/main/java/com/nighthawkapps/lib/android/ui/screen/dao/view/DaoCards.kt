@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,12 +54,13 @@ import com.nighthawkapps.lib.android.ui.screen.dao.viewmodel.DaoViewModel
 @Composable
 internal fun DaoCard(
     onClick: (() -> Unit)? = null,
+    highlight: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surface.copy(alpha = CARD_ALPHA),
-        border = BorderStroke(1.dp, WalletTheme.colors.divider),
+        border = BorderStroke(1.dp, if (highlight) MaterialTheme.colorScheme.primary else WalletTheme.colors.divider),
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -87,6 +89,15 @@ internal fun DaoPill(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
         )
     }
+}
+
+/** Buttons side by side; one that does not fit moves to the next line whole. */
+@Composable
+internal fun DaoButtons(content: @Composable () -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) { content() }
 }
 
 /** Secondary small text: hints, captions and supporting lines. */

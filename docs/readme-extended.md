@@ -163,7 +163,7 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 
 - DarkIRC over Nym dials public clearnet seeds through the mixnet; if chat stalls on "waiting for peers", switch to Tor or use **Continue without Nym**.
 - 64-bit ABIs only (`arm64-v8a`, `x86_64`); 32-bit `armeabi-v7a` and `x86` are no longer built.
-- Experimental strict UnifOMR does not trial-decrypt own change or clue-less `--no-omr` payments — leave default trial decryption enabled for full compatibility, or turn UnifOMR off and use Settings → Advanced → Rescan to find them.
+- Experimental strict UnifOMR does not trial-decrypt own change or clue-less `--no-omr` payments — leave default trial decryption enabled for full compatibility, or turn UnifOMR off: the wallet then checks the blocks it skipped again and finds them.
 - `kvdb-overlay`, RandomX, and `rust-url` are fetched from GitLab, Codeberg, and GitHub, because `git.dark.fi` was unreliable for automated builds.
 - The app does not migrate data from older package IDs. Restore from the 22 words instead.
 - Fiat hints depend on public APIs (`COIN_GECKO_ASSET_ID`) and may be unavailable.

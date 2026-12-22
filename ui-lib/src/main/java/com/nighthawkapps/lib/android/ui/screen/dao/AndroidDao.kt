@@ -15,6 +15,7 @@ import com.nighthawkapps.lib.android.ui.screen.dao.viewmodel.DaoViewModel
 @Composable
 internal fun MainActivity.AndroidDaoHub(
     onOpenDao: (String) -> Unit,
+    onOpenProposal: (String) -> Unit,
     onBack: (() -> Unit)? = null,
 ) {
     val viewModel by viewModels<DaoViewModel>()
@@ -22,7 +23,16 @@ internal fun MainActivity.AndroidDaoHub(
         BackHandler(onBack = onBack)
     }
     LaunchedEffect(Unit) { viewModel.loadHub() }
-    DaoHubScreen(viewModel = viewModel, onBack = onBack, onSelectDao = onOpenDao)
+    DisposableEffect(viewModel) {
+        viewModel.onHubVisible(true)
+        onDispose { viewModel.onHubVisible(false) }
+    }
+    DaoHubScreen(
+        viewModel = viewModel,
+        onBack = onBack,
+        onSelectDao = onOpenDao,
+        onSelectProposal = onOpenProposal,
+    )
 }
 
 @Composable
