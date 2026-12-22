@@ -6,30 +6,9 @@ plugins {
     kotlin("plugin.serialization")
 }
 
-val darkircBundleAssetsDir =
-    objects.directoryProperty().apply {
-        set(layout.buildDirectory.dir("generated-darkirc-bundle-assets"))
-    }
-
 val darkfidBundleAssetsDir =
     objects.directoryProperty().apply {
         set(layout.buildDirectory.dir("generated-darkfid-bundle-assets"))
-    }
-
-/**
- * Copies `darkirc_exec` from the repo-root [artifacts/darkirc] tree into merged assets (`darkirc/<abi>/`).
- * CI/local builds populate that folder via [scripts/build-darkirc-android.sh] or extracted artifacts.
- */
-val syncDarkircArtifacts =
-    tasks.register<Sync>("syncDarkircArtifacts") {
-        group = "build"
-        description =
-            "Bundles darkirc_exec from root artifacts/darkirc into APK assets."
-        into(darkircBundleAssetsDir)
-        into("darkirc") {
-            from(rootProject.layout.projectDirectory.dir("artifacts/darkirc"))
-            include("**/darkirc_exec")
-        }
     }
 
 val syncDarkfidArtifacts =
@@ -55,19 +34,15 @@ val embeddedDaemonJniLibsDir =
     }
 
 /**
- * Copies packaged daemons into jniLibs as `.so` so Android 10+ can exec them from
+ * Copies an optional `darkfid_exec` into jniLibs as `.so` so Android 10+ can exec it from
  * [android.content.pm.ApplicationInfo.nativeLibraryDir] (see [EmbeddedPackagedExecutable]).
  */
 val syncEmbeddedDaemonJniLibs =
     tasks.register<Sync>("syncEmbeddedDaemonJniLibs") {
         group = "build"
         description =
-            "Bundles darkirc_exec / darkfid_exec into jniLibs as lib*_embedded.so."
+            "Bundles darkfid_exec into jniLibs as libdarkfid_embedded.so."
         into(embeddedDaemonJniLibsDir)
-        from(rootProject.layout.projectDirectory.dir("artifacts/darkirc")) {
-            include("**/darkirc_exec")
-            rename("darkirc_exec", "libdarkirc_embedded.so")
-        }
         from(rootProject.layout.projectDirectory.dir("artifacts/darkfid")) {
             include("**/darkfid_exec")
             rename("darkfid_exec", "libdarkfid_embedded.so")
@@ -96,9 +71,6 @@ val syncMobileFfiArtifacts =
 
 androidComponents {
     onVariants { variant ->
-        variant.sources.assets?.addGeneratedSourceDirectory(
-            syncDarkircArtifacts,
-        ) { darkircBundleAssetsDir }
         variant.sources.assets?.addGeneratedSourceDirectory(
             syncDarkfidArtifacts,
         ) { darkfidBundleAssetsDir }
@@ -141,7 +113,6 @@ android {
     }
 
     androidResources {
-        noCompress += "darkirc_exec"
         noCompress += "darkfid_exec"
     }
 

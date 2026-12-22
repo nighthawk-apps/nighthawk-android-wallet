@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">Contacte criptate (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Generează-mi cheile DM</string>
     <string name="ns_chat_e2e_my_public_key">Cheia ta publică (de distribuit contactului):</string>
-    <string name="ns_chat_e2e_no_binary">Lipsește darkirc_exec inclus pentru ABI-ul acestui dispozitiv — compilează-l cu scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Elimină</string>
     <string name="ns_chat_e2e_removed_ok">Eliminat; DarkIRC a fost repornit.</string>
     <string name="ns_chat_e2e_requires_embedded">Activează DarkIRC integrat de mai sus pentru a aplica setările E2E.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">Mesajele directe folosesc chei ChaChaBox de pe dispozitiv. Canalele publice nu sunt criptate end-to-end.</string>
     <string name="ns_chat_e2e_section_title">Criptare end-to-end</string>
     <string name="ns_chat_embedded_darkirc">Rulează nodul DarkIRC integrat</string>
-    <string name="ns_chat_embedded_darkirc_desc">Pornește daemonul DarkIRC inclus pentru 127.0.0.1:6667 (notificare persistentă). Dezactivează pentru a folosi adb reverse sau propriul host IRC. Necesită binarul (vezi documentația).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC rulează în aplicație și afișează o notificare permanentă cât timp chatul este conectat. Dezactivează pentru a opri chatul.</string>
     <string name="ns_chat_embedded_darkirc_restart">Repornește DarkIRC integrat</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Nu s-a putut reporni DarkIRC integrat (lipsește binarul?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Nu s-a putut reporni DarkIRC integrat</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">DarkIRC integrat a fost repornit</string>
     <string name="ns_chat_fix_network_hint">Dacă se repetă, verifică conexiunea la internet, VPN-ul și setările de rețea.</string>
     <string name="ns_chat_fud_confirm_body">Pune „%1$s” în sandbox-ul aplicației. Octeții nu sunt descărcați până când un daemon fud este disponibil.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, card de contact și endpoint IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID și card de contact</string>
     <string name="ns_chat_settings_row_title">Chat și identitate DarkFi</string>
     <string name="ns_chat_settings_screen_title">Setări chat</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC deconectat</string>
     <string name="ns_chat_status_irc_error">Eroare IRC</string>
     <string name="ns_chat_status_node_failed">Nod DarkIRC eșuat</string>
-    <string name="ns_chat_status_node_missing_binary">Binar DarkIRC lipsă</string>
     <string name="ns_chat_status_node_not_used">Nod DarkIRC nefolosit</string>
     <string name="ns_chat_status_node_running">Nod DarkIRC rulează</string>
     <string name="ns_chat_status_node_starting">Nod DarkIRC pornește</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">Sold insuficient. Acest transfer necesită aproximativ %1$s (sumă + comision), dar ai disponibili doar %2$s. Adaugă fonduri ca să continui.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR este activ în setările Avansate, așa că acest transfer poartă și un indiciu compact pentru destinatarii care folosesc UnifOMR pe un server compatibil.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (opt-in)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Adresă destinatar</string>
     <string name="send_scheduled_fee_label">Comision programat (fix)</string>
     <string name="send_token_label">Token</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">Redă un sunet scurt pentru un chat nou, o conexiune, o tranzacție trimisă și o plată primită.</string>
     <string name="sounds_title">Sunete</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Oprit (implicit) folosește trial decryption pe compact-block cu padding, astfel încât fiecare plată din portofel să fie găsită. Activați pentru a opta la UnifOMR v2 + streaming Batch PIR: ambele portofele trebuie să se înregistreze mai întâi pe același unifomr lightwalletd; încarcă o dată o cheie pooled detection de ~30 MiB prin Nym/Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Oprit (implicit) folosește trial decryption pe compact-block cu padding, astfel încât fiecare plată din portofel să fie găsită. Activați pentru a opta la UnifOMR v3 + streaming Batch PIR: ambele portofele trebuie să se înregistreze mai întâi pe același unifomr lightwalletd; încarcă o dată o cheie pooled detection de ~30 MiB prin Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> urmează să deschidă aplicația de e-mail cu un mesaj precompletat.\n\nAsigură-te că apeși pe Trimite în aplicația de e-mail.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Filă de pornire</string>

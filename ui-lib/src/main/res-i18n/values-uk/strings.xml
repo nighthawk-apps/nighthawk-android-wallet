@@ -196,7 +196,6 @@
     <string name="ns_chat_e2e_contacts_title">Зашифровані контакти (особисті)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Згенерувати мої ключі для особистих повідомлень</string>
     <string name="ns_chat_e2e_my_public_key">Ваш відкритий ключ (поділіться з контактом):</string>
-    <string name="ns_chat_e2e_no_binary">Для ABI цього пристрою немає пакета darkirc_exec — зберіть його скриптом scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Видалити</string>
     <string name="ns_chat_e2e_removed_ok">Видалено; DarkIRC перезапущено.</string>
     <string name="ns_chat_e2e_requires_embedded">Щоб застосувати налаштування наскрізного шифрування, увімкніть вбудований DarkIRC вище.</string>
@@ -206,9 +205,9 @@
     <string name="ns_chat_e2e_section_body">Особисті повідомлення використовують ключі ChaChaBox на пристрої. Публічні канали не мають наскрізного шифрування.</string>
     <string name="ns_chat_e2e_section_title">Наскрізне шифрування</string>
     <string name="ns_chat_embedded_darkirc">Запускати вбудований вузол DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_desc">Запускає пакетований демон DarkIRC на 127.0.0.1:6667 (постійне сповіщення). Вимкніть, щоб використати adb reverse або власний хост IRC. Потрібен бінарний файл (див. документацію).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC працює всередині застосунку та показує постійне сповіщення, поки чат під’єднано. Вимкніть, щоб зупинити чат.</string>
     <string name="ns_chat_embedded_darkirc_restart">Перезапустити вбудований DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Не вдалося перезапустити вбудований DarkIRC (немає бінарного файлу?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Не вдалося перезапустити вбудований DarkIRC</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Вбудований DarkIRC перезапущено</string>
     <string name="ns_chat_fix_network_hint">Якщо це не зникає, зберіть журнали з міткою DarkfiChat і перевірте DNS, VPN і Tor.</string>
     <string name="ns_chat_fud_confirm_body">Поставити «%1$s» у чергу в пісочниці застосунку. Байти не завантажуються, доки не буде доступний демон fud.</string>
@@ -263,7 +262,7 @@
     <string name="ns_chat_retry">Повторити з’єднання</string>
     <string name="ns_chat_send">Надіслати</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Секретна фраза, публічний ID і кінцева точка IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID і картка контакту</string>
     <string name="ns_chat_settings_row_title">Чат DarkFi та ідентичність</string>
     <string name="ns_chat_settings_screen_title">Налаштування чату</string>
     <string name="ns_chat_settings_short">Налаштування</string>
@@ -284,7 +283,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC від’єднано</string>
     <string name="ns_chat_status_irc_error">Помилка IRC</string>
     <string name="ns_chat_status_node_failed">Збій вузла DarkIRC</string>
-    <string name="ns_chat_status_node_missing_binary">Немає бінарного файлу DarkIRC</string>
     <string name="ns_chat_status_node_not_used">Вузол DarkIRC не використовується</string>
     <string name="ns_chat_status_node_running">Вузол DarkIRC працює</string>
     <string name="ns_chat_status_node_starting">Вузол DarkIRC запускається</string>

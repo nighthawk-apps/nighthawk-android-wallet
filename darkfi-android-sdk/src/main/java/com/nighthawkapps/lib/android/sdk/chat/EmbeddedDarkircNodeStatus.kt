@@ -1,19 +1,16 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
-/** Packaged `darkirc_exec` process posture (P2P / event graph runs inside this subprocess). */
+/** State of the DarkIRC node that Blackhawk runs inside the app process. */
 enum class EmbeddedDarkircNodeStatus {
-    /** Embedded node disabled or IRC points at a remote host. */
+    /** DarkIRC is turned off, or chat has not started. */
     NotUsed,
 
-    /** Foreground service / process spawn in progress. */
+    /** The node is starting or still looking for peers. */
     Starting,
 
-    /** Subprocess alive (IRC listener may still be booting). */
+    /** The node has peers and a synced event graph. */
     Running,
 
-    /** Enabled but `darkirc_exec` not packaged for this ABI. */
-    MissingBinary,
-
-    /** Spawn failed or process exited. */
+    /** The node failed to start or stopped with an error. */
     Failed,
 }

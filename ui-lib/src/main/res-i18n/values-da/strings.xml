@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">Krypterede kontakter (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Generér mine DM-nøgler</string>
     <string name="ns_chat_e2e_my_public_key">Din offentlige nøgle (del med kontakt):</string>
-    <string name="ns_chat_e2e_no_binary">Medfølgende darkirc_exec mangler for denne enheds ABI — byg den med scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Fjern</string>
     <string name="ns_chat_e2e_removed_ok">Fjernet; DarkIRC genstartet.</string>
     <string name="ns_chat_e2e_requires_embedded">Slå indlejret DarkIRC til ovenfor for at anvende E2E-indstillinger.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">Direkte beskeder bruger ChaChaBox-nøgler på enheden. Offentlige kanaler er ikke end-to-end-krypterede.</string>
     <string name="ns_chat_e2e_section_title">End-to-end-kryptering</string>
     <string name="ns_chat_embedded_darkirc">Kør indlejret DarkIRC-node</string>
-    <string name="ns_chat_embedded_darkirc_desc">Starter den medfølgende DarkIRC-daemon på 127.0.0.1:6667 (vedvarende notifikation). Slå fra for at bruge adb reverse eller din egen IRC-vært. Kræver binærfilen (se dokumentationen).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC kører inde i appen og viser en vedvarende notifikation, mens chatten er forbundet. Slå fra for at stoppe chatten.</string>
     <string name="ns_chat_embedded_darkirc_restart">Genstart indlejret DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Kunne ikke genstarte indlejret DarkIRC (mangler binærfilen?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Kunne ikke genstarte indlejret DarkIRC</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Indlejret DarkIRC genstartet</string>
     <string name="ns_chat_fix_network_hint">Hvis det bliver ved, så tjek din internetforbindelse, VPN og netværksindstillinger.</string>
     <string name="ns_chat_fud_confirm_body">Sæt “%1$s” i kø i appens sandkasse. Bytes downloades ikke, før en fud-daemon er tilgængelig.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, kontaktkort og IRC-endepunkt</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID og kontaktkort</string>
     <string name="ns_chat_settings_row_title">DarkFi-chat og identitet</string>
     <string name="ns_chat_settings_screen_title">Chatindstillinger</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC afbrudt</string>
     <string name="ns_chat_status_irc_error">IRC-fejl</string>
     <string name="ns_chat_status_node_failed">DarkIRC-node fejlede</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC-binærfil mangler</string>
     <string name="ns_chat_status_node_not_used">DarkIRC-node bruges ikke</string>
     <string name="ns_chat_status_node_running">DarkIRC-node kører</string>
     <string name="ns_chat_status_node_starting">DarkIRC-node starter</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">Utilstrækkelig saldo. Denne overførsel kræver ca. %1$s (beløb + gebyr), men du har kun %2$s til rådighed. Tilføj flere midler for at fortsætte.</string>
     <string name="send_max">MAKS</string>
     <string name="send_omr_default_hint">UnifOMR er slået til under Avancerede indstillinger, så denne overførsel også bærer en kompakt ledetråd til modtagere, der bruger UnifOMR på en kompatibel server.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (opt-in)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Modtageradresse</string>
     <string name="send_scheduled_fee_label">Planlagt gebyr (fast)</string>
     <string name="send_token_label">Token</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">Afspil en kort lyd ved ny chat, forbindelse, sendt transaktion og modtaget betaling.</string>
     <string name="sounds_title">Lyde</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Fra (standard) bruger padded compact-block trial decryption, så alle wallet-betalinger findes. Slå til for at vælge UnifOMR v2 + streaming Batch PIR: begge wallets skal først registreres på denne samme unifomr lightwalletd, og den uploader én gang en ~30 MiB pooled detection key via Nym/Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Fra (standard) bruger padded compact-block trial decryption, så alle wallet-betalinger findes. Slå til for at vælge UnifOMR v3 + streaming Batch PIR: begge wallets skal først registreres på denne samme unifomr lightwalletd, og den uploader én gang en ~30 MiB pooled detection key via Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> er ved at åbne din mailapp med en forudfyldt besked.\n\nHusk at trykke på send i mailappen.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Startfane</string>

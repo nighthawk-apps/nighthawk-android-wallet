@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">אנשי קשר מוצפנים (הודעות ישירות)</string>
     <string name="ns_chat_e2e_generate_dm_keys">צור מפתחות להודעות ישירות</string>
     <string name="ns_chat_e2e_my_public_key">המפתח הציבורי שלך (לשיתוף עם איש הקשר):</string>
-    <string name="ns_chat_e2e_no_binary">darkirc_exec הארוז חסר עבור ה-ABI של המכשיר — בנה אותו עם scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">הסר</string>
     <string name="ns_chat_e2e_removed_ok">הוסר; DarkIRC הופעל מחדש.</string>
     <string name="ns_chat_e2e_requires_embedded">הפעל למעלה את DarkIRC המוטמע כדי להחיל את הגדרות ה-E2E.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">הודעות ישירות משתמשות במפתחות ChaChaBox שבמכשיר. ערוצים ציבוריים אינם מוצפנים מקצה לקצה.</string>
     <string name="ns_chat_e2e_section_title">הצפנה מקצה לקצה</string>
     <string name="ns_chat_embedded_darkirc">הפעל צומת DarkIRC מוטמע</string>
-    <string name="ns_chat_embedded_darkirc_desc">מפעיל את דמון DarkIRC הארוז עבור 127.0.0.1:6667 (התראה קבועה). כבה כדי להשתמש ב-adb reverse או בשרת IRC משלך. נדרש הקובץ הבינארי (ראו תיעוד).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC פועל בתוך האפליקציה ומציג התראה קבועה כל עוד הצ\'אט מחובר. כבה כדי לעצור את הצ\'אט.</string>
     <string name="ns_chat_embedded_darkirc_restart">הפעל מחדש את DarkIRC המוטמע</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">לא ניתן להפעיל מחדש את DarkIRC המוטמע (קובץ בינארי חסר?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">לא ניתן להפעיל מחדש את DarkIRC המוטמע</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">DarkIRC המוטמע הופעל מחדש</string>
     <string name="ns_chat_fix_network_hint">אם זה ממשיך לקרות, בדוק את החיבור לאינטרנט, את ה-VPN ואת הגדרות הרשת.</string>
     <string name="ns_chat_fud_confirm_body">“%1$s” יוכנס לארגז החול של האפליקציה. הנתונים לא יורדו עד שדמון fud יהיה זמין.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, כרטיס איש קשר ונקודת קצה IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID וכרטיס איש קשר</string>
     <string name="ns_chat_settings_row_title">צ\'אט וזהות DarkFi</string>
     <string name="ns_chat_settings_screen_title">הגדרות צ\'אט</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC מנותק</string>
     <string name="ns_chat_status_irc_error">שגיאת IRC</string>
     <string name="ns_chat_status_node_failed">צומת DarkIRC נכשל</string>
-    <string name="ns_chat_status_node_missing_binary">הקובץ הבינארי של DarkIRC חסר</string>
     <string name="ns_chat_status_node_not_used">צומת DarkIRC לא בשימוש</string>
     <string name="ns_chat_status_node_running">צומת DarkIRC פועל</string>
     <string name="ns_chat_status_node_starting">צומת DarkIRC מופעל</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">אין מספיק יתרה. ההעברה הזו צריכה בערך %1$s (סכום + עמלה), אבל יש לך רק %2$s זמין. הוסף כספים כדי להמשיך.</string>
     <string name="send_max">מקס</string>
     <string name="send_omr_default_hint">UnifOMR פועל בהגדרות המתקדמות, ולכן ההעברה הזו נושאת גם רמז דחוס לנמענים שמשתמשים ב-UnifOMR בשרת תואם.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (הצטרפות אופציונלית)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (הצטרפות אופציונלית)</string>
     <string name="send_recipient_label">כתובת נמען</string>
     <string name="send_scheduled_fee_label">עמלה מתוזמנת (קבועה)</string>
     <string name="send_token_label">אסימון</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">השמע צליל קצר בצ\'אט חדש, בחיבור, בעסקה שנשלחה ובתשלום שהתקבל.</string>
     <string name="sounds_title">צלילים</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (הצטרפות אופציונלית)</string>
-    <string name="strict_omr_only_detail_msg">כבוי (ברירת מחדל) משתמש בפענוח ניסיוני של compact-block מרופד כדי שימצא כל תשלום בארנק. הפעלה מאפשרת opt-in ל-UnifOMR v2 + streaming Batch PIR: שני הארנקים חייבים להירשם תחילה באותו unifomr lightwalletd, והוא מעלה פעם אחת מפתח זיהוי משולב בגודל ~30 MiB דרך Nym/Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (הצטרפות אופציונלית)</string>
+    <string name="strict_omr_only_detail_msg">כבוי (ברירת מחדל) משתמש בפענוח ניסיוני של compact-block מרופד כדי שימצא כל תשלום בארנק. הפעלה מאפשרת opt-in ל-UnifOMR v3 + streaming Batch PIR: שני הארנקים חייבים להירשם תחילה באותו unifomr lightwalletd, והוא מעלה פעם אחת מפתח זיהוי משולב בגודל ~30 MiB דרך Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> עומד לפתוח את אפליקציית האימייל עם הודעה שמולאה מראש.\n\nיש ללחוץ על שליחה בתוך אפליקציית האימייל.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">לשונית התחלה</string>

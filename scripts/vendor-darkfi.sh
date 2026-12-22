@@ -66,4 +66,3 @@ fi
 DARKFI_SRC="$DEST" "$ROOT/scripts/compile-darkfi-zkas-proofs.sh"
 
 echo "Prepared darkfi @ ${first_token} → ${DEST}"
-echo "Set DARKFI_SRC=${DEST} for scripts/build-darkirc-android.sh"

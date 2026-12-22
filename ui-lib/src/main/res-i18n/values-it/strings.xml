@@ -354,15 +354,15 @@
     <string name="ns_chat_unavailable">Il controller della chat non è inizializzato.</string>
     <string name="ns_chat_fix_network_hint">Se il problema persiste, acquisisci i log con tag DarkfiChat e verifica DNS, VPN e Tor.</string>
     <string name="ns_chat_settings_row_title">Chat DarkFi e identità</string>
-    <string name="ns_chat_settings_row_desc">Frase segreta, ID pubblico ed endpoint IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID e scheda contatto</string>
     <string name="ns_chat_settings_screen_title">Impostazioni chat</string>
     <string name="ns_chat_identity_generate_failed">Impossibile generare la frase.</string>
     <string name="ns_chat_transport_section_title">Connessione</string>
     <string name="ns_chat_embedded_darkirc">Esegui il nodo DarkIRC integrato</string>
-    <string name="ns_chat_embedded_darkirc_desc">Avvia il demone DarkIRC incluso su 127.0.0.1:6667 (notifica persistente). Disattivalo per usare adb reverse o un tuo host IRC. Richiede il binario (vedi la documentazione).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC funziona dentro l’app e mostra una notifica persistente finché la chat è connessa. Disattivalo per fermare la chat.</string>
     <string name="ns_chat_embedded_darkirc_restart">Riavvia DarkIRC integrato</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">DarkIRC integrato riavviato</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Impossibile riavviare DarkIRC integrato (binario mancante?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Impossibile riavviare DarkIRC integrato</string>
     <string name="ns_chat_darkirc_runtime_section">Sincronizzazione del nodo integrato</string>
     <string name="ns_chat_darkirc_dags_count">Ore di cronologia DAG (1–24)</string>
     <string name="ns_chat_darkirc_dags_count_hint">Ogni DAG copre circa un\'ora di cronologia del canale. Il valore predefinito è 8 (darkirc a monte).</string>
@@ -392,7 +392,6 @@
     <string name="ns_chat_status_node_not_used">Nodo DarkIRC non in uso</string>
     <string name="ns_chat_status_node_starting">Avvio del nodo DarkIRC</string>
     <string name="ns_chat_status_node_running">Nodo DarkIRC in esecuzione</string>
-    <string name="ns_chat_status_node_missing_binary">Binario DarkIRC mancante</string>
     <string name="ns_chat_status_node_failed">Nodo DarkIRC non riuscito</string>
     <string name="ns_chat_status_irc_disconnected">IRC disconnesso</string>
     <string name="ns_chat_status_irc_connecting">Connessione IRC</string>
@@ -404,7 +403,6 @@
     <string name="ns_chat_e2e_section_title">Cifratura end-to-end</string>
     <string name="ns_chat_e2e_section_body">I messaggi diretti usano chiavi ChaChaBox sul dispositivo. I canali pubblici non sono cifrati end-to-end.</string>
     <string name="ns_chat_e2e_requires_embedded">Attiva DarkIRC integrato qui sopra per applicare le impostazioni E2E.</string>
-    <string name="ns_chat_e2e_no_binary">Il darkirc_exec incluso manca per l\'ABI di questo dispositivo: compilalo con scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_contacts_title">Contatti cifrati (DM)</string>
     <string name="ns_chat_e2e_contacts_empty">Nessun contatto cifrato configurato.</string>
     <string name="ns_chat_e2e_add_contact">Aggiungi contatto cifrato</string>

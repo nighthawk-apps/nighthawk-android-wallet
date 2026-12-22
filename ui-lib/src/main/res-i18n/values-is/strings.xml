@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">Dulkóðaðir tengiliðir (einkaskilaboð)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Búa til einkaskilaboðalykla mína</string>
     <string name="ns_chat_e2e_my_public_key">Dreifilykillinn þinn (deildu með tengilið):</string>
-    <string name="ns_chat_e2e_no_binary">Meðfylgjandi darkirc_exec vantar fyrir ABI þessa tækis — byggðu það með scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Fjarlægja</string>
     <string name="ns_chat_e2e_removed_ok">Fjarlægt; DarkIRC endurræstur.</string>
     <string name="ns_chat_e2e_requires_embedded">Kveiktu á innbyggðum DarkIRC hér að ofan til að virkja E2E-stillingar.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">Einkaskilaboð nota ChaChaBox-lykla í tækinu. Opnar rásir eru ekki enda-til-enda dulkóðaðar.</string>
     <string name="ns_chat_e2e_section_title">Enda-til-enda dulkóðun</string>
     <string name="ns_chat_embedded_darkirc">Keyra innbyggðan DarkIRC-hnút</string>
-    <string name="ns_chat_embedded_darkirc_desc">Ræsir meðfylgjandi DarkIRC-púka á 127.0.0.1:6667 (viðvarandi tilkynning). Slökktu til að nota adb reverse eða eigin IRC-þjón. Krefst keyrsluskrárinnar (sjá skjöl).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC keyrir inni í appinu og sýnir viðvarandi tilkynningu á meðan spjallið er tengt. Slökktu til að stöðva spjallið.</string>
     <string name="ns_chat_embedded_darkirc_restart">Endurræsa innbyggðan DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Gat ekki endurræst innbyggðan DarkIRC (vantar keyrsluskrá?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Gat ekki endurræst innbyggðan DarkIRC</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Innbyggður DarkIRC endurræstur</string>
     <string name="ns_chat_fix_network_hint">Ef þetta heldur áfram skaltu athuga nettengingu, VPN og netstillingar.</string>
     <string name="ns_chat_fud_confirm_body">Setja „%1$s“ í sandkassa forritsins. Bæti eru ekki sótt fyrr en fud-púki er tiltækur.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, tengiliðakort og IRC-endapunktur</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID og tengiliðakort</string>
     <string name="ns_chat_settings_row_title">DarkFi-spjall og auðkenni</string>
     <string name="ns_chat_settings_screen_title">Spjallstillingar</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC aftengt</string>
     <string name="ns_chat_status_irc_error">IRC-villa</string>
     <string name="ns_chat_status_node_failed">DarkIRC-hnútur brást</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC-keyrsluskrá vantar</string>
     <string name="ns_chat_status_node_not_used">DarkIRC-hnútur ekki notaður</string>
     <string name="ns_chat_status_node_running">DarkIRC-hnútur í gangi</string>
     <string name="ns_chat_status_node_starting">DarkIRC-hnútur ræsist</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">Of lítil innistæða. Þessi færsla þarf um %1$s (upphæð + gjald) en þú átt aðeins %2$s tiltækt. Bættu við fjármunum til að halda áfram.</string>
     <string name="send_max">HÁMARK</string>
     <string name="send_omr_default_hint">Kveikt er á UnifOMR í ítarlegum stillingum, svo þessi færsla ber líka þjappaða vísbendingu fyrir viðtakendur sem nota UnifOMR á samhæfum þjóni.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (valfrjálst)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (valfrjálst)</string>
     <string name="send_recipient_label">Vistfang viðtakanda</string>
     <string name="send_scheduled_fee_label">Tímasett gjald (fast)</string>
     <string name="send_token_label">Tákn</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">Spila stutt hljóð við nýtt spjall, tengingu, senda færslu og móttekna greiðslu.</string>
     <string name="sounds_title">Hljóð</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (valfrjálst)</string>
-    <string name="strict_omr_only_detail_msg">Slökkt (sjálfgefið) notar padded compact-block trial decryption svo að hver greiðsla í veskinu finnist. Kveiktu til að velja UnifOMR v2 + streaming Batch PIR: báð veskin verða að skrá sig fyrst á þennan sama unifomr lightwalletd, og það hleður einu sinni upp ~30 MiB pooled detection key yfir Nym/Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (valfrjálst)</string>
+    <string name="strict_omr_only_detail_msg">Slökkt (sjálfgefið) notar padded compact-block trial decryption svo að hver greiðsla í veskinu finnist. Kveiktu til að velja UnifOMR v3 + streaming Batch PIR: báð veskin verða að skrá sig fyrst á þennan sama unifomr lightwalletd, og það hleður einu sinni upp ~30 MiB pooled detection key yfir Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> er við það að opna tölvupóstforritið með fyrirfram útfylltum skilaboðum.\n\nMundu að ýta á Senda í tölvupóstforritinu.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Upphafsflipi</string>

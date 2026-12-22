@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">Salatut yhteystiedot (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Luo omat DM-avaimet</string>
     <string name="ns_chat_e2e_my_public_key">Julkinen avaimesi (jaa yhteystiedolle):</string>
-    <string name="ns_chat_e2e_no_binary">Paketoitu darkirc_exec puuttuu tämän laitteen ABI:lta — rakenna se skriptillä scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Poista</string>
     <string name="ns_chat_e2e_removed_ok">Poistettu; DarkIRC käynnistettiin uudelleen.</string>
     <string name="ns_chat_e2e_requires_embedded">Ota upotettu DarkIRC käyttöön yllä, jotta päästä päähän -asetukset tulevat voimaan.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">Suoraviestit käyttävät laitteen ChaChaBox-avaimia. Julkiset kanavat eivät ole päästä päähän salattuja.</string>
     <string name="ns_chat_e2e_section_title">Päästä päähän -salaus</string>
     <string name="ns_chat_embedded_darkirc">Käynnistä upotettu DarkIRC-solmu</string>
-    <string name="ns_chat_embedded_darkirc_desc">Käynnistää sovelluksen mukana tulevan DarkIRC-daemonin osoitteessa 127.0.0.1:6667 (pysyvä ilmoitus). Poista käytöstä käyttääksesi komentoa adb reverse tai omaa IRC-palvelinta. Vaatii binaarin (katso ohjeet).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC toimii sovelluksen sisällä ja näyttää pysyvän ilmoituksen, kun chat on yhdistetty. Poista käytöstä, jos haluat pysäyttää chatin.</string>
     <string name="ns_chat_embedded_darkirc_restart">Käynnistä upotettu DarkIRC uudelleen</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Upotettua DarkIRC:tä ei voitu käynnistää uudelleen (puuttuuko binaari?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Upotettua DarkIRC:tä ei voitu käynnistää uudelleen</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Upotettu DarkIRC käynnistettiin uudelleen</string>
     <string name="ns_chat_fix_network_hint">Jos tämä toistuu, tarkista internetyhteys, VPN ja verkkoasetukset.</string>
     <string name="ns_chat_fud_confirm_body">Jonota “%1$s” sovelluksen hiekkalaatikkoon. Tavuja ei ladata, ennen kuin fud-daemon on käytettävissä.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, yhteystietokortti ja IRC-päätepiste</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID ja yhteystietokortti</string>
     <string name="ns_chat_settings_row_title">DarkFi-chat ja identiteetti</string>
     <string name="ns_chat_settings_screen_title">Chatin asetukset</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC ei yhteydessä</string>
     <string name="ns_chat_status_irc_error">IRC-virhe</string>
     <string name="ns_chat_status_node_failed">DarkIRC-solmu epäonnistui</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC-binaari puuttuu</string>
     <string name="ns_chat_status_node_not_used">DarkIRC-solmu ei käytössä</string>
     <string name="ns_chat_status_node_running">DarkIRC-solmu käynnissä</string>
     <string name="ns_chat_status_node_starting">DarkIRC-solmu käynnistyy</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">Saldo ei riitä. Tämä siirto tarvitsee noin %1$s (summa + palkkio), mutta käytettävissä on vain %2$s. Lisää varoja jatkaaksesi.</string>
     <string name="send_max">KAIKKI</string>
     <string name="send_omr_default_hint">UnifOMR on käytössä lisäasetuksissa, joten tässä siirrossa on myös tiivis vihje vastaanottajille, jotka käyttävät UnifOMR:ää yhteensopivalla palvelimella.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (opt-in)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Saajan osoite</string>
     <string name="send_scheduled_fee_label">Ajastettu palkkio (kiinteä)</string>
     <string name="send_token_label">Tokeni</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">Toista lyhyt ääni uudesta keskustelusta, yhteydestä, lähetetystä tapahtumasta ja saapuneesta maksusta.</string>
     <string name="sounds_title">Äänet</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Pois (oletus) käyttää padded compact-block -kokeilupurkausta, jotta jokainen lompakkomaksu löytyy. Ota käyttöön valitaksesi UnifOMR v2 + streaming Batch PIR: molempien lompakoiden on rekisteröidyttävä ensin tähän samaa unifomr lightwalletd-palveluun, ja se lataa kerran ~30 MiB pooled detection key -avaimen Nym/Torin kautta.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Pois (oletus) käyttää padded compact-block -kokeilupurkausta, jotta jokainen lompakkomaksu löytyy. Ota käyttöön valitaksesi UnifOMR v3 + streaming Batch PIR: molempien lompakoiden on rekisteröidyttävä ensin tähän samaa unifomr lightwalletd-palveluun, ja se lataa kerran ~30 MiB pooled detection key -avaimen Nym/Torin kautta.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> avaa kohta sähköpostisovelluksesi esitäytetyllä viestillä.\n\nMuista painaa Lähetä sähköpostisovelluksessa.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Aloitusvälilehti</string>

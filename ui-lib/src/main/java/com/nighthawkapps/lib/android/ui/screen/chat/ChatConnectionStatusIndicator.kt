@@ -87,7 +87,6 @@ fun embeddedNodeStatusColor(status: EmbeddedDarkircNodeStatus): Color {
 
         EmbeddedDarkircNodeStatus.NotUsed -> Color(0xFF7A8694)
 
-        EmbeddedDarkircNodeStatus.MissingBinary,
         EmbeddedDarkircNodeStatus.Failed,
         -> StatusInk.danger(light)
     }
@@ -109,6 +108,5 @@ private fun embeddedNodeStatusContentDescriptionRes(status: EmbeddedDarkircNodeS
         EmbeddedDarkircNodeStatus.NotUsed -> R.string.ns_chat_status_node_not_used
         EmbeddedDarkircNodeStatus.Starting -> R.string.ns_chat_status_node_starting
         EmbeddedDarkircNodeStatus.Running -> R.string.ns_chat_status_node_running
-        EmbeddedDarkircNodeStatus.MissingBinary -> R.string.ns_chat_status_node_missing_binary
         EmbeddedDarkircNodeStatus.Failed -> R.string.ns_chat_status_node_failed
     }

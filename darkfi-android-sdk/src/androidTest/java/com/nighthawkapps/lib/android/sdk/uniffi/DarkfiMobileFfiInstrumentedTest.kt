@@ -25,7 +25,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * JNI round-trip for `libdarkfi_mobile_ffi` on device/emulator (requires jniLibs ABI match).
+ * JNI round-trip for `libblackhawk` on device/emulator (requires jniLibs ABI match).
  */
 @RunWith(AndroidJUnit4::class)
 class DarkfiMobileFfiInstrumentedTest {

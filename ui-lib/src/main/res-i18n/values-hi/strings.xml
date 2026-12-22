@@ -196,7 +196,6 @@
     <string name="ns_chat_e2e_contacts_title">एन्क्रिप्टेड संपर्क (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">मेरी DM कुंजियाँ बनाएँ</string>
     <string name="ns_chat_e2e_my_public_key">आपकी सार्वजनिक कुंजी (संपर्क के साथ साझा करें):</string>
-    <string name="ns_chat_e2e_no_binary">इस डिवाइस ABI के लिए पैकेज किया गया darkirc_exec नहीं मिला — इसे scripts/build-darkirc-android.sh से बनाएँ।</string>
     <string name="ns_chat_e2e_remove">हटाएँ</string>
     <string name="ns_chat_e2e_removed_ok">हटा दिया गया; DarkIRC फिर शुरू हुआ।</string>
     <string name="ns_chat_e2e_requires_embedded">E2E सेटिंग लागू करने के लिए ऊपर एम्बेडेड DarkIRC चालू करें।</string>
@@ -206,9 +205,9 @@
     <string name="ns_chat_e2e_section_body">सीधे संदेश डिवाइस पर ChaChaBox कुंजियाँ इस्तेमाल करते हैं। सार्वजनिक चैनल एंड-टू-एंड एन्क्रिप्टेड नहीं होते।</string>
     <string name="ns_chat_e2e_section_title">एंड-टू-एंड एन्क्रिप्शन</string>
     <string name="ns_chat_embedded_darkirc">एम्बेडेड DarkIRC नोड चलाएँ</string>
-    <string name="ns_chat_embedded_darkirc_desc">127.0.0.1:6667 के लिए पैकेज किया गया DarkIRC डीमॉन शुरू करता है (लगातार सूचना)। adb reverse या अपना IRC होस्ट इस्तेमाल करने के लिए बंद करें। बाइनरी ज़रूरी है (दस्तावेज़ देखें)।</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC ऐप के अंदर चलता है और चैट कनेक्ट रहने तक लगातार सूचना दिखाता है। चैट रोकने के लिए बंद करें।</string>
     <string name="ns_chat_embedded_darkirc_restart">एम्बेडेड DarkIRC फिर शुरू करें</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">एम्बेडेड DarkIRC फिर शुरू नहीं हो सका (बाइनरी नहीं मिली?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">एम्बेडेड DarkIRC फिर शुरू नहीं हो सका</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">एम्बेडेड DarkIRC फिर शुरू हो गया</string>
     <string name="ns_chat_fix_network_hint">अगर यह बना रहे, तो DarkfiChat टैग वाले लॉग लें और DNS/VPN/Tor जाँचें।</string>
     <string name="ns_chat_fud_confirm_body">“%1$s” को ऐप सैंडबॉक्स की कतार में रखें। fud डीमॉन उपलब्ध होने तक बाइट डाउनलोड नहीं होते।</string>
@@ -263,7 +262,7 @@
     <string name="ns_chat_retry">कनेक्शन फिर आज़माएँ</string>
     <string name="ns_chat_send">भेजें</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">गुप्त वाक्यांश, सार्वजनिक आईडी और IRC एंडपॉइंट</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID और संपर्क कार्ड</string>
     <string name="ns_chat_settings_row_title">DarkFi चैट और पहचान</string>
     <string name="ns_chat_settings_screen_title">चैट सेटिंग्स</string>
     <string name="ns_chat_settings_short">सेटिंग्स</string>
@@ -284,7 +283,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC डिस्कनेक्ट</string>
     <string name="ns_chat_status_irc_error">IRC त्रुटि</string>
     <string name="ns_chat_status_node_failed">DarkIRC नोड विफल</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC बाइनरी नहीं मिली</string>
     <string name="ns_chat_status_node_not_used">DarkIRC नोड इस्तेमाल नहीं</string>
     <string name="ns_chat_status_node_running">DarkIRC नोड चल रहा है</string>
     <string name="ns_chat_status_node_starting">DarkIRC नोड शुरू हो रहा है</string>

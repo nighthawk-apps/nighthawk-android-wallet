@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">شىفىرلانغان ئالاقىداشلار (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">DM ئاچقۇچلىرىمنى ھاسىل قىلىش</string>
     <string name="ns_chat_e2e_my_public_key">ئاممىۋى ئاچقۇچىڭىز (ئالاقىداشقا ھەمبەھىرلەڭ):</string>
-    <string name="ns_chat_e2e_no_binary">بۇ ئۈسكۈنە ABI سى ئۈچۈن قاچىلانغان darkirc_exec يوق — scripts/build-darkirc-android.sh ئارقىلىق قۇرۇڭ.</string>
     <string name="ns_chat_e2e_remove">ئۆچۈرۈش</string>
     <string name="ns_chat_e2e_removed_ok">ئۆچۈرۈلدى؛ DarkIRC قايتا قوزغىتىلدى.</string>
     <string name="ns_chat_e2e_requires_embedded">E2E تەڭشىكىنى قوللىنىش ئۈچۈن يۇقىرىدىكى ئىچكى DarkIRC نى قوزغىتىڭ.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">بىۋاسىتە ئۇچۇرلار ئۈسكۈنىدىكى ChaChaBox ئاچقۇچىنى ئىشلىتىدۇ. ئاممىۋى قاناللار ئۇچتىن ئۇچقىچە شىفىرلانمايدۇ.</string>
     <string name="ns_chat_e2e_section_title">ئۇچتىن ئۇچقىچە شىفىرلاش</string>
     <string name="ns_chat_embedded_darkirc">ئىچكى DarkIRC تۈگۈنىنى ئىجرا قىلىش</string>
-    <string name="ns_chat_embedded_darkirc_desc">قاچىلانغان DarkIRC daemon نى 127.0.0.1:6667 دا قوزغىتىدۇ (دائىملىق ئۇقتۇرۇش). adb reverse ياكى ئۆز IRC مۇلازىمېتىرىڭىزنى ئىشلىتىش ئۈچۈن تاقاڭ. ئىجرا ھۆججىتى كېرەك (قوللانمىغا قاراڭ).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC ئەپ ئىچىدە ئىجرا بولىدۇ، پاراڭ ئۇلانغان مەزگىلدە دائىملىق ئۇقتۇرۇش كۆرسىتىدۇ. پاراڭنى توختىتىش ئۈچۈن تاقاڭ.</string>
     <string name="ns_chat_embedded_darkirc_restart">ئىچكى DarkIRC نى قايتا قوزغىتىش</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">ئىچكى DarkIRC نى قايتا قوزغىتىشقا بولمىدى (ئىجرا ھۆججىتى يوقمۇ؟)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">ئىچكى DarkIRC نى قايتا قوزغىتىشقا بولمىدى</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">ئىچكى DarkIRC قايتا قوزغىتىلدى</string>
     <string name="ns_chat_fix_network_hint">بۇ داۋاملاشسا، ئىنتېرنېت ئۇلىنىشى، VPN ۋە تور تەڭشىكىنى تەكشۈرۈڭ.</string>
     <string name="ns_chat_fud_confirm_body">«%1$s» ئەپ قۇم ساندۇقىغا نۆۋەتكە قويۇلىدۇ. fud daemon تەييار بولمىغۇچە بايىتلار چۈشۈرۈلمەيدۇ.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID، ئالاقە كارتىسى ۋە IRC ئاخىرقى نۇقتىسى</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID ۋە ئالاقىداش كارتىسى</string>
     <string name="ns_chat_settings_row_title">DarkFi سۆھبەت ۋە كىملىك</string>
     <string name="ns_chat_settings_screen_title">سۆھبەت تەڭشىكى</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC ئۈزۈلدى</string>
     <string name="ns_chat_status_irc_error">IRC خاتالىقى</string>
     <string name="ns_chat_status_node_failed">DarkIRC تۈگۈنى مەغلۇپ بولدى</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC ئىجرا ھۆججىتى يوق</string>
     <string name="ns_chat_status_node_not_used">DarkIRC تۈگۈنى ئىشلىتىلمەيدۇ</string>
     <string name="ns_chat_status_node_running">DarkIRC تۈگۈنى ئىشلەۋاتىدۇ</string>
     <string name="ns_chat_status_node_starting">DarkIRC تۈگۈنى قوزغىلىۋاتىدۇ</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">قالدۇق يېتىشمەيدۇ. بۇ يۆتكەشكە تەخمىنەن %1$s (سومما + ھەق) كېرەك، ئەمما سىزدە %2$s بار. داۋاملاشتۇرۇش ئۈچۈن يەنە مەبلەغ قوشۇڭ.</string>
     <string name="send_max">ئەڭ يۇقىرى</string>
     <string name="send_omr_default_hint">ئىلغار تەڭشەكتە UnifOMR ئوچۇق، شۇڭا بۇ يۆتكەش ماس مۇلازىمېتىردا UnifOMR ئىشلەتكەن تاپشۇرۇۋالغۇچىلار ئۈچۈن ئىخچام ئىشارىنىمۇ ئېلىپ ماڭىدۇ.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (ئىختىيارى)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (ئىختىيارى)</string>
     <string name="send_recipient_label">تاپشۇرۇۋالغۇچى ئادرېسى</string>
     <string name="send_scheduled_fee_label">پىلانلانغان ھەق (مۇقىم)</string>
     <string name="send_token_label">توكەن</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">يېڭى پاراڭ، ئۇلىنىش، ئەۋەتىلگەن سودا ۋە تاپشۇرۇۋالغان تۆلەم ئۈچۈن قىسقا ئاۋاز قويۇلىدۇ.</string>
     <string name="sounds_title">ئاۋاز</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (ئىختىيارى)</string>
-    <string name="strict_omr_only_detail_msg">ئېتىك (كۆڭۈلدىكى) padded compact-block سىناق شىفىرىنى ئىشلىتىپ ھەممە ھەميان تۆلىمىنى تاپىدۇ. ئېچىپ UnifOMR v2 + streaming Batch PIR غا opt-in قىلىڭ: ئىككى ھەميان بۇ ئوخشاش unifomr lightwalletd دا ئاۋۋال تىزىملىتىلىشى كېرەك؛ Nym/Tor ئارقىلىق بىر قېتىم ~30 MiB pooled detection key يۈكلىنىدۇ.</string>
+    <string name="strict_omr_only">UnifOMR v3 (ئىختىيارى)</string>
+    <string name="strict_omr_only_detail_msg">ئېتىك (كۆڭۈلدىكى) padded compact-block سىناق شىفىرىنى ئىشلىتىپ ھەممە ھەميان تۆلىمىنى تاپىدۇ. ئېچىپ UnifOMR v3 + streaming Batch PIR غا opt-in قىلىڭ: ئىككى ھەميان بۇ ئوخشاش unifomr lightwalletd دا ئاۋۋال تىزىملىتىلىشى كېرەك؛ Nym/Tor ئارقىلىق بىر قېتىم ~30 MiB pooled detection key يۈكلىنىدۇ.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> تولدۇرۇلغان ئۇچۇر بىلەن ئېلخەت ئەپىڭىزنى ئاچماقچى.\n\nئېلخەت ئەپىڭىزدە ئەۋەتىشنى بېسىشنى ئۇنۇتماڭ.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">باشلىنىش بەتكۈچى</string>

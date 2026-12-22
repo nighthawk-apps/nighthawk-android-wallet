@@ -196,7 +196,6 @@
     <string name="ns_chat_e2e_contacts_title">Contacts chiffrés (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Générer mes clés DM</string>
     <string name="ns_chat_e2e_my_public_key">Votre clé publique (à partager avec le contact) :</string>
-    <string name="ns_chat_e2e_no_binary">Le darkirc_exec fourni est absent pour l\'ABI de cet appareil — compilez-le avec scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Retirer</string>
     <string name="ns_chat_e2e_removed_ok">Retiré ; DarkIRC a redémarré.</string>
     <string name="ns_chat_e2e_requires_embedded">Activez DarkIRC intégré ci-dessus pour appliquer les paramètres E2E.</string>
@@ -206,9 +205,9 @@
     <string name="ns_chat_e2e_section_body">Les messages privés utilisent des clés ChaChaBox sur l\'appareil. Les canaux publics ne sont pas chiffrés de bout en bout.</string>
     <string name="ns_chat_e2e_section_title">Chiffrement de bout en bout</string>
     <string name="ns_chat_embedded_darkirc">Exécuter le nœud DarkIRC intégré</string>
-    <string name="ns_chat_embedded_darkirc_desc">Démarre le démon DarkIRC fourni pour 127.0.0.1:6667 (notification persistante). Désactivez-le pour utiliser adb reverse ou votre propre hôte IRC. Le binaire est requis (voir la documentation).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC s’exécute dans l’application et affiche une notification permanente tant que le chat est connecté. Désactivez-le pour arrêter le chat.</string>
     <string name="ns_chat_embedded_darkirc_restart">Redémarrer DarkIRC intégré</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Impossible de redémarrer DarkIRC intégré (binaire manquant ?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Impossible de redémarrer DarkIRC intégré</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">DarkIRC intégré a redémarré</string>
     <string name="ns_chat_fix_network_hint">Si le problème persiste, capturez les journaux étiquetés DarkfiChat et vérifiez le DNS, le VPN et Tor.</string>
     <string name="ns_chat_fud_confirm_body">Ceci place « %1$s » en file dans le bac à sable de l\'application. Les octets ne sont pas téléchargés tant qu\'un démon fud n\'est pas disponible.</string>
@@ -263,7 +262,7 @@
     <string name="ns_chat_retry">Réessayer la connexion</string>
     <string name="ns_chat_send">Envoyer</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Phrase secrète, ID public et point de terminaison IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID et carte de contact</string>
     <string name="ns_chat_settings_row_title">Discussion DarkFi et identité</string>
     <string name="ns_chat_settings_screen_title">Paramètres de discussion</string>
     <string name="ns_chat_settings_short">Paramètres</string>
@@ -284,7 +283,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC déconnecté</string>
     <string name="ns_chat_status_irc_error">Erreur IRC</string>
     <string name="ns_chat_status_node_failed">Échec du nœud DarkIRC</string>
-    <string name="ns_chat_status_node_missing_binary">Binaire DarkIRC manquant</string>
     <string name="ns_chat_status_node_not_used">Nœud DarkIRC non utilisé</string>
     <string name="ns_chat_status_node_running">Nœud DarkIRC en cours d\'exécution</string>
     <string name="ns_chat_status_node_starting">Démarrage du nœud DarkIRC</string>

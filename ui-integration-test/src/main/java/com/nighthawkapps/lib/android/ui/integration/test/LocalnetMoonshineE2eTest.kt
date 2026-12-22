@@ -51,7 +51,7 @@ class LocalnetMoonshineE2eTest {
     fun unifomr_trial_and_dao_hub_on_localnet() {
         val probe = DarkfiNativeProbe.run()
         if (probe !is DarkfiNativeProbe.Ok) {
-            throw AssertionError("libdarkfi_mobile_ffi missing or broken: $probe")
+            throw AssertionError("libblackhawk missing or broken: $probe")
         }
 
         val done = CountDownLatch(1)
@@ -87,7 +87,7 @@ class LocalnetMoonshineE2eTest {
     fun trial_decrypt_existing_payments_and_dao() {
         val probe = DarkfiNativeProbe.run()
         if (probe !is DarkfiNativeProbe.Ok) {
-            throw AssertionError("libdarkfi_mobile_ffi missing or broken: $probe")
+            throw AssertionError("libblackhawk missing or broken: $probe")
         }
         val done = CountDownLatch(1)
         val error = AtomicReference<Throwable>()

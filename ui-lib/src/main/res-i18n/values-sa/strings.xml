@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">कूटिताः सम्पर्काः (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">मम DM कुञ्जिकाः जनय</string>
     <string name="ns_chat_e2e_my_public_key">तव सार्वजनिककुञ्जिका (सम्पर्काय प्रसारय):</string>
-    <string name="ns_chat_e2e_no_binary">अस्य उपकरणस्य ABI कृते संपुटितं darkirc_exec लुप्तम् — scripts/build-darkirc-android.sh इत्यनेन निर्मापय।</string>
     <string name="ns_chat_e2e_remove">अपनय</string>
     <string name="ns_chat_e2e_removed_ok">अपनीतम्; DarkIRC पुनरारब्धम्।</string>
     <string name="ns_chat_e2e_requires_embedded">E2E विन्यासान् प्रयोक्तुम् उपरि अन्तर्निहितं DarkIRC सक्षमं कुरु।</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">प्रत्यक्षसन्देशाः उपकरणस्थाः ChaChaBox कुञ्जिकाः उपयुञ्जते। सार्वजनिकचैनलानि अन्त्यादन्तं कूटितानि न सन्ति।</string>
     <string name="ns_chat_e2e_section_title">अन्त्यादन्तं कूटलेखनम्</string>
     <string name="ns_chat_embedded_darkirc">अन्तर्निहितं DarkIRC नोडं चालय</string>
-    <string name="ns_chat_embedded_darkirc_desc">संपुटितं DarkIRC डेमनम् 127.0.0.1:6667 कृते आरभते (स्थिरा सूचना)। adb reverse अथवा स्वकीयं IRC होस्ट् उपयोक्तुं निष्क्रियं कुरु। बाइनरी आवश्यकी (दस्तावेजान् पश्य)।</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC अनुप्रयोगस्य अन्तः चलति, चैट् यावत् संयुक्तं तावत् स्थिरां सूचनां दर्शयति च। चैट् स्थगयितुं निष्क्रियं कुरु।</string>
     <string name="ns_chat_embedded_darkirc_restart">अन्तर्निहितं DarkIRC पुनः आरभस्व</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">अन्तर्निहितं DarkIRC पुनः आरब्धुं न शक्यम् (बाइनरी लुप्ता?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">अन्तर्निहितं DarkIRC पुनः आरब्धुं न शक्यम्</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">अन्तर्निहितं DarkIRC पुनरारब्धम्</string>
     <string name="ns_chat_fix_network_hint">यदि एतत् पुनः पुनः भवति तर्हि अन्तर्जालसंयोजनं, VPN, जालविन्यासान् च परीक्षस्व।</string>
     <string name="ns_chat_fud_confirm_body">“%1$s” अनुप्रयोगपृथक्कोषे पङ्क्तौ योजय। यावत् fud डेमनः उपलब्धः न भवति तावत् बाइट् न अवतार्यन्ते।</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, सम्पर्कपत्रम्, IRC अन्त्यबिन्दुः च</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID सम्पर्कपत्रं च</string>
     <string name="ns_chat_settings_row_title">DarkFi चर्चा तथा परिचयः</string>
     <string name="ns_chat_settings_screen_title">चर्चाविन्यासाः</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC विच्छिन्नम्</string>
     <string name="ns_chat_status_irc_error">IRC त्रुटिः</string>
     <string name="ns_chat_status_node_failed">DarkIRC नोडः विफलः</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC बाइनरी लुप्ता</string>
     <string name="ns_chat_status_node_not_used">DarkIRC नोडः न उपयुज्यते</string>
     <string name="ns_chat_status_node_running">DarkIRC नोडः चलति</string>
     <string name="ns_chat_status_node_starting">DarkIRC नोडः आरभते</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">शेषम् अपर्याप्तम्। एतद् हस्तान्तरणं प्रायः %1$s (राशिः + शुल्कम्) अपेक्षते, परं केवलं %2$s उपलब्धम्। अनुवर्तितुम् अधिकं धनं योजयतु।</string>
     <string name="send_max">अधिकतमम्</string>
     <string name="send_omr_default_hint">उन्नतविन्यासे UnifOMR सक्षम् अस्ति; अतः इदं हस्तान्तरणं तेषां ग्राहीणां कृते सङ्क्षिप्तं चिह्नम् अपि वहति ये सङ्गते सेवके UnifOMR प्रयुञ्जते।</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (वैकल्पिकम्)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (वैकल्पिकम्)</string>
     <string name="send_recipient_label">प्राप्तृसङ्केतः</string>
     <string name="send_scheduled_fee_label">निर्धारितं शुल्कम् (स्थिरम्)</string>
     <string name="send_token_label">टोकनम्</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">नूतनसम्भाषणे, सम्बन्धे, प्रेषितव्यवहारे तथा प्राप्तायां भृतौ लघुध्वनिं वादयतु।</string>
     <string name="sounds_title">ध्वनयः</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (वैकल्पिकम्)</string>
-    <string name="strict_omr_only_detail_msg">निष्क्रियम् (सर्वसाधारणम्) padded compact-block परीक्षात्मक-विगुप्तीकरणं प्रयुङ्क्ते येन प्रत्येकं वॉलेट्-दानं प्राप्यते। सक्रियं कृत्वा UnifOMR v2 + streaming Batch PIR इत्यत्र opt-in कुरुतः — उभयोः वॉलेट्-योः पूर्वम् अस्मिन् एव unifomr lightwalletd इत्यत्र पञ्जीकरणं करणीयम्; Nym/Tor मार्गेण एकवारं ~30 MiB pooled detection key उपारोप्यते।</string>
+    <string name="strict_omr_only">UnifOMR v3 (वैकल्पिकम्)</string>
+    <string name="strict_omr_only_detail_msg">निष्क्रियम् (सर्वसाधारणम्) padded compact-block परीक्षात्मक-विगुप्तीकरणं प्रयुङ्क्ते येन प्रत्येकं वॉलेट्-दानं प्राप्यते। सक्रियं कृत्वा UnifOMR v3 + streaming Batch PIR इत्यत्र opt-in कुरुतः — उभयोः वॉलेट्-योः पूर्वम् अस्मिन् एव unifomr lightwalletd इत्यत्र पञ्जीकरणं करणीयम्; Nym/Tor मार्गेण एकवारं ~30 MiB pooled detection key उपारोप्यते।</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> पूर्वपूरितसन्देशेन भवतः ईमेल-अनुप्रयोगम् उद्घाटयितुम् उद्यतम्।\n\nईमेल-अनुप्रयोगे प्रेषणं निश्चितं स्पृशतु।</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">आरम्भपत्रम्</string>

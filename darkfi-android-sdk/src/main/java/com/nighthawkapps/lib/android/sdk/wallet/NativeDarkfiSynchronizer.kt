@@ -404,7 +404,7 @@ class NativeDarkfiSynchronizer internal constructor(
     private fun applySyncSnapshotBestEffort() {
         // Use lightSyncSnapshot only. syncSnapshot() smol::block_on's into Drk/Fjall
         // while the background sync thread already owns a long-lived block_on; that
-        // race SIGSEGV'd the process on emulator (null deref in libdarkfi_mobile_ffi).
+        // race SIGSEGV'd the process on emulator (null deref in libblackhawk).
         // Light state is mutex-backed, updated by the sync thread, and already drives status.
         try {
             val lightState = handle.lightSyncSnapshot()

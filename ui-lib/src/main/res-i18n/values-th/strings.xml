@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">ผู้ติดต่อที่เข้ารหัส (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">สร้างคีย์ DM ของฉัน</string>
     <string name="ns_chat_e2e_my_public_key">คีย์สาธารณะของคุณ (แชร์ให้ผู้ติดต่อ):</string>
-    <string name="ns_chat_e2e_no_binary">ไม่พบ darkirc_exec ที่มากับแอปสำหรับ ABI ของอุปกรณ์นี้ — สร้างด้วย scripts/build-darkirc-android.sh</string>
     <string name="ns_chat_e2e_remove">นำออก</string>
     <string name="ns_chat_e2e_removed_ok">นำออกแล้ว เริ่ม DarkIRC ใหม่แล้ว</string>
     <string name="ns_chat_e2e_requires_embedded">เปิด DarkIRC ในตัวด้านบนเพื่อใช้การตั้งค่า E2E</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">ข้อความตรงใช้คีย์ ChaChaBox ในเครื่อง ช่องสาธารณะไม่มีการเข้ารหัสต้นทางถึงปลายทาง</string>
     <string name="ns_chat_e2e_section_title">การเข้ารหัสต้นทางถึงปลายทาง</string>
     <string name="ns_chat_embedded_darkirc">เรียกใช้โหนด DarkIRC ในตัว</string>
-    <string name="ns_chat_embedded_darkirc_desc">เริ่มดีมอน DarkIRC ที่มากับแอปสำหรับ 127.0.0.1:6667 (การแจ้งเตือนแบบคงอยู่) ปิดเพื่อใช้ adb reverse หรือโฮสต์ IRC ของคุณเอง ต้องมีไบนารี (ดูเอกสาร)</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC ทำงานภายในแอปและแสดงการแจ้งเตือนแบบคงอยู่ขณะเชื่อมต่อแชท ปิดเพื่อหยุดแชท</string>
     <string name="ns_chat_embedded_darkirc_restart">เริ่ม DarkIRC ในตัวใหม่</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">เริ่ม DarkIRC ในตัวใหม่ไม่ได้ (ไม่มีไบนารี?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">เริ่ม DarkIRC ในตัวใหม่ไม่ได้</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">เริ่ม DarkIRC ในตัวใหม่แล้ว</string>
     <string name="ns_chat_fix_network_hint">หากเกิดซ้ำ ให้ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต, VPN และการตั้งค่าเครือข่าย</string>
     <string name="ns_chat_fud_confirm_body">เข้าคิว “%1$s” ไว้ในแซนด์บ็อกซ์ของแอป จะยังไม่ดาวน์โหลดไบต์จนกว่าดีมอน fud จะพร้อม</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, บัตรผู้ติดต่อ และปลายทาง IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID และบัตรผู้ติดต่อ</string>
     <string name="ns_chat_settings_row_title">แชทและตัวตน DarkFi</string>
     <string name="ns_chat_settings_screen_title">การตั้งค่าแชท</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC ไม่ได้เชื่อมต่อ</string>
     <string name="ns_chat_status_irc_error">IRC ข้อผิดพลาด</string>
     <string name="ns_chat_status_node_failed">โหนด DarkIRC ล้มเหลว</string>
-    <string name="ns_chat_status_node_missing_binary">ไม่พบไบนารี DarkIRC</string>
     <string name="ns_chat_status_node_not_used">ไม่ได้ใช้โหนด DarkIRC</string>
     <string name="ns_chat_status_node_running">โหนด DarkIRC ทำงานอยู่</string>
     <string name="ns_chat_status_node_starting">กำลังเริ่มโหนด DarkIRC</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">ยอดเงินไม่พอ การโอนนี้ต้องใช้ประมาณ %1$s (จำนวน + ค่าธรรมเนียม) แต่มีที่ใช้ได้เพียง %2$s เติมเงินเพิ่มเพื่อดำเนินการต่อ</string>
     <string name="send_max">สูงสุด</string>
     <string name="send_omr_default_hint">เปิด UnifOMR ในการตั้งค่าขั้นสูงอยู่ การโอนนี้จึงแนบเบาะแสแบบกระชับให้ผู้รับที่ใช้ UnifOMR บนเซิร์ฟเวอร์ที่รองรับ</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (เลือกใช้)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (เลือกใช้)</string>
     <string name="send_recipient_label">ที่อยู่ผู้รับ</string>
     <string name="send_scheduled_fee_label">ค่าธรรมเนียมที่กำหนด (คงที่)</string>
     <string name="send_token_label">โทเคน</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">เล่นเสียงสั้นเมื่อมีแชทใหม่ การเชื่อมต่อ ธุรกรรมที่ส่ง และเงินที่ได้รับ</string>
     <string name="sounds_title">เสียง</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (เลือกใช้)</string>
-    <string name="strict_omr_only_detail_msg">ปิด (ค่าเริ่มต้น) ใช้การถอดรหัสทดลองแบบ padded compact-block เพื่อให้พบการชำระเงินทุกรายการในกระเป๋าเงิน เปิดเพื่อ opt-in เข้า UnifOMR v2 + streaming Batch PIR: กระเป๋าเงินทั้งสองต้องลงทะเบียนบน unifomr lightwalletd เดียวกันนี้ก่อน และจะอัปโหลด pooled detection key ~30 MiB หนึ่งครั้งผ่าน Nym/Tor</string>
+    <string name="strict_omr_only">UnifOMR v3 (เลือกใช้)</string>
+    <string name="strict_omr_only_detail_msg">ปิด (ค่าเริ่มต้น) ใช้การถอดรหัสทดลองแบบ padded compact-block เพื่อให้พบการชำระเงินทุกรายการในกระเป๋าเงิน เปิดเพื่อ opt-in เข้า UnifOMR v3 + streaming Batch PIR: กระเป๋าเงินทั้งสองต้องลงทะเบียนบน unifomr lightwalletd เดียวกันนี้ก่อน และจะอัปโหลด pooled detection key ~30 MiB หนึ่งครั้งผ่าน Nym/Tor</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> กำลังจะเปิดแอปอีเมลพร้อมข้อความที่กรอกไว้แล้ว\n\nอย่าลืมกดส่งในแอปอีเมล</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">แท็บเริ่มต้น</string>

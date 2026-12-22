@@ -44,7 +44,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 /**
  * Owns app-start bootstrap and periodic reconnect for embedded darkirc + wallet scan/subscribe.
  *
- * Wallet business logic stays in Rust (`drk` / UniFFI); chat P2P stays in bundled `darkirc_exec`.
+ * Wallet business logic stays in Rust (`drk` / UniFFI); chat P2P runs in Blackhawk, in this process.
  * This class only orchestrates process lifecycle and exposes one status stream to the UI.
  */
 class DarkfiDaemonLifecycleCoordinator private constructor(

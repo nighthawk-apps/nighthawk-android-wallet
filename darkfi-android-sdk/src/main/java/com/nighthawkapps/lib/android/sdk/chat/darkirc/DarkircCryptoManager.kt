@@ -226,9 +226,6 @@ object DarkircCryptoManager {
         return created
     }
 
-    /** UniFFI darkirc is always linked into the app binary. */
-    fun hasBundledDarkirc(context: Context): Boolean = true
-
     /**
      * Persist contacts then reconnect the EventGraph session. Does not bounce
      * the embedded daemon process (no stop_darkirc); the native node picks up

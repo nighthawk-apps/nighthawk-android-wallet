@@ -209,7 +209,6 @@
     <string name="ns_chat_e2e_contacts_title">جهات اتصال مشفّرة (رسائل مباشرة)</string>
     <string name="ns_chat_e2e_generate_dm_keys">إنشاء مفاتيح الرسائل المباشرة</string>
     <string name="ns_chat_e2e_my_public_key">مفتاحك العام (شارِكه مع جهة الاتصال):</string>
-    <string name="ns_chat_e2e_no_binary">darkirc_exec المرفق غير متوفر لمعمارية هذا الجهاز — ابنِه بالأمر scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">إزالة</string>
     <string name="ns_chat_e2e_removed_ok">أُزيل؛ أُعيد تشغيل DarkIRC.</string>
     <string name="ns_chat_e2e_requires_embedded">فعّل DarkIRC المضمّن أعلاه لتطبيق إعدادات التشفير طرفًا لطرف.</string>
@@ -219,9 +218,9 @@
     <string name="ns_chat_e2e_section_body">تستخدم الرسائل المباشرة مفاتيح ChaChaBox على الجهاز. القنوات العامة ليست مشفّرة طرفًا لطرف.</string>
     <string name="ns_chat_e2e_section_title">تشفير طرفًا لطرف</string>
     <string name="ns_chat_embedded_darkirc">تشغيل عقدة DarkIRC المضمّنة</string>
-    <string name="ns_chat_embedded_darkirc_desc">يشغّل خدمة DarkIRC المرفقة على 127.0.0.1:6667 (إشعار مستمر). أوقفها لاستخدام adb reverse أو مضيف IRC الخاص بك. يتطلب الملف التنفيذي (راجع الوثائق).</string>
+    <string name="ns_chat_embedded_darkirc_desc">يعمل DarkIRC داخل التطبيق ويعرض إشعارًا مستمرًا ما دامت الدردشة متصلة. أوقفه لإيقاف الدردشة.</string>
     <string name="ns_chat_embedded_darkirc_restart">إعادة تشغيل DarkIRC المضمّن</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">تعذّر إعادة تشغيل DarkIRC المضمّن (الملف التنفيذي مفقود؟)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">تعذّر إعادة تشغيل DarkIRC المضمّن</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">أُعيد تشغيل DarkIRC المضمّن</string>
     <string name="ns_chat_fix_network_hint">إذا استمر ذلك، فالتقط السجلات بوسم DarkfiChat وتحقق من DNS/VPN/Tor.</string>
     <string name="ns_chat_fud_confirm_body">ضع «‎%1$s» في صندوق العزل داخل التطبيق. لا تُنزَّل البايتات حتى تتوفر خدمة fud.</string>
@@ -276,7 +275,7 @@
     <string name="ns_chat_retry">إعادة محاولة الاتصال</string>
     <string name="ns_chat_send">إرسال</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">العبارة السرية والمعرّف العام ونقطة نهاية IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID وبطاقة جهة الاتصال</string>
     <string name="ns_chat_settings_row_title">دردشة DarkFi والهوية</string>
     <string name="ns_chat_settings_screen_title">إعدادات الدردشة</string>
     <string name="ns_chat_settings_short">الإعدادات</string>
@@ -297,7 +296,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC غير متصل</string>
     <string name="ns_chat_status_irc_error">خطأ في IRC</string>
     <string name="ns_chat_status_node_failed">فشلت عقدة DarkIRC</string>
-    <string name="ns_chat_status_node_missing_binary">الملف التنفيذي لـ DarkIRC مفقود</string>
     <string name="ns_chat_status_node_not_used">لا تُستخدم عقدة DarkIRC</string>
     <string name="ns_chat_status_node_running">عقدة DarkIRC تعمل</string>
     <string name="ns_chat_status_node_starting">عقدة DarkIRC تبدأ</string>

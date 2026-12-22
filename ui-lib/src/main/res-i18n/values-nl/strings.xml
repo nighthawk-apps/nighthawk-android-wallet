@@ -196,7 +196,6 @@
     <string name="ns_chat_e2e_contacts_title">Versleutelde contacten (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Mijn DM-sleutels genereren</string>
     <string name="ns_chat_e2e_my_public_key">Je openbare sleutel (deel met het contact):</string>
-    <string name="ns_chat_e2e_no_binary">Het meegeleverde darkirc_exec ontbreekt voor de ABI van dit apparaat — bouw het met scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Verwijderen</string>
     <string name="ns_chat_e2e_removed_ok">Verwijderd; DarkIRC is opnieuw gestart.</string>
     <string name="ns_chat_e2e_requires_embedded">Schakel hierboven ingebedde DarkIRC in om E2E-instellingen toe te passen.</string>
@@ -206,9 +205,9 @@
     <string name="ns_chat_e2e_section_body">Directe berichten gebruiken ChaChaBox-sleutels op het apparaat. Openbare kanalen zijn niet end-to-end versleuteld.</string>
     <string name="ns_chat_e2e_section_title">End-to-end-versleuteling</string>
     <string name="ns_chat_embedded_darkirc">Ingebedde DarkIRC-node draaien</string>
-    <string name="ns_chat_embedded_darkirc_desc">Start de meegeleverde DarkIRC-daemon op 127.0.0.1:6667 (blijvende melding). Zet uit om adb reverse of je eigen IRC-host te gebruiken. Het binaire bestand is vereist (zie de documentatie).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC draait in de app en toont een blijvende melding zolang de chat verbonden is. Zet uit om de chat te stoppen.</string>
     <string name="ns_chat_embedded_darkirc_restart">Ingebedde DarkIRC opnieuw starten</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Ingebedde DarkIRC kon niet opnieuw worden gestart (binair bestand ontbreekt?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Ingebedde DarkIRC kon niet opnieuw worden gestart</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Ingebedde DarkIRC opnieuw gestart</string>
     <string name="ns_chat_fix_network_hint">Blijft dit zo, verzamel dan logs met de tag DarkfiChat en controleer DNS/VPN/Tor.</string>
     <string name="ns_chat_fud_confirm_body">Zet “%1$s” in de wachtrij in de sandbox van de app. Bytes worden pas gedownload als er een fud-daemon beschikbaar is.</string>
@@ -263,7 +262,7 @@
     <string name="ns_chat_retry">Verbinding opnieuw proberen</string>
     <string name="ns_chat_send">Verzenden</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Geheime zin, openbare ID en IRC-endpoint</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID en contactkaart</string>
     <string name="ns_chat_settings_row_title">DarkFi-chat en identiteit</string>
     <string name="ns_chat_settings_screen_title">Chatinstellingen</string>
     <string name="ns_chat_settings_short">Instellingen</string>
@@ -284,7 +283,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC-verbinding verbroken</string>
     <string name="ns_chat_status_irc_error">IRC-fout</string>
     <string name="ns_chat_status_node_failed">DarkIRC-node mislukt</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC-binair bestand ontbreekt</string>
     <string name="ns_chat_status_node_not_used">DarkIRC-node niet in gebruik</string>
     <string name="ns_chat_status_node_running">DarkIRC-node draait</string>
     <string name="ns_chat_status_node_starting">DarkIRC-node start</string>

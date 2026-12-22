@@ -10,7 +10,7 @@
     <string name="send_fee_unknown">unknown</string>
     <string name="send_trial_scheme_label">Trial decryption (default)</string>
     <string name="send_trial_default_hint">Default compact-block trial decryption. Transfers remain fully shielded and discoverable by all DarkFi, Moonshine, and Nighthawk wallets.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (opt-in)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_omr_default_hint">UnifOMR is on in Advanced settings, so this transfer also carries a compact clue for recipients who use UnifOMR on a compatible server.</string>
     <string name="send_tx_id_format">Transaction id: %1$s</string>
 </resources>

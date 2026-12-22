@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">Шифровани контакти (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Генерирай DM ключовете ми</string>
     <string name="ns_chat_e2e_my_public_key">Вашият публичен ключ (споделете с контакта):</string>
-    <string name="ns_chat_e2e_no_binary">Липсва пакетираният darkirc_exec за ABI на това устройство — компилирайте го със scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Премахни</string>
     <string name="ns_chat_e2e_removed_ok">Премахнато; DarkIRC е рестартиран.</string>
     <string name="ns_chat_e2e_requires_embedded">Включете вградения DarkIRC по-горе, за да приложите настройките E2E.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">Личните съобщения използват ключове ChaChaBox на устройството. Публичните канали не са шифровани от край до край.</string>
     <string name="ns_chat_e2e_section_title">Шифроване от край до край</string>
     <string name="ns_chat_embedded_darkirc">Стартирай вграден DarkIRC възел</string>
-    <string name="ns_chat_embedded_darkirc_desc">Стартира пакетирания DarkIRC демон на 127.0.0.1:6667 (постоянно известие). Изключете, за да използвате adb reverse или собствен IRC хост. Изисква изпълнимия файл (вижте документацията).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC работи в приложението и показва постоянно известие, докато чатът е свързан. Изключете го, за да спрете чата.</string>
     <string name="ns_chat_embedded_darkirc_restart">Рестартирай вградения DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Вграденият DarkIRC не можа да се рестартира (липсващ изпълним файл?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Вграденият DarkIRC не можа да се рестартира</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Вграденият DarkIRC е рестартиран</string>
     <string name="ns_chat_fix_network_hint">Ако това се повтаря, проверете интернет връзката, VPN и мрежовите настройки.</string>
     <string name="ns_chat_fud_confirm_body">Поставете „%1$s“ в пясъчника на приложението. Байтовете не се изтеглят, докато няма наличен fud демон.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, карта за контакт и IRC крайна точка</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID и карта на контакта</string>
     <string name="ns_chat_settings_row_title">DarkFi чат и самоличност</string>
     <string name="ns_chat_settings_screen_title">Настройки на чата</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC прекъснат</string>
     <string name="ns_chat_status_irc_error">IRC грешка</string>
     <string name="ns_chat_status_node_failed">DarkIRC възелът не успя</string>
-    <string name="ns_chat_status_node_missing_binary">Липсва изпълнимият файл на DarkIRC</string>
     <string name="ns_chat_status_node_not_used">DarkIRC възелът не се използва</string>
     <string name="ns_chat_status_node_running">DarkIRC възелът работи</string>
     <string name="ns_chat_status_node_starting">DarkIRC възелът стартира</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">Недостатъчен баланс. За този превод са нужни около %1$s (сума + такса), а налични са само %2$s. Добави още средства, за да продължиш.</string>
     <string name="send_max">МАКС</string>
     <string name="send_omr_default_hint">UnifOMR е включен в Разширени, затова този превод носи и компактна следа за получатели, които ползват UnifOMR на съвместим сървър.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (opt-in)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
     <string name="send_recipient_label">Адрес на получателя</string>
     <string name="send_scheduled_fee_label">Планирана такса (фиксирана)</string>
     <string name="send_token_label">Токен</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">Кратък звук при нов чат, връзка, изпратена трансакция и получено плащане.</string>
     <string name="sounds_title">Звуци</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Изключено (по подразбиране) използва trial decryption на подплатени compact-block, за да се открие всяко плащане в портфейла. Включете, за да изберете UnifOMR v2 + streaming Batch PIR: и двата портфейла трябва първо да се регистрират на същия unifomr lightwalletd; веднъж се качва pooled detection key от ~30 MiB през Nym/Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Изключено (по подразбиране) използва trial decryption на подплатени compact-block, за да се открие всяко плащане в портфейла. Включете, за да изберете UnifOMR v3 + streaming Batch PIR: и двата портфейла трябва първо да се регистрират на същия unifomr lightwalletd; веднъж се качва pooled detection key от ~30 MiB през Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ще отвори приложението ти за имейл с предварително попълнено съобщение.\n\nНе забравяй да натиснеш Изпрати в приложението за имейл.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Начален раздел</string>

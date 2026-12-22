@@ -13,7 +13,6 @@ syntax: glob
 .settings
 *.iml
 bin/
-!rust/darkfi-mobile-ffi/src/bin/
 build/
 gen/
 local.properties
@@ -25,26 +24,20 @@ local.properties
 /.idea/androidTestResultsUserPreferences.xml
 google-services.json
 
-# Rust / Cargo (local UniFFI builds)
-rust/**/target/
-rust/rustc-ice-*.txt
+# Rust / Cargo (local native builds)
 .cargo-home/
 
-# UniFFI Android libs — build with cargo-ndk locally or in CI; not versioned (see README “Build the project”)
-darkfi-android-sdk/src/main/jniLibs/**/libdarkfi_mobile_ffi.so
+# UniFFI Android libs — build with cargo-ndk locally or in CI; not versioned (see README “Quick start”)
 darkfi-android-sdk/src/main/jniLibs/**/libblackhawk.so
 
 # Scratch downloads from scripts/fetch-darkfi-upstream-reference.sh (pinned upstream blobs)
 docs/upstream/_scratch/
 
-# Prebuilt DarkIRC binaries for APK (produce via scripts/build-darkirc-android.sh or CI — see artifacts/darkirc/README.md)
-artifacts/darkirc/*/darkirc_exec
 
 # Prebuilt darkfid binaries for APK (produce via scripts/build-darkfid-android.sh or CI — see artifacts/darkfid/README.md)
 artifacts/darkfid/*/darkfid_exec
 
 # Prebuilt UniFFI wallet FFI (produce via scripts/build-darkfi-mobile-ffi-android.sh)
-artifacts/mobile-ffi/**/libdarkfi_mobile_ffi.so
 artifacts/mobile-ffi/**/libblackhawk.so
 
 

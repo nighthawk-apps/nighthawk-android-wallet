@@ -209,7 +209,6 @@
     <string name="ns_chat_e2e_contacts_title">加密联系人（私信）</string>
     <string name="ns_chat_e2e_generate_dm_keys">生成我的私信密钥</string>
     <string name="ns_chat_e2e_my_public_key">你的公钥（分享给联系人）：</string>
-    <string name="ns_chat_e2e_no_binary">此设备 ABI 缺少随附的 darkirc_exec — 请使用 scripts/build-darkirc-android.sh 构建。</string>
     <string name="ns_chat_e2e_remove">移除</string>
     <string name="ns_chat_e2e_removed_ok">已移除；DarkIRC 已重启。</string>
     <string name="ns_chat_e2e_requires_embedded">请在上方启用内置 DarkIRC，以应用端到端设置。</string>
@@ -219,9 +218,9 @@
     <string name="ns_chat_e2e_section_body">私信使用保存在本机的 ChaChaBox 密钥。公开频道没有端到端加密。</string>
     <string name="ns_chat_e2e_section_title">端到端加密</string>
     <string name="ns_chat_embedded_darkirc">运行内置 DarkIRC 节点</string>
-    <string name="ns_chat_embedded_darkirc_desc">启动随应用提供的 DarkIRC 守护进程，监听 127.0.0.1:6667（常驻通知）。关闭后可改用 adb reverse 或你自己的 IRC 主机。需要该二进制文件（参见文档）。</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC 在应用内运行，聊天连接期间会显示常驻通知。关闭后聊天将停止。</string>
     <string name="ns_chat_embedded_darkirc_restart">重启内置 DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">无法重启内置 DarkIRC（缺少二进制文件？）</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">无法重启内置 DarkIRC</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">内置 DarkIRC 已重启</string>
     <string name="ns_chat_fix_network_hint">如果问题持续，请抓取标签为 DarkfiChat 的日志，并检查 DNS/VPN/Tor。</string>
     <string name="ns_chat_fud_confirm_body">将“%1$s”加入应用沙盒队列。在 fud 守护进程可用之前，不会下载文件内容。</string>
@@ -276,7 +275,7 @@
     <string name="ns_chat_retry">重试连接</string>
     <string name="ns_chat_send">发送</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">秘密短语、公开 ID 与 IRC 端点</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID 与联系人名片</string>
     <string name="ns_chat_settings_row_title">DarkFi 聊天与身份</string>
     <string name="ns_chat_settings_screen_title">聊天设置</string>
     <string name="ns_chat_settings_short">设置</string>
@@ -297,7 +296,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC 已断开</string>
     <string name="ns_chat_status_irc_error">IRC 错误</string>
     <string name="ns_chat_status_node_failed">DarkIRC 节点失败</string>
-    <string name="ns_chat_status_node_missing_binary">缺少 DarkIRC 二进制文件</string>
     <string name="ns_chat_status_node_not_used">未使用 DarkIRC 节点</string>
     <string name="ns_chat_status_node_running">DarkIRC 节点运行中</string>
     <string name="ns_chat_status_node_starting">DarkIRC 节点启动中</string>

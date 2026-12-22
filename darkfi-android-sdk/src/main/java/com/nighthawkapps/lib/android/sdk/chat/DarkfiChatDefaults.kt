@@ -1,12 +1,10 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 /**
- * Defaults aligned with **`bin/darkirc`** (**`darkirc_config.toml`**; **`docs/darkfi-chat-upstream.md`**).
+ * Defaults aligned with **`bin/darkirc`** (**`darkirc_config.toml`**).
  *
- * Covers IRC listen (**`tcp://127.0.0.1:6667`**), **`[net.profiles]`** seeds, **`magic_bytes`**,
- * and **`autojoin`** channels — re-diff when **`docs/upstream/darkfi-revision.txt`** bumps.
- *
- * ChaCha DM/channel crypto is implemented in DarkfiChatCrypto.kt.
+ * Covers **`[net.profiles]`** seeds, **`magic_bytes`** and **`autojoin`** channels.
+ * `DarkfiChatDefaultsUpstreamParityTest` compares them with the vendored DarkFi tree.
  */
 object DarkfiChatDefaults {
     const val LOG_TAG = "DarkfiChat"

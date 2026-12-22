@@ -434,7 +434,7 @@
     <string name="ns_chat_unavailable">Chat controller is not initialized.</string>
     <string name="ns_chat_fix_network_hint">If this keeps happening, check your internet connection, VPN, and network settings.</string>
     <string name="ns_chat_settings_row_title">DarkFi chat &amp; identity</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, contact card, and IRC endpoint</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID and contact card</string>
     <string name="ns_chat_settings_screen_title">Chat Settings</string>
     <string name="ns_chat_nhid_section_title">Nighthawk ID</string>
     <string name="ns_chat_nhid_section_body">Your Nighthawk ID identifies you for encrypted direct messaging without exposing your wallet address.</string>
@@ -448,10 +448,10 @@
     <string name="ns_chat_identity_generate_failed">Could not generate phrase.</string>
     <string name="ns_chat_transport_section_title">Connection</string>
     <string name="ns_chat_embedded_darkirc">Run embedded DarkIRC node</string>
-    <string name="ns_chat_embedded_darkirc_desc">Starts the packaged DarkIRC daemon for 127.0.0.1:6667 (persistent notification). Turn off to use adb reverse or your own IRC host. Requires the binary (see docs).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC runs inside the app and shows an ongoing notification while chat is connected. Turn it off to stop chat.</string>
     <string name="ns_chat_embedded_darkirc_restart">Restart embedded DarkIRC</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Embedded DarkIRC restarted</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Could not restart embedded DarkIRC (missing binary?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Could not restart embedded DarkIRC</string>
     <string name="ns_chat_darkirc_runtime_section">Embedded node sync</string>
     <string name="ns_chat_darkirc_dags_count">DAG history hours (1–24)</string>
     <string name="ns_chat_darkirc_dags_count_hint">Each DAG is about one hour of channel history. Default is 8 (upstream darkirc).</string>
@@ -481,7 +481,6 @@
     <string name="ns_chat_status_node_not_used">DarkIRC node not used</string>
     <string name="ns_chat_status_node_starting">DarkIRC node starting</string>
     <string name="ns_chat_status_node_running">DarkIRC node running</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC binary missing</string>
     <string name="ns_chat_status_node_failed">DarkIRC node failed</string>
     <string name="ns_chat_status_irc_disconnected">IRC disconnected</string>
     <string name="ns_chat_status_irc_connecting">IRC connecting</string>
@@ -494,7 +493,6 @@
     <string name="ns_chat_e2e_section_title">End-to-end encryption</string>
     <string name="ns_chat_e2e_section_body">Direct messages use on-device ChaChaBox keys. Public channels are not end-to-end encrypted.</string>
     <string name="ns_chat_e2e_requires_embedded">Enable embedded DarkIRC above to apply E2E settings.</string>
-    <string name="ns_chat_e2e_no_binary">Packaged darkirc_exec is missing for this device ABI — build it with scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_contacts_title">Encrypted contacts (DM)</string>
     <string name="ns_chat_e2e_contacts_empty">No encrypted contacts configured.</string>
     <string name="ns_chat_e2e_add_contact">Add encrypted contact</string>
@@ -672,8 +670,8 @@
     <string name="dialog_first_use_view_tx_title">Potential Privacy Risk</string>
     <string name="keep_screen_on">Keep Screen on</string>
     <string name="keep_screen_on_detail_msg">If you haven\'t opened your wallet in a while, the sync process can take some time. Setting screen mode to \"Keep on\" will ensure your phone doesn\'t fall asleep while syncing.</string>
-    <string name="strict_omr_only">UnifOMR v2 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v2. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.</string>
+    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
+    <string name="strict_omr_only_detail_msg">Off (default): trial decryption finds every payment from the note itself, including sends from drk or another server. On: UnifOMR v3. The server finds your payments without learning which ones are yours, but only payments from senders who also use UnifOMR on this server arrive this way. Uploads a one-time ~30 MiB detection key over Nym or Tor.</string>
     <string name="advanced">Advanced</string>
     <string name="sounds_title">Sounds</string>
     <string name="sounds_detail">Play a short sound for a new chat, a connection, a sent transaction, and a received payment.</string>

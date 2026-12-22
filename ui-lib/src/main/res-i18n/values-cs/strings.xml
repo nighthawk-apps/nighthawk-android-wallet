@@ -196,7 +196,6 @@
     <string name="ns_chat_e2e_contacts_title">Šifrované kontakty (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Vygenerovat moje klíče DM</string>
     <string name="ns_chat_e2e_my_public_key">Váš veřejný klíč (sdílejte s kontaktem):</string>
-    <string name="ns_chat_e2e_no_binary">Balíček darkirc_exec pro ABI tohoto zařízení chybí — sestavte ho pomocí scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Odebrat</string>
     <string name="ns_chat_e2e_removed_ok">Odebráno; DarkIRC se restartoval.</string>
     <string name="ns_chat_e2e_requires_embedded">Zapněte výše vestavěný DarkIRC, aby se nastavení E2E projevilo.</string>
@@ -206,9 +205,9 @@
     <string name="ns_chat_e2e_section_body">Přímé zprávy používají klíče ChaChaBox v zařízení. Veřejné kanály nejsou šifrované od konce ke konci.</string>
     <string name="ns_chat_e2e_section_title">Šifrování od konce ke konci</string>
     <string name="ns_chat_embedded_darkirc">Spustit vestavěný uzel DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_desc">Spustí přibaleného démona DarkIRC na 127.0.0.1:6667 (trvalé oznámení). Vypněte, chcete-li použít adb reverse nebo vlastního hostitele IRC. Je potřeba binárka (viz dokumentace).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC běží přímo v aplikaci a po dobu připojení chatu zobrazuje trvalé oznámení. Vypnutím chat zastavíte.</string>
     <string name="ns_chat_embedded_darkirc_restart">Restartovat vestavěný DarkIRC</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Vestavěný DarkIRC se nepodařilo restartovat (chybí binárka?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Vestavěný DarkIRC se nepodařilo restartovat</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">Vestavěný DarkIRC se restartoval</string>
     <string name="ns_chat_fix_network_hint">Pokud to přetrvá, pořiďte logy se značkou DarkfiChat a zkontrolujte DNS, VPN a Tor.</string>
     <string name="ns_chat_fud_confirm_body">Zařadit „%1$s“ do izolovaného prostoru aplikace. Bajty se nestáhnou, dokud nebude k dispozici démon fud.</string>
@@ -263,7 +262,7 @@
     <string name="ns_chat_retry">Zkusit připojení znovu</string>
     <string name="ns_chat_send">Odeslat</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Tajná fráze, veřejné ID a koncový bod IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID a karta kontaktu</string>
     <string name="ns_chat_settings_row_title">Chat DarkFi a identita</string>
     <string name="ns_chat_settings_screen_title">Nastavení chatu</string>
     <string name="ns_chat_settings_short">Nastavení</string>
@@ -284,7 +283,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC odpojeno</string>
     <string name="ns_chat_status_irc_error">Chyba IRC</string>
     <string name="ns_chat_status_node_failed">Uzel DarkIRC selhal</string>
-    <string name="ns_chat_status_node_missing_binary">Chybí binárka DarkIRC</string>
     <string name="ns_chat_status_node_not_used">Uzel DarkIRC se nepoužívá</string>
     <string name="ns_chat_status_node_running">Uzel DarkIRC běží</string>
     <string name="ns_chat_status_node_starting">Uzel DarkIRC startuje</string>

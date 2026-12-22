@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">மறைகுறியாக்கப்பட்ட தொடர்புகள் (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">என் DM விசைகளை உருவாக்கு</string>
     <string name="ns_chat_e2e_my_public_key">உங்கள் பொது விசை (தொடர்புடன் பகிரவும்):</string>
-    <string name="ns_chat_e2e_no_binary">இந்த சாதன ABI க்கு தொகுக்கப்பட்ட darkirc_exec இல்லை — scripts/build-darkirc-android.sh மூலம் உருவாக்கவும்.</string>
     <string name="ns_chat_e2e_remove">நீக்கு</string>
     <string name="ns_chat_e2e_removed_ok">நீக்கப்பட்டது; DarkIRC மறுதொடக்கம் செய்யப்பட்டது.</string>
     <string name="ns_chat_e2e_requires_embedded">E2E அமைப்புகளைப் பயன்படுத்த மேலே உள்ள உட்பொதிந்த DarkIRC ஐ இயக்கவும்.</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">நேரடி செய்திகள் சாதனத்திலுள்ள ChaChaBox விசைகளைப் பயன்படுத்துகின்றன. பொது சேனல்கள் முனை-முனை மறைகுறியாக்கம் அல்ல.</string>
     <string name="ns_chat_e2e_section_title">முனை-முனை மறைகுறியாக்கம்</string>
     <string name="ns_chat_embedded_darkirc">உட்பொதிந்த DarkIRC நோடை இயக்கு</string>
-    <string name="ns_chat_embedded_darkirc_desc">127.0.0.1:6667 க்கான தொகுக்கப்பட்ட DarkIRC டீமானைத் தொடங்கும் (நிலையான அறிவிப்பு). adb reverse அல்லது உங்கள் சொந்த IRC ஹோஸ்டைப் பயன்படுத்த அணைக்கவும். பைனரி தேவை (ஆவணங்களைப் பார்க்கவும்).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC செயலியின் உள்ளேயே இயங்குகிறது; அரட்டை இணைந்திருக்கும் வரை நிலையான அறிவிப்பைக் காட்டும். அரட்டையை நிறுத்த இதை அணைக்கவும்.</string>
     <string name="ns_chat_embedded_darkirc_restart">உட்பொதிந்த DarkIRC ஐ மறுதொடக்கம் செய்</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">உட்பொதிந்த DarkIRC ஐ மறுதொடக்கம் செய்ய முடியவில்லை (பைனரி இல்லையா?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">உட்பொதிந்த DarkIRC ஐ மறுதொடக்கம் செய்ய முடியவில்லை</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">உட்பொதிந்த DarkIRC மறுதொடக்கம் செய்யப்பட்டது</string>
     <string name="ns_chat_fix_network_hint">இது தொடர்ந்தால், இணைய இணைப்பு, VPN மற்றும் பிணைய அமைப்புகளைச் சரிபார்க்கவும்.</string>
     <string name="ns_chat_fud_confirm_body">“%1$s” ஐ பயன்பாட்டு சாண்ட்பாக்ஸில் வரிசையில் சேர். fud டீமான் கிடைக்கும் வரை பைட்டுகள் பதிவிறக்கப்படாது.</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, தொடர்பு அட்டை மற்றும் IRC முனைப்புள்ளி</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID மற்றும் தொடர்பு அட்டை</string>
     <string name="ns_chat_settings_row_title">DarkFi அரட்டை &amp; அடையாளம்</string>
     <string name="ns_chat_settings_screen_title">அரட்டை அமைப்புகள்</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC துண்டிக்கப்பட்டது</string>
     <string name="ns_chat_status_irc_error">IRC பிழை</string>
     <string name="ns_chat_status_node_failed">DarkIRC நோட் தோல்வி</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC பைனரி இல்லை</string>
     <string name="ns_chat_status_node_not_used">DarkIRC நோட் பயன்படுத்தப்படவில்லை</string>
     <string name="ns_chat_status_node_running">DarkIRC நோட் இயங்குகிறது</string>
     <string name="ns_chat_status_node_starting">DarkIRC நோட் தொடங்குகிறது</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">இருப்பு போதாது. இந்தப் பரிமாற்றத்திற்கு சுமார் %1$s (தொகை + கட்டணம்) தேவை, ஆனால் கிடைப்பது %2$s மட்டுமே. தொடர மேலும் நிதி சேர்க்கவும்.</string>
     <string name="send_max">அதிகபட்சம்</string>
     <string name="send_omr_default_hint">மேம்பட்ட அமைப்புகளில் UnifOMR இயக்கத்தில் உள்ளது, எனவே இந்தப் பரிமாற்றம் இணக்கமான சேவையகத்தில் UnifOMR பயன்படுத்தும் பெறுநர்களுக்கு ஒரு சுருக்கக் குறிப்பையும் கொண்டு செல்லும்.</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (விருப்பத் தேர்வு)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (விருப்பத் தேர்வு)</string>
     <string name="send_recipient_label">பெறுநர் முகவரி</string>
     <string name="send_scheduled_fee_label">திட்டமிட்ட கட்டணம் (நிலையானது)</string>
     <string name="send_token_label">டோக்கன்</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">புதிய அரட்டை, இணைப்பு, அனுப்பிய பரிவர்த்தனை, பெற்ற கட்டணம் ஆகியவற்றுக்கு குறுகிய ஒலி இயக்கு.</string>
     <string name="sounds_title">ஒலிகள்</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (விருப்பத் தேர்வு)</string>
-    <string name="strict_omr_only_detail_msg">அணை (இயல்புநிலை) padded compact-block சோதனை மறைகுறியாக்கத்தைப் பயன்படுத்தி வாலட்டின் ஒவ்வொரு கட்டணத்தையும் கண்டறிகிறது. இயக்கில் UnifOMR v2 + streaming Batch PIR-க்கு opt-in செய்யுங்கள்: இரண்டு வாலட்டுகளும் முதலில் இதே unifomr lightwalletd-ில் பதிவு செய்ய வேண்டும்; Nym/Tor வழியாக ஒருமுறை ~30 MiB pooled detection key பதிவேற்றப்படுகிறது.</string>
+    <string name="strict_omr_only">UnifOMR v3 (விருப்பத் தேர்வு)</string>
+    <string name="strict_omr_only_detail_msg">அணை (இயல்புநிலை) padded compact-block சோதனை மறைகுறியாக்கத்தைப் பயன்படுத்தி வாலட்டின் ஒவ்வொரு கட்டணத்தையும் கண்டறிகிறது. இயக்கில் UnifOMR v3 + streaming Batch PIR-க்கு opt-in செய்யுங்கள்: இரண்டு வாலட்டுகளும் முதலில் இதே unifomr lightwalletd-ில் பதிவு செய்ய வேண்டும்; Nym/Tor வழியாக ஒருமுறை ~30 MiB pooled detection key பதிவேற்றப்படுகிறது.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> முன் நிரப்பிய செய்தியுடன் உங்கள் மின்னஞ்சல் ஆப்பைத் திறக்க உள்ளது.\n\nமின்னஞ்சல் ஆப்பில் அனுப்பு என்பதைத் தட்டவும்.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">தொடக்கத் தாவல்</string>

@@ -80,7 +80,6 @@ internal fun ChatNewDmSheet(
     val scope = rememberCoroutineScope()
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val appContext = context.applicationContext
-    val hasBinary = remember { DarkircCryptoManager.hasBundledDarkirc(appContext) }
     val chatIdentity = remember { DarkfiChatIdentity(appContext) }
 
     val initialCard =
@@ -106,12 +105,7 @@ internal fun ChatNewDmSheet(
                     chatIdentity.ensureLocalUnbackedIdentity()
                 }
                 controller.refreshChatIdentity(chatIdentity)
-                val kp =
-                    if (hasBinary) {
-                        controller.generateEphemeralDmShareKeypair()
-                    } else {
-                        DarkircCryptoManager.loadShareKeypair(appContext)
-                    }
+                val kp = controller.generateEphemeralDmShareKeypair()
                 Triple(
                     kp?.myDmChachaPublicBase58.orEmpty(),
                     kp?.myDmChachaSecretBase58.orEmpty(),
@@ -137,7 +131,6 @@ internal fun ChatNewDmSheet(
     val resolvedPeerKey = parsedCard?.publicKeyBase58?.takeIf { it.isNotBlank() }
     val canStart =
         !busy &&
-            hasBinary &&
             label.trim().isNotEmpty() &&
             !label.trim().startsWith("#") &&
             resolvedPeerKey != null &&
@@ -199,14 +192,6 @@ internal fun ChatNewDmSheet(
                 text = stringResource(R.string.ns_chat_new_dm),
                 style = MaterialTheme.typography.titleMedium,
             )
-            if (!hasBinary) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(
-                    text = stringResource(R.string.ns_chat_dm_requires_embedded),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.error,
-                )
-            }
 
             Spacer(modifier = Modifier.height(12.dp))
             OutlinedTextField(
@@ -514,7 +499,7 @@ internal fun ChatNewDmSheet(
                             }
                         }
                     },
-                    enabled = !busy && hasBinary,
+                    enabled = !busy,
                 ) {
                     Text(stringResource(R.string.ns_chat_dm_generate_keys))
                 }

@@ -50,7 +50,6 @@ internal fun ChatE2eCryptoSettings(
     val appContext = context.applicationContext
 
     var contacts by remember { mutableStateOf<List<DarkircContactCryptoConfig>>(emptyList()) }
-    val hasBinary = remember { DarkircCryptoManager.hasBundledDarkirc(appContext) }
 
     var showAddContact by remember { mutableStateOf(false) }
 
@@ -89,14 +88,6 @@ internal fun ChatE2eCryptoSettings(
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.ns_chat_e2e_requires_embedded),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-            )
-        }
-        if (!hasBinary) {
-            Spacer(modifier = Modifier.height(4.dp))
-            Text(
-                text = stringResource(R.string.ns_chat_e2e_no_binary),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
             )
@@ -154,7 +145,6 @@ internal fun ChatE2eCryptoSettings(
 
     if (showAddContact) {
         AddContactDialog(
-            canGenerate = hasBinary,
             clipboard = clipboard,
             onDismiss = { showAddContact = false },
             onSave = { nick, theirPublic, mySecret ->
@@ -207,7 +197,6 @@ internal fun ChatE2eCryptoSettings(
 
 @Composable
 private fun AddContactDialog(
-    canGenerate: Boolean,
     clipboard: androidx.compose.ui.platform.Clipboard,
     onDismiss: () -> Unit,
     onSave: (nick: String, theirPublic: String, mySecret: String) -> Unit,
@@ -248,19 +237,17 @@ private fun AddContactDialog(
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
                 )
-                if (canGenerate) {
-                    TextButton(
-                        onClick = {
-                            scope.launch {
-                                onGenerateKeypair()?.let { kp ->
-                                    mySecret = kp.myDmChachaSecretBase58
-                                    myPublic = kp.myDmChachaPublicBase58
-                                }
+                TextButton(
+                    onClick = {
+                        scope.launch {
+                            onGenerateKeypair()?.let { kp ->
+                                mySecret = kp.myDmChachaSecretBase58
+                                myPublic = kp.myDmChachaPublicBase58
                             }
-                        },
-                    ) {
-                        Text(stringResource(R.string.ns_chat_e2e_generate_dm_keys))
-                    }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.ns_chat_e2e_generate_dm_keys))
                 }
                 if (myPublic.isNotBlank()) {
                     Spacer(modifier = Modifier.height(4.dp))

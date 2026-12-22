@@ -443,7 +443,6 @@
     <string name="ns_chat_e2e_contacts_title">इन्क्रिप्टेड सम्पर्क (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">मेरा DM कुञ्जी बनाउनुहोस्</string>
     <string name="ns_chat_e2e_my_public_key">तपाईंको सार्वजनिक कुञ्जी (सम्पर्कलाई सेयर गर्नुहोस्):</string>
-    <string name="ns_chat_e2e_no_binary">यो यन्त्रको ABI का लागि प्याकेज गरिएको darkirc_exec छैन — scripts/build-darkirc-android.sh बाट बिल्ड गर्नुहोस्।</string>
     <string name="ns_chat_e2e_remove">हटाउनुहोस्</string>
     <string name="ns_chat_e2e_removed_ok">हटाइयो; DarkIRC पुनः सुरु भयो।</string>
     <string name="ns_chat_e2e_requires_embedded">E2E सेटिङ लागू गर्न माथिको इम्बेडेड DarkIRC सक्षम गर्नुहोस्।</string>
@@ -453,9 +452,9 @@
     <string name="ns_chat_e2e_section_body">प्रत्यक्ष सन्देशले यन्त्रभित्रका ChaChaBox कुञ्जी प्रयोग गर्छन्। सार्वजनिक च्यानल एन्ड-टु-एन्ड इन्क्रिप्टेड हुँदैनन्।</string>
     <string name="ns_chat_e2e_section_title">एन्ड-टु-एन्ड इन्क्रिप्सन</string>
     <string name="ns_chat_embedded_darkirc">इम्बेडेड DarkIRC नोड चलाउनुहोस्</string>
-    <string name="ns_chat_embedded_darkirc_desc">127.0.0.1:6667 का लागि प्याकेज गरिएको DarkIRC डेमन सुरु गर्छ (स्थायी सूचना)। adb reverse वा आफ्नै IRC होस्ट प्रयोग गर्न बन्द गर्नुहोस्। बाइनरी चाहिन्छ (कागजात हेर्नुहोस्)।</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC एपभित्रै चल्छ र च्याट जडान हुँदासम्म स्थायी सूचना देखाउँछ। च्याट रोक्न बन्द गर्नुहोस्।</string>
     <string name="ns_chat_embedded_darkirc_restart">इम्बेडेड DarkIRC पुनः सुरु गर्नुहोस्</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">इम्बेडेड DarkIRC पुनः सुरु गर्न सकिएन (बाइनरी छैन?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">इम्बेडेड DarkIRC पुनः सुरु गर्न सकिएन</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">इम्बेडेड DarkIRC पुनः सुरु भयो</string>
     <string name="ns_chat_fix_network_hint">यो दोहोरिरह्यो भने इन्टरनेट जडान, VPN र नेटवर्क सेटिङ जाँच्नुहोस्।</string>
     <string name="ns_chat_fud_confirm_body">एप स्यान्डबक्समा “%1$s” कतारमा राख्नुहोस्। fud डेमन उपलब्ध नभएसम्म बाइटहरू डाउनलोड हुँदैनन्।</string>
@@ -526,7 +525,7 @@
     <string name="ns_chat_route_tor">Tor</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Nighthawk ID, सम्पर्क कार्ड र IRC एन्डपोइन्ट</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID र सम्पर्क कार्ड</string>
     <string name="ns_chat_settings_row_title">DarkFi च्याट र पहिचान</string>
     <string name="ns_chat_settings_screen_title">च्याट सेटिङ</string>
     <string name="ns_chat_settings_short">Settings</string>
@@ -547,7 +546,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC विच्छेद</string>
     <string name="ns_chat_status_irc_error">IRC त्रुटि</string>
     <string name="ns_chat_status_node_failed">DarkIRC नोड असफल</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC बाइनरी छैन</string>
     <string name="ns_chat_status_node_not_used">DarkIRC नोड प्रयोग भएको छैन</string>
     <string name="ns_chat_status_node_running">DarkIRC नोड चलिरहेको</string>
     <string name="ns_chat_status_node_starting">DarkIRC नोड सुरु हुँदै</string>
@@ -875,7 +873,7 @@
     <string name="send_insufficient_balance" formatted="true">मौज्दात अपर्याप्त छ। यो स्थानान्तरणलाई करिब %1$s (रकम + शुल्क) चाहिन्छ, तर तपाईंसँग %2$s मात्र उपलब्ध छ। जारी राख्न थप रकम थप्नुहोस्।</string>
     <string name="send_max">अधिकतम</string>
     <string name="send_omr_default_hint">उन्नत सेटिङमा UnifOMR अन छ, त्यसैले मिल्दो सर्भरमा UnifOMR प्रयोग गर्ने प्राप्तकर्ताका लागि यो स्थानान्तरणले कम्प्याक्ट सङ्केत पनि बोक्छ।</string>
-    <string name="send_omr_scheme_label">UnifOMR v2 (ऐच्छिक)</string>
+    <string name="send_omr_scheme_label">UnifOMR v3 (ऐच्छिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ताको ठेगाना</string>
     <string name="send_scheduled_fee_label">निर्धारित शुल्क (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
@@ -885,8 +883,8 @@
     <string name="sounds_detail">नयाँ च्याट, जडान, पठाइएको कारोबार र प्राप्त भुक्तानीका लागि छोटो ध्वनि बजाउनुहोस्।</string>
     <string name="sounds_title">ध्वनि</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v2 (ऐच्छिक)</string>
-    <string name="strict_omr_only_detail_msg">बन्द (पूर्वनिर्धारित) ले padded compact-block ट्रायल डिक्रिप्सन प्रयोग गर्छ ताकि वालेटका हरेक भुक्तानी फेला पर्छ। अन गर्दा UnifOMR v2 + streaming Batch PIR मा opt-in गर्नुहोस्: दुवै वालेटले पहिले यही unifomr lightwalletd मा दर्ता गर्नुपर्छ, र Nym/Tor मार्फत एक पटक ~30 MiB pooled detection key अपलोड गर्छ।</string>
+    <string name="strict_omr_only">UnifOMR v3 (ऐच्छिक)</string>
+    <string name="strict_omr_only_detail_msg">बन्द (पूर्वनिर्धारित) ले padded compact-block ट्रायल डिक्रिप्सन प्रयोग गर्छ ताकि वालेटका हरेक भुक्तानी फेला पर्छ। अन गर्दा UnifOMR v3 + streaming Batch PIR मा opt-in गर्नुहोस्: दुवै वालेटले पहिले यही unifomr lightwalletd मा दर्ता गर्नुपर्छ, र Nym/Tor मार्फत एक पटक ~30 MiB pooled detection key अपलोड गर्छ।</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ले पहिले नै भरिएको सन्देशसहित तपाईंको इमेल एप खोल्न लागेको छ।\n\nइमेल एपभित्र पठाउनुहोस् थिच्न नबिर्सनुहोस्।</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">सुरुवातीको ट्याब</string>

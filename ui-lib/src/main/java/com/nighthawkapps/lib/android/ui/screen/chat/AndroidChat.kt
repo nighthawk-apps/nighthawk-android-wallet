@@ -354,10 +354,11 @@ private fun ChatScreen(
     }
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val hasEmbedded = remember { DarkircCryptoManager.hasBundledDarkirc(context.applicationContext) }
     var meshOn by remember { mutableStateOf(false) }
     var tlsPinSummary by remember { mutableStateOf<String?>(null) }
     val chatPrefs = remember { DarkfiChatPreferences(context.applicationContext) }
+    // Chat settings stops or starts the node, so read the switch again when its state changes.
+    val darkircEnabled = remember(nodeStatus) { chatPrefs.runEmbeddedDarkirc }
     var selectedPrivacyNetwork by remember { mutableStateOf(SessionTransport.effective(chatPrefs)) }
     LaunchedEffect(showNetworkHud) {
         if (showNetworkHud) {
@@ -616,7 +617,7 @@ private fun ChatScreen(
                                 sharePubkeyChannel = selectedChannel
                             },
                             enabled =
-                                hasEmbedded &&
+                                darkircEnabled &&
                                     inboxMode == ChatInboxMode.Channels &&
                                     selectedChannel.startsWith("#"),
                         )
@@ -875,7 +876,7 @@ private fun ChatScreen(
                 }
 
                 ChatInboxMode.Direct -> {
-                    if (!hasEmbedded) {
+                    if (!darkircEnabled) {
                         Text(
                             text = stringResource(R.string.ns_chat_dm_requires_embedded),
                             style = MaterialTheme.typography.labelSmall,
@@ -1926,7 +1927,6 @@ private fun embeddedNodeStatusShortLine(status: EmbeddedDarkircNodeStatus): Stri
         EmbeddedDarkircNodeStatus.NotUsed -> "Node: off"
         EmbeddedDarkircNodeStatus.Starting -> "Node: starting"
         EmbeddedDarkircNodeStatus.Running -> "Node: running"
-        EmbeddedDarkircNodeStatus.MissingBinary -> "Node: missing binary"
         EmbeddedDarkircNodeStatus.Failed -> "Node: failed"
     }
 
@@ -1939,9 +1939,7 @@ internal fun shouldShowChatFlowSyncWave(
     nodeStatus: EmbeddedDarkircNodeStatus,
 ): Boolean {
     if (connectionState.isConnected || connectionState == DarkfiChatConnectionState.Error) return false
-    if (nodeStatus == EmbeddedDarkircNodeStatus.Failed || nodeStatus == EmbeddedDarkircNodeStatus.MissingBinary) {
-        return false
-    }
+    if (nodeStatus == EmbeddedDarkircNodeStatus.Failed) return false
     return connectionState == DarkfiChatConnectionState.Connecting ||
         nodeStatus == EmbeddedDarkircNodeStatus.Starting ||
         nodeStatus == EmbeddedDarkircNodeStatus.Running

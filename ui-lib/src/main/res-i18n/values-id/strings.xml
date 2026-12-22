@@ -209,7 +209,6 @@
     <string name="ns_chat_e2e_contacts_title">Kontak terenkripsi (DM)</string>
     <string name="ns_chat_e2e_generate_dm_keys">Buat kunci DM saya</string>
     <string name="ns_chat_e2e_my_public_key">Kunci publik Anda (bagikan ke kontak):</string>
-    <string name="ns_chat_e2e_no_binary">darkirc_exec bawaan tidak ada untuk ABI perangkat ini — bangun dengan scripts/build-darkirc-android.sh.</string>
     <string name="ns_chat_e2e_remove">Hapus</string>
     <string name="ns_chat_e2e_removed_ok">Dihapus; DarkIRC dimulai ulang.</string>
     <string name="ns_chat_e2e_requires_embedded">Aktifkan DarkIRC tertanam di atas untuk menerapkan pengaturan E2E.</string>
@@ -219,9 +218,9 @@
     <string name="ns_chat_e2e_section_body">Pesan langsung memakai kunci ChaChaBox di perangkat. Kanal publik tidak dienkripsi ujung-ke-ujung.</string>
     <string name="ns_chat_e2e_section_title">Enkripsi ujung ke ujung</string>
     <string name="ns_chat_embedded_darkirc">Jalankan node DarkIRC tertanam</string>
-    <string name="ns_chat_embedded_darkirc_desc">Menjalankan daemon DarkIRC bawaan untuk 127.0.0.1:6667 (notifikasi tetap). Matikan untuk memakai adb reverse atau host IRC Anda sendiri. Memerlukan biner (lihat dokumentasi).</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC berjalan di dalam aplikasi dan menampilkan notifikasi tetap selama obrolan terhubung. Matikan untuk menghentikan obrolan.</string>
     <string name="ns_chat_embedded_darkirc_restart">Mulai ulang DarkIRC tertanam</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">Tidak dapat memulai ulang DarkIRC tertanam (biner tidak ada?)</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">Tidak dapat memulai ulang DarkIRC tertanam</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">DarkIRC tertanam dimulai ulang</string>
     <string name="ns_chat_fix_network_hint">Jika berlanjut, ambil log berlabel DarkfiChat lalu periksa DNS/VPN/Tor.</string>
     <string name="ns_chat_fud_confirm_body">Antrekan “%1$s” di sandbox aplikasi. Byte tidak diunduh sampai daemon fud tersedia.</string>
@@ -276,7 +275,7 @@
     <string name="ns_chat_retry">Coba koneksi lagi</string>
     <string name="ns_chat_send">Kirim</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">Frasa rahasia, ID publik, dan endpoint IRC</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID dan kartu kontak</string>
     <string name="ns_chat_settings_row_title">Obrolan &amp; identitas DarkFi</string>
     <string name="ns_chat_settings_screen_title">Pengaturan Obrolan</string>
     <string name="ns_chat_settings_short">Pengaturan</string>
@@ -297,7 +296,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC terputus</string>
     <string name="ns_chat_status_irc_error">Kesalahan IRC</string>
     <string name="ns_chat_status_node_failed">Node DarkIRC gagal</string>
-    <string name="ns_chat_status_node_missing_binary">Biner DarkIRC tidak ada</string>
     <string name="ns_chat_status_node_not_used">Node DarkIRC tidak dipakai</string>
     <string name="ns_chat_status_node_running">Node DarkIRC berjalan</string>
     <string name="ns_chat_status_node_starting">Node DarkIRC dimulai</string>

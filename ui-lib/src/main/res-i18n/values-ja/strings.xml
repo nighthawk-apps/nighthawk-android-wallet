@@ -209,7 +209,6 @@
     <string name="ns_chat_e2e_contacts_title">暗号化された連絡先（DM）</string>
     <string name="ns_chat_e2e_generate_dm_keys">自分の DM 鍵を生成</string>
     <string name="ns_chat_e2e_my_public_key">あなたの公開鍵（連絡先と共有）:</string>
-    <string name="ns_chat_e2e_no_binary">この端末の ABI 用の同梱 darkirc_exec がありません。scripts/build-darkirc-android.sh でビルドしてください。</string>
     <string name="ns_chat_e2e_remove">削除</string>
     <string name="ns_chat_e2e_removed_ok">削除し、DarkIRC を再起動しました。</string>
     <string name="ns_chat_e2e_requires_embedded">E2E の設定を反映するには、上の組み込み DarkIRC をオンにしてください。</string>
@@ -219,9 +218,9 @@
     <string name="ns_chat_e2e_section_body">ダイレクトメッセージは端末内の ChaChaBox 鍵を使います。公開チャンネルはエンドツーエンド暗号化されません。</string>
     <string name="ns_chat_e2e_section_title">エンドツーエンド暗号化</string>
     <string name="ns_chat_embedded_darkirc">組み込み DarkIRC ノードを動かす</string>
-    <string name="ns_chat_embedded_darkirc_desc">同梱の DarkIRC デーモンを 127.0.0.1:6667 で起動します（常駐の通知が出ます）。オフにすると、adb reverse か自分の IRC ホストを使います。バイナリが必要です（ドキュメントを参照）。</string>
+    <string name="ns_chat_embedded_darkirc_desc">DarkIRC はアプリ内で動作し、チャットの接続中は常駐の通知を表示します。オフにするとチャットが停止します。</string>
     <string name="ns_chat_embedded_darkirc_restart">組み込み DarkIRC を再起動</string>
-    <string name="ns_chat_embedded_darkirc_restart_failed">組み込み DarkIRC を再起動できませんでした（バイナリがありませんか？）</string>
+    <string name="ns_chat_embedded_darkirc_restart_failed">組み込み DarkIRC を再起動できませんでした</string>
     <string name="ns_chat_embedded_darkirc_restart_ok">組み込み DarkIRC を再起動しました</string>
     <string name="ns_chat_fix_network_hint">続く場合は、DarkfiChat のログを取り、DNS、VPN、Tor を確認してください。</string>
     <string name="ns_chat_fud_confirm_body">「%1$s」をアプリのサンドボックスにキューします。fud デーモンが使えるまで、中身はダウンロードしません。</string>
@@ -276,7 +275,7 @@
     <string name="ns_chat_retry">接続をやり直す</string>
     <string name="ns_chat_send">送る</string>
     <string name="ns_chat_send_drk">DRK</string>
-    <string name="ns_chat_settings_row_desc">シークレットフレーズ、公開ID、IRC エンドポイント</string>
+    <string name="ns_chat_settings_row_desc">Nighthawk ID と連絡先カード</string>
     <string name="ns_chat_settings_row_title">DarkFi チャットと身元</string>
     <string name="ns_chat_settings_screen_title">チャット設定</string>
     <string name="ns_chat_settings_short">設定</string>
@@ -297,7 +296,6 @@
     <string name="ns_chat_status_irc_disconnected">IRC 切断</string>
     <string name="ns_chat_status_irc_error">IRC エラー</string>
     <string name="ns_chat_status_node_failed">DarkIRC ノードが失敗しました</string>
-    <string name="ns_chat_status_node_missing_binary">DarkIRC のバイナリがありません</string>
     <string name="ns_chat_status_node_not_used">DarkIRC ノードは未使用</string>
     <string name="ns_chat_status_node_running">DarkIRC ノード稼働中</string>
     <string name="ns_chat_status_node_starting">DarkIRC ノードを起動中</string>

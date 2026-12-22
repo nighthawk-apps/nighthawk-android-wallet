@@ -29,7 +29,7 @@ class DarkfiTransferInstrumentedTest {
     @Test
     fun full_transaction_sync_and_transfer_live_testnet() {
         val probe = DarkfiNativeProbe.run()
-        assertTrue(probe is DarkfiNativeProbe.Ok, "libdarkfi_mobile_ffi missing or broken: $probe")
+        assertTrue(probe is DarkfiNativeProbe.Ok, "libblackhawk missing or broken: $probe")
 
         val args = InstrumentationRegistry.getArguments()
         val seedWords = loadMnemonic(args)
