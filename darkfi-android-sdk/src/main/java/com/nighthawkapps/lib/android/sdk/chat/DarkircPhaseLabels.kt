@@ -1,39 +1,22 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
-import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
-
 /**
  * User-facing copy for native `darkirc_connection_phase` values.
  * Keep technical diagnostics out of the main chat surface.
  */
 object DarkircPhaseLabels {
-    fun progressMessage(phase: String): String? =
+    fun progressMessage(phase: String): ChatText? =
         when (phase) {
             "connected" -> null
-            "starting" -> "Starting chat…"
-            "waiting_for_peers" -> "Looking for peers…"
-            "static_sync" -> "Syncing…"
-            "syncing_dag" -> "Syncing messages…"
-            "loading_history" -> "Loading chat history…"
-            "failed" -> "Chat could not connect. Check your network, then tap Retry."
-            "stopping" -> "Disconnecting…"
-            "stopped" -> "Chat is off. Tap Connect to start it."
-            else -> "Connecting…"
-        }
-
-    fun waveStatusMessage(phase: String): String =
-        when (phase) {
-            "waiting_for_peers" -> "peers"
-            "static_sync", "syncing_dag", "loading_history" -> "sync"
-            "starting", "stopped", "stopping" -> "connect"
-            else -> "connect"
-        }
-
-    fun connectedSummary(transport: DarkircTransport): String =
-        when (transport) {
-            DarkircTransport.NYM -> "Connected via Nym"
-            DarkircTransport.TOR -> "Connected via Tor"
-            DarkircTransport.DIRECT -> "Connected"
+            "starting" -> ChatText.STATUS_STARTING
+            "waiting_for_peers" -> ChatText.STATUS_LOOKING_FOR_PEERS
+            "static_sync" -> ChatText.STATUS_SYNCING
+            "syncing_dag" -> ChatText.STATUS_SYNCING_MESSAGES
+            "loading_history" -> ChatText.STATUS_LOADING_HISTORY
+            "failed" -> ChatText.STATUS_FAILED
+            "stopping" -> ChatText.STATUS_DISCONNECTING
+            "stopped" -> ChatText.STATUS_OFF
+            else -> ChatText.STATUS_CONNECTING
         }
 
     fun isConnectInProgress(

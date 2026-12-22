@@ -1,5 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.chat.call
 
+import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import java.util.Locale
 
 // ICE server order: TLS relay first, then plain relay, then STUN.
@@ -87,7 +88,7 @@ data class NhCallIceConfig(
             }.sortedBy { it.first }
             .map { it.second }
 
-    fun policySummary(): String =
+    fun policySummary(): ChatText =
         when {
             hasTurnServer && requiresTurnRelay -> RELAYED
             hasTurnServer -> RELAY_PREFERRED
@@ -178,14 +179,14 @@ data class NhCallIceConfig(
         }
 
         /** Media goes through the relay; the contact never sees this phone's IP. */
-        const val RELAYED = "Relayed · IP hidden"
-        const val RELAY_PREFERRED = "Relay preferred · direct allowed"
+        val RELAYED = ChatText.CALL_RELAYED
+        val RELAY_PREFERRED = ChatText.CALL_RELAY_PREFERRED
 
         /** Relay-only is on but no relay server is set, so media cannot connect. */
-        const val RELAY_MISSING = "Calls need a relay server. Add one in Chat settings."
+        val RELAY_MISSING = ChatText.CALL_RELAY_MISSING
 
         /** Opt-in direct media: the contact can see this phone's IP. */
-        const val DIRECT = "Direct · contact can see your IP"
+        val DIRECT = ChatText.CALL_DIRECT
 
         fun isProhibitedGoogleHost(host: String): Boolean {
             val h = host.trimEnd('.').lowercase(Locale.ROOT)

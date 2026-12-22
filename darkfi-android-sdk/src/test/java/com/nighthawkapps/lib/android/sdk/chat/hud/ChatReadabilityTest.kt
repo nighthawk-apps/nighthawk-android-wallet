@@ -99,6 +99,22 @@ class ChatReadabilityTest {
         assertEquals(listOf("fud://QmHash/file.png"), ChatMessageLexer.fudUris("see fud://QmHash/file.png"))
     }
 
+    @Test
+    fun lexer_keepsThePunctuationAfterALink() {
+        val text = "Look (https://dark.fi/docs), or fud://QmHash/file.png."
+        val spans = ChatMessageLexer.lex(text)
+        assertEquals(ChatInlineSpan.Url("https://dark.fi/docs"), spans[1])
+        val shown =
+            spans.joinToString("") {
+                when (it) {
+                    is ChatInlineSpan.Text -> it.value
+                    is ChatInlineSpan.Url -> it.url
+                    is ChatInlineSpan.Fud -> it.uri
+                }
+            }
+        assertEquals(text, shown)
+    }
+
     private fun msg(
         id: String,
         ts: Long,

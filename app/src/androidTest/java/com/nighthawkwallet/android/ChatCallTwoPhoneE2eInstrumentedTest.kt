@@ -5,6 +5,7 @@ import android.os.Build
 import android.util.Base64
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatIdentity
@@ -231,7 +232,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                 var retries = 0
                 var stallTicks = 0
                 while (!controller.connectionState.value.isConnected) {
-                    val detail = controller.diagnosticDetail.value.orEmpty()
+                    val detail = controller.diagnosticDetail.value
                     val phase = runCatching { darkircConnectionPhase() }.getOrDefault("starting")
                     if (DarkircReconnectPolicy.phaseStalled(phase)) {
                         stallTicks += 1
@@ -253,10 +254,7 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
                         stallTicks = 0
                     }
                     if (controller.connectionState.value == DarkfiChatConnectionState.Error) {
-                        if (detail.contains("Starting chat", ignoreCase = true) ||
-                            detail.contains("Waiting for", ignoreCase = true) ||
-                            detail.contains("peers", ignoreCase = true)
-                        ) {
+                        if (detail in STILL_CONNECTING) {
                             if (retries++ % 10 == 0) controller.connectOrRetry()
                             delay(1_000)
                             continue
@@ -609,6 +607,13 @@ class ChatCallTwoPhoneE2eInstrumentedTest {
 
     private companion object {
         const val TAG = "ChatCallTwoPhoneE2e"
+        val STILL_CONNECTING =
+            setOf(
+                ChatText.STATUS_STARTING,
+                ChatText.STATUS_WAITING_FOR_NYM,
+                ChatText.STATUS_WAITING_FOR_TOR,
+                ChatText.STATUS_LOOKING_FOR_PEERS,
+            )
         const val OUT_FILE_MY = "nh_e2e_my_card.txt"
         const val OUT_FILE_PEER = "nh_e2e_peer_card.txt"
         const val MODE = "e2e_mode"

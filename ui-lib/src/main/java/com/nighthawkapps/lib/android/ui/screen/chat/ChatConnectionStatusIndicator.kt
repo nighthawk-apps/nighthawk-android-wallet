@@ -45,7 +45,7 @@ fun EmbeddedDarkircNodeStatusIndicator(
     modifier: Modifier = Modifier,
     size: Dp = 12.dp,
 ) {
-    val label = stringResource(embeddedNodeStatusContentDescriptionRes(nodeStatus))
+    val label = stringResource(embeddedNodeStatusTextRes(nodeStatus))
     Surface(
         modifier =
             modifier
@@ -103,7 +103,7 @@ private fun chatIrcStatusContentDescriptionRes(state: DarkfiChatConnectionState)
         DarkfiChatConnectionState.Error -> R.string.ns_chat_status_irc_error
     }
 
-private fun embeddedNodeStatusContentDescriptionRes(status: EmbeddedDarkircNodeStatus): Int =
+internal fun embeddedNodeStatusTextRes(status: EmbeddedDarkircNodeStatus): Int =
     when (status) {
         EmbeddedDarkircNodeStatus.NotUsed -> R.string.ns_chat_status_node_not_used
         EmbeddedDarkircNodeStatus.Starting -> R.string.ns_chat_status_node_starting

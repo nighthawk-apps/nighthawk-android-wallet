@@ -102,6 +102,7 @@ import com.nighthawkapps.lib.android.sdk.chat.ChatReceipt
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptPhase
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptStore
+import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
@@ -231,7 +232,8 @@ private fun ChatScreen(
 ) {
     val connectionState by controller.connectionState.collectAsStateWithLifecycle()
     val nodeStatus by controller.embeddedNodeStatus.collectAsStateWithLifecycle()
-    val diagnostic by controller.diagnosticDetail.collectAsStateWithLifecycle()
+    val diagnosticText by controller.diagnosticDetail.collectAsStateWithLifecycle()
+    val diagnostic = diagnosticText?.let { stringResource(it.resId) }
     val messages by controller.messagesByChannel.collectAsStateWithLifecycle()
     val dmConversations by controller.dmConversations.collectAsStateWithLifecycle()
     val localNhid by controller.nhid.collectAsStateWithLifecycle()
@@ -924,7 +926,7 @@ private fun ChatScreen(
                             onDeleteThread = { deleteDmLabel = activeThreadKey },
                             onAudioCall = {
                                 if (!chatLive) {
-                                    Toast.makeText(context, CALL_WHILE_OFFLINE, Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, ChatText.CALL_CHAT_OFFLINE.resId, Toast.LENGTH_SHORT).show()
                                 } else {
                                     runWithCallPermissions(needVideo = false) { _ ->
                                         controller.placeCall(activeThreadKey, video = false)
@@ -933,7 +935,7 @@ private fun ChatScreen(
                             },
                             onVideoCall = {
                                 if (!chatLive) {
-                                    Toast.makeText(context, CALL_WHILE_OFFLINE, Toast.LENGTH_SHORT).show()
+                                    Toast.makeText(context, ChatText.CALL_CHAT_OFFLINE.resId, Toast.LENGTH_SHORT).show()
                                 } else {
                                     runWithCallPermissions(needVideo = true) { cameraGranted ->
                                         controller.placeCall(activeThreadKey, video = cameraGranted)
@@ -984,7 +986,7 @@ private fun ChatScreen(
                 if (showDagSyncWave) {
                     val connectCaption =
                         diagnostic?.takeIf { it.isNotBlank() }
-                            ?: chatStartupCaption(nodeStatus)
+                            ?: stringResource(chatStartupCaption(nodeStatus).resId)
                     // Real progress only: DAG/history messages, live peer slots, mesh peers.
                     // Until one of these moves, the wave runs its startup flight.
                     val connectedSlots = outboundSlots.count { it.state == OutboundPeerState.CONNECTED }
@@ -1836,12 +1838,11 @@ private fun CompactConnectionStatusBlock(
                 .clickable(onClick = onToggleHud),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        // Colored status dots stay visible.
-        // out when diagnosticDetail is set — that was hiding the lights when connected).
+        // The status dots stay visible, also while there is a detail line.
         if (nodeStatus != EmbeddedDarkircNodeStatus.NotUsed) {
             StatusDotLine(
                 dot = { EmbeddedDarkircNodeStatusIndicator(nodeStatus = nodeStatus, size = 8.dp) },
-                label = embeddedNodeStatusShortLine(nodeStatus),
+                label = stringResource(embeddedNodeStatusTextRes(nodeStatus)),
             )
         }
         Row(
@@ -1851,7 +1852,7 @@ private fun CompactConnectionStatusBlock(
         ) {
             ChatConnectionStatusIndicator(ircState = connectionState, size = 8.dp)
             Text(
-                text = ircStatusShortLine(connectionState),
+                text = "IRC: ${chatConnectionLabel(connectionState)}",
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
@@ -1922,14 +1923,6 @@ private fun StatusDotLine(
     }
 }
 
-private fun embeddedNodeStatusShortLine(status: EmbeddedDarkircNodeStatus): String =
-    when (status) {
-        EmbeddedDarkircNodeStatus.NotUsed -> "Node: off"
-        EmbeddedDarkircNodeStatus.Starting -> "Node: starting"
-        EmbeddedDarkircNodeStatus.Running -> "Node: running"
-        EmbeddedDarkircNodeStatus.Failed -> "Node: failed"
-    }
-
 /**
  * Same rule as wallet [shouldShowFlowSyncWave]: show while the DarkIRC node is starting or
  * connecting (Nym handshake, peers, DAG catch-up, history). Hide once connected or on hard error.
@@ -1946,8 +1939,8 @@ internal fun shouldShowChatFlowSyncWave(
 }
 
 /** Honest fallback caption before the daemon reports a phase. */
-internal fun chatStartupCaption(nodeStatus: EmbeddedDarkircNodeStatus): String =
-    if (nodeStatus == EmbeddedDarkircNodeStatus.Starting) "Starting…" else "Connecting…"
+internal fun chatStartupCaption(nodeStatus: EmbeddedDarkircNodeStatus): ChatText =
+    if (nodeStatus == EmbeddedDarkircNodeStatus.Starting) ChatText.STATUS_STARTING else ChatText.STATUS_CONNECTING
 
 /** Monotonic-ish progress counter for the chat wave; weights match the old DAG sampling. */
 internal fun chatFlowProgress(
@@ -1955,17 +1948,6 @@ internal fun chatFlowProgress(
     connectedPeerSlots: Int,
     meshPeers: Int,
 ): Long = messageCount * CHAT_FLOW_MESSAGE_WEIGHT + (connectedPeerSlots + meshPeers) * CHAT_FLOW_PEER_WEIGHT
-
-private fun ircStatusShortLine(state: DarkfiChatConnectionState): String =
-    when (state) {
-        DarkfiChatConnectionState.Disconnected -> "IRC: disconnected"
-        DarkfiChatConnectionState.Connecting -> "IRC: connecting"
-        DarkfiChatConnectionState.ConnectedDirect -> "IRC: connected"
-        DarkfiChatConnectionState.ConnectedViaTor -> "IRC: connected (Tor)"
-        DarkfiChatConnectionState.ConnectedViaNym -> "IRC: connected (Nym)"
-        DarkfiChatConnectionState.Degraded -> "IRC: degraded"
-        DarkfiChatConnectionState.Error -> "IRC: error"
-    }
 
 @Composable
 private fun chatConnectionSummary(state: DarkfiChatConnectionState): String =
@@ -2015,8 +1997,6 @@ internal fun formatTlsPinSummary(pinBytes: List<UByte>?): String? {
     val hex = bytes.take(8).joinToString("") { "%02x".format(it.toInt()) }
     return "sha256:$hex..."
 }
-
-private const val CALL_WHILE_OFFLINE = "Chat is offline. Wait for it to connect, then call."
 
 // Bottom edge of the NIGHTHAWK wordmark in the 1920x896 wallpaper, in image pixels, plus a small gap.
 private const val WALLPAPER_WIDTH_PX = 1920f

@@ -184,7 +184,6 @@ object ChatReceiptCodec {
 }
 
 object ChatNotificationPolicy {
-    const val LOCKSCREEN_TEXT = "New private message"
     const val EXTRA_THREAD = "nighthawk_chat_thread"
     const val FRESH_MS = 90_000L
 

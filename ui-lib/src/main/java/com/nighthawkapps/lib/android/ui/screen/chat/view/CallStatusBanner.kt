@@ -80,11 +80,11 @@ internal fun CallStatusBanner(
             NhCallSession.Phase.Active -> {
                 when {
                     snapshot.mediaLinked -> {
-                        stringResource(R.string.ns_call_in_call, snapshot.icePolicySummary)
+                        stringResource(R.string.ns_call_in_call, stringResource(snapshot.icePolicySummary.resId))
                     }
 
                     snapshot.icePolicySummary == NhCallIceConfig.RELAY_MISSING -> {
-                        snapshot.icePolicySummary
+                        stringResource(snapshot.icePolicySummary.resId)
                     }
 
                     else -> {

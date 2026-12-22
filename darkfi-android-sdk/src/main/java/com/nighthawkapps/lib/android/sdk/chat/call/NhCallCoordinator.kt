@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.sdk.chat.call
 
 import android.util.Log
 import android.view.Surface
+import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import com.nighthawkapps.lib.android.sdk.time.nowUnixSeconds
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcCallEndReason
 import kotlinx.coroutines.CoroutineDispatcher
@@ -20,7 +21,7 @@ private const val ENDED_CALL_CLEAR_DELAY_MS = 1_200L
  * engine, [NhCallSession], the ringer and the call notification in step.
  *
  * @param sendSignal sends a frame to a peer over their encrypted DM.
- * @param record adds a line such as "Call ended" to the chat with a peer.
+ * @param record adds a line such as "Call ended" to the chat with a peer; the detail fills the line's placeholder.
  */
 // Many small steps over one shared state, which belongs in one place.
 @Suppress("TooManyFunctions", "LongParameterList")
@@ -31,7 +32,7 @@ internal class NhCallCoordinator(
     private val presence: CallPresence,
     private val iceConfig: () -> NhCallIceConfig,
     private val sendSignal: (peerLabel: String, wire: String) -> Unit,
-    private val record: (peerLabel: String, text: String) -> Unit,
+    private val record: (peerLabel: String, text: ChatText, detail: ChatText?) -> Unit,
 ) {
     /**
      * Everything that touches the engine runs here, one at a time and in order: starting an engine
@@ -87,7 +88,7 @@ internal class NhCallCoordinator(
             endedClearJob?.cancel()
             presence.show(peerLabel, video, ringing = true, incoming = false)
         }
-        record(peerLabel, if (video) "Outgoing video call" else "Outgoing audio call")
+        record(peerLabel, if (video) ChatText.CALL_OUTGOING_VIDEO else ChatText.CALL_OUTGOING_AUDIO)
         onEngine {
             if (!media.startOutgoing(peerLabel, callId, video, ice)) failed(callId)
         }
@@ -99,7 +100,7 @@ internal class NhCallCoordinator(
             NhCallRinger.stopRing()
             presence.show(call.peerLabel, call.video, ringing = false, incoming = false)
         }
-        record(call.peerLabel, if (call.video) "Accepted video call" else "Accepted audio call")
+        record(call.peerLabel, if (call.video) ChatText.CALL_ACCEPTED_VIDEO else ChatText.CALL_ACCEPTED_AUDIO)
         onEngine {
             if (!media.acceptIncoming(call.callId, call.video)) failed(call.callId)
         }
@@ -112,7 +113,8 @@ internal class NhCallCoordinator(
         // the service, the ringer and the camera.
         cleanUp()
         if (call == null) return
-        record(call.peerLabel, if (call.phase == NhCallSession.Phase.Incoming) "Call declined" else "Call ended")
+        val declined = call.phase == NhCallSession.Phase.Incoming
+        record(call.peerLabel, if (declined) ChatText.CALL_DECLINED else ChatText.CALL_ENDED)
         onEngine {
             media.stop(call.callId, sayGoodbye = true)?.let { sendSignal(call.peerLabel, it) }
         }
@@ -163,7 +165,7 @@ internal class NhCallCoordinator(
         if (callId == null) {
             Log.w(TAG, "RX call frame dropped (expired, malformed or of another version)")
         } else if (NhCallSession.refuse(peerLabel, callId)) {
-            record(peerLabel, "Missed call. You and your contact need the same version of Nighthawk.")
+            record(peerLabel, ChatText.CALL_MISSED_UPDATE_NEEDED)
         }
     }
 
@@ -195,7 +197,7 @@ internal class NhCallCoordinator(
 
             NhCallSession.Transition.RemoteRinging -> {
                 media.applySignal(wire)
-                record(peerLabel, "Ringing…")
+                record(peerLabel, ChatText.CALL_RINGING)
             }
 
             NhCallSession.Transition.Answered -> {
@@ -203,11 +205,11 @@ internal class NhCallCoordinator(
             }
 
             NhCallSession.Transition.EndedByPeer -> {
-                stopped(peerLabel, frame.callId, "Call ended")
+                stopped(peerLabel, frame.callId, ChatText.CALL_ENDED)
             }
 
             NhCallSession.Transition.RejectedByPeer -> {
-                stopped(peerLabel, frame.callId, "Call declined")
+                stopped(peerLabel, frame.callId, ChatText.CALL_DECLINED)
             }
 
             NhCallSession.Transition.Ignored -> {}
@@ -226,7 +228,7 @@ internal class NhCallCoordinator(
             // Null when the user already declined it.
             val call = NhCallSession.end(frame.callId) ?: return
             if (call.phase == NhCallSession.Phase.Active) cleanUp() else NhCallSession.clear()
-            record(peerLabel, "Missed call. ${call.setupProblem()}")
+            record(peerLabel, ChatText.CALL_MISSED_REASON, call.setupProblem())
             return
         }
         earlyCandidates.take(peerLabel, frame.callId).forEach(media::applySignal)
@@ -236,7 +238,7 @@ internal class NhCallCoordinator(
             NhCallRinger.startRing(frame.video)
             presence.show(peerLabel, frame.video, ringing = true, incoming = true)
         }
-        record(peerLabel, if (frame.video) "Incoming video call" else "Incoming audio call")
+        record(peerLabel, if (frame.video) ChatText.CALL_INCOMING_VIDEO else ChatText.CALL_INCOMING_AUDIO)
     }
 
     private fun answered(
@@ -251,18 +253,18 @@ internal class NhCallCoordinator(
         }
         NhCallRinger.stopRing()
         presence.show(peerLabel, video, ringing = false, incoming = false)
-        record(peerLabel, "Call answered")
+        record(peerLabel, ChatText.CALL_ANSWERED)
     }
 
     private fun failed(callId: String) {
         val call = NhCallSession.end(callId) ?: return
         media.stop(callId, sayGoodbye = true)?.let { sendSignal(call.peerLabel, it) }
         cleanUp()
-        record(call.peerLabel, "Call failed. ${call.setupProblem()}")
+        record(call.peerLabel, call.setupProblem())
     }
 
-    private fun NhCallSession.Snapshot.setupProblem(): String =
-        icePolicySummary.takeIf { it == NhCallIceConfig.RELAY_MISSING } ?: "It could not be set up."
+    private fun NhCallSession.Snapshot.setupProblem(): ChatText =
+        icePolicySummary.takeIf { it == NhCallIceConfig.RELAY_MISSING } ?: ChatText.CALL_SETUP_FAILED
 
     private fun endedByEngine(
         callId: String,
@@ -273,18 +275,23 @@ internal class NhCallCoordinator(
             call.peerLabel,
             callId,
             when (reason) {
-                RtcCallEndReason.LOCAL, RtcCallEndReason.PEER_HUNG_UP -> "Call ended"
-                RtcCallEndReason.PEER_REJECTED -> "Call declined"
-                RtcCallEndReason.CONNECTION_LOST -> "Call ended: the connection was lost"
-                RtcCallEndReason.VERIFICATION_FAILED -> "Call ended: somebody may have tampered with it"
+                RtcCallEndReason.LOCAL, RtcCallEndReason.PEER_HUNG_UP -> ChatText.CALL_ENDED
+                RtcCallEndReason.PEER_REJECTED -> ChatText.CALL_DECLINED
+                RtcCallEndReason.CONNECTION_LOST -> ChatText.CALL_CONNECTION_LOST
+                RtcCallEndReason.VERIFICATION_FAILED -> ChatText.CALL_TAMPERED
             },
         )
     }
 
+    private fun record(
+        peerLabel: String,
+        text: ChatText,
+    ) = record(peerLabel, text, null)
+
     private fun stopped(
         peerLabel: String,
         callId: String,
-        message: String,
+        message: ChatText,
     ) {
         media.stop(callId, sayGoodbye = false)
         cleanUp()

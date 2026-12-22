@@ -23,7 +23,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import org.robolectric.annotation.Config
 import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
@@ -31,7 +30,6 @@ import kotlin.concurrent.thread
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
-@Config(manifest = Config.NONE)
 class DarkfiChatControllerAuditRegressionTest {
     private val app: Application
         get() = RuntimeEnvironment.getApplication() as Application
@@ -430,4 +428,95 @@ class DarkfiChatControllerAuditRegressionTest {
             assertEquals("Alice", gateway.sentCalls[1].first)
             assertEquals("secret ping", gateway.sentCalls[1].third)
         }
+
+    @Test
+    fun slashMsg_showsTheMessageAndResendsItUntilItIsAcknowledged() =
+        runTest {
+            val gateway = FakeNativeGateway()
+            gateway.sendHandler = { _, _, _ -> "did-1" }
+            val controller = newController(gateway)
+            runCurrent()
+
+            controller.sendToChannel("#nighthawk", "/msg bob hello there")
+            runCurrent()
+
+            assertEquals(listOf("hello there"), controller.outgoingTexts("bob"))
+            assertEquals("did-1", queueStore.loadAll().single().deliveryId)
+        }
+
+    @Test
+    fun slashMsgAndSlashMe_waitForTheConnectionLikeOtherMessages() =
+        runTest {
+            val gateway = FakeNativeGateway().apply { phase = "waiting_for_peers" }
+            val controller = newController(gateway)
+            runCurrent()
+
+            controller.sendToChannel("#nighthawk", "/msg bob hello there")
+            controller.sendToChannel("#nighthawk", "/me waves")
+            runCurrent()
+
+            assertTrue(gateway.sentCalls.isEmpty())
+            val queued = queueStore.loadAll()
+            assertEquals(listOf("bob", "#nighthawk"), queued.map { it.channelNormalized })
+            assertEquals("hello there", queued[0].textSanitized)
+            assertTrue(queued[1].textSanitized.startsWith("* ") && queued[1].textSanitized.endsWith(" waves"))
+        }
+
+    @Test
+    fun slashMsg_thatCannotBeSentIsMarkedAsFailed() =
+        runTest {
+            val gateway = FakeNativeGateway()
+            gateway.sendHandler = { _, _, _ -> error("no route") }
+            val controller = newController(gateway)
+            runCurrent()
+
+            controller.sendToChannel("#nighthawk", "/msg bob hello there")
+            runCurrent()
+
+            val line =
+                controller.messagesByChannel.value["bob"]
+                    .orEmpty()
+                    .single { it.isOutgoing }
+            assertTrue(line.eventId, line.eventId.startsWith("failed-"))
+        }
+
+    @Test
+    fun slashMsg_doesNotRunItsTextAsACommand() =
+        runTest {
+            val gateway = FakeNativeGateway()
+            val controller = newController(gateway)
+            runCurrent()
+
+            controller.sendToChannel("#nighthawk", "/msg bob /clear")
+            runCurrent()
+
+            assertEquals("bob" to "/clear", gateway.sentCalls.single().let { it.first to it.third })
+        }
+
+    @Test
+    fun commandsAnswerInTheChannelAndKeepTheirSyntax() =
+        runTest {
+            val controller = newController(FakeNativeGateway())
+            runCurrent()
+
+            controller.sendToChannel("#nighthawk", "/help")
+            controller.sendToChannel("#nighthawk", "/dance")
+            controller.sendToChannel("#nighthawk", "/nick bob_1")
+
+            val lines =
+                controller.messagesByChannel.value["#nighthawk"]
+                    .orEmpty()
+                    .map { it.text }
+            assertEquals(3, lines.size)
+            assertEquals(8, lines[0].lines().size)
+            assertTrue(lines[0], lines[0].contains("\n  /msg <target> <text> — "))
+            assertTrue(lines[1], lines[1].contains("'/dance'"))
+            assertTrue(lines[2], lines[2].endsWith("bob_1"))
+        }
+
+    private fun DarkfiChatController.outgoingTexts(channel: String): List<String> =
+        messagesByChannel.value[channel]
+            .orEmpty()
+            .filter { it.isOutgoing }
+            .map { it.text }
 }

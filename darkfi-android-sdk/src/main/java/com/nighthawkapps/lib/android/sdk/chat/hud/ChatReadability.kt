@@ -91,13 +91,10 @@ object ChatMessageLexer {
             if (match.range.first > cursor) {
                 spans += ChatInlineSpan.Text(text.substring(cursor, match.range.first))
             }
-            val fud = match.groups[1]?.value
-            val url = match.groups[2]?.value
-            when {
-                fud != null -> spans += ChatInlineSpan.Fud(trimTrailingPunctuation(fud))
-                url != null -> spans += ChatInlineSpan.Url(trimTrailingPunctuation(url))
-            }
-            cursor = match.range.last + 1
+            val link = trimTrailingPunctuation(match.value)
+            spans += if (match.groups[1] != null) ChatInlineSpan.Fud(link) else ChatInlineSpan.Url(link)
+            // The punctuation after a link is not part of it, but it stays in the text.
+            cursor = match.range.first + link.length
         }
         if (cursor < text.length) {
             spans += ChatInlineSpan.Text(text.substring(cursor))

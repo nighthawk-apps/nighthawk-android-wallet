@@ -7,7 +7,7 @@ import org.junit.Test
 class DarkircPhaseLabelsTest {
     @Test
     fun starting_neverEmbedsRawPhaseToken() {
-        assertEquals("Starting chat…", DarkircPhaseLabels.progressMessage("starting"))
+        assertEquals(ChatText.STATUS_STARTING, DarkircPhaseLabels.progressMessage("starting"))
     }
 
     @Test

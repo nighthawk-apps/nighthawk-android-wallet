@@ -1,5 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.chat.call
 
+import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,7 +50,7 @@ object NhCallSession {
         val peerRinging: Boolean = false,
         val muted: Boolean = false,
         val videoEnabled: Boolean = video,
-        val icePolicySummary: String = NhCallIceConfig.RELAY_MISSING,
+        val icePolicySummary: ChatText = NhCallIceConfig.RELAY_MISSING,
         val media: LiveMedia = LiveMedia(),
     ) {
         val mediaLinked: Boolean get() = media.linked && isLivePhase()

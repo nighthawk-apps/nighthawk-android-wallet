@@ -110,7 +110,7 @@ class DarkfiChatController internal constructor(
             presence = CallServicePresence(app),
             iceConfig = preferences::buildCallIceConfig,
             sendSignal = ::sendCallSignal,
-            record = ::recordSystemMessage,
+            record = { peer, line, detail -> recordNotice(peer, line, detail?.resolve(app)) },
         )
     }
 
@@ -133,8 +133,8 @@ class DarkfiChatController internal constructor(
     private val _connectionState = MutableStateFlow(DarkfiChatConnectionState.Disconnected)
     val connectionState: StateFlow<DarkfiChatConnectionState> = _connectionState.asStateFlow()
 
-    private val _diagnosticDetail = MutableStateFlow<String?>(null)
-    val diagnosticDetail: StateFlow<String?> = _diagnosticDetail.asStateFlow()
+    private val _diagnosticDetail = MutableStateFlow<ChatText?>(null)
+    val diagnosticDetail: StateFlow<ChatText?> = _diagnosticDetail.asStateFlow()
 
     private val _messagesByChannel = MutableStateFlow<Map<String, List<ChatChannelMessage>>>(emptyMap())
     val messagesByChannel: StateFlow<Map<String, List<ChatChannelMessage>>> = _messagesByChannel.asStateFlow()
@@ -417,15 +417,15 @@ class DarkfiChatController internal constructor(
         _diagnosticDetail.value =
             when {
                 emulatorDirect && !fallbackFromNym -> {
-                    "Connecting directly on the emulator…"
+                    ChatText.STATUS_EMULATOR_DIRECT
                 }
 
                 useDirectFallback -> {
-                    "Nym could not reach chat peers. Connecting directly for this session…"
+                    ChatText.STATUS_NYM_FALLBACK
                 }
 
                 else -> {
-                    "Connecting…"
+                    ChatText.STATUS_CONNECTING
                 }
             }
 
@@ -477,9 +477,9 @@ class DarkfiChatController internal constructor(
                 setConnectionState(DarkfiChatConnectionState.Error)
                 _diagnosticDetail.value =
                     if (transport == DarkircTransport.NYM) {
-                        "Nym is not connected. Check Nym in Settings, then tap Retry."
+                        ChatText.STATUS_NYM_NOT_CONNECTED
                     } else {
-                        "Tor is not reachable. Check Tor in Settings, then tap Retry."
+                        ChatText.STATUS_TOR_UNREACHABLE
                     }
                 return
             }
@@ -566,7 +566,7 @@ class DarkfiChatController internal constructor(
             Twig.error(e) { "DarkIRC connect failed via FFI" }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
             setConnectionState(DarkfiChatConnectionState.Error)
-            _diagnosticDetail.value = "Chat could not connect. Check your network, then tap Retry."
+            _diagnosticDetail.value = ChatText.STATUS_FAILED
         }
     }
 
@@ -576,7 +576,7 @@ class DarkfiChatController internal constructor(
      * we wait for Arti to finish bootstrapping (not only TCP bind).
      */
     private suspend fun resolveNymSocksPortOrNull(): Int? {
-        _diagnosticDetail.value = "Waiting for Nym…"
+        _diagnosticDetail.value = ChatText.STATUS_WAITING_FOR_NYM
         return AppNymCoordinator.ensureReady(app)
     }
 
@@ -588,7 +588,7 @@ class DarkfiChatController internal constructor(
         }
 
     private suspend fun resolveTorSocksPortOrNull(): Int? {
-        _diagnosticDetail.value = "Waiting for Tor…"
+        _diagnosticDetail.value = ChatText.STATUS_WAITING_FOR_TOR
         return com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
             .ensureSocksReady(app)
     }
@@ -872,7 +872,7 @@ class DarkfiChatController internal constructor(
             }
             if (phase == "waiting_for_peers") {
                 if (peerSince == 0L) peerSince = System.currentTimeMillis()
-                _diagnosticDetail.value = "Looking for peers…"
+                _diagnosticDetail.value = ChatText.STATUS_LOOKING_FOR_PEERS
                 if (System.currentTimeMillis() - peerSince >= limitMs) return true
             }
             delay(1_000L)
@@ -1260,6 +1260,12 @@ class DarkfiChatController internal constructor(
         }
     }
 
+    private fun recordNotice(
+        contactLabel: String,
+        text: ChatText,
+        arg: String? = null,
+    ) = recordSystemMessage(contactLabel, text.resolve(app, arg))
+
     private fun recordSystemMessage(
         contactLabel: String,
         plaintext: String,
@@ -1298,7 +1304,7 @@ class DarkfiChatController internal constructor(
                     pendingCallSignals.enqueue(target, wire)
                     android.util.Log.w("DarkfiChatCall", "TX queued $kindTag offline ($status/$phase)")
                     Twig.warn { "DarkIRC call signal queued until reconnect ($status / $phase)" }
-                    _diagnosticDetail.value = "Reconnecting… the call continues when chat is back."
+                    _diagnosticDetail.value = ChatText.CALL_RECONNECTING
                     maybeNudgeStalledPeers()
                     if (DarkircReconnectPolicy.shouldRequestReconnect(_connectionState.value, status, phase)) {
                         connectOrRetry(allowTransportRestart = true)
@@ -1310,7 +1316,7 @@ class DarkfiChatController internal constructor(
                     val curPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
                     if (!isReadyForImmediateSend(curStatus, curPhase)) {
                         pendingCallSignals.enqueue(target, wire)
-                        _diagnosticDetail.value = "Reconnecting… the call continues when chat is back."
+                        _diagnosticDetail.value = ChatText.CALL_RECONNECTING
                     }
                 }
             }
@@ -1337,7 +1343,7 @@ class DarkfiChatController internal constructor(
         } catch (e: Exception) {
             android.util.Log.e("DarkfiChatCall", "TX fail $kindTag: ${e.message}")
             Twig.error(e) { "FFI call signal send failed" }
-            _diagnosticDetail.value = "Could not reach your contact. Check your connection and call again."
+            _diagnosticDetail.value = ChatText.CALL_UNREACHABLE
             false
         }
 
@@ -1440,137 +1446,93 @@ class DarkfiChatController internal constructor(
         if (normalized.isEmpty()) return
         val body = text.trim().takeIf { it.isNotEmpty() } ?: return
 
-        // Handle all DarkIRC slash commands as per DarkFi manual
-        if (body.startsWith("/")) {
-            val parts = body.split("\\s+".toRegex(), limit = 2)
-            val cmd = parts.firstOrNull()?.lowercase() ?: ""
-            val arg = parts.getOrNull(1)?.trim() ?: ""
+        // Slash commands as in the DarkFi manual.
+        if (body.startsWith("/")) runCommand(normalized, body) else sendText(normalized, body)
+    }
 
-            when (cmd) {
-                "/nick" -> {
-                    if (arg.isNotEmpty() && arg.length <= 24) {
-                        val sanitized = DarkfiChatPreferences.sanitizeNickname(arg)
-                        preferences.ircNickname = sanitized
-                        recordSystemMessage(normalized, "Your nickname is now: $sanitized")
-                        return
-                    }
-                    recordSystemMessage(normalized, "Invalid nickname. Usage: /nick <name> (1–24 alphanumeric/underscore characters)")
-                    return
-                }
-
-                "/join" -> {
-                    if (arg.isNotEmpty()) {
-                        val targetChan = if (arg.startsWith("#")) arg else "#$arg"
-                        _joinedChannels.update { cur ->
-                            if (targetChan !in cur) (cur + targetChan).toMutableList() else cur
-                        }
-                        _selectedChannel.value = targetChan
-                        recordSystemMessage(targetChan, "Joined channel: $targetChan")
-                        return
-                    }
-                    recordSystemMessage(normalized, "Usage: /join <#channel>")
-                    return
-                }
-
-                "/part", "/leave" -> {
-                    _joinedChannels.update { cur ->
-                        cur.toMutableList().also { it.remove(normalized) }
-                    }
-                    _messagesByChannel.update { cur ->
-                        val next = cur.toMutableMap()
-                        next.remove(normalized)
-                        next
-                    }
-                    val remaining = _joinedChannels.value
-                    if (remaining.isNotEmpty()) {
-                        _selectedChannel.value = remaining.first()
-                    }
-                    recordSystemMessage(
-                        remaining.firstOrNull() ?: normalized,
-                        "Left channel: $normalized"
-                    )
-                    return
-                }
-
-                "/clear" -> {
-                    _messagesByChannel.update { cur ->
-                        val next = cur.toMutableMap()
-                        next[normalized] = emptyList()
-                        next
-                    }
-                    return
-                }
-
-                "/me" -> {
-                    if (arg.isNotEmpty()) {
-                        val nick = preferences.ensureIrcNickname()
-                        val actionText = "* $nick $arg"
-                        val localId = recordLocalOutgoing(normalized, actionText)
-                        scope.launch(Dispatchers.IO) {
-                            try {
-                                sendChatMessage(normalized, nick, actionText)
-                            } catch (e: Exception) {
-                                retagOutgoing(normalized, localId, "failed")
-                                Twig.error(e) { "FFI send failed" }
-                            }
-                        }
-                        return
-                    }
-                    recordSystemMessage(normalized, "Usage: /me <action>")
-                    return
-                }
-
-                "/msg" -> {
-                    val msgParts = arg.split("\\s+".toRegex(), limit = 2)
-                    if (msgParts.size == 2) {
-                        val target = resolveContactTarget(msgParts[0].trim())
-                        val msgContent = msgParts[1].trim()
-                        if (target.isNotEmpty() && msgContent.isNotEmpty()) {
-                            scope.launch(ioDispatcher) {
-                                try {
-                                    val nick = preferences.ensureIrcNickname()
-                                    val wireBody =
-                                        DarkfiChatCrypto.encryptMessageIfPossible(
-                                            app,
-                                            target,
-                                            msgContent,
-                                            delegateWireCryptoToDaemon = true,
-                                        )
-                                    sendRegisteringContacts(target, nick, wireBody)
-                                } catch (e: Exception) {
-                                    Twig.error(e) { "FFI send /msg failed" }
-                                }
-                            }
-                            return
-                        }
-                    }
-                    recordSystemMessage(normalized, "Usage: /msg <target> <message>")
-                    return
-                }
-
-                "/help" -> {
-                    val helpText =
-                        """
-                        Available DarkIRC commands:
-                          /nick <name> — Change nickname (1–24 characters)
-                          /join <#channel> — Join or switch to channel
-                          /part — Leave current channel
-                          /clear — Clear messages in current view
-                          /me <action> — Send action message (* nick action)
-                          /msg <target> <text> — Send message to target
-                          /help — Show this help message
-                        """.trimIndent()
-                    recordSystemMessage(normalized, helpText)
-                    return
-                }
-
-                else -> {
-                    recordSystemMessage(normalized, "Unknown command '$cmd'. Type /help for DarkIRC commands.")
-                    return
-                }
-            }
+    private fun runCommand(
+        channel: String,
+        line: String,
+    ) {
+        val parts = line.split("\\s+".toRegex(), limit = 2)
+        val arg = parts.getOrNull(1)?.trim().orEmpty()
+        when (val command = parts.first().lowercase()) {
+            "/nick" -> changeNick(channel, arg)
+            "/join" -> joinChannel(channel, arg)
+            "/part", "/leave" -> leaveChannel(channel)
+            "/clear" -> _messagesByChannel.update { it + (channel to emptyList()) }
+            "/me" -> sendAction(channel, arg)
+            "/msg" -> sendDirect(channel, arg)
+            "/help" -> recordSystemMessage(channel, COMMAND_HELP.joinToString("\n") { it.resolve(app) })
+            else -> recordNotice(channel, ChatText.COMMAND_UNKNOWN, command)
         }
+    }
 
+    private fun changeNick(
+        channel: String,
+        nick: String,
+    ) {
+        if (nick.isEmpty() || nick.length > MAX_NICK_LENGTH) {
+            recordNotice(channel, ChatText.COMMAND_INVALID_NICK)
+            return
+        }
+        val sanitized = DarkfiChatPreferences.sanitizeNickname(nick)
+        preferences.ircNickname = sanitized
+        recordNotice(channel, ChatText.NICK_CHANGED, sanitized)
+    }
+
+    private fun joinChannel(
+        channel: String,
+        name: String,
+    ) {
+        if (name.isEmpty()) {
+            recordNotice(channel, ChatText.COMMAND_USAGE_JOIN)
+            return
+        }
+        val target = if (name.startsWith("#")) name else "#$name"
+        _joinedChannels.update { cur ->
+            if (target !in cur) (cur + target).toMutableList() else cur
+        }
+        _selectedChannel.value = target
+        recordNotice(target, ChatText.CHANNEL_JOINED, target)
+    }
+
+    private fun leaveChannel(channel: String) {
+        _joinedChannels.update { cur -> cur.toMutableList().also { it.remove(channel) } }
+        _messagesByChannel.update { it - channel }
+        _joinedChannels.value.firstOrNull()?.let { _selectedChannel.value = it }
+    }
+
+    private fun sendAction(
+        channel: String,
+        action: String,
+    ) {
+        if (action.isEmpty()) {
+            recordNotice(channel, ChatText.COMMAND_USAGE_ME)
+            return
+        }
+        sendText(channel, "* ${preferences.ensureIrcNickname()} $action")
+    }
+
+    private fun sendDirect(
+        channel: String,
+        arg: String,
+    ) {
+        val parts = arg.split("\\s+".toRegex(), limit = 2)
+        val target = resolveContactTarget(parts.first().trim())
+        val text = parts.getOrNull(1)?.trim().orEmpty()
+        if (target.isEmpty() || text.isEmpty()) {
+            recordNotice(channel, ChatText.COMMAND_USAGE_MSG)
+            return
+        }
+        sendText(target, text)
+    }
+
+    /** Shows the message, sends it, and keeps it in the queue while it cannot be sent or is not acknowledged. */
+    private fun sendText(
+        normalized: String,
+        body: String,
+    ) {
         scope.launch(ioDispatcher) {
             val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
             val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
@@ -1607,36 +1569,38 @@ class DarkfiChatController internal constructor(
                 } catch (e: Exception) {
                     retagOutgoing(normalized, localId, "failed")
                     Twig.error(e) { "FFI send failed" }
-                    _diagnosticDetail.value = "Message not sent. Check your connection, then send it again."
+                    _diagnosticDetail.value = ChatText.MESSAGE_NOT_SENT
                 }
                 return@launch
             }
 
-            outgoingQueue.enqueue(
-                PendingOutgoingChatRecord(
-                    channelNormalized = normalized,
-                    textSanitized = body,
-                    queuedAtEpochMs = System.currentTimeMillis(),
-                ),
-            )
-            nativeGateway.scheduleReconnectWork(app)
-
-            val nick = preferences.ensureIrcNickname()
-            val line =
-                ChatChannelMessage(
-                    eventId = "queued-${System.nanoTime()}",
-                    channel = normalized,
-                    nick = nick,
-                    text = body,
-                    timestampMs = System.currentTimeMillis(),
-                    isOutgoing = true,
-                )
-            _messagesByChannel.update { cur ->
-                val next = cur.toMutableMap()
-                next[normalized] = next[normalized].orEmpty() + line
-                next
-            }
+            queueUntilConnected(normalized, body)
         }
+    }
+
+    private fun queueUntilConnected(
+        channel: String,
+        body: String,
+    ) {
+        val now = System.currentTimeMillis()
+        outgoingQueue.enqueue(
+            PendingOutgoingChatRecord(
+                channelNormalized = channel,
+                textSanitized = body,
+                queuedAtEpochMs = now,
+            ),
+        )
+        nativeGateway.scheduleReconnectWork(app)
+        val line =
+            ChatChannelMessage(
+                eventId = "queued-${System.nanoTime()}",
+                channel = channel,
+                nick = preferences.ensureIrcNickname(),
+                text = body,
+                timestampMs = now,
+                isOutgoing = true,
+            )
+        _messagesByChannel.update { it + (channel to it[channel].orEmpty() + line) }
     }
 
     suspend fun addDmContact(
@@ -1753,6 +1717,20 @@ class DarkfiChatController internal constructor(
         private const val IDENTITY_NICK_PREFIX_LEN = 6
     }
 }
+
+private const val MAX_NICK_LENGTH = 24
+
+private val COMMAND_HELP =
+    listOf(
+        ChatText.COMMAND_HELP_HEADER,
+        ChatText.COMMAND_HELP_NICK,
+        ChatText.COMMAND_HELP_JOIN,
+        ChatText.COMMAND_HELP_PART,
+        ChatText.COMMAND_HELP_CLEAR,
+        ChatText.COMMAND_HELP_ME,
+        ChatText.COMMAND_HELP_MSG,
+        ChatText.COMMAND_HELP_HELP,
+    )
 
 private const val OPTIMISTIC_CLOCK_SKEW_BACKWARD_MS = 60_000L
 private const val OPTIMISTIC_LOCAL_FORWARD_WINDOW_MS = 300_000L

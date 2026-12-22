@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat.call
 
 import android.view.Surface
+import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import com.nighthawkapps.lib.android.sdk.time.nowUnixSeconds
 import com.nighthawkapps.lib.uniffi.blackhawk_rtc.RtcCallEndReason
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -30,7 +31,8 @@ class NhCallCoordinatorTest {
     private val media = FakeMedia()
     private val presence = FakePresence()
     private val sent = mutableListOf<Pair<String, String>>()
-    private val recorded = mutableListOf<String>()
+    private val recorded = mutableListOf<ChatText>()
+    private val details = mutableListOf<ChatText?>()
     private val now = nowUnixSeconds()
 
     @Before
@@ -72,7 +74,8 @@ class NhCallCoordinatorTest {
             assertNull(NhCallSession.snapshot.value)
             assertFalse(NhCallRinger.isRinging)
             assertNull(presence.shown)
-            assertEquals(listOf("Missed call. ${NhCallIceConfig.RELAY_MISSING}"), recorded)
+            assertEquals(listOf(ChatText.CALL_MISSED_REASON), recorded)
+            assertEquals(listOf<ChatText?>(ChatText.CALL_RELAY_MISSING), details)
         }
 
     @Test
@@ -83,7 +86,7 @@ class NhCallCoordinatorTest {
             runCurrent()
             assertEquals(NhCallSession.Phase.Ended, phase())
             assertTrue(sent.isEmpty())
-            assertEquals("Call failed. ${NhCallIceConfig.RELAY_MISSING}", recorded.last())
+            assertEquals(ChatText.CALL_RELAY_MISSING, recorded.last())
         }
 
     @Test
@@ -126,8 +129,8 @@ class NhCallCoordinatorTest {
             calls.onFrame("alice", CallFrames.plain("H", at = now))
             runCurrent()
             assertEquals(NhCallSession.Phase.Ended, phase())
-            assertEquals(1, recorded.count { it.startsWith("Call ended") })
-            assertTrue(recorded.last(), "tampered" in recorded.last())
+            assertEquals(1, recorded.count { it == ChatText.CALL_ENDED || it == ChatText.CALL_TAMPERED })
+            assertEquals(ChatText.CALL_TAMPERED, recorded.last())
             assertTrue(sent.isEmpty())
 
             advanceTimeBy(2_000)
@@ -208,7 +211,7 @@ class NhCallCoordinatorTest {
             assertEquals(NhCallSession.Phase.Ended, phase())
             assertFalse(NhCallRinger.isRinging)
             assertNull(presence.shown)
-            assertEquals(listOf("Call declined"), recorded)
+            assertEquals(listOf(ChatText.CALL_DECLINED), recorded)
             assertEquals(listOf("alice" to "goodbye $ID"), sent)
         }
 
@@ -218,8 +221,7 @@ class NhCallCoordinatorTest {
             val calls = coordinator()
             repeat(2) { calls.onFrame("alice", CallFrames.offerOfOlderApp(at = now)) }
             runCurrent()
-            assertEquals(1, recorded.size)
-            assertTrue(recorded.single(), "same version" in recorded.single())
+            assertEquals(listOf(ChatText.CALL_MISSED_UPDATE_NEEDED), recorded)
             assertNull(NhCallSession.snapshot.value)
             assertTrue(media.log.isEmpty())
         }
@@ -234,7 +236,10 @@ class NhCallCoordinatorTest {
             presence = presence,
             iceConfig = { NhCallIceConfig() },
             sendSignal = { peer, wire -> sent += peer to wire },
-            record = { _, text -> recorded += text },
+            record = { _, text, detail ->
+                recorded += text
+                details += detail
+            },
         )
 
     private class FakePresence : CallPresence {
