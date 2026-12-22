@@ -215,7 +215,7 @@ class NhCallSignalTest {
         // End call -> EventGraph replay of the same Offer MUST be ignored!
         NhCallSession.end()
         assertEquals(NhCallSession.Phase.Ended, NhCallSession.snapshot.value?.phase)
-        assertTrue(NhCallSession.isTerminated(callId))
+        assertTrue(NhCallSession.isTerminated("alice", callId))
         assertEquals(
             NhCallSession.Transition.Ignored,
             NhCallSession.applyIncoming("alice", offer, isOutgoing = false, iceConfig = relayOnly),
@@ -263,4 +263,179 @@ class NhCallSignalTest {
         assertEquals(10L, linked.audioTxFrames)
         assertEquals(8L, linked.audioRxFrames)
     }
+
+    @Test
+    fun mismatchedPeerFramesAreIgnoredWithoutTerminatingOrPollutingTerminatedIds() {
+        val callId = "aabbccddeeff1122"
+        NhCallSession.beginOutgoing(
+            peerLabel = "alice",
+            callId = callId,
+            video = true,
+            localDtlsFpHex = "ab".repeat(32),
+        )
+        val ringing = callFrame(NhCallSignal.Kind.Ringing, callId, 1_700_000_001L)
+        val answer =
+            callFrame(
+                kind = NhCallSignal.Kind.Answer,
+                callId = callId,
+                unixS = 1_700_000_002L,
+                iceUfrag = "Mal12345",
+                dtlsFpHex = "cd".repeat(32),
+            )
+        val hangup = callFrame(NhCallSignal.Kind.Hangup, callId, 1_700_000_003L)
+        val reject = callFrame(NhCallSignal.Kind.Reject, callId, 1_700_000_004L)
+        val unrelatedHangup = hangup.copy(callId = "deadbeefcafebabe")
+
+        listOf(ringing, answer, hangup, reject, unrelatedHangup).forEach { frame ->
+            assertEquals(
+                NhCallSession.Transition.Ignored,
+                NhCallSession.applyIncoming("mallory", frame, isOutgoing = false),
+            )
+        }
+
+        val current = NhCallSession.snapshot.value!!
+        assertEquals(NhCallSession.Phase.Outgoing, current.phase)
+        assertFalse(current.peerRinging)
+        // Mallory's frames count against Mallory only.
+        assertFalse(NhCallSession.isTerminated("alice", callId))
+        assertFalse(NhCallSession.isTerminated("alice", "deadbeefcafebabe"))
+
+        // Matching peer frames still drive transitions and mark callId terminated on Hangup.
+        assertEquals(
+            NhCallSession.Transition.RemoteRinging,
+            NhCallSession.applyIncoming("alice", ringing, isOutgoing = false),
+        )
+        assertEquals(
+            NhCallSession.Transition.Answered,
+            NhCallSession.applyIncoming("alice", answer, isOutgoing = false),
+        )
+        assertEquals(
+            NhCallSession.Transition.EndedByPeer,
+            NhCallSession.applyIncoming("alice", hangup, isOutgoing = false),
+        )
+        assertTrue(NhCallSession.isTerminated("alice", callId))
+    }
+
+    @Test
+    fun hangupOrRejectBeforeItsOfferKeepsTheCallFromRinging() {
+        listOf(NhCallSignal.Kind.Hangup, NhCallSignal.Kind.Reject).forEachIndexed { index, kind ->
+            val callId = "00aa11bb22cc33d$index"
+            val offer = callFrame(NhCallSignal.Kind.Offer, callId, 1_700_000_000L)
+
+            assertEquals(
+                NhCallSession.Transition.Ignored,
+                NhCallSession.applyIncoming("alice", callFrame(kind, callId, 1_700_000_001L), isOutgoing = false),
+            )
+            assertEquals(
+                NhCallSession.Transition.Ignored,
+                NhCallSession.applyIncoming("alice", offer, isOutgoing = false),
+            )
+            assertNull(NhCallSession.snapshot.value)
+        }
+    }
+
+    @Test
+    fun anotherPeerCannotCancelOrForgetACallThatHasNotRungYet() {
+        val callId = "0f1e2d3c4b5a6978"
+        val cancelled = "8796a5b4c3d2e1f0"
+        val hangup = callFrame(NhCallSignal.Kind.Hangup, callId, 1_700_000_001L)
+        NhCallSession.applyIncoming("alice", hangup.copy(callId = cancelled), isOutgoing = false)
+
+        // Mallory names Alice's call, then floods the memory of ended calls.
+        NhCallSession.applyIncoming("mallory", hangup, isOutgoing = false)
+        repeat(NhCallSession.MAX_TERMINATED_CALLS_PER_PEER * 5) { i ->
+            NhCallSession.applyIncoming("mallory", hangup.copy(callId = "%016x".format(i)), isOutgoing = false)
+        }
+        assertFalse(NhCallSession.isTerminated("mallory", callId))
+
+        assertTrue(NhCallSession.isTerminated("alice", cancelled))
+        assertEquals(
+            NhCallSession.Transition.IncomingOffer,
+            NhCallSession.applyIncoming(
+                "alice",
+                callFrame(NhCallSignal.Kind.Offer, callId, 1_700_000_002L),
+                isOutgoing = false,
+            ),
+        )
+    }
+
+    @Test
+    fun remoteCandidatesAreCappedAtMaxRemoteCandidates() {
+        val relayOnly =
+            NhCallIceConfig(
+                icePolicy = NhCallIceConfig.IcePolicy.TurnRelayOnly,
+                iceServers = listOf("turns:turn.nighthawkapps.com:443?transport=tcp"),
+            )
+        val callId = "1122334455667788"
+        val offer =
+            callFrame(
+                kind = NhCallSignal.Kind.Offer,
+                callId = callId,
+                unixS = 1_700_000_000L,
+                video = false,
+                iceUfrag = "Peer1234",
+                dtlsFpHex = "ab".repeat(32),
+            )
+        assertEquals(
+            NhCallSession.Transition.IncomingOffer,
+            NhCallSession.applyIncoming("alice", offer, isOutgoing = false, iceConfig = relayOnly),
+        )
+
+        val total = NhCallSession.MAX_REMOTE_CANDIDATES + 20
+        val acceptedCount =
+            (0 until total).count { i ->
+                NhCallSession.applyCandidate(
+                    "alice",
+                    relayCandidate(callId, i),
+                    isOutgoing = false,
+                    iceConfig = relayOnly,
+                )
+            }
+
+        assertEquals(NhCallSession.MAX_REMOTE_CANDIDATES, acceptedCount)
+        assertEquals(
+            NhCallSession.MAX_REMOTE_CANDIDATES,
+            NhCallSession.snapshot.value!!
+                .remoteCandidates
+                .size,
+        )
+        // Unseen candidate past the cap is rejected by acceptsRemoteCandidate too; accepted duplicate still allowed.
+        val unseen = relayCandidate(callId, 999).copy(address = "198.51.100.99", port = 55_555)
+        assertFalse(NhCallSession.acceptsRemoteCandidate("alice", unseen, isOutgoing = false, iceConfig = relayOnly))
+        val firstAccepted =
+            NhCallSession.snapshot.value!!
+                .remoteCandidates
+                .first()
+        assertTrue(
+            NhCallSession.acceptsRemoteCandidate("alice", firstAccepted, isOutgoing = false, iceConfig = relayOnly),
+        )
+    }
+
+    private fun callFrame(
+        kind: NhCallSignal.Kind,
+        callId: String,
+        unixS: Long,
+        video: Boolean = true,
+        iceUfrag: String = "",
+        dtlsFpHex: String = "",
+    ) = NhCallSignal.Frame(
+        kind = kind,
+        callId = callId,
+        unixS = unixS,
+        video = video,
+        iceUfrag = iceUfrag,
+        dtlsFpHex = dtlsFpHex,
+    )
+
+    private fun relayCandidate(
+        callId: String,
+        index: Int,
+    ) = NhCallSignal.IceCandidate(
+        callId = callId,
+        unixS = 1_700_000_002L,
+        candidateType = NhCallSignal.IceCandidateType.Relay,
+        transport = NhCallSignal.IceTransport.Udp,
+        address = "203.0.113.${(index % 200) + 1}",
+        port = 40_000 + index,
+    )
 }

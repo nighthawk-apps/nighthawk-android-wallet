@@ -46,6 +46,14 @@ object ChatHistoryStore {
         val isOutgoing: Boolean = false,
     )
 
+    private sealed interface ReadResult {
+        data class Ok(
+            val model: FileModel,
+        ) : ReadResult
+
+        data object Unavailable : ReadResult
+    }
+
     private fun aeadFor(context: Context): Aead? =
         aeadOverride ?: cachedAead ?: synchronized(lock) {
             aeadOverride ?: cachedAead ?: runCatching {
@@ -59,8 +67,13 @@ object ChatHistoryStore {
 
     fun load(context: Context): Map<String, List<ChatChannelMessage>> =
         synchronized(lock) {
+            val model =
+                when (val result = read(context)) {
+                    is ReadResult.Ok -> result.model
+                    ReadResult.Unavailable -> return@synchronized emptyMap()
+                }
             val lines =
-                read(context).lines.filterNot {
+                model.lines.filterNot {
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal
                         .isCallFrame(it.text)
                 }
@@ -79,7 +92,17 @@ object ChatHistoryStore {
             return
         }
         synchronized(lock) {
-            val stored = read(context).lines
+            val stored =
+                when (val result = read(context)) {
+                    is ReadResult.Ok -> {
+                        result.model.lines
+                    }
+
+                    ReadResult.Unavailable -> {
+                        Twig.warn { "ChatHistoryStore: refusing to overwrite unavailable history ciphertext" }
+                        return
+                    }
+                }
             if (stored.any { it.eventId == message.eventId && it.channel == message.channel }) return
             // The real echo of our own send replaces its optimistic "local-"/"queued-" line, as it
             // does in memory; otherwise both come back after a restart.
@@ -101,20 +124,40 @@ object ChatHistoryStore {
         }
     }
 
-    private fun read(context: Context): FileModel {
+    private fun read(context: Context): ReadResult {
         val enc = encryptedFile(context)
-        val aead = aeadFor(context)
-        if (!enc.exists() || aead == null) return FileModel()
-        return runCatching {
-            val ciphertext = enc.readBytes()
-            if (ciphertext.isEmpty()) {
-                FileModel()
-            } else {
-                json.decodeFromString<FileModel>(aead.decrypt(ciphertext, null).decodeToString())
+        if (!enc.exists()) return ReadResult.Ok(FileModel())
+        val ciphertext =
+            runCatching { enc.readBytes() }
+                .onFailure { error ->
+                    Twig.warn(error) { "ChatHistoryStore: failed to read history ciphertext" }
+                }.getOrNull()
+        return when {
+            ciphertext == null -> {
+                ReadResult.Unavailable
             }
-        }.onFailure { error ->
-            Twig.warn(error) { "ChatHistoryStore: failed to decrypt history; starting empty" }
-        }.getOrDefault(FileModel())
+
+            ciphertext.isEmpty() -> {
+                ReadResult.Ok(FileModel())
+            }
+
+            else -> {
+                val aead = aeadFor(context)
+                if (aead == null) {
+                    ReadResult.Unavailable
+                } else {
+                    runCatching {
+                        ReadResult.Ok(
+                            json.decodeFromString<FileModel>(aead.decrypt(ciphertext, null).decodeToString()),
+                        )
+                    }.onFailure { error ->
+                        Twig.warn(error) {
+                            "ChatHistoryStore: failed to decrypt history; preserving existing ciphertext"
+                        }
+                    }.getOrDefault(ReadResult.Unavailable)
+                }
+            }
+        }
     }
 
     private fun write(

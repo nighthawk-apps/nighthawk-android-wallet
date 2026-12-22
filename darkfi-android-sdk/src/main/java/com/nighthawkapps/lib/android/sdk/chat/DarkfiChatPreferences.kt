@@ -216,20 +216,79 @@ class DarkfiChatPreferences(
 
     /**
      * Configured ICE/TURN server URIs (`turns:` / `turn:`) for 1:1 calls.
-     * Stored newline- or comma-separated; Google STUN/TURN hosts are stripped by [buildCallIceConfig].
+     * Stored in [DarkfiChatSecureStore] (Tink AEAD DataStore) because TURN URIs carry
+     * `user:password` credentials; Google STUN/TURN hosts are stripped by [buildCallIceConfig].
      */
     var rtcIceServers: List<String>
-        get() =
-            sp
-                .getString(KEY_RTC_ICE_SERVERS, "")
-                .orEmpty()
-                .split('\n', ',')
-                .map { it.trim() }
-                .filter { it.isNotEmpty() }
-        set(value) {
-            val joined = value.map { it.trim() }.filter { it.isNotEmpty() }.joinToString("\n")
-            sp.edit().putString(KEY_RTC_ICE_SERVERS, joined).apply()
+        get() {
+            val secure = DarkfiChatSecureStore.getString(app, DarkfiChatSecureStore.KEY_RTC_ICE_SERVERS)
+            val raw =
+                if (secure != null) {
+                    if (sp.contains(KEY_RTC_ICE_SERVERS)) {
+                        sp.edit().remove(KEY_RTC_ICE_SERVERS).apply()
+                    }
+                    secure
+                } else {
+                    migrateLegacyRtcIceServers()
+                }
+            return parseIceServers(raw)
         }
+        set(value) {
+            val normalized = value.map { it.trim() }.filter { it.isNotEmpty() }
+            // Same lock as the migration, which could otherwise write the old servers over these.
+            synchronized(rtcIceServersMigrationLock) {
+                if (normalized.isEmpty()) {
+                    DarkfiChatSecureStore.remove(app, DarkfiChatSecureStore.KEY_RTC_ICE_SERVERS)
+                } else {
+                    DarkfiChatSecureStore.putString(
+                        app,
+                        DarkfiChatSecureStore.KEY_RTC_ICE_SERVERS,
+                        normalized.joinToString("\n"),
+                    )
+                }
+                if (sp.contains(KEY_RTC_ICE_SERVERS)) {
+                    sp.edit().remove(KEY_RTC_ICE_SERVERS).apply()
+                }
+            }
+        }
+
+    /**
+     * Moves TURN servers saved in plaintext by an older version into the encrypted store. Blocks
+     * on disk, so call it off the main thread. Does nothing when there is nothing to move.
+     */
+    fun migratePlaintextRtcIceServers() {
+        if (sp.contains(KEY_RTC_ICE_SERVERS)) {
+            migrateLegacyRtcIceServers()
+        }
+    }
+
+    private fun migrateLegacyRtcIceServers(): String =
+        synchronized(rtcIceServersMigrationLock) {
+            val existing = DarkfiChatSecureStore.getString(app, DarkfiChatSecureStore.KEY_RTC_ICE_SERVERS)
+            val result =
+                if (existing != null) {
+                    existing
+                } else if (sp.contains(KEY_RTC_ICE_SERVERS)) {
+                    val normalized =
+                        parseIceServers(sp.getString(KEY_RTC_ICE_SERVERS, "").orEmpty()).joinToString("\n")
+                    if (normalized.isNotEmpty()) {
+                        DarkfiChatSecureStore.putString(app, DarkfiChatSecureStore.KEY_RTC_ICE_SERVERS, normalized)
+                    }
+                    normalized
+                } else {
+                    ""
+                }
+            if (sp.contains(KEY_RTC_ICE_SERVERS)) {
+                sp.edit().remove(KEY_RTC_ICE_SERVERS).apply()
+            }
+            result
+        }
+
+    private fun parseIceServers(raw: String): List<String> =
+        raw
+            .split('\n', ',')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
 
     /**
      * Opt-in direct P2P media candidates for calls (default false = TURN relay only).
@@ -334,6 +393,7 @@ class DarkfiChatPreferences(
         private const val KEY_DARKIRC_REPLAY_MODE = "darkfi_darkirc_replay_mode"
         private const val KEY_FUD_TRANSFERS = "darkfi_allow_fud_transfers"
         private const val KEY_RTC_ICE_SERVERS = "darkfi_rtc_ice_servers"
+        private val rtcIceServersMigrationLock = Any()
         private const val KEY_RTC_ALLOW_DIRECT_P2P = "darkfi_rtc_allow_direct_p2p"
         private const val KEY_RTC_RELAY_OVER_PRIVACY_NETWORK = "darkfi_rtc_relay_over_privacy_network"
 

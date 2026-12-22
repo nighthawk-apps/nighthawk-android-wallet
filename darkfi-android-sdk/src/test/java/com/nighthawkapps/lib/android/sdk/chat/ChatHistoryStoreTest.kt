@@ -92,4 +92,57 @@ class ChatHistoryStoreTest {
         assertEquals(1, loaded["alice"]?.size)
         assertEquals(secretText, loaded["alice"]?.single()?.text)
     }
+
+    @Test
+    fun append_whenCiphertextCannotBeDecrypted_leavesOriginalFileUntouched() {
+        val goodAead = ChatHistoryStore.aeadOverride!!
+        ChatHistoryStore.append(
+            context,
+            ChatChannelMessage(
+                eventId = "evt-orig",
+                channel = "alice",
+                nick = "bob",
+                text = "preserved history line",
+                timestampMs = 1_000L,
+                isOutgoing = false,
+            ),
+        )
+        val encFile = File(context.filesDir, "chat_history_v1.enc")
+        assertTrue(encFile.exists())
+        val originalBytes = encFile.readBytes()
+
+        // Failing decrypt while encrypt still succeeds proves append() refuses to overwrite on ReadResult.Unavailable.
+        ChatHistoryStore.aeadOverride =
+            object : Aead {
+                override fun encrypt(
+                    plaintext: ByteArray,
+                    associatedData: ByteArray?,
+                ): ByteArray = goodAead.encrypt(plaintext, associatedData)
+
+                override fun decrypt(
+                    ciphertext: ByteArray,
+                    associatedData: ByteArray?,
+                ): ByteArray = throw java.security.GeneralSecurityException("keystore temporarily unavailable")
+            }
+
+        assertTrue(ChatHistoryStore.load(context).isEmpty())
+        ChatHistoryStore.append(
+            context,
+            ChatChannelMessage(
+                eventId = "evt-new",
+                channel = "alice",
+                nick = "me",
+                text = "must not wipe old history",
+                timestampMs = 2_000L,
+                isOutgoing = true,
+            ),
+        )
+
+        assertTrue(originalBytes.contentEquals(encFile.readBytes()))
+
+        // Once the real AEAD is available again, original history is completely intact.
+        ChatHistoryStore.aeadOverride = goodAead
+        val restored = ChatHistoryStore.load(context)["alice"].orEmpty()
+        assertEquals(listOf("evt-orig"), restored.map { it.eventId })
+    }
 }

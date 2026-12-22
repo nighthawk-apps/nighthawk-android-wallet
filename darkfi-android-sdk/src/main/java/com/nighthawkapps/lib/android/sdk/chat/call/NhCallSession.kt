@@ -7,13 +7,14 @@ import kotlinx.coroutines.flow.asStateFlow
 /**
  * In-app call state driven by `NHCALL1:` frames.
  *
- * Enforces EventGraph replay protection via a bounded `terminatedCallIds` set,
+ * Enforces EventGraph replay protection via a bounded set of terminated calls per peer,
  * tracks ICE/TURN relay preferences and trickled remote candidates, and derives
  * a symmetric SAS once real DTLS fingerprints are negotiated.
  * Audio/video RTP transport is not attached yet (`mediaLinked = false`).
  */
 object NhCallSession {
-    private const val MAX_TERMINATED_CALL_IDS = 256
+    internal const val MAX_TERMINATED_CALLS_PER_PEER = 64
+    internal const val MAX_REMOTE_CANDIDATES = 64
 
     enum class Phase { Idle, Outgoing, Incoming, Active, Ended }
 
@@ -46,10 +47,14 @@ object NhCallSession {
         val audioRxFrames: Long = 0,
         val videoTxFrames: Long = 0,
         val videoRxFrames: Long = 0,
-    )
+    ) {
+        internal fun isLivePhase(): Boolean = phase != Phase.Ended && phase != Phase.Idle
+    }
 
     private val lock = Any()
-    private val terminatedCallIds = LinkedHashSet<String>()
+
+    /** Ended call ids by peer, oldest first. Keyed by peer so nobody can end or evict another peer's call. */
+    private val terminatedCallIds = HashMap<String, LinkedHashSet<String>>()
     private val _snapshot = MutableStateFlow<Snapshot?>(null)
     val snapshot: StateFlow<Snapshot?> = _snapshot.asStateFlow()
 
@@ -89,7 +94,7 @@ object NhCallSession {
             when (frame.kind) {
                 NhCallSignal.Kind.Offer -> {
                     if (isOutgoing) return@synchronized Transition.Ignored
-                    if (frame.callId in terminatedCallIds) return@synchronized Transition.Ignored
+                    if (isTerminatedLocked(peerLabel, frame.callId)) return@synchronized Transition.Ignored
                     if (current != null && current.phase != Phase.Idle && current.phase != Phase.Ended) {
                         return@synchronized Transition.Ignored
                     }
@@ -112,10 +117,8 @@ object NhCallSession {
                 }
 
                 NhCallSignal.Kind.Ringing -> {
-                    if (!isOutgoing &&
-                        current != null &&
-                        current.callId == frame.callId &&
-                        current.phase == Phase.Outgoing &&
+                    if (current.matchesIncomingPeer(peerLabel, frame.callId, isOutgoing) &&
+                        current!!.phase == Phase.Outgoing &&
                         !current.peerRinging
                     ) {
                         _snapshot.value = current.copy(peerRinging = true)
@@ -126,10 +129,8 @@ object NhCallSession {
                 }
 
                 NhCallSignal.Kind.Answer -> {
-                    if (!isOutgoing &&
-                        current != null &&
-                        current.callId == frame.callId &&
-                        current.phase == Phase.Outgoing
+                    if (current.matchesIncomingPeer(peerLabel, frame.callId, isOutgoing) &&
+                        current!!.phase == Phase.Outgoing
                     ) {
                         val sas = NhCallSignal.deriveSas(frame.callId, current.localDtlsFpHex, frame.dtlsFpHex)
                         _snapshot.value =
@@ -147,33 +148,11 @@ object NhCallSession {
                 }
 
                 NhCallSignal.Kind.Hangup -> {
-                    rememberTerminatedLocked(frame.callId)
-                    if (!isOutgoing &&
-                        current != null &&
-                        current.callId == frame.callId &&
-                        current.phase != Phase.Ended &&
-                        current.phase != Phase.Idle
-                    ) {
-                        _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
-                        Transition.EndedByPeer
-                    } else {
-                        Transition.Ignored
-                    }
+                    applyTerminationLocked(peerLabel, frame.callId, isOutgoing, Transition.EndedByPeer)
                 }
 
                 NhCallSignal.Kind.Reject -> {
-                    rememberTerminatedLocked(frame.callId)
-                    if (!isOutgoing &&
-                        current != null &&
-                        current.callId == frame.callId &&
-                        current.phase != Phase.Ended &&
-                        current.phase != Phase.Idle
-                    ) {
-                        _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
-                        Transition.RejectedByPeer
-                    } else {
-                        Transition.Ignored
-                    }
+                    applyTerminationLocked(peerLabel, frame.callId, isOutgoing, Transition.RejectedByPeer)
                 }
             }
         }
@@ -190,19 +169,21 @@ object NhCallSession {
             if (current.callId != candidate.callId || current.peerLabel != peerLabel) return@synchronized false
             if (current.phase == Phase.Idle || current.phase == Phase.Ended) return@synchronized false
             if (!iceConfig.allowsCandidate(candidate.candidateType)) return@synchronized false
-            val duplicate =
-                current.remoteCandidates.any { existing ->
-                    existing.address == candidate.address &&
-                        existing.port == candidate.port &&
-                        existing.transport == candidate.transport &&
-                        existing.candidateType == candidate.candidateType
-                }
+            val duplicate = current.remoteCandidates.any { existing -> existing.sameEndpoint(candidate) }
             if (duplicate) return@synchronized false
+            val preferRelay =
+                iceConfig.prefersTurnRelay && candidate.candidateType == NhCallSignal.IceCandidateType.Relay
+            val canReplaceTrailingNonRelay =
+                preferRelay &&
+                    current.remoteCandidates.lastOrNull()?.candidateType != NhCallSignal.IceCandidateType.Relay
+            if (current.remoteCandidates.size >= MAX_REMOTE_CANDIDATES && !canReplaceTrailingNonRelay) {
+                return@synchronized false
+            }
             val updated =
-                if (iceConfig.prefersTurnRelay && candidate.candidateType == NhCallSignal.IceCandidateType.Relay) {
-                    listOf(candidate) + current.remoteCandidates
+                if (preferRelay) {
+                    (listOf(candidate) + current.remoteCandidates).take(MAX_REMOTE_CANDIDATES)
                 } else {
-                    current.remoteCandidates + candidate
+                    (current.remoteCandidates + candidate).take(MAX_REMOTE_CANDIDATES)
                 }
             _snapshot.value = current.copy(remoteCandidates = updated)
             true
@@ -219,7 +200,9 @@ object NhCallSession {
             val current = _snapshot.value ?: return@synchronized false
             if (current.callId != candidate.callId || current.peerLabel != peerLabel) return@synchronized false
             if (current.phase == Phase.Idle || current.phase == Phase.Ended) return@synchronized false
-            iceConfig.allowsCandidate(candidate.candidateType)
+            if (!iceConfig.allowsCandidate(candidate.candidateType)) return@synchronized false
+            current.remoteCandidates.size < MAX_REMOTE_CANDIDATES ||
+                current.remoteCandidates.any { existing -> existing.sameEndpoint(candidate) }
         }
 
     fun accept(
@@ -245,7 +228,7 @@ object NhCallSession {
     fun end() {
         synchronized(lock) {
             val current = _snapshot.value ?: return
-            rememberTerminatedLocked(current.callId)
+            rememberTerminatedLocked(current.peerLabel, current.callId)
             _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
         }
     }
@@ -268,7 +251,11 @@ object NhCallSession {
         }
     }
 
-    fun isTerminated(callId: String): Boolean = synchronized(lock) { callId in terminatedCallIds }
+    /** True when [peerLabel] hung up or rejected [callId], or this side ended it. */
+    fun isTerminated(
+        peerLabel: String,
+        callId: String,
+    ): Boolean = synchronized(lock) { isTerminatedLocked(peerLabel, callId) }
 
     fun updateLiveMedia(
         callId: String,
@@ -312,14 +299,54 @@ object NhCallSession {
         }
     }
 
-    private fun rememberTerminatedLocked(callId: String) {
+    /**
+     * A peer's hangup or reject. DarkIRC delivers in DAG order, not send order, so it can arrive
+     * before the offer it cancels. It is remembered even with no call in progress, or the late
+     * offer would ring for a dead call.
+     */
+    private fun applyTerminationLocked(
+        peerLabel: String,
+        callId: String,
+        isOutgoing: Boolean,
+        ended: Transition,
+    ): Transition {
+        if (isOutgoing) return Transition.Ignored
+        rememberTerminatedLocked(peerLabel, callId)
+        val current = _snapshot.value
+        if (!current.matchesIncomingPeer(peerLabel, callId, isOutgoing) || !current!!.isLivePhase()) {
+            return Transition.Ignored
+        }
+        _snapshot.value = current.copy(phase = Phase.Ended, mediaLinked = false, peerRinging = false)
+        return ended
+    }
+
+    private fun isTerminatedLocked(
+        peerLabel: String,
+        callId: String,
+    ): Boolean = terminatedCallIds[peerLabel]?.contains(callId) == true
+
+    private fun rememberTerminatedLocked(
+        peerLabel: String,
+        callId: String,
+    ) {
         if (callId.isBlank()) return
-        if (terminatedCallIds.add(callId) && terminatedCallIds.size > MAX_TERMINATED_CALL_IDS) {
-            val it = terminatedCallIds.iterator()
-            if (it.hasNext()) {
-                it.next()
-                it.remove()
-            }
+        val ids = terminatedCallIds.getOrPut(peerLabel) { LinkedHashSet() }
+        if (ids.add(callId) && ids.size > MAX_TERMINATED_CALLS_PER_PEER) {
+            ids.remove(ids.first())
         }
     }
+}
+
+private fun NhCallSession.Snapshot?.matchesIncomingPeer(
+    peerLabel: String,
+    callId: String,
+    isOutgoing: Boolean,
+): Boolean {
+    if (isOutgoing || this == null) return false
+    return this.peerLabel == peerLabel && this.callId == callId
+}
+
+private fun NhCallSignal.IceCandidate.sameEndpoint(other: NhCallSignal.IceCandidate): Boolean {
+    if (address != other.address || port != other.port) return false
+    return transport == other.transport && candidateType == other.candidateType
 }

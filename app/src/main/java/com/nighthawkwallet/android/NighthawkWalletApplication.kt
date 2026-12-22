@@ -15,6 +15,8 @@ import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
 import com.nighthawkapps.lib.android.spackle.StrictModeCompat
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 @Suppress("unused")
 class NighthawkWalletApplication : CoroutineApplication() {
@@ -35,6 +37,11 @@ class NighthawkWalletApplication : CoroutineApplication() {
         TransportNative.setDirectDisabled(
             DarkfiChatPreferences(this).disableDirectConnection,
         )
+        // TURN servers can carry a password. Do not wait for the relay settings to be opened.
+        applicationScope.launch(Dispatchers.IO) {
+            runCatching { DarkfiChatPreferences(this@NighthawkWalletApplication).migratePlaintextRtcIceServers() }
+                .onFailure { Twig.warn { "TURN server migration failed: ${it.javaClass.simpleName}" } }
+        }
         // Register coordinator without booting daemons/FGS during background WorkManager
         // or BroadcastReceiver process wakeups; daemons start on foreground ON_START.
         AppDaemonCoordinator.install(this, autoStart = false)

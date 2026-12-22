@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,6 +31,14 @@ object ChatDeliveryStore {
         }
     }
 
+    fun isDelivered(
+        context: Context,
+        deliveryId: String,
+    ): Boolean {
+        load(context)
+        return synchronized(lock) { deliveryId in _delivered.value }
+    }
+
     fun markDelivered(
         context: Context,
         deliveryId: String,
@@ -41,6 +50,15 @@ object ChatDeliveryStore {
             while (next.size > MAX_IDS) next.remove(next.first())
             _delivered.value = next
             prefs(context).edit().putString(KEY, next.joinToString(",")).apply()
+        }
+    }
+
+    @VisibleForTesting
+    internal fun resetForTesting(context: Context) {
+        synchronized(lock) {
+            _delivered.value = emptySet()
+            loaded = false
+            prefs(context).edit().clear().apply()
         }
     }
 

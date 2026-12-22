@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
+import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -14,12 +15,14 @@ import kotlinx.coroutines.withContext
 import java.io.File
 
 /**
- * AES-backed secure datastore for chat secrets (identity phrase, public id fingerprint, IRC PASS).
+ * AES-backed secure datastore for chat secrets (identity phrase, public id fingerprint, IRC PASS,
+ * TURN server URIs).
  */
 internal object DarkfiChatSecureStore {
     const val KEY_SECRET_PHRASE: String = "secret_phrase_words"
     const val KEY_PUBLIC_ID: String = "public_id_sha_hex"
     const val KEY_IRC_PASSWORD: String = "darkfi_irc_password"
+    const val KEY_RTC_ICE_SERVERS: String = "darkfi_rtc_ice_servers"
     const val KEY_NHID_ROOT_B64: String = "nhid_root_b64"
     const val KEY_NHID_DISPLAY: String = "nhid_display"
     const val KEY_NHID_DM_EPOCH: String = "nhid_dm_epoch"
@@ -28,6 +31,11 @@ internal object DarkfiChatSecureStore {
     private const val PREFS_FILE = "darkfi_chat_secure.preferences_pb"
 
     @Volatile private var dataStoreInstance: DataStore<Preferences>? = null
+
+    @VisibleForTesting
+    internal fun setDataStoreForTesting(store: DataStore<Preferences>?) {
+        dataStoreInstance = store
+    }
 
     private fun getDataStore(context: Context): DataStore<Preferences> {
         val app = context.applicationContext

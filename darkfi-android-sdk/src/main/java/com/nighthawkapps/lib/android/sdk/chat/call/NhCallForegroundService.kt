@@ -287,11 +287,13 @@ class NhCallForegroundService : Service() {
                 val permissionsOk =
                     hasPermission(context, Manifest.permission.RECORD_AUDIO) &&
                         (!video || hasPermission(context, Manifest.permission.CAMERA))
+                // Fail closed: if the PIN state cannot be read, never answer in place.
+                val needsUnlock = runCatching { ChatNotificationPolicy.callAnswerNeedsUnlock() }.getOrDefault(true)
                 val answerPending =
                     when (
                         answerRoute(
                             permissionsOk = permissionsOk,
-                            needsUnlock = ChatNotificationPolicy.callAnswerNeedsUnlock(),
+                            needsUnlock = needsUnlock,
                             hasLaunchIntent = contentPending != null,
                         )
                     ) {
@@ -467,15 +469,16 @@ class NhCallActionReceiver : BroadcastReceiver() {
         intent: Intent
     ) {
         val app = context.applicationContext
-        val controller = DarkfiChatController.getOrCreate(app)
         when (intent.action) {
             NhCallForegroundService.ACTION_ANSWER -> {
                 // The notification may predate the app locking again: never answer past the PIN.
-                if (ChatNotificationPolicy.callAnswerNeedsUnlock()) return
+                // Fail closed if the PIN state cannot be read.
+                if (runCatching { ChatNotificationPolicy.callAnswerNeedsUnlock() }.getOrDefault(true)) return
                 val micOk =
                     ContextCompat.checkSelfPermission(app, Manifest.permission.RECORD_AUDIO) ==
                         PackageManager.PERMISSION_GRANTED
                 if (!micOk) return
+                val controller = DarkfiChatController.getOrCreate(app)
                 val snap = NhCallSession.snapshot.value
                 if (snap == null) {
                     // Stale notification: no session left to answer; clear it instead.
@@ -491,11 +494,11 @@ class NhCallActionReceiver : BroadcastReceiver() {
             }
 
             NhCallForegroundService.ACTION_DECLINE -> {
-                controller.declineActiveCall()
+                DarkfiChatController.getOrCreate(app).declineActiveCall()
             }
 
             NhCallForegroundService.ACTION_HANGUP -> {
-                controller.hangupActiveCall()
+                DarkfiChatController.getOrCreate(app).hangupActiveCall()
             }
         }
     }

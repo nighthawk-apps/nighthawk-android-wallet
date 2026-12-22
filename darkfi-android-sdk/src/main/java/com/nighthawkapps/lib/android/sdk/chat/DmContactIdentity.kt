@@ -70,10 +70,20 @@ internal fun forgetIdentityOfPreviousKey(
     newKey: String,
     myDmSecret: String,
 ) {
-    NighthawkContactStore.findByNick(context, nick)?.rekeyedTo(newKey)?.let {
+    val trimmedNick = nick.trim()
+    NighthawkContactStore.findByNick(context, trimmedNick)?.rekeyedTo(newKey)?.let {
         NighthawkContactStore.upsert(context, it, myDmSecret = myDmSecret)
     }
-    DmConversationStore.loadAll(context).find { it.contactLabel == nick }?.rekeyedTo(newKey)?.let {
-        DmConversationStore.upsert(context, it)
+    var changed = false
+    val updated =
+        DmConversationStore.loadAll(context).map { meta ->
+            if (meta.contactLabel.trim().equals(trimmedNick, ignoreCase = true)) {
+                meta.rekeyedTo(newKey)?.also { changed = true } ?: meta
+            } else {
+                meta
+            }
+        }
+    if (changed) {
+        DmConversationStore.saveAll(context, updated)
     }
 }

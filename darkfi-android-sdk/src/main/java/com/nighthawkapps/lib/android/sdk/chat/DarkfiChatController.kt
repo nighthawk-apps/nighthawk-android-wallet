@@ -34,6 +34,7 @@ import com.nighthawkapps.lib.uniffi.blackhawk.resendChatMessage
 import com.nighthawkapps.lib.uniffi.blackhawk.sendChatMessage
 import com.nighthawkapps.lib.uniffi.blackhawk.startDarkirc
 import com.nighthawkapps.lib.uniffi.blackhawk.stopDarkirc
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -73,13 +74,26 @@ data class ChatChannelMessage(
  * Prefer [getOrCreate] so connect/read jobs survive Activity pause/recreate and
  * stay bound to an application-scoped [CoroutineScope] rather than `lifecycleScope`.
  */
-class DarkfiChatController(
+class DarkfiChatController internal constructor(
     private val scope: CoroutineScope,
     appContext: Context,
+    private val outgoingQueue: DarkfiChatOutgoingQueueStore,
+    private val nativeGateway: DarkircNativeGateway,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
+    constructor(
+        scope: CoroutineScope,
+        appContext: Context,
+    ) : this(
+        scope = scope,
+        appContext = appContext,
+        outgoingQueue = DarkfiChatOutgoingQueueStore.create(appContext.applicationContext),
+        nativeGateway = DefaultDarkircNativeGateway,
+        ioDispatcher = Dispatchers.IO,
+    )
+
     private val app = appContext.applicationContext
     private val preferences = DarkfiChatPreferences(app)
-    private val outgoingQueue = DarkfiChatOutgoingQueueStore.create(app)
     private var resendTicker: kotlinx.coroutines.Job? = null
 
     init {
@@ -199,7 +213,7 @@ class DarkfiChatController(
                 }
             }
         }
-        scope.launch(Dispatchers.IO) {
+        scope.launch(ioDispatcher) {
             refreshDmStateFromDisk()
             refreshChatIdentity(DarkfiChatIdentity(app))
             val loaded = ChatHistoryStore.load(app)
@@ -254,9 +268,10 @@ class DarkfiChatController(
     fun markDmConversationRead(contactLabel: String) {
         val label = contactLabel.trim()
         if (label.isEmpty()) return
-        val hasUnread = _dmConversations.value.any { it.contactLabel == label && it.unreadCount > 0 }
+        val hasUnread =
+            _dmConversations.value.any { it.contactLabel.equals(label, ignoreCase = true) && it.unreadCount > 0 }
         if (!hasUnread) return
-        scope.launch(Dispatchers.IO) {
+        scope.launch(ioDispatcher) {
             DmConversationStore.markRead(app, label)
             refreshDmStateFromDisk()
         }
@@ -507,11 +522,7 @@ class DarkfiChatController(
                         channel: String,
                         messageId: String,
                     ) {
-                        ChatDeliveryStore.markDelivered(app, messageId)
-                        outgoingQueue.removeByDeliveryId(messageId)
-                        if (outgoingQueue.loadAll().isEmpty()) {
-                            WorkManager.getInstance(app).cancelUniqueWork(OutgoingChatReconnectWorker.UNIQUE_WORK_NAME)
-                        }
+                        handleDelivered(messageId)
                     }
                 }
 
@@ -995,7 +1006,7 @@ class DarkfiChatController(
                 if (shouldForward) {
                     val extra = rtcMediaBridge.applyRemoteSignal(msg.text)
                     extra.forEach { wire -> sendCallSignal(msg.channel, wire) }
-                } else if (!msg.isOutgoing && isCandidateForUnknownCall(candidate.callId)) {
+                } else if (!msg.isOutgoing && isCandidateForUnknownCall(msg.channel, candidate.callId)) {
                     // The DAG can hand us a trickled candidate just before its offer.
                     earlyCallCandidates.hold(msg.channel, candidate.callId, msg.text)
                 }
@@ -1153,10 +1164,16 @@ class DarkfiChatController(
         }
     }
 
-    /** True when no live call owns [callId], so a candidate for it may belong to an offer still in flight. */
-    private fun isCandidateForUnknownCall(callId: String): Boolean {
+    /**
+     * True when no live call owns [callId] and [peerLabel] has not ended it, so a candidate for it
+     * may belong to an offer still in flight.
+     */
+    private fun isCandidateForUnknownCall(
+        peerLabel: String,
+        callId: String,
+    ): Boolean {
         val session = com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
-        if (session.isTerminated(callId)) return false
+        if (session.isTerminated(peerLabel, callId)) return false
         val snap = session.snapshot.value
         return snap == null || snap.callId != callId
     }
@@ -1262,11 +1279,19 @@ class DarkfiChatController(
         }
     }
 
+    internal fun handleDelivered(messageId: String) {
+        ChatDeliveryStore.markDelivered(app, messageId)
+        outgoingQueue.removeByDeliveryId(messageId)
+        if (outgoingQueue.loadAll().isEmpty()) {
+            nativeGateway.cancelReconnectWork(app)
+        }
+    }
+
     /** While the app runs, resend unacknowledged DMs as they fall due. */
     private fun startResendTicker() {
         if (resendTicker?.isActive == true) return
         resendTicker =
-            scope.launch(Dispatchers.IO) {
+            scope.launch(ioDispatcher) {
                 while (true) {
                     delay(RESEND_TICK_MS)
                     if (outgoingQueue.loadAll().any { it.delivery == "awaiting_ack" }) {
@@ -1276,10 +1301,10 @@ class DarkfiChatController(
             }
     }
 
-    private fun drainOutgoingQueue(): Boolean {
+    internal fun drainOutgoingQueue(): Boolean {
         val pending = outgoingQueue.loadAll().filter { it.delivery != "failed" }
-        val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-        val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+        val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
         if (pending.isNotEmpty() && isReadyForImmediateSend(status, phase)) {
             for (rec in pending) {
                 if (!trySendQueuedRecord(rec)) break
@@ -1287,15 +1312,15 @@ class DarkfiChatController(
         }
         val remaining = outgoingQueue.loadAll()
         if (remaining.isEmpty()) {
-            WorkManager.getInstance(app).cancelUniqueWork(OutgoingChatReconnectWorker.UNIQUE_WORK_NAME)
+            nativeGateway.cancelReconnectWork(app)
         }
         // Sent and awaiting acknowledgement counts as drained; resends follow their schedule.
         return remaining.none { it.delivery == "queued" || it.delivery == "sending" }
     }
 
     private fun trySendQueuedRecord(rec: PendingOutgoingChatRecord): Boolean {
-        val currentStatus = runCatching { darkircStatus() }.getOrDefault("not_running")
-        val currentPhase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        val currentStatus = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+        val currentPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
         if (!isReadyForImmediateSend(currentStatus, currentPhase)) {
             return false
         }
@@ -1312,23 +1337,39 @@ class DarkfiChatController(
                 )
             val nick = preferences.ensureIrcNickname()
             val deliveryId = sendRegisteringContacts(targetChan, nick, body)
-            if (deliveryId.isEmpty()) {
+            if (deliveryId.isEmpty() || ChatDeliveryStore.isDelivered(app, deliveryId)) {
                 outgoingQueue.remove(rec.id)
             } else {
                 outgoingQueue.update(rec.id) { awaitingAck(it, deliveryId) }
+                if (ChatDeliveryStore.isDelivered(app, deliveryId)) {
+                    outgoingQueue.remove(rec.id)
+                }
             }
             retagFirstQueuedOutgoing(rec.channelNormalized, rec.textSanitized, "local")
             true
         } catch (e: Exception) {
-            val retryable =
-                !isReadyForImmediateSend(
-                    runCatching { darkircStatus() }.getOrDefault("not_running"),
-                    runCatching { darkircConnectionPhase() }.getOrDefault("stopped"),
-                )
-            outgoingQueue.updateDelivery(rec.id, if (retryable) "queued" else "failed")
-            Twig.warn(e) { "Stopping drain at ${rec.id}" }
-            false
+            handleQueuedSendFailure(rec, e)
         }
+    }
+
+    private fun handleQueuedSendFailure(
+        rec: PendingOutgoingChatRecord,
+        error: Exception,
+    ): Boolean {
+        val stillReady =
+            isReadyForImmediateSend(
+                runCatching { nativeGateway.status() }.getOrDefault("not_running"),
+                runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped"),
+            )
+        if (!stillReady) {
+            outgoingQueue.updateDelivery(rec.id, "queued")
+            Twig.warn(error) { "Stopping drain at ${rec.id}" }
+            return false
+        }
+        outgoingQueue.updateDelivery(rec.id, "failed")
+        retagFirstQueuedOutgoing(rec.channelNormalized, rec.textSanitized, "failed")
+        Twig.warn(error) { "Marking outgoing record ${rec.id} failed; continuing drain" }
+        return true
     }
 
     /** Sent and waiting for the contact's acknowledgement; first resend per blackhawk's schedule. */
@@ -1344,35 +1385,75 @@ class DarkfiChatController(
         )
 
     private fun retryDelayMs(attempt: Int): Long =
-        (dmRetryDelaySecs(attempt.toUInt())?.toLong() ?: -1L).let { if (it < 0) -1L else it * MILLIS_PER_SECOND }
+        (nativeGateway.retryDelaySecs(attempt.toUInt())?.toLong() ?: -1L).let {
+            if (it < 0) -1L else it * MILLIS_PER_SECOND
+        }
 
     /**
      * Resend an unacknowledged DM under its delivery id once it is due. The contact
      * shows one message however many copies arrive. Gives up (failed) after a week.
-     * Returns false only when the daemon refused, so the drain stops.
+     * Returns false only when the daemon is no longer ready, so the drain stops.
      */
-    private fun resendIfDue(rec: PendingOutgoingChatRecord): Boolean {
+    internal fun resendIfDue(rec: PendingOutgoingChatRecord): Boolean {
         val deliveryId = rec.deliveryId ?: return true
+        if (ChatDeliveryStore.isDelivered(app, deliveryId)) {
+            outgoingQueue.remove(rec.id)
+            return true
+        }
         if (System.currentTimeMillis() < rec.nextAttemptAtMs) return true
         val nextDelay = retryDelayMs(rec.attempts + 1)
         return try {
             val targetChan = resolveContactTarget(rec.channelNormalized)
             val nick = preferences.ensureIrcNickname()
-            resendChatMessage(targetChan, nick, rec.textSanitized, deliveryId)
-            outgoingQueue.update(rec.id) {
-                if (nextDelay < 0) {
-                    it.copy(delivery = "failed", attempts = it.attempts + 1)
-                } else {
-                    it.copy(attempts = it.attempts + 1, nextAttemptAtMs = System.currentTimeMillis() + nextDelay)
-                }
-            }
-            if (nextDelay < 0) {
-                retagOutgoing(rec.channelNormalized, ChatDeliveryLabel.ACKED_PREFIX + deliveryId, "failed")
+            resendRegisteringContacts(targetChan, nick, rec.textSanitized, deliveryId)
+            if (ChatDeliveryStore.isDelivered(app, deliveryId)) {
+                outgoingQueue.remove(rec.id)
+            } else {
+                advanceResendRecord(rec, deliveryId, nextDelay, forceFail = false)
             }
             true
         } catch (e: Exception) {
-            Twig.warn(e) { "Resend of ${rec.id} failed; retrying on the next drain" }
-            false
+            handleResendFailure(rec, deliveryId, nextDelay, e)
+        }
+    }
+
+    private fun handleResendFailure(
+        rec: PendingOutgoingChatRecord,
+        deliveryId: String,
+        nextDelay: Long,
+        error: Exception,
+    ): Boolean {
+        val stillReady =
+            isReadyForImmediateSend(
+                runCatching { nativeGateway.status() }.getOrDefault("not_running"),
+                runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped"),
+            )
+        if (!stillReady) {
+            Twig.warn(error) { "Resend of ${rec.id} failed; retrying on the next drain" }
+            return false
+        }
+        val contactMissing = error.message?.contains(DM_CONTACT_NOT_REGISTERED, ignoreCase = true) == true
+        advanceResendRecord(rec, deliveryId, nextDelay, forceFail = contactMissing)
+        Twig.warn(error) { "Resend of ${rec.id} failed while connected; continuing drain" }
+        return true
+    }
+
+    private fun advanceResendRecord(
+        rec: PendingOutgoingChatRecord,
+        deliveryId: String,
+        nextDelay: Long,
+        forceFail: Boolean,
+    ) {
+        val failed = forceFail || nextDelay < 0
+        outgoingQueue.update(rec.id) {
+            if (failed) {
+                it.copy(delivery = "failed", attempts = it.attempts + 1)
+            } else {
+                it.copy(attempts = it.attempts + 1, nextAttemptAtMs = System.currentTimeMillis() + nextDelay)
+            }
+        }
+        if (failed) {
+            retagOutgoing(rec.channelNormalized, ChatDeliveryLabel.ACKED_PREFIX + deliveryId, "failed")
         }
     }
 
@@ -1469,12 +1550,27 @@ class DarkfiChatController(
         body: String,
     ): String =
         try {
-            sendChatMessage(target, nick, body)
+            nativeGateway.sendMessage(target, nick, body)
         } catch (e: Exception) {
             if (e.message?.contains(DM_CONTACT_NOT_REGISTERED) != true) throw e
-            DarkircCryptoManager.syncContactsToNative(app)
-            sendChatMessage(target, nick, body)
+            nativeGateway.syncContactsToNative(app)
+            nativeGateway.sendMessage(target, nick, body)
         }
+
+    private fun resendRegisteringContacts(
+        target: String,
+        nick: String,
+        body: String,
+        deliveryId: String,
+    ) {
+        try {
+            nativeGateway.resendMessage(target, nick, body, deliveryId)
+        } catch (e: Exception) {
+            if (e.message?.contains(DM_CONTACT_NOT_REGISTERED) != true) throw e
+            nativeGateway.syncContactsToNative(app)
+            nativeGateway.resendMessage(target, nick, body, deliveryId)
+        }
+    }
 
     private suspend fun drainPendingCallSignals() {
         callSignalSendMutex.withLock {
@@ -1830,24 +1926,26 @@ class DarkfiChatController(
                 "/msg" -> {
                     val msgParts = arg.split("\\s+".toRegex(), limit = 2)
                     if (msgParts.size == 2) {
-                        val target = msgParts[0].trim()
+                        val target = resolveContactTarget(msgParts[0].trim())
                         val msgContent = msgParts[1].trim()
-                        scope.launch(Dispatchers.IO) {
-                            try {
-                                val nick = preferences.ensureIrcNickname()
-                                val wireBody =
-                                    DarkfiChatCrypto.encryptMessageIfPossible(
-                                        app,
-                                        target,
-                                        msgContent,
-                                        delegateWireCryptoToDaemon = true,
-                                    )
-                                sendChatMessage(target, nick, wireBody)
-                            } catch (e: Exception) {
-                                Twig.error(e) { "FFI send /msg failed" }
+                        if (target.isNotEmpty() && msgContent.isNotEmpty()) {
+                            scope.launch(ioDispatcher) {
+                                try {
+                                    val nick = preferences.ensureIrcNickname()
+                                    val wireBody =
+                                        DarkfiChatCrypto.encryptMessageIfPossible(
+                                            app,
+                                            target,
+                                            msgContent,
+                                            delegateWireCryptoToDaemon = true,
+                                        )
+                                    sendRegisteringContacts(target, nick, wireBody)
+                                } catch (e: Exception) {
+                                    Twig.error(e) { "FFI send /msg failed" }
+                                }
                             }
+                            return
                         }
-                        return
                     }
                     recordSystemMessage(normalized, "Usage: /msg <target> <message>")
                     return
@@ -1876,9 +1974,9 @@ class DarkfiChatController(
             }
         }
 
-        scope.launch(Dispatchers.IO) {
-            val status = runCatching { darkircStatus() }.getOrDefault("not_running")
-            val phase = runCatching { darkircConnectionPhase() }.getOrDefault("stopped")
+        scope.launch(ioDispatcher) {
+            val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+            val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
             if (isReadyForImmediateSend(status, phase)) {
                 val wireBody =
                     DarkfiChatCrypto.encryptMessageIfPossible(
@@ -1893,7 +1991,7 @@ class DarkfiChatController(
                 try {
                     val nick = preferences.ensureIrcNickname()
                     val deliveryId = sendRegisteringContacts(normalized, nick, wireBody)
-                    if (deliveryId.isNotEmpty()) {
+                    if (deliveryId.isNotEmpty() && !ChatDeliveryStore.isDelivered(app, deliveryId)) {
                         // Keep it until the contact acknowledges it; resent on blackhawk's schedule.
                         val queued =
                             PendingOutgoingChatRecord(
@@ -1902,8 +2000,12 @@ class DarkfiChatController(
                                 queuedAtEpochMs = System.currentTimeMillis(),
                             )
                         outgoingQueue.enqueue(awaitingAck(queued, deliveryId))
-                        OutgoingChatReconnectWorker.schedule(app)
-                        startResendTicker()
+                        if (ChatDeliveryStore.isDelivered(app, deliveryId)) {
+                            outgoingQueue.removeByDeliveryId(deliveryId)
+                        } else {
+                            nativeGateway.scheduleReconnectWork(app)
+                            startResendTicker()
+                        }
                     }
                 } catch (e: Exception) {
                     retagOutgoing(normalized, localId, "failed")
@@ -1920,7 +2022,7 @@ class DarkfiChatController(
                     queuedAtEpochMs = System.currentTimeMillis(),
                 ),
             )
-            OutgoingChatReconnectWorker.schedule(app)
+            nativeGateway.scheduleReconnectWork(app)
 
             val nick = preferences.ensureIrcNickname()
             val line =
@@ -1976,7 +2078,7 @@ class DarkfiChatController(
                     )
                 DarkircCryptoManager.saveContact(app, config)
                 val existingContact = NighthawkContactStore.findByNick(app, label)
-                val existingMeta = DmConversationStore.loadAll(app).find { it.contactLabel == label }
+                val existingMeta = DmConversationStore.find(app, label, theirPublic)
                 val saving =
                     NighthawkContact(
                         id = label.lowercase(java.util.Locale.ROOT),
@@ -1996,6 +2098,7 @@ class DarkfiChatController(
                 DmConversationStore.upsert(
                     app,
                     (existingMeta ?: DmConversationMeta(contactLabel = label)).copy(
+                        contactLabel = label,
                         peerPublicKeyBase58 = theirPublic,
                         nhId = identity.conversationNhId,
                     ),
@@ -2011,7 +2114,7 @@ class DarkfiChatController(
                 DarkircCryptoManager.removeContact(app, label)
                 NighthawkContactStore.remove(app, label)
                 DmConversationStore.remove(app, label)
-                _messagesByChannel.update { cur -> cur - label }
+                _messagesByChannel.update { cur -> cur.filterKeys { !it.equals(label, ignoreCase = true) } }
                 refreshDmStateFromDisk()
             }
         }
@@ -2056,6 +2159,39 @@ class DarkfiChatController(
 
 private const val OPTIMISTIC_CLOCK_SKEW_BACKWARD_MS = 60_000L
 private const val OPTIMISTIC_LOCAL_FORWARD_WINDOW_MS = 300_000L
+
+internal interface DarkircNativeGateway {
+    fun status(): String = darkircStatus()
+
+    fun connectionPhase(): String = darkircConnectionPhase()
+
+    fun sendMessage(
+        channel: String,
+        nick: String,
+        message: String,
+    ): String = sendChatMessage(channel, nick, message)
+
+    fun resendMessage(
+        channel: String,
+        nick: String,
+        message: String,
+        messageId: String,
+    ) = resendChatMessage(channel, nick, message, messageId)
+
+    fun retryDelaySecs(attempt: UInt): ULong? = dmRetryDelaySecs(attempt)
+
+    fun syncContactsToNative(context: Context) = DarkircCryptoManager.syncContactsToNative(context)
+
+    fun cancelReconnectWork(context: Context) {
+        WorkManager.getInstance(context).cancelUniqueWork(OutgoingChatReconnectWorker.UNIQUE_WORK_NAME)
+    }
+
+    fun scheduleReconnectWork(context: Context) {
+        OutgoingChatReconnectWorker.schedule(context)
+    }
+}
+
+private object DefaultDarkircNativeGateway : DarkircNativeGateway
 
 internal fun chatTransportFor(network: PrivacyNetwork): DarkircTransport =
     when (network) {
