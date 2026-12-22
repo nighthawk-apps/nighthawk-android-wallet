@@ -25,6 +25,9 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.File
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import kotlin.concurrent.thread
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(RobolectricTestRunner::class)
@@ -177,6 +180,41 @@ class DarkfiChatControllerAuditRegressionTest {
             assertTrue(controller.drainOutgoingQueue())
             assertTrue(ChatDeliveryStore.isDelivered(app, "fast-ack-drain"))
             assertTrue(queueStore.loadAll().isEmpty())
+        }
+
+    /** The resend ticker, a reconnect and the background worker may all drain at the same moment. */
+    @Test
+    fun twoDrainsAtOnceSendAQueuedMessageOnce() =
+        runTest {
+            val gateway = FakeNativeGateway()
+            val sending = CountDownLatch(1)
+            val release = CountDownLatch(1)
+            gateway.sendHandler = { _, _, _ ->
+                sending.countDown()
+                release.await(5, TimeUnit.SECONDS)
+                "sent-once"
+            }
+            val controller = newController(gateway)
+            runCurrent()
+            queueStore.enqueue(
+                PendingOutgoingChatRecord(
+                    id = "rec-once",
+                    channelNormalized = "alice",
+                    textSanitized = "only once",
+                    queuedAtEpochMs = 1_000L,
+                ),
+            )
+
+            val first = thread { controller.drainOutgoingQueue() }
+            assertTrue(sending.await(5, TimeUnit.SECONDS))
+            val second = thread { controller.drainOutgoingQueue() }
+            second.join(500)
+            release.countDown()
+            first.join(5_000)
+            second.join(5_000)
+
+            assertEquals(1, gateway.sentCalls.size)
+            assertEquals("sent-once", queueStore.loadAll().single().deliveryId)
         }
 
     @Test

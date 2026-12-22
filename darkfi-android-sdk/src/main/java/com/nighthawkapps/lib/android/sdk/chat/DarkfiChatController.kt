@@ -174,6 +174,7 @@ class DarkfiChatController internal constructor(
     private var restartJob: Job? = null
     private var endedClearJob: Job? = null
     private val callSignalSendMutex = Mutex()
+    private val outboxDrainLock = Any()
 
     /** Transport the running daemon was started with, so the connected state reports it honestly. */
     @Volatile
@@ -1301,7 +1302,13 @@ class DarkfiChatController internal constructor(
             }
     }
 
-    internal fun drainOutgoingQueue(): Boolean {
+    /** One run at a time: two at once would both send the same queued message. */
+    internal fun drainOutgoingQueue(): Boolean =
+        synchronized(outboxDrainLock) {
+            drainOutgoingQueueLocked()
+        }
+
+    private fun drainOutgoingQueueLocked(): Boolean {
         val pending = outgoingQueue.loadAll().filter { it.delivery != "failed" }
         val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
         val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
