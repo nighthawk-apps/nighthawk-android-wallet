@@ -526,7 +526,7 @@ class NighthawkBleLink(
                         val evicted = peers.admit(id, System.currentTimeMillis())
                         if (evicted != null) dropPeerLocked(evicted)
                     } else {
-                        serverDevices.remove(id)
+                        serverPeerGoneLocked(id)
                     }
                 }
             }
@@ -726,6 +726,13 @@ internal fun NighthawkBleLink.dropPeerLocked(id: String) {
     peers.forget(id)
     inboxAssemblers.remove(id)
     clientWrites.forget(id)
+}
+
+/** [id] disconnected from our GATT server. Unless we also dialled it, nothing is left of the link. */
+@RequiresApi(Build.VERSION_CODES.S)
+internal fun NighthawkBleLink.serverPeerGoneLocked(id: String) {
+    serverDevices.remove(id)
+    if (!clientGatts.containsKey(id)) dropPeerLocked(id)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
