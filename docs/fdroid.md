@@ -37,7 +37,20 @@ srclib SHA edit.
 
 Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is branch/`workflow_dispatch` + Play secrets). F-Droid’s scanner is separate.
 
-## 3.3.03 (this release)
+## 3.3.04 (this release)
+
+| Field | Value |
+|---|---|
+| `WALLET_VERSION_NAME` | `3.3.04` |
+| `WALLET_VERSION_CODE` | `30300804` |
+| `Suggested git tag` | `v3.3.04` |
+| Fastlane | `fastlane/metadata/android/en-US/changelogs/30300804.txt` |
+| Blackhawk FFI pin | `0.4.9` (`third_party/blackhawk` @ `4cd62e6ecbf71af4117b545c0e61169f9786801d`, DarkFi `5d4ee050f`) |
+| Signing | Unchanged: F-Droid signs its build; GitHub APK uses the testnet upload key when published. |
+
+Calls use the Blackhawk call engine and `NHCALL2` signaling with a committed safety code. They cannot connect to 3.3.03 or older. A wallet database that cannot be opened is kept instead of replaced, and only one outbox drain runs at a time, so messages are not sent twice.
+
+## 3.3.03
 
 | Field | Value |
 |---|---|

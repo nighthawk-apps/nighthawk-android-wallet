@@ -1,0 +1,1 @@
+Calls are rebuilt: steadier audio, video that adapts to your connection, and a six-digit safety code that also catches someone relaying the call. Both people need this version to call each other. If the wallet database cannot be opened, the app now keeps it instead of starting a new one. Chat messages are no longer sent twice, and connecting over Tor or Nym is more reliable.
