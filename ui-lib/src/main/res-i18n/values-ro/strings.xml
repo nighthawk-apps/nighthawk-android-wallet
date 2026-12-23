@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Se așteaptă Tor…</string>
     <string name="chat_status_nym_not_connected">Nym nu este conectat. Verifică Nym în Setări, apoi atinge Reîncearcă.</string>
     <string name="chat_status_tor_unreachable">Tor nu este accesibil. Verifică Tor în Setări, apoi atinge Reîncearcă.</string>
-    <string name="chat_status_emulator_direct">Se conectează direct pe simulator…</string>
     <string name="chat_status_nym_fallback">Nym nu a putut ajunge la nodurile de chat. Se conectează direct pentru această sesiune…</string>
     <string name="chat_message_not_sent">Mesajul nu a fost trimis. Verifică conexiunea, apoi trimite-l din nou.</string>
     <string name="chat_call_outgoing_audio">Apel audio de ieșire</string>

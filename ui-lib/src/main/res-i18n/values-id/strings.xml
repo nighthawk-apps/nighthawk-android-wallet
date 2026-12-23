@@ -954,7 +954,6 @@
     <string name="chat_status_waiting_for_tor">Menunggu Tor…</string>
     <string name="chat_status_nym_not_connected">Nym tidak terhubung. Periksa Nym di Pengaturan, lalu ketuk Coba lagi.</string>
     <string name="chat_status_tor_unreachable">Tor tidak terjangkau. Periksa Tor di Pengaturan, lalu ketuk Coba lagi.</string>
-    <string name="chat_status_emulator_direct">Menyambung langsung di simulator…</string>
     <string name="chat_status_nym_fallback">Nym tidak dapat menjangkau rekan chat. Menyambung langsung untuk sesi ini…</string>
     <string name="chat_message_not_sent">Pesan tidak terkirim. Periksa koneksi Anda, lalu kirim lagi.</string>
     <string name="chat_call_outgoing_audio">Panggilan audio keluar</string>

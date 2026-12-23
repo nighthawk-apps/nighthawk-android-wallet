@@ -38,7 +38,6 @@
     <string name="chat_status_waiting_for_tor">Waiting for Tor…</string>
     <string name="chat_status_nym_not_connected">Nym is not connected. Check Nym in Settings, then tap Retry.</string>
     <string name="chat_status_tor_unreachable">Tor is not reachable. Check Tor in Settings, then tap Retry.</string>
-    <string name="chat_status_emulator_direct">Connecting directly on the emulator…</string>
     <string name="chat_status_nym_fallback">Nym could not reach chat peers. Connecting directly for this session…</string>
     <string name="chat_message_not_sent">Message not sent. Check your connection, then send it again.</string>
     <string name="chat_call_outgoing_audio">Outgoing audio call</string>

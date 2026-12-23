@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Tor प्रतीक्ष्यते…</string>
     <string name="chat_status_nym_not_connected">Nym न सम्बद्धम्। विन्यासे Nym परीक्ष्य पुनःप्रयत्नं स्पृश्यताम्।</string>
     <string name="chat_status_tor_unreachable">Tor न प्राप्यते। विन्यासे Tor परीक्ष्य पुनःप्रयत्नं स्पृश्यताम्।</string>
-    <string name="chat_status_emulator_direct">अनुकारके साक्षात् सम्बध्यते…</string>
     <string name="chat_status_nym_fallback">Nym संलापसमकक्षान् प्राप्तुं न शक्तम्। अस्मिन् सत्रे साक्षात् सम्बध्यते…</string>
     <string name="chat_message_not_sent">संदेशः न प्रेषितः। संयोजनं परीक्ष्य पुनः प्रेष्यताम्।</string>
     <string name="chat_call_outgoing_audio">निर्गच्छत् ध्वन्याह्वानम्</string>

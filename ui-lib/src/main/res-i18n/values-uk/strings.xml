@@ -941,7 +941,6 @@
     <string name="chat_status_waiting_for_tor">Очікування Tor…</string>
     <string name="chat_status_nym_not_connected">Nym не підключено. Перевірте Nym у Налаштуваннях, потім натисніть «Повторити».</string>
     <string name="chat_status_tor_unreachable">Tor недоступний. Перевірте Tor у Налаштуваннях, потім натисніть «Повторити».</string>
-    <string name="chat_status_emulator_direct">Пряме підключення в симуляторі…</string>
     <string name="chat_status_nym_fallback">Nym не зміг зв’язатися з пірами чату. Пряме підключення для цього сеансу…</string>
     <string name="chat_message_not_sent">Повідомлення не надіслано. Перевірте з’єднання й надішліть його ще раз.</string>
     <string name="chat_call_outgoing_audio">Вихідний аудіодзвінок</string>

@@ -954,7 +954,6 @@
     <string name="chat_status_waiting_for_tor">بانتظار Tor…</string>
     <string name="chat_status_nym_not_connected">Nym غير متصل. تحقق من Nym في الإعدادات، ثم اضغط إعادة المحاولة.</string>
     <string name="chat_status_tor_unreachable">يتعذر الوصول إلى Tor. تحقق من Tor في الإعدادات، ثم اضغط إعادة المحاولة.</string>
-    <string name="chat_status_emulator_direct">جارٍ الاتصال مباشرة على المحاكي…</string>
     <string name="chat_status_nym_fallback">تعذر على Nym الوصول إلى أقران الدردشة. جارٍ الاتصال مباشرة لهذه الجلسة…</string>
     <string name="chat_message_not_sent">لم تُرسل الرسالة. تحقق من اتصالك، ثم أعد إرسالها.</string>
     <string name="chat_call_outgoing_audio">مكالمة صوتية صادرة</string>

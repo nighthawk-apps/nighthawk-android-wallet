@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Tor-க்காகக் காத்திருக்கிறது…</string>
     <string name="chat_status_nym_not_connected">Nym இணைக்கப்படவில்லை. அமைப்புகளில் Nym-ஐச் சரிபார்த்து மீண்டும் முயற்சி தட்டவும்.</string>
     <string name="chat_status_tor_unreachable">Tor அடைய முடியவில்லை. அமைப்புகளில் Tor-ஐச் சரிபார்த்து மீண்டும் முயற்சி தட்டவும்.</string>
-    <string name="chat_status_emulator_direct">சிமுலேட்டரில் நேரடியாக இணைக்கிறது…</string>
     <string name="chat_status_nym_fallback">Nym அரட்டைப் பியர்களை அடைய முடியவில்லை. இந்த அமர்வுக்கு நேரடியாக இணைக்கிறது…</string>
     <string name="chat_message_not_sent">செய்தி அனுப்பப்படவில்லை. இணைப்பைச் சரிபார்த்து மீண்டும் அனுப்பவும்.</string>
     <string name="chat_call_outgoing_audio">வெளிச்செல்லும் ஆடியோ அழைப்பு</string>

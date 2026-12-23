@@ -941,7 +941,6 @@
     <string name="chat_status_waiting_for_tor">Čekání na Tor…</string>
     <string name="chat_status_nym_not_connected">Nym není připojen. Zkontrolujte Nym v Nastavení a klepněte na Zkusit znovu.</string>
     <string name="chat_status_tor_unreachable">Tor není dostupný. Zkontrolujte Tor v Nastavení a klepněte na Zkusit znovu.</string>
-    <string name="chat_status_emulator_direct">Přímé připojení na emulátoru…</string>
     <string name="chat_status_nym_fallback">Nym se nedostal k protějškům chatu. Pro tuto relaci se připojuje přímo…</string>
     <string name="chat_message_not_sent">Zpráva nebyla odeslána. Zkontrolujte připojení a odešlete ji znovu.</string>
     <string name="chat_call_outgoing_audio">Odchozí hlasový hovor</string>

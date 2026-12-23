@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Αναμονή για το Tor…</string>
     <string name="chat_status_nym_not_connected">Το Nym δεν είναι συνδεδεμένο. Ελέγξτε το Nym στις Ρυθμίσεις και πατήστε Επανάληψη.</string>
     <string name="chat_status_tor_unreachable">Το Tor δεν είναι προσβάσιμο. Ελέγξτε το Tor στις Ρυθμίσεις και πατήστε Επανάληψη.</string>
-    <string name="chat_status_emulator_direct">Απευθείας σύνδεση στον προσομοιωτή…</string>
     <string name="chat_status_nym_fallback">Το Nym δεν μπόρεσε να φτάσει τους ομότιμους της συνομιλίας. Απευθείας σύνδεση για αυτή τη συνεδρία…</string>
     <string name="chat_message_not_sent">Το μήνυμα δεν στάλθηκε. Ελέγξτε τη σύνδεση και στείλτε το ξανά.</string>
     <string name="chat_call_outgoing_audio">Εξερχόμενη φωνητική κλήση</string>

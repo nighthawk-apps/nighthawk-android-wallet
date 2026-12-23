@@ -954,7 +954,6 @@
     <string name="chat_status_waiting_for_tor">Tor 대기 중…</string>
     <string name="chat_status_nym_not_connected">Nym이 연결되지 않았습니다. 설정에서 Nym을 확인한 뒤 재시도를 누르세요.</string>
     <string name="chat_status_tor_unreachable">Tor에 연결할 수 없습니다. 설정에서 Tor를 확인한 뒤 재시도를 누르세요.</string>
-    <string name="chat_status_emulator_direct">시뮬레이터에서 직접 연결 중…</string>
     <string name="chat_status_nym_fallback">Nym으로 채팅 피어에 연결하지 못했습니다. 이 세션은 직접 연결 중…</string>
     <string name="chat_message_not_sent">메시지가 전송되지 않았습니다. 연결을 확인한 뒤 다시 보내세요.</string>
     <string name="chat_call_outgoing_audio">발신 음성 통화</string>

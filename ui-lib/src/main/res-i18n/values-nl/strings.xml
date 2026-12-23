@@ -935,7 +935,6 @@
     <string name="chat_status_waiting_for_tor">Wachten op Tor…</string>
     <string name="chat_status_nym_not_connected">Nym is niet verbonden. Controleer Nym in Instellingen en tik op Opnieuw.</string>
     <string name="chat_status_tor_unreachable">Tor is niet bereikbaar. Controleer Tor in Instellingen en tik op Opnieuw.</string>
-    <string name="chat_status_emulator_direct">Direct verbinden op de simulator…</string>
     <string name="chat_status_nym_fallback">Nym kon de chatpeers niet bereiken. Direct verbinden voor deze sessie…</string>
     <string name="chat_message_not_sent">Bericht niet verzonden. Controleer je verbinding en verstuur het opnieuw.</string>
     <string name="chat_call_outgoing_audio">Uitgaand audiogesprek</string>

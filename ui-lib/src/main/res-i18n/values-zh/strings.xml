@@ -954,7 +954,6 @@
     <string name="chat_status_waiting_for_tor">正在等待 Tor…</string>
     <string name="chat_status_nym_not_connected">Nym 未连接。请在设置中检查 Nym，然后点按「重试」。</string>
     <string name="chat_status_tor_unreachable">无法连接 Tor。请在设置中检查 Tor，然后点按「重试」。</string>
-    <string name="chat_status_emulator_direct">正在模拟器上直接连接…</string>
     <string name="chat_status_nym_fallback">Nym 无法连接聊天对等节点。本次会话改为直接连接…</string>
     <string name="chat_message_not_sent">消息未发送。请检查连接后重新发送。</string>
     <string name="chat_call_outgoing_audio">呼出语音通话</string>

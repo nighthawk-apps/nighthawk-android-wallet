@@ -935,7 +935,6 @@
     <string name="chat_status_waiting_for_tor">Tor का इंतज़ार…</string>
     <string name="chat_status_nym_not_connected">Nym कनेक्ट नहीं है। सेटिंग्स में Nym जाँचें, फिर पुनः प्रयास पर टैप करें।</string>
     <string name="chat_status_tor_unreachable">Tor पहुँच में नहीं है। सेटिंग्स में Tor जाँचें, फिर पुनः प्रयास पर टैप करें।</string>
-    <string name="chat_status_emulator_direct">सिम्युलेटर पर सीधे कनेक्ट हो रहा है…</string>
     <string name="chat_status_nym_fallback">Nym चैट पीयर तक नहीं पहुँच सका। इस सत्र के लिए सीधे कनेक्ट हो रहा है…</string>
     <string name="chat_message_not_sent">संदेश नहीं भेजा गया। कनेक्शन जाँचें, फिर दोबारा भेजें।</string>
     <string name="chat_call_outgoing_audio">आउटगोइंग ऑडियो कॉल</string>

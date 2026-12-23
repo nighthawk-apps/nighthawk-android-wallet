@@ -954,7 +954,6 @@
     <string name="chat_status_waiting_for_tor">Torを待機中…</string>
     <string name="chat_status_nym_not_connected">Nymが未接続です。設定でNymを確認して、再試行をタップしてください。</string>
     <string name="chat_status_tor_unreachable">Torに到達できません。設定でTorを確認して、再試行をタップしてください。</string>
-    <string name="chat_status_emulator_direct">シミュレータで直接接続中…</string>
     <string name="chat_status_nym_fallback">Nymからチャットのピアに到達できませんでした。このセッションは直接接続中…</string>
     <string name="chat_message_not_sent">メッセージを送信できませんでした。接続を確認して、もう一度送信してください。</string>
     <string name="chat_call_outgoing_audio">音声通話を発信中</string>

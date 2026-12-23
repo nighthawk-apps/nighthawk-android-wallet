@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Odotetaan Toria…</string>
     <string name="chat_status_nym_not_connected">Nym ei ole yhteydessä. Tarkista Nym asetuksista ja napauta Yritä uudelleen.</string>
     <string name="chat_status_tor_unreachable">Toriin ei saada yhteyttä. Tarkista Tor asetuksista ja napauta Yritä uudelleen.</string>
-    <string name="chat_status_emulator_direct">Yhdistetään suoraan simulaattorissa…</string>
     <string name="chat_status_nym_fallback">Nym ei tavoittanut keskustelun vertaisia. Yhdistetään suoraan tämän istunnon ajaksi…</string>
     <string name="chat_message_not_sent">Viestiä ei lähetetty. Tarkista yhteys ja lähetä se uudelleen.</string>
     <string name="chat_call_outgoing_audio">Lähtevä äänipuhelu</string>

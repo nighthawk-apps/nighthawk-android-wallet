@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Bíð eftir Tor…</string>
     <string name="chat_status_nym_not_connected">Nym er ekki tengt. Athugaðu Nym í stillingum og ýttu svo á Reyna aftur.</string>
     <string name="chat_status_tor_unreachable">Tor næst ekki. Athugaðu Tor í stillingum og ýttu svo á Reyna aftur.</string>
-    <string name="chat_status_emulator_direct">Tengist beint í hermi…</string>
     <string name="chat_status_nym_fallback">Nym náði ekki til spjalljafningja. Tengist beint í þessari lotu…</string>
     <string name="chat_message_not_sent">Skilaboðin voru ekki send. Athugaðu tenginguna og sendu þau aftur.</string>
     <string name="chat_call_outgoing_audio">Útgangandi hljóðsímtal</string>

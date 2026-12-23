@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">ממתין ל-Tor…</string>
     <string name="chat_status_nym_not_connected">Nym לא מחובר. בדקו את Nym בהגדרות ואז הקישו על נסה שוב.</string>
     <string name="chat_status_tor_unreachable">לא ניתן להגיע ל-Tor. בדקו את Tor בהגדרות ואז הקישו על נסה שוב.</string>
-    <string name="chat_status_emulator_direct">מתחבר ישירות בסימולטור…</string>
     <string name="chat_status_nym_fallback">Nym לא הצליח להגיע לעמיתי הצ\'אט. מתחבר ישירות להפעלה הזו…</string>
     <string name="chat_message_not_sent">ההודעה לא נשלחה. בדקו את החיבור ושלחו אותה שוב.</string>
     <string name="chat_call_outgoing_audio">שיחת שמע יוצאת</string>

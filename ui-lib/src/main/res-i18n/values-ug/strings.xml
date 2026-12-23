@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Tor كۈتۈلۈۋاتىدۇ…</string>
     <string name="chat_status_nym_not_connected">Nym ئۇلانمىغان. تەڭشەكتە Nym نى تەكشۈرۈپ، قايتا سىناشنى بېسىڭ.</string>
     <string name="chat_status_tor_unreachable">Tor غا يەتكىلى بولمىدى. تەڭشەكتە Tor نى تەكشۈرۈپ، قايتا سىناشنى بېسىڭ.</string>
-    <string name="chat_status_emulator_direct">تەقلىدلەشتۈرگۈچتە بىۋاسىتە ئۇلىنىۋاتىدۇ…</string>
     <string name="chat_status_nym_fallback">Nym پاراڭ ھەمراھلىرىغا يېتەلمىدى. بۇ قېتىم بىۋاسىتە ئۇلىنىۋاتىدۇ…</string>
     <string name="chat_message_not_sent">ئۇچۇر ئەۋەتىلمىدى. ئۇلىنىشنى تەكشۈرۈپ قايتا ئەۋەتىڭ.</string>
     <string name="chat_call_outgoing_audio">چىقىۋاتقان ئاۋازلىق سۆزلىشىش</string>

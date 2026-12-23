@@ -954,7 +954,6 @@
     <string name="chat_status_waiting_for_tor">Aguardando o Tor…</string>
     <string name="chat_status_nym_not_connected">O Nym não está conectado. Verifique o Nym em Configurações e toque em Tentar novamente.</string>
     <string name="chat_status_tor_unreachable">O Tor não está acessível. Verifique o Tor em Configurações e toque em Tentar novamente.</string>
-    <string name="chat_status_emulator_direct">Conectando diretamente no simulador…</string>
     <string name="chat_status_nym_fallback">O Nym não alcançou os pares do chat. Conectando diretamente nesta sessão…</string>
     <string name="chat_message_not_sent">Mensagem não enviada. Verifique a conexão e envie novamente.</string>
     <string name="chat_call_outgoing_audio">Chamada de áudio de saída</string>

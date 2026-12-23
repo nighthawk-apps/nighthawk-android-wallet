@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Изчакване на Tor…</string>
     <string name="chat_status_nym_not_connected">Nym не е свързан. Проверете Nym в Настройки и натиснете „Повтори“.</string>
     <string name="chat_status_tor_unreachable">Tor е недостъпен. Проверете Tor в Настройки и натиснете „Повтори“.</string>
-    <string name="chat_status_emulator_direct">Директно свързване в симулатора…</string>
     <string name="chat_status_nym_fallback">Nym не успя да достигне пиърите на чата. Директно свързване за тази сесия…</string>
     <string name="chat_message_not_sent">Съобщението не е изпратено. Проверете връзката и го изпратете отново.</string>
     <string name="chat_call_outgoing_audio">Изходящо аудиообаждане</string>

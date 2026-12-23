@@ -947,7 +947,6 @@
     <string name="chat_status_waiting_for_tor">Venter på Tor…</string>
     <string name="chat_status_nym_not_connected">Nym er ikke tilkoblet. Sjekk Nym i Innstillinger, og trykk deretter Prøv igjen.</string>
     <string name="chat_status_tor_unreachable">Tor er ikke tilgjengelig. Sjekk Tor i Innstillinger, og trykk deretter Prøv igjen.</string>
-    <string name="chat_status_emulator_direct">Kobler til direkte på simulatoren…</string>
     <string name="chat_status_nym_fallback">Nym kunne ikke nå chatmotparter. Kobler til direkte for denne økten…</string>
     <string name="chat_message_not_sent">Meldingen ble ikke sendt. Sjekk tilkoblingen, og send den på nytt.</string>
     <string name="chat_call_outgoing_audio">Utgående lydsamtale</string>
