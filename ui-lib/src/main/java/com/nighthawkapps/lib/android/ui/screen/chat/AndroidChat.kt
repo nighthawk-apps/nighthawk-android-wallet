@@ -141,6 +141,8 @@ import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationList
+import com.nighthawkapps.lib.android.ui.screen.chat.view.DrkComposerDialog
+import com.nighthawkapps.lib.android.ui.screen.chat.view.DrkPayment
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
@@ -378,8 +380,6 @@ private fun ChatScreen(
     var pendingPublicInvoice by remember { mutableStateOf<String?>(null) }
     var pendingClearnetUrl by remember { mutableStateOf<String?>(null) }
     var showDrkComposer by remember { mutableStateOf(false) }
-    var drkAmount by remember { mutableStateOf("") }
-    var drkMemo by remember { mutableStateOf("") }
     var drkAddress by remember { mutableStateOf("") }
     var fudPrompt by remember { mutableStateOf<FudPromptUi?>(null) }
 
@@ -1185,11 +1185,11 @@ private fun ChatScreen(
         }
     }
 
-    fun postChatPayment(tip: Boolean) {
-        val address = drkAddress.trim()
-        if (address.isEmpty() || activeThreadKey.isBlank()) return
-        val memo = drkMemo.trim().ifBlank { if (tip) "Tip" else null }
-        val uri = DeepLinkUtil.buildPaymentRequestUri(address, drkAmount.ifBlank { null }, memo) ?: return
+    fun postChatPayment(
+        payment: DrkPayment,
+        uri: String,
+    ) {
+        if (activeThreadKey.isBlank()) return
         val receipt =
             ChatReceipt(
                 id =
@@ -1197,9 +1197,9 @@ private fun ChatScreen(
                         .randomUUID()
                         .toString(),
                 phase = ChatReceiptPhase.Pending,
-                amount = drkAmount.ifBlank { "0" },
-                address = address,
-                memo = memo,
+                amount = payment.amount.ifBlank { "0" },
+                address = payment.address,
+                memo = payment.memo,
                 txId = null,
             )
         ChatReceiptStore.upsert(context, receipt)
@@ -1210,65 +1210,19 @@ private fun ChatScreen(
     }
 
     if (showDrkComposer) {
-        AlertDialog(
-            onDismissRequest = { showDrkComposer = false },
-            title = { Text(stringResource(R.string.ns_chat_send_drk)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(
-                        value = drkAmount,
-                        onValueChange = { drkAmount = it },
-                        label = { Text(stringResource(R.string.ns_request_amount_hint)) },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = drkMemo,
-                        onValueChange = { drkMemo = it },
-                        label = { Text(stringResource(R.string.ns_request_memo_hint)) },
-                        singleLine = true,
-                    )
-                    OutlinedTextField(
-                        value = drkAddress,
-                        onValueChange = { drkAddress = it },
-                        label = { Text(stringResource(R.string.ns_chat_drk_address)) },
-                        singleLine = true,
-                    )
+        DrkComposerDialog(
+            receiveAddress = receiveAddress,
+            payToAddress = drkAddress,
+            onRequest = { uri ->
+                showDrkComposer = false
+                if (inboxMode == ChatInboxMode.Channels && activeThreadKey.startsWith("#")) {
+                    pendingPublicInvoice = uri
+                } else if (activeThreadKey.isNotBlank()) {
+                    controller.sendToChannel(activeThreadKey, uri)
                 }
             },
-            confirmButton = {
-                Row {
-                    TextButton(
-                        onClick = {
-                            val uri =
-                                DeepLinkUtil.buildPaymentRequestUri(
-                                    receiveAddress,
-                                    drkAmount,
-                                    drkMemo,
-                                )
-                            showDrkComposer = false
-                            if (uri == null) return@TextButton
-                            if (inboxMode == ChatInboxMode.Channels && activeThreadKey.startsWith("#")) {
-                                pendingPublicInvoice = uri
-                            } else if (activeThreadKey.isNotBlank()) {
-                                controller.sendToChannel(activeThreadKey, uri)
-                            }
-                        },
-                    ) {
-                        Text(stringResource(R.string.ns_chat_attach_request))
-                    }
-                    TextButton(onClick = { postChatPayment(tip = false) }) {
-                        Text(stringResource(R.string.ns_chat_send))
-                    }
-                    TextButton(onClick = { postChatPayment(tip = true) }) {
-                        Text(stringResource(R.string.ns_chat_tip))
-                    }
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDrkComposer = false }) {
-                    Text(stringResource(R.string.ns_cancel))
-                }
-            },
+            onSend = ::postChatPayment,
+            onDismiss = { showDrkComposer = false },
         )
     }
 
