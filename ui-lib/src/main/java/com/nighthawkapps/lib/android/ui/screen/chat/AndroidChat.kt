@@ -122,6 +122,7 @@ import com.nighthawkapps.lib.android.sdk.chat.hud.ChatMessageLexer
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimeline
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimelineItem
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
+import com.nighthawkapps.lib.android.sdk.chat.isOnlyChatPayment
 import com.nighthawkapps.lib.android.sdk.mesh.NighthawkMeshService
 import com.nighthawkapps.lib.android.sdk.net.LightwalletTlsPin
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
@@ -1697,12 +1698,14 @@ private fun ChatMessageLine(
             modifier = Modifier.width(80.dp),
         )
         Column(modifier = Modifier.weight(1f)) {
-            SelectionContainer {
-                Text(
-                    text = annotated,
-                    style = chatMessage,
-                    color = Color.Unspecified,
-                )
+            if (!isOnlyChatPayment(line.text)) {
+                SelectionContainer {
+                    Text(
+                        text = annotated,
+                        style = chatMessage,
+                        color = Color.Unspecified,
+                    )
+                }
             }
             if (ChatMessageLexer.hasFud(line.text)) {
                 ChatMessageLexer.fudUris(line.text).forEach { uri ->
@@ -1750,12 +1753,14 @@ private fun ChatMessageLine(
                             maxLines = 2,
                         )
                     }
-                    Text(
-                        text = stringResource(R.string.ns_chat_pay_invoice),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.clickable { onPayInvoice(invoice.uri) },
-                    )
+                    if (!isOwn) {
+                        Text(
+                            text = stringResource(R.string.ns_chat_pay_invoice),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.clickable { onPayInvoice(invoice.uri) },
+                        )
+                    }
                 }
             }
             val receiptRevision by ChatReceiptStore.revision.collectAsStateWithLifecycle()

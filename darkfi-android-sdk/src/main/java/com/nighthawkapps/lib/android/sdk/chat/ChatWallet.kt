@@ -127,6 +127,11 @@ object ChatInvoices {
         runCatching { java.net.URLDecoder.decode(value, Charsets.UTF_8.name()) }.getOrDefault(value)
 }
 
+/** True when a payment card says all of [text], so the raw link or receipt line need not be shown. */
+fun isOnlyChatPayment(text: String): Boolean =
+    ChatReceiptCodec.parse(text) != null ||
+        (text.trim().none(Char::isWhitespace) && ChatInvoices.parse(text) != null)
+
 object ChatReceiptCodec {
     const val PREFIX = "nh-receipt:v1"
 

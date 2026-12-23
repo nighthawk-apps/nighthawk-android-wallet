@@ -123,4 +123,12 @@ class ChatWalletTest {
         )
         assertNull(ChatDeliveryLabel.from("nhmsg:0123456789abcdef", false, setOf("0123456789abcdef")))
     }
+
+    @Test
+    fun aLoneLinkOrReceipt_isShownAsItsCardOnly() {
+        val link = "drk:fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm?amount=2"
+        val receipt = "${ChatReceiptCodec.PREFIX}|broadcasted|r-1|2|fRGo|-|-"
+        assertEquals(listOf(true, true), listOf(link, " $receipt ").map(::isOnlyChatPayment))
+        assertEquals(listOf(false, false), listOf("for the coffee $link", "hello").map(::isOnlyChatPayment))
+    }
 }
