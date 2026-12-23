@@ -1,6 +1,6 @@
 # What the Android app does
 
-Everything here is in the released app unless it says otherwise. Two editions install side by side: `com.nighthawkwallet.android.testnet` (public testnet) and `com.nighthawkwallet.android` (mainnet flavor, for when DarkFi mainnet exists).
+Everything here is in the app that this branch builds. Newer than release 3.3.04: star signs, **Needs you**, the state of a vote, and block dates in the history. Two editions install side by side: `com.nighthawkwallet.android.testnet` (public testnet) and `com.nighthawkwallet.android` (mainnet flavor, for when DarkFi mainnet exists).
 
 The app opens on **Chat**. The bottom bar is **Chat · Wallet · DEX · DAO · Settings**. On wide and folding screens it becomes a side rail.
 
@@ -8,7 +8,7 @@ The app opens on **Chat**. The bottom bar is **Chat · Wallet · DEX · DAO · S
 
 | Feature | Notes |
 |---|---|
-| Create a wallet | 22-word DarkFi recovery phrase. A check of the words is required before the app opens |
+| Create a wallet | 22-word DarkFi recovery phrase. A check of three words, asked while the words are hidden, is required before the app opens |
 | Restore a wallet | From the 22 words, with an optional birthday height so sync starts later |
 | Send | DRK or any custom token, to a `drk:` address, a QR code or a contact. The fee is estimated first, and small coins are combined when one is not enough |
 | Memo | Up to 255 bytes of UTF-8 text, encrypted to the recipient |
