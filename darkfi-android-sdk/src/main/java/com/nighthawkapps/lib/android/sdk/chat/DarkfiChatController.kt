@@ -3,7 +3,6 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
-import android.os.Build
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import androidx.work.WorkManager
@@ -15,6 +14,7 @@ import com.nighthawkapps.lib.android.sdk.chat.call.NhRtcMediaBridge
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDaemonService
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationLimits
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationMeta
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationStore
@@ -471,18 +471,8 @@ class DarkfiChatController internal constructor(
     /** Chat P2P follows the app network, unless the user chose a direct connection for this session. */
     private fun chooseTransport(): DarkircTransport {
         val wanted = chatTransportFor(SessionTransport.effective(preferences))
-        val directAllowed = !preferences.disableDirectConnection
-        val emulatorDirect = directAllowed && wanted == DarkircTransport.NYM && runningOnEmulator()
-        val direct = emulatorDirect || (directAllowed && chatSessionDirectFallback)
-        // Emulator DIRECT is a session fallback too; without the flag directFallbackMatches()
-        // is false and every connectOrRetry() tick restarts the daemon.
-        if (emulatorDirect) chatSessionDirectFallback = true
-        _diagnosticDetail.value =
-            when {
-                emulatorDirect -> ChatText.STATUS_EMULATOR_DIRECT
-                direct -> ChatText.STATUS_NYM_FALLBACK
-                else -> ChatText.STATUS_CONNECTING
-            }
+        val direct = !preferences.disableDirectConnection && chatSessionDirectFallback
+        _diagnosticDetail.value = if (direct) ChatText.STATUS_NYM_FALLBACK else ChatText.STATUS_CONNECTING
         return if (direct) DarkircTransport.DIRECT else wanted
     }
 
@@ -829,18 +819,6 @@ class DarkfiChatController internal constructor(
             !preferences.disableDirectConnection &&
             activeTransport == DarkircTransport.DIRECT &&
             activeWantedTransport == wanted
-
-    /** Same class of failure as the iOS simulator: Nym's local proxy closes the seed dials. */
-    private fun runningOnEmulator(): Boolean {
-        val fingerprint = Build.FINGERPRINT.orEmpty()
-        val hardware = Build.HARDWARE.orEmpty()
-        val product = Build.PRODUCT.orEmpty()
-        return fingerprint.startsWith("generic") ||
-            fingerprint.contains("emulator") ||
-            hardware.contains("ranchu") ||
-            hardware.contains("goldfish") ||
-            product.contains("sdk")
-    }
 
     /**
      * True when Nym stays on `waiting_for_peers` (or dies) for [limitMs].
@@ -1659,6 +1637,28 @@ class DarkfiChatController internal constructor(
                 refreshDmStateFromDisk()
             }
         }
+
+    /**
+     * Saves a contact from what the user pasted: a contact card or a bare DM key. A signed card
+     * keeps its Nighthawk ID, key number and capabilities; [DarkircDmPubkeyParser] drops the ones
+     * that an unsigned card only claims.
+     */
+    suspend fun addDmContactFromCard(
+        contactLabel: String,
+        cardOrKey: String,
+        mySecretBase58: String,
+    ): Result<Unit> {
+        val card = DarkircDmPubkeyParser.parseCard(cardOrKey)
+        return addDmContact(
+            contactLabel = contactLabel,
+            theirPublicBase58 = card?.publicKeyBase58 ?: cardOrKey,
+            mySecretBase58 = mySecretBase58,
+            pqPublicB64 = card?.pqPublicB64,
+            nhId = card?.nhId,
+            dmEpoch = card?.dmEpoch,
+            capabilities = card?.capabilities.orEmpty(),
+        )
+    }
 
     suspend fun removeDmContact(contactLabel: String): Result<Unit> =
         withContext(Dispatchers.IO) {

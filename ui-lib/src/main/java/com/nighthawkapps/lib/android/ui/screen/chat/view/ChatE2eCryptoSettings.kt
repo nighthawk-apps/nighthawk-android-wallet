@@ -40,6 +40,7 @@ import androidx.compose.material3.AlertDialog as MaterialAlertDialog
 @Composable
 internal fun ChatE2eCryptoSettings(
     embeddedDarkircEnabled: Boolean,
+    onAddContact: suspend (nick: String, cardOrKey: String, mySecret: String) -> Boolean,
     onApplied: () -> Unit,
 ) {
     SecureScreen()
@@ -150,24 +151,7 @@ internal fun ChatE2eCryptoSettings(
             onSave = { nick, theirPublic, mySecret ->
                 showAddContact = false
                 scope.launch(Dispatchers.IO) {
-                    val saved =
-                        runCatching {
-                            val card =
-                                com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
-                                    .parseCard(theirPublic)
-                            DarkircCryptoManager.saveContact(
-                                appContext,
-                                DarkircContactCryptoConfig(
-                                    nick = nick.trim(),
-                                    dmChachaPublicBase58 = (card?.publicKeyBase58 ?: theirPublic).trim(),
-                                    myDmChachaSecretBase58 = mySecret.trim(),
-                                    pqPublicB64 =
-                                        com.nighthawkapps.lib.android.sdk.chat.NhidBridge
-                                            .parseContactCard(theirPublic)
-                                            ?.pqPublicB64,
-                                ),
-                            )
-                        }.isSuccess
+                    val saved = onAddContact(nick, theirPublic, mySecret)
                     if (!saved) {
                         withContext(Dispatchers.Main) {
                             Toast.makeText(context, R.string.ns_chat_e2e_saved_failed, Toast.LENGTH_SHORT).show()

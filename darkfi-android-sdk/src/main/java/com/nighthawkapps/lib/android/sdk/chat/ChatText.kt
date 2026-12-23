@@ -21,7 +21,6 @@ enum class ChatText(
     STATUS_WAITING_FOR_TOR(R.string.chat_status_waiting_for_tor),
     STATUS_NYM_NOT_CONNECTED(R.string.chat_status_nym_not_connected),
     STATUS_TOR_UNREACHABLE(R.string.chat_status_tor_unreachable),
-    STATUS_EMULATOR_DIRECT(R.string.chat_status_emulator_direct),
     STATUS_NYM_FALLBACK(R.string.chat_status_nym_fallback),
     MESSAGE_NOT_SENT(R.string.chat_message_not_sent),
     CALL_OUTGOING_AUDIO(R.string.chat_call_outgoing_audio),

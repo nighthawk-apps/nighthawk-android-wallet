@@ -364,6 +364,9 @@ internal fun ChatSettingsScreen(
         Spacer(modifier = Modifier.height(24.dp))
         ChatE2eCryptoSettings(
             embeddedDarkircEnabled = embeddedDarkirc,
+            onAddContact = { nick, cardOrKey, mySecret ->
+                controller.addDmContactFromCard(nick, cardOrKey, mySecret).isSuccess
+            },
             onApplied = {
                 scope.launch(Dispatchers.IO) {
                     controller.refreshDmStateFromDisk()
