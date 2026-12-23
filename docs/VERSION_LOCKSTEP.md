@@ -1,15 +1,15 @@
 # Versions across the Nighthawk repositories
 
-Released 2026-12-22. Every repository builds against the same DarkFi commit and the same gRPC protocol, so they move together.
+Mobile apps, Moonshine and lightwalletd were released on 2026-12-22, desktop and Blackhawk on 2026-12-23. Every repository builds against the same DarkFi commit and the same gRPC protocol, so they move together.
 
 | Component | Version | Default network | Default testnet server |
 |---|---|---|---|
 | Android (`nighthawk-android-wallet`) | `3.3.04` (`30300804`) | Nym | `https://testnet.lightwalletd.com:443` |
 | iOS (`nighthawk-ios-wallet`) | `3.3.04` (`30300804`) | Nym | `https://testnet.lightwalletd.com` |
-| Desktop (`nighthawk-desktop`) | `3.3.4` | Tor | `https://testnet.lightwalletd.com` |
+| Desktop (`nighthawk-desktop`) | `3.3.5` | Tor | `https://testnet.lightwalletd.com` |
 | Moonshine | `3.3.4` | Tor | `https://testnet.lightwalletd.com` |
 | `darkfi-lightwalletd` | `0.3.24` | – | serves the wallets |
-| `blackhawk` | `0.4.9` | – | shared library for Android, iOS and desktop |
+| `blackhawk` | `0.4.10` | – | shared library for Android, iOS and desktop |
 
 | Shared pin | Value |
 |---|---|
