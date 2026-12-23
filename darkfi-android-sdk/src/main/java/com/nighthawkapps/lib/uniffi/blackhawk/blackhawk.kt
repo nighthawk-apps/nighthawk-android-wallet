@@ -3538,6 +3538,8 @@ data class DrkTransactionRecord (
     , 
     var `blockHeight`: kotlin.Long
     , 
+    var `timestampUnix`: kotlin.ULong?
+    , 
     var `feeAtomic`: kotlin.Long
     , 
     var `isSent`: kotlin.Boolean
@@ -3568,6 +3570,7 @@ public object FfiConverterTypeDrkTransactionRecord: FfiConverterRustBuffer<DrkTr
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterLong.read(buf),
+            FfiConverterOptionalULong.read(buf),
             FfiConverterLong.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterLong.read(buf),
@@ -3581,6 +3584,7 @@ public object FfiConverterTypeDrkTransactionRecord: FfiConverterRustBuffer<DrkTr
             FfiConverterString.allocationSize(value.`txHash`) +
             FfiConverterString.allocationSize(value.`status`) +
             FfiConverterLong.allocationSize(value.`blockHeight`) +
+            FfiConverterOptionalULong.allocationSize(value.`timestampUnix`) +
             FfiConverterLong.allocationSize(value.`feeAtomic`) +
             FfiConverterBoolean.allocationSize(value.`isSent`) +
             FfiConverterLong.allocationSize(value.`netValueAtomic`) +
@@ -3593,6 +3597,7 @@ public object FfiConverterTypeDrkTransactionRecord: FfiConverterRustBuffer<DrkTr
             FfiConverterString.write(value.`txHash`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterLong.write(value.`blockHeight`, buf)
+            FfiConverterOptionalULong.write(value.`timestampUnix`, buf)
             FfiConverterLong.write(value.`feeAtomic`, buf)
             FfiConverterBoolean.write(value.`isSent`, buf)
             FfiConverterLong.write(value.`netValueAtomic`, buf)

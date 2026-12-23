@@ -15,6 +15,7 @@ class DrkTransactionMappingTest {
                     txHash = "abc",
                     status = "Broadcasted",
                     blockHeight = -1L,
+                    timestampUnix = null,
                     feeAtomic = 0L,
                     isSent = true,
                     netValueAtomic = 0L,
@@ -25,6 +26,7 @@ class DrkTransactionMappingTest {
             )
         assertEquals("abc", pending.rawId)
         assertNull(pending.minedHeight)
+        assertNull(pending.timestampEpochMillis)
         assertEquals(true, pending.isSentTransaction)
 
         val mined =
@@ -33,6 +35,7 @@ class DrkTransactionMappingTest {
                     txHash = "def",
                     status = "Confirmed",
                     blockHeight = 42L,
+                    timestampUnix = 1_766_000_000uL,
                     feeAtomic = 5L,
                     isSent = false,
                     netValueAtomic = 100L,
@@ -42,6 +45,7 @@ class DrkTransactionMappingTest {
                 ),
             )
         assertEquals(42L, mined.minedHeight)
+        assertEquals(1_766_000_000_000L, mined.timestampEpochMillis)
         assertEquals(5L, mined.totalFeeAtomic)
         assertEquals(100L, mined.netValueAtomic)
         assertEquals("Money: Transfer", mined.contractSummary)

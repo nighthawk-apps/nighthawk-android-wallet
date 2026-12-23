@@ -20,11 +20,7 @@ enum class DarkfiTransactionUiState {
 
 val DarkfiTransactionOverview.uiTransactionState: DarkfiTransactionUiState
     get() =
-        when {
-            minedHeight != null -> DarkfiTransactionUiState.Confirmed
-            timestampEpochMillis == null -> DarkfiTransactionUiState.Pending
-            else -> DarkfiTransactionUiState.Pending
-        }
+        if (minedHeight != null) DarkfiTransactionUiState.Confirmed else DarkfiTransactionUiState.Pending
 
 val DarkfiTransactionOverview.blockTimeEpochSeconds: Long?
     get() = timestampEpochMillis?.div(1000)

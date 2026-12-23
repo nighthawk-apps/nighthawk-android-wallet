@@ -1,13 +1,14 @@
 package com.nighthawkapps.lib.android.sdk.wallet
 
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkTransactionRecord
+import java.util.concurrent.TimeUnit
 
 internal object DrkTransactionMapping {
     fun overview(record: DrkTransactionRecord): DarkfiTransactionOverview =
         DarkfiTransactionOverview(
             rawId = record.txHash,
             minedHeight = record.blockHeight.takeIf { it >= 0L },
-            timestampEpochMillis = null,
+            timestampEpochMillis = record.timestampUnix?.let { TimeUnit.SECONDS.toMillis(it.toLong()) },
             totalFeeAtomic = record.feeAtomic,
             isSentTransaction = record.isSent,
             netValueAtomic = record.netValueAtomic,
