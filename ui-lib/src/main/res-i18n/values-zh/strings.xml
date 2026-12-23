@@ -854,7 +854,7 @@
     <string name="ns_dao_share_executor_hint">可以查看投票结果，并为已通过的提案拨款。</string>
     <string name="ns_dao_share_hint">显示 QR 码，供成员扫描以导入此 DAO。每个选项只分享该角色所需的密钥。</string>
     <string name="ns_dao_share_proposer">提案人</string>
-    <string name="ns_dao_share_proposer_hint">可以提议付款。</string>
+    <string name="ns_dao_share_proposer_hint">可以提议付款并查看金库。</string>
     <string name="ns_dao_share_voter">投票者</string>
     <string name="ns_dao_share_voter_hint">可以查看提案并投票。</string>
     <string name="ns_dao_start">发起 DAO</string>
@@ -881,7 +881,7 @@
     <string name="ns_dao_treasury_holds_none">资金库还没有 %1$s。</string>
     <string name="ns_dao_treasury_of">%1$s 资金库</string>
     <string name="ns_dao_treasury_pending">正在等待网络确认此 DAO。</string>
-    <string name="ns_dao_treasury_short_note">资金库目前余额不足。余额足够后才能支付。</string>
+    <string name="ns_dao_treasury_no_key">此钱包没有查看金库的密钥。</string>
     <string name="ns_dao_try_again">重试</string>
     <string name="ns_dao_tx_failed">交易失败。</string>
     <string name="ns_dao_view_only">仅查看</string>

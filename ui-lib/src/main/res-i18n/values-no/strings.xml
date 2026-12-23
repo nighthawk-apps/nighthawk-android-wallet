@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Kan se stemmer og utbetale vedtatte forslag.</string>
     <string name="ns_dao_share_hint">Vis en QR-kode som et medlem skanner for å importere denne DAO-en. Hvert valg deler bare nøklene den rollen trenger.</string>
     <string name="ns_dao_share_proposer">Forslagsstiller</string>
-    <string name="ns_dao_share_proposer_hint">Kan foreslå utbetalinger.</string>
+    <string name="ns_dao_share_proposer_hint">Kan foreslå utbetalinger og se kassen.</string>
     <string name="ns_dao_share_voter">Stemmegiver</string>
     <string name="ns_dao_share_voter_hint">Kan se forslag og stemme.</string>
     <string name="ns_dao_start">Start en DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Kassen har ingen %1$s ennå.</string>
     <string name="ns_dao_treasury_of">%1$s-kasse</string>
     <string name="ns_dao_treasury_pending">Venter på at nettverket bekrefter denne DAO-en.</string>
-    <string name="ns_dao_treasury_short_note">Kassen har mindre enn dette i dag. Den kan betale først når den har nok.</string>
+    <string name="ns_dao_treasury_no_key">Denne lommeboken har ingen nøkkel til å se kassen.</string>
     <string name="ns_dao_try_again">Prøv igjen</string>
     <string name="ns_dao_tx_failed">Transaksjonen mislyktes.</string>
     <string name="ns_dao_view_only">Kun visning</string>

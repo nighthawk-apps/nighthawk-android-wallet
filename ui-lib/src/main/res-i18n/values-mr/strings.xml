@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">मते पाहता येतात आणि मंजूर प्रस्ताव पेआउट करता येतात.</string>
     <string name="ns_dao_share_hint">हा DAO आयात करण्यासाठी सदस्य स्कॅन करेल असा QR कोड दाखवा. प्रत्येक पर्याय फक्त त्या भूमिकेला लागणाऱ्या चाव्या शेअर करतो.</string>
     <string name="ns_dao_share_proposer">प्रस्तावक</string>
-    <string name="ns_dao_share_proposer_hint">पेमेंट प्रस्तावित करता येते.</string>
+    <string name="ns_dao_share_proposer_hint">पेमेंट प्रस्तावित करता येते आणि खजिना पाहता येतो.</string>
     <string name="ns_dao_share_voter">मतदार</string>
     <string name="ns_dao_share_voter_hint">प्रस्ताव पाहता येतात आणि मत देता येते.</string>
     <string name="ns_dao_start">DAO सुरू करा</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">कोषागारात अजून %1$s नाही.</string>
     <string name="ns_dao_treasury_of">%1$s कोषागार</string>
     <string name="ns_dao_treasury_pending">हे DAO निश्चित करण्यासाठी नेटवर्कची वाट पाहत आहे.</string>
-    <string name="ns_dao_treasury_short_note">आज कोषागारात यापेक्षा कमी आहे. पुरेसे झाल्यावरच ते भरू शकते.</string>
+    <string name="ns_dao_treasury_no_key">या वॉलेटकडे खजिना पाहण्याची की नाही.</string>
     <string name="ns_dao_try_again">पुन्हा प्रयत्न करा</string>
     <string name="ns_dao_tx_failed">व्यवहार अयशस्वी झाला.</string>
     <string name="ns_dao_view_only">फक्त पहा</string>

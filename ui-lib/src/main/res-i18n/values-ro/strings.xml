@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Poate vedea voturile și plăti propunerile aprobate.</string>
     <string name="ns_dao_share_hint">Arată un cod QR pe care un membru îl scanează pentru a importa acest DAO. Fiecare opțiune partajează doar cheile de care are nevoie rolul respectiv.</string>
     <string name="ns_dao_share_proposer">Propunător</string>
-    <string name="ns_dao_share_proposer_hint">Poate propune plăți.</string>
+    <string name="ns_dao_share_proposer_hint">Poate propune plăți și vedea trezoreria.</string>
     <string name="ns_dao_share_voter">Votant</string>
     <string name="ns_dao_share_voter_hint">Poate vedea propunerile și vota.</string>
     <string name="ns_dao_start">Pornește un DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Trezoreria nu deține încă %1$s.</string>
     <string name="ns_dao_treasury_of">Trezoreria %1$s</string>
     <string name="ns_dao_treasury_pending">Se așteaptă confirmarea acestui DAO de către rețea.</string>
-    <string name="ns_dao_treasury_short_note">Trezoreria deține astăzi mai puțin decât atât. Poate plăti doar când deține suficient.</string>
+    <string name="ns_dao_treasury_no_key">Acest portofel nu are o cheie pentru a vedea trezoreria.</string>
     <string name="ns_dao_try_again">Încearcă din nou</string>
     <string name="ns_dao_tx_failed">Tranzacția a eșuat.</string>
     <string name="ns_dao_view_only">Doar vizualizare</string>

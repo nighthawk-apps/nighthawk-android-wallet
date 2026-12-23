@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">Может видеть голоса и выплачивать принятые предложения.</string>
     <string name="ns_dao_share_hint">Покажите QR-код, который участник сканирует, чтобы импортировать этот DAO. Каждый вариант передаёт только ключи, нужные для этой роли.</string>
     <string name="ns_dao_share_proposer">Инициатор</string>
-    <string name="ns_dao_share_proposer_hint">Может предлагать выплаты.</string>
+    <string name="ns_dao_share_proposer_hint">Может предлагать выплаты и видеть казну.</string>
     <string name="ns_dao_share_voter">Голосующий</string>
     <string name="ns_dao_share_voter_hint">Может видеть предложения и голосовать.</string>
     <string name="ns_dao_start">Создать DAO</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">В казне пока нет %1$s.</string>
     <string name="ns_dao_treasury_of">Казна %1$s</string>
     <string name="ns_dao_treasury_pending">Ожидание подтверждения этого DAO сетью.</string>
-    <string name="ns_dao_treasury_short_note">Сейчас в казне меньше этой суммы. Выплата возможна, только когда средств будет достаточно.</string>
+    <string name="ns_dao_treasury_no_key">У этого кошелька нет ключа для просмотра казны.</string>
     <string name="ns_dao_try_again">Повторить</string>
     <string name="ns_dao_tx_failed">Транзакция не выполнена.</string>
     <string name="ns_dao_view_only">Только просмотр</string>

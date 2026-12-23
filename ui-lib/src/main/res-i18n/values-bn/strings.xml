@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ভোট দেখে পাস হওয়া প্রস্তাব পরিশোধ করতে পারে।</string>
     <string name="ns_dao_share_hint">সদস্য স্ক্যান করে এই DAO আমদানি করতে পারে এমন QR কোড দেখান। প্রতিটি পছন্দ শুধু সেই ভূমিকার প্রয়োজনীয় কী শেয়ার করে।</string>
     <string name="ns_dao_share_proposer">প্রস্তাবক</string>
-    <string name="ns_dao_share_proposer_hint">পেমেন্ট প্রস্তাব করতে পারে।</string>
+    <string name="ns_dao_share_proposer_hint">পেমেন্ট প্রস্তাব করতে ও কোষাগার দেখতে পারে।</string>
     <string name="ns_dao_share_voter">ভোটার</string>
     <string name="ns_dao_share_voter_hint">প্রস্তাব দেখে ভোট দিতে পারে।</string>
     <string name="ns_dao_start">DAO শুরু করুন</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">ট্রেজারিতে এখনও কোনো %1$s নেই।</string>
     <string name="ns_dao_treasury_of">%1$s ট্রেজারি</string>
     <string name="ns_dao_treasury_pending">নেটওয়ার্ক এই DAO নিশ্চিত করার অপেক্ষায়।</string>
-    <string name="ns_dao_treasury_short_note">ট্রেজারিতে আজ এর চেয়ে কম আছে। যথেষ্ট হলেই পরিশোধ করতে পারবে।</string>
+    <string name="ns_dao_treasury_no_key">কোষাগার দেখার কী এই ওয়ালেটে নেই।</string>
     <string name="ns_dao_try_again">আবার চেষ্টা করুন</string>
     <string name="ns_dao_tx_failed">লেনদেন ব্যর্থ হয়েছে।</string>
     <string name="ns_dao_view_only">শুধু দেখা</string>

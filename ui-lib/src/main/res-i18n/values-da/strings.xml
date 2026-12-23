@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Kan se stemmer og udbetale vedtagne forslag.</string>
     <string name="ns_dao_share_hint">Vis en QR-kode, som et medlem scanner for at importere denne DAO. Hvert valg deler kun de nøgler, rollen skal bruge.</string>
     <string name="ns_dao_share_proposer">Forslagsstiller</string>
-    <string name="ns_dao_share_proposer_hint">Kan foreslå betalinger.</string>
+    <string name="ns_dao_share_proposer_hint">Kan foreslå betalinger og se kassen.</string>
     <string name="ns_dao_share_voter">Stemmer</string>
     <string name="ns_dao_share_voter_hint">Kan se forslag og stemme.</string>
     <string name="ns_dao_start">Start en DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Kassen indeholder endnu ingen %1$s.</string>
     <string name="ns_dao_treasury_of">%1$s-kasse</string>
     <string name="ns_dao_treasury_pending">Venter på, at netværket bekræfter denne DAO.</string>
-    <string name="ns_dao_treasury_short_note">Kassen har mindre end dette i dag. Den kan først betale, når den har nok.</string>
+    <string name="ns_dao_treasury_no_key">Denne wallet har ingen nøgle til at se kassen.</string>
     <string name="ns_dao_try_again">Prøv igen</string>
     <string name="ns_dao_tx_failed">Transaktionen mislykkedes.</string>
     <string name="ns_dao_view_only">Kun visning</string>

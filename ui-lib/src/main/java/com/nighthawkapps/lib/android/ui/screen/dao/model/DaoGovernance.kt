@@ -195,6 +195,9 @@ data class DaoTreasury(
         /** The network has not confirmed the DAO yet. */
         data object Pending : Note
 
+        /** This wallet's DAO file has no key for the treasury, as a voter's file. */
+        data object NoKey : Note
+
         /** A message from the wallet core, shown as is. */
         data class Text(
             val text: String,
@@ -209,8 +212,13 @@ data class DaoTreasury(
                 val amount = parts.firstOrNull()?.toBigDecimalOrNull()
                 if (parts.size != 2 || amount == null) {
                     val sentence = text.trim()
-                    // blackhawk reports an unconfirmed DAO with this fixed English sentence.
-                    val note = if (sentence.startsWith("Waiting for the group")) Note.Pending else Note.Text(sentence)
+                    // blackhawk reports these two states with fixed English sentences.
+                    val note =
+                        when {
+                            sentence.startsWith("Waiting for the group") -> Note.Pending
+                            sentence.startsWith("No key to see the treasury") -> Note.NoKey
+                            else -> Note.Text(sentence)
+                        }
                     return DaoTreasury(note = note)
                 }
                 if (amount.signum() > 0) balances += DaoTreasuryBalance(parts[0], parts[1].trim())

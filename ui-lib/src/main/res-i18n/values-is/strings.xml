@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Getur séð atkvæði og borgað út samþykktar tillögur.</string>
     <string name="ns_dao_share_hint">Sýndu QR-kóða sem meðlimur skannar til að flytja inn þetta DAO. Hvert val deilir aðeins þeim lyklum sem hlutverkið þarf.</string>
     <string name="ns_dao_share_proposer">Tillögumaður</string>
-    <string name="ns_dao_share_proposer_hint">Getur lagt til greiðslur.</string>
+    <string name="ns_dao_share_proposer_hint">Getur lagt til greiðslur og séð sjóðinn.</string>
     <string name="ns_dao_share_voter">Kjósendi</string>
     <string name="ns_dao_share_voter_hint">Getur séð tillögur og kosið.</string>
     <string name="ns_dao_start">Stofna DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Sjóðurinn geymir enn ekkert %1$s.</string>
     <string name="ns_dao_treasury_of">%1$s-sjóður</string>
     <string name="ns_dao_treasury_pending">Beðið eftir að netið staðfesti þetta DAO.</string>
-    <string name="ns_dao_treasury_short_note">Sjóðurinn geymir minna en þetta í dag. Hann getur aðeins greitt þegar hann geymir nóg.</string>
+    <string name="ns_dao_treasury_no_key">Þetta veski hefur engan lykil til að sjá sjóðinn.</string>
     <string name="ns_dao_try_again">Reyna aftur</string>
     <string name="ns_dao_tx_failed">Færslan mistókst.</string>
     <string name="ns_dao_view_only">Aðeins skoðun</string>

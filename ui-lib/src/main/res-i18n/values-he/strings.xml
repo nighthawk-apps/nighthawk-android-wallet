@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">יכול לראות הצבעות ולשלם הצעות שעברו.</string>
     <string name="ns_dao_share_hint">הצג קוד QR שחבר סורק כדי לייבא את ה-DAO הזה. כל בחירה משתפת רק את המפתחות שהתפקיד צריך.</string>
     <string name="ns_dao_share_proposer">מציע</string>
-    <string name="ns_dao_share_proposer_hint">יכול להציע תשלומים.</string>
+    <string name="ns_dao_share_proposer_hint">יכול להציע תשלומים ולראות את הקופה.</string>
     <string name="ns_dao_share_voter">מצביע</string>
     <string name="ns_dao_share_voter_hint">יכול לראות הצעות ולהצביע.</string>
     <string name="ns_dao_start">הקם DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">בקופה אין עדיין %1$s.</string>
     <string name="ns_dao_treasury_of">קופת %1$s</string>
     <string name="ns_dao_treasury_pending">ממתין לאישור הרשת ל-DAO הזה.</string>
-    <string name="ns_dao_treasury_short_note">בקופה יש היום פחות מהסכום הזה. אפשר לשלם רק כשיהיה בה מספיק.</string>
+    <string name="ns_dao_treasury_no_key">לארנק הזה אין מפתח לצפייה בקופה.</string>
     <string name="ns_dao_try_again">נסו שוב</string>
     <string name="ns_dao_tx_failed">העסקה נכשלה.</string>
     <string name="ns_dao_view_only">צפייה בלבד</string>

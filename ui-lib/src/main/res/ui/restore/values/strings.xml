@@ -189,6 +189,7 @@
     <string name="ns_dao_treasury">Treasury</string>
     <string name="ns_dao_treasury_empty">The treasury is empty.</string>
     <string name="ns_dao_treasury_pending">Waiting for the network to confirm this DAO.</string>
+    <string name="ns_dao_treasury_no_key">This wallet has no key to see the treasury.</string>
     <string name="ns_dao_propose_payment">Propose a payment</string>
     <string name="ns_dao_add_funds">Add funds</string>
     <string name="ns_dao_pending_hint">The network has not confirmed this DAO yet. Funding and proposals open once it does.</string>
@@ -212,7 +213,7 @@
     <string name="ns_dao_share_access">Share access</string>
     <string name="ns_dao_share_hint">Show a QR code a member scans to import this DAO. Each choice shares only the keys that role needs.</string>
     <string name="ns_dao_share_proposer">Proposer</string>
-    <string name="ns_dao_share_proposer_hint">Can propose payments.</string>
+    <string name="ns_dao_share_proposer_hint">Can propose payments and see the treasury.</string>
     <string name="ns_dao_share_voter">Voter</string>
     <string name="ns_dao_share_voter_hint">Can see proposals and vote.</string>
     <string name="ns_dao_share_executor">Pay-out member</string>
@@ -315,7 +316,6 @@
     <string name="ns_dao_network_fee">Network fee</string>
     <string name="ns_dao_network_fee_value">Paid in DRK from your wallet</string>
     <string name="ns_dao_propose_note">Members vote privately. The treasury pays only after the vote passes.</string>
-    <string name="ns_dao_treasury_short_note">The treasury holds less than this today. It can pay only once it holds enough.</string>
     <string name="ns_dao_fund_note">Coins in the treasury leave only through a proposal members pass.</string>
     <string name="ns_dao_vote_note">Your vote is private and final.</string>
     <string name="ns_dao_exec_note">The treasury pays only if the proposal passed. If it did not, the payment is refused.</string>

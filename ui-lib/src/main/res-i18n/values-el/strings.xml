@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Μπορεί να βλέπει ψήφους και να εκταμιεύει εγκεκριμένες προτάσεις.</string>
     <string name="ns_dao_share_hint">Εμφανίστε έναν κωδικό QR που σαρώνει ένα μέλος για να εισαγάγει αυτό το DAO. Κάθε επιλογή κοινοποιεί μόνο τα κλειδιά που χρειάζεται ο ρόλος.</string>
     <string name="ns_dao_share_proposer">Προτείνων</string>
-    <string name="ns_dao_share_proposer_hint">Μπορεί να προτείνει πληρωμές.</string>
+    <string name="ns_dao_share_proposer_hint">Μπορεί να προτείνει πληρωμές και να βλέπει το ταμείο.</string>
     <string name="ns_dao_share_voter">Ψηφοφόρος</string>
     <string name="ns_dao_share_voter_hint">Μπορεί να βλέπει προτάσεις και να ψηφίζει.</string>
     <string name="ns_dao_start">Έναρξη DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Το ταμείο δεν έχει ακόμη %1$s.</string>
     <string name="ns_dao_treasury_of">Ταμείο %1$s</string>
     <string name="ns_dao_treasury_pending">Αναμονή επιβεβαίωσης αυτού του DAO από το δίκτυο.</string>
-    <string name="ns_dao_treasury_short_note">Το ταμείο έχει λιγότερα από αυτό σήμερα. Μπορεί να πληρώσει μόνο όταν έχει αρκετά.</string>
+    <string name="ns_dao_treasury_no_key">Αυτό το πορτοφόλι δεν έχει κλειδί για να δει το ταμείο.</string>
     <string name="ns_dao_try_again">Δοκιμάστε ξανά</string>
     <string name="ns_dao_tx_failed">Η συναλλαγή απέτυχε.</string>
     <string name="ns_dao_view_only">Μόνο προβολή</string>

@@ -854,7 +854,7 @@
     <string name="ns_dao_share_executor_hint">Pode ver os votos e pagar propostas aprovadas.</string>
     <string name="ns_dao_share_hint">Mostre um código QR que um membro escaneia para importar esta DAO. Cada opção compartilha só as chaves que a função exige.</string>
     <string name="ns_dao_share_proposer">Proponente</string>
-    <string name="ns_dao_share_proposer_hint">Pode propor pagamentos.</string>
+    <string name="ns_dao_share_proposer_hint">Pode propor pagamentos e ver a tesouraria.</string>
     <string name="ns_dao_share_voter">Votante</string>
     <string name="ns_dao_share_voter_hint">Pode ver as propostas e votar.</string>
     <string name="ns_dao_start">Iniciar uma DAO</string>
@@ -881,7 +881,7 @@
     <string name="ns_dao_treasury_holds_none">O tesouro ainda não tem %1$s.</string>
     <string name="ns_dao_treasury_of">Tesouro %1$s</string>
     <string name="ns_dao_treasury_pending">Aguardando a rede confirmar esta DAO.</string>
-    <string name="ns_dao_treasury_short_note">O tesouro tem menos do que isso hoje. Só pode pagar quando tiver o suficiente.</string>
+    <string name="ns_dao_treasury_no_key">Esta carteira não tem chave para ver a tesouraria.</string>
     <string name="ns_dao_try_again">Tentar de novo</string>
     <string name="ns_dao_tx_failed">A transação falhou.</string>
     <string name="ns_dao_view_only">Somente visualização</string>

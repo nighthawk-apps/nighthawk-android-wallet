@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Voi nähdä äänet ja maksaa hyväksytyt ehdotukset.</string>
     <string name="ns_dao_share_hint">Näytä QR-koodi, jonka jäsen skannaa tuodakseen tämän DAO:n. Kukin valinta jakaa vain roolin tarvitsemat avaimet.</string>
     <string name="ns_dao_share_proposer">Ehdottaja</string>
-    <string name="ns_dao_share_proposer_hint">Voi ehdottaa maksuja.</string>
+    <string name="ns_dao_share_proposer_hint">Voi ehdottaa maksuja ja nähdä kassan.</string>
     <string name="ns_dao_share_voter">Äänestäjä</string>
     <string name="ns_dao_share_voter_hint">Voi nähdä ehdotukset ja äänestää.</string>
     <string name="ns_dao_start">Perusta DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Kassassa ei ole vielä %1$s.</string>
     <string name="ns_dao_treasury_of">%1$s-kassa</string>
     <string name="ns_dao_treasury_pending">Odotetaan, että verkko vahvistaa tämän DAO:n.</string>
-    <string name="ns_dao_treasury_short_note">Kassassa on tänään tätä vähemmän. Maksu onnistuu vasta, kun saldo riittää.</string>
+    <string name="ns_dao_treasury_no_key">Tällä lompakolla ei ole avainta kassan näkemiseen.</string>
     <string name="ns_dao_try_again">Yritä uudelleen</string>
     <string name="ns_dao_tx_failed">Tapahtuma epäonnistui.</string>
     <string name="ns_dao_view_only">Vain luku</string>

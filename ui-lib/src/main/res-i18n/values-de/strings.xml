@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">Kann Stimmen sehen und angenommene Vorschläge auszahlen.</string>
     <string name="ns_dao_share_hint">Zeige einen QR-Code, den ein Mitglied scannt, um diese DAO zu importieren. Jede Auswahl teilt nur die Schlüssel, die diese Rolle braucht.</string>
     <string name="ns_dao_share_proposer">Vorschlagende</string>
-    <string name="ns_dao_share_proposer_hint">Kann Zahlungen vorschlagen.</string>
+    <string name="ns_dao_share_proposer_hint">Kann Zahlungen vorschlagen und die Kasse sehen.</string>
     <string name="ns_dao_share_voter">Abstimmende</string>
     <string name="ns_dao_share_voter_hint">Kann Vorschläge sehen und abstimmen.</string>
     <string name="ns_dao_start">DAO starten</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">Die Kasse enthält noch keine %1$s.</string>
     <string name="ns_dao_treasury_of">%1$s-Kasse</string>
     <string name="ns_dao_treasury_pending">Warten auf die Bestätigung dieser DAO durch das Netzwerk.</string>
-    <string name="ns_dao_treasury_short_note">Die Kasse enthält heute weniger als diesen Betrag. Sie kann erst zahlen, wenn sie genug enthält.</string>
+    <string name="ns_dao_treasury_no_key">Diese Wallet hat keinen Schlüssel, um die Kasse zu sehen.</string>
     <string name="ns_dao_try_again">Erneut versuchen</string>
     <string name="ns_dao_tx_failed">Die Transaktion ist fehlgeschlagen.</string>
     <string name="ns_dao_view_only">Nur Ansicht</string>

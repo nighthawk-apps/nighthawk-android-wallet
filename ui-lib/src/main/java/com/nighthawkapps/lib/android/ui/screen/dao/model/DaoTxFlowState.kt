@@ -72,11 +72,11 @@ data class DaoTxFlowState(
 
     val amount: String? get() = positiveDaoAmount(amountInput)?.plainAmount()
 
-    /** Funding cannot exceed the wallet balance. A proposal may ask for more than the treasury holds today. */
+    /** Funding cannot exceed the wallet balance, a proposal cannot exceed what the treasury holds: drk refuses both. */
     val amountExceedsAvailable: Boolean
         get() {
             val wanted = positiveDaoAmount(amountInput) ?: return false
-            val have = selectedToken?.available?.toBigDecimalOrNull() ?: return false
+            val have = selectedToken?.available?.toBigDecimalOrNull() ?: return kind == DaoTxKind.Propose
             return wanted > have
         }
 
@@ -103,7 +103,7 @@ data class DaoTxFlowState(
     val canContinue: Boolean
         get() =
             when (step) {
-                DaoTxStep.Amount -> amount != null && (kind == DaoTxKind.Propose || !amountExceedsAvailable)
+                DaoTxStep.Amount -> amount != null && !amountExceedsAvailable
                 DaoTxStep.Recipient -> recipientValid
                 DaoTxStep.Duration -> durationWindows > 0
                 DaoTxStep.Details -> name.isNotBlank() && governanceToken.isNotBlank()

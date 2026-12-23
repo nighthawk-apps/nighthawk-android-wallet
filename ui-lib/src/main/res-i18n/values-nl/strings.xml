@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">Kan de stemmen zien en aangenomen voorstellen uitkeren.</string>
     <string name="ns_dao_share_hint">Toon een QR-code die een lid scant om deze DAO te importeren. Elke keuze deelt alleen de sleutels die die rol nodig heeft.</string>
     <string name="ns_dao_share_proposer">Voorsteller</string>
-    <string name="ns_dao_share_proposer_hint">Kan betalingen voorstellen.</string>
+    <string name="ns_dao_share_proposer_hint">Kan betalingen voorstellen en de schatkist zien.</string>
     <string name="ns_dao_share_voter">Stemmer</string>
     <string name="ns_dao_share_voter_hint">Kan voorstellen zien en stemmen.</string>
     <string name="ns_dao_start">DAO starten</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">De schatkist bevat nog geen %1$s.</string>
     <string name="ns_dao_treasury_of">%1$s-schatkist</string>
     <string name="ns_dao_treasury_pending">Wachten tot het netwerk deze DAO bevestigt.</string>
-    <string name="ns_dao_treasury_short_note">De schatkist bevat vandaag minder dan dit. Betalen kan pas als er genoeg in zit.</string>
+    <string name="ns_dao_treasury_no_key">Deze wallet heeft geen sleutel om de schatkist te zien.</string>
     <string name="ns_dao_try_again">Opnieuw proberen</string>
     <string name="ns_dao_tx_failed">De transactie is mislukt.</string>
     <string name="ns_dao_view_only">Alleen bekijken</string>

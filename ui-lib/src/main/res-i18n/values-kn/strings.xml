@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ಮತಗಳನ್ನು ನೋಡಿ ಅಂಗೀಕೃತ ಪ್ರಸ್ತಾಪಗಳಿಗೆ ಪಾವತಿಸಬಹುದು.</string>
     <string name="ns_dao_share_hint">ಸದಸ್ಯರು ಈ DAO ಆಮದು ಮಾಡಲು ಸ್ಕ್ಯಾನ್ ಮಾಡುವ QR ಕೋಡ್ ತೋರಿಸಿ. ಪ್ರತಿ ಆಯ್ಕೆ ಆ ಪಾತ್ರಕ್ಕೆ ಬೇಕಾದ ಕೀಗಳನ್ನು ಮಾತ್ರ ಹಂಚುತ್ತದೆ.</string>
     <string name="ns_dao_share_proposer">ಪ್ರಸ್ತಾಪಕ</string>
-    <string name="ns_dao_share_proposer_hint">ಪಾವತಿಗಳನ್ನು ಪ್ರಸ್ತಾಪಿಸಬಹುದು.</string>
+    <string name="ns_dao_share_proposer_hint">ಪಾವತಿಗಳನ್ನು ಪ್ರಸ್ತಾಪಿಸಬಹುದು ಮತ್ತು ಖಜಾನೆಯನ್ನು ನೋಡಬಹುದು.</string>
     <string name="ns_dao_share_voter">ಮತದಾರ</string>
     <string name="ns_dao_share_voter_hint">ಪ್ರಸ್ತಾಪಗಳನ್ನು ನೋಡಿ ಮತ ಚಲಾಯಿಸಬಹುದು.</string>
     <string name="ns_dao_start">DAO ಪ್ರಾರಂಭಿಸಿ</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">ಖಜಾನೆಯಲ್ಲಿ ಇನ್ನೂ %1$s ಇಲ್ಲ.</string>
     <string name="ns_dao_treasury_of">%1$s ಖಜಾನೆ</string>
     <string name="ns_dao_treasury_pending">ನೆಟ್‌ವರ್ಕ್ ಈ DAO ಅನ್ನು ದೃಢೀಕರಿಸುವವರೆಗೆ ಕಾಯಲಾಗುತ್ತಿದೆ.</string>
-    <string name="ns_dao_treasury_short_note">ಇಂದು ಖಜಾನೆಯಲ್ಲಿ ಇದಕ್ಕಿಂತ ಕಡಿಮೆ ಇದೆ. ಸಾಕಷ್ಟು ಇದ್ದ ನಂತರವೇ ಪಾವತಿಸಬಹುದು.</string>
+    <string name="ns_dao_treasury_no_key">ಖಜಾನೆಯನ್ನು ನೋಡಲು ಈ ವಾಲೆಟ್‌ನಲ್ಲಿ ಕೀ ಇಲ್ಲ.</string>
     <string name="ns_dao_try_again">ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ</string>
     <string name="ns_dao_tx_failed">ವಹಿವಾಟು ವಿಫಲವಾಗಿದೆ.</string>
     <string name="ns_dao_view_only">ವೀಕ್ಷಣೆ ಮಾತ್ರ</string>

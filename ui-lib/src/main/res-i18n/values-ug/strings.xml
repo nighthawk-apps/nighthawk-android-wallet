@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ئاۋازلارنى كۆرۈپ ئۆتكەن تەكلىپلەرنى تۆلىيەلەيدۇ.</string>
     <string name="ns_dao_share_hint">ئەزا سايىلەپ بۇ DAO نى كىرگۈزىدىغان QR كودى كۆرسىتىلىدۇ. ھەر بىر تاللاش پەقەت شۇ رولغا كېرەكلىك ئاچقۇچلارنىلا ئورتاقلىشىدۇ.</string>
     <string name="ns_dao_share_proposer">تەكلىپچى</string>
-    <string name="ns_dao_share_proposer_hint">پۇل تۆلەش تەكلىپى بېرەلەيدۇ.</string>
+    <string name="ns_dao_share_proposer_hint">پۇل تۆلەش تەكلىپى بېرەلەيدۇ ۋە خەزىنىنى كۆرەلەيدۇ.</string>
     <string name="ns_dao_share_voter">ئاۋازچى</string>
     <string name="ns_dao_share_voter_hint">تەكلىپلەرنى كۆرۈپ ئاۋاز بېرەلەيدۇ.</string>
     <string name="ns_dao_start">DAO باشلاش</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">خەزىنىدە تېخى %1$s يوق.</string>
     <string name="ns_dao_treasury_of">%1$s خەزىنىسى</string>
     <string name="ns_dao_treasury_pending">تورنىڭ بۇ DAO نى جەزملەشى كۈتۈلمەكتە.</string>
-    <string name="ns_dao_treasury_short_note">خەزىنىدىكى بۈگۈن بۇنىڭدىن ئاز. يېتەرلىك بولغاندىلا تۆلىيەلەيدۇ.</string>
+    <string name="ns_dao_treasury_no_key">بۇ ھەمياندا خەزىنىنى كۆرۈش ئاچقۇچى يوق.</string>
     <string name="ns_dao_try_again">قايتا سىناڭ</string>
     <string name="ns_dao_tx_failed">سودا مەغلۇپ بولدى.</string>
     <string name="ns_dao_view_only">پەقەت كۆرۈش</string>

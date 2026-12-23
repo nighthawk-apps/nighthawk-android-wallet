@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">Може да вижда гласовете и да изплаща приетите предложения.</string>
     <string name="ns_dao_share_hint">Покажете QR код, който член да сканира, за да импортира това DAO. Всеки избор споделя само ключовете, нужни на ролята.</string>
     <string name="ns_dao_share_proposer">Предложител</string>
-    <string name="ns_dao_share_proposer_hint">Може да предлага плащания.</string>
+    <string name="ns_dao_share_proposer_hint">Може да предлага плащания и да вижда хазната.</string>
     <string name="ns_dao_share_voter">Гласуващ</string>
     <string name="ns_dao_share_voter_hint">Може да вижда предложения и да гласува.</string>
     <string name="ns_dao_start">Създай DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">Хазната още няма %1$s.</string>
     <string name="ns_dao_treasury_of">%1$s хазна</string>
     <string name="ns_dao_treasury_pending">Чака се мрежата да потвърди това DAO.</string>
-    <string name="ns_dao_treasury_short_note">Хазната днес държи по-малко от това. Може да плати едва когато има достатъчно.</string>
+    <string name="ns_dao_treasury_no_key">Този портфейл няма ключ за преглед на хазната.</string>
     <string name="ns_dao_try_again">Опитайте отново</string>
     <string name="ns_dao_tx_failed">Транзакцията не успя.</string>
     <string name="ns_dao_view_only">Само преглед</string>

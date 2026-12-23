@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">मत हेर्न र पारित प्रस्तावको भुक्तानी गर्न सक्छ।</string>
     <string name="ns_dao_share_hint">यो DAO आयात गर्न सदस्यले स्क्यान गर्ने QR कोड देखाउनुहोस्। प्रत्येक विकल्पले त्यो भूमिकाका लागि चाहिने साँचो मात्र साझा गर्छ।</string>
     <string name="ns_dao_share_proposer">प्रस्तावकर्ता</string>
-    <string name="ns_dao_share_proposer_hint">भुक्तानी प्रस्ताव गर्न सक्छ।</string>
+    <string name="ns_dao_share_proposer_hint">भुक्तानी प्रस्ताव गर्न र कोष हेर्न सक्छ।</string>
     <string name="ns_dao_share_voter">मतदाता</string>
     <string name="ns_dao_share_voter_hint">प्रस्ताव हेर्न र मत दिन सक्छ।</string>
     <string name="ns_dao_start">DAO सुरु गर्नुहोस्</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">कोषमा अहिलेसम्म %1$s छैन।</string>
     <string name="ns_dao_treasury_of">%1$s कोष</string>
     <string name="ns_dao_treasury_pending">यो DAO को पुष्टिको पर्खाइ।</string>
-    <string name="ns_dao_treasury_short_note">कोषमा आज यति छैन। पर्याप्त भएपछि मात्र तिर्न सक्छ।</string>
+    <string name="ns_dao_treasury_no_key">यो वालेटसँग कोष हेर्ने साँचो छैन।</string>
     <string name="ns_dao_try_again">फेरि प्रयास गर्नुहोस्</string>
     <string name="ns_dao_tx_failed">कारोबार असफल भयो।</string>
     <string name="ns_dao_view_only">हेर्न मात्र</string>

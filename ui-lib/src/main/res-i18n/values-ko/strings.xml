@@ -854,7 +854,7 @@
     <string name="ns_dao_share_executor_hint">투표를 보고 통과된 제안을 지급할 수 있습니다.</string>
     <string name="ns_dao_share_hint">멤버가 스캔해 이 DAO를 가져올 QR 코드를 표시합니다. 선택마다 그 역할에 필요한 키만 공유됩니다.</string>
     <string name="ns_dao_share_proposer">제안자</string>
-    <string name="ns_dao_share_proposer_hint">지급을 제안할 수 있습니다.</string>
+    <string name="ns_dao_share_proposer_hint">지급을 제안하고 금고를 볼 수 있습니다.</string>
     <string name="ns_dao_share_voter">투표자</string>
     <string name="ns_dao_share_voter_hint">제안을 보고 투표할 수 있습니다.</string>
     <string name="ns_dao_start">DAO 시작</string>
@@ -881,7 +881,7 @@
     <string name="ns_dao_treasury_holds_none">금고에 아직 %1$s이(가) 없습니다.</string>
     <string name="ns_dao_treasury_of">%1$s 금고</string>
     <string name="ns_dao_treasury_pending">네트워크가 이 DAO를 확인하기를 기다리는 중.</string>
-    <string name="ns_dao_treasury_short_note">오늘 금고 잔액이 이 금액보다 적습니다. 잔액이 충분해야 지급할 수 있습니다.</string>
+    <string name="ns_dao_treasury_no_key">이 지갑에는 금고를 볼 수 있는 키가 없습니다.</string>
     <string name="ns_dao_try_again">다시 시도</string>
     <string name="ns_dao_tx_failed">거래가 실패했습니다.</string>
     <string name="ns_dao_view_only">보기 전용</string>

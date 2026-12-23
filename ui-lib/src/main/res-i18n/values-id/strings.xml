@@ -854,7 +854,7 @@
     <string name="ns_dao_share_executor_hint">Dapat melihat suara dan mencairkan proposal yang lolos.</string>
     <string name="ns_dao_share_hint">Tampilkan kode QR yang dipindai anggota untuk mengimpor DAO ini. Setiap pilihan hanya membagikan kunci yang dibutuhkan peran itu.</string>
     <string name="ns_dao_share_proposer">Pengaju</string>
-    <string name="ns_dao_share_proposer_hint">Dapat mengajukan pembayaran.</string>
+    <string name="ns_dao_share_proposer_hint">Bisa mengusulkan pembayaran dan melihat kas.</string>
     <string name="ns_dao_share_voter">Pemilih</string>
     <string name="ns_dao_share_voter_hint">Dapat melihat proposal dan memilih.</string>
     <string name="ns_dao_start">Mulai DAO</string>
@@ -881,7 +881,7 @@
     <string name="ns_dao_treasury_holds_none">Kas belum menyimpan %1$s.</string>
     <string name="ns_dao_treasury_of">Kas %1$s</string>
     <string name="ns_dao_treasury_pending">Menunggu jaringan mengonfirmasi DAO ini.</string>
-    <string name="ns_dao_treasury_short_note">Kas saat ini menyimpan kurang dari jumlah ini. Kas dapat membayar hanya setelah saldonya cukup.</string>
+    <string name="ns_dao_treasury_no_key">Dompet ini tidak punya kunci untuk melihat kas.</string>
     <string name="ns_dao_try_again">Coba lagi</string>
     <string name="ns_dao_tx_failed">Transaksi gagal.</string>
     <string name="ns_dao_view_only">Hanya lihat</string>

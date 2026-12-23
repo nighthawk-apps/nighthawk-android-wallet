@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ดูผลโหวตและจ่ายข้อเสนอที่ผ่านได้</string>
     <string name="ns_dao_share_hint">แสดง QR ให้สมาชิกสแกนเพื่อนำเข้า DAO นี้ แต่ละตัวเลือกแชร์เฉพาะคีย์ที่บทบาทนั้นต้องใช้</string>
     <string name="ns_dao_share_proposer">ผู้เสนอ</string>
-    <string name="ns_dao_share_proposer_hint">เสนอการจ่ายเงินได้</string>
+    <string name="ns_dao_share_proposer_hint">เสนอการจ่ายเงินและดูคลังได้</string>
     <string name="ns_dao_share_voter">ผู้โหวต</string>
     <string name="ns_dao_share_voter_hint">ดูข้อเสนอและโหวตได้</string>
     <string name="ns_dao_start">เริ่ม DAO</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">คลังยังไม่มี %1$s</string>
     <string name="ns_dao_treasury_of">คลัง %1$s</string>
     <string name="ns_dao_treasury_pending">กำลังรอให้เครือข่ายยืนยัน DAO นี้</string>
-    <string name="ns_dao_treasury_short_note">วันนี้คลังมีน้อยกว่านี้ จะจ่ายได้เมื่อมีพอ</string>
+    <string name="ns_dao_treasury_no_key">กระเป๋านี้ไม่มีคีย์สำหรับดูคลัง</string>
     <string name="ns_dao_try_again">ลองอีกครั้ง</string>
     <string name="ns_dao_tx_failed">ธุรกรรมล้มเหลว</string>
     <string name="ns_dao_view_only">ดูได้อย่างเดียว</string>

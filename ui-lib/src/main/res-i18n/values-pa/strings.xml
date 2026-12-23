@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ਵੋਟਾਂ ਵੇਖ ਸਕਦੇ ਹਨ ਅਤੇ ਪਾਸ ਹੋਏ ਪ੍ਰਸਤਾਵਾਂ ਦਾ ਭੁਗਤਾਨ ਕਰ ਸਕਦੇ ਹਨ।</string>
     <string name="ns_dao_share_hint">ਇੱਕ QR ਕੋਡ ਵਿਖਾਓ ਜਿਸਨੂੰ ਮੈਂਬਰ ਇਹ DAO ਆਯਾਤ ਕਰਨ ਲਈ ਸਕੈਨ ਕਰੇ। ਹਰ ਚੋਣ ਸਿਰਫ਼ ਉਸ ਭੂਮਿਕਾ ਦੀਆਂ ਲੋੜੀਂਦੀਆਂ ਕੁੰਜੀਆਂ ਸਾਂਝੀਆਂ ਕਰਦੀ ਹੈ।</string>
     <string name="ns_dao_share_proposer">ਪ੍ਰਸਤਾਵਕ</string>
-    <string name="ns_dao_share_proposer_hint">ਭੁਗਤਾਨਾਂ ਦਾ ਪ੍ਰਸਤਾਵ ਕਰ ਸਕਦੇ ਹਨ।</string>
+    <string name="ns_dao_share_proposer_hint">ਭੁਗਤਾਨਾਂ ਦਾ ਪ੍ਰਸਤਾਵ ਕਰ ਸਕਦੇ ਹਨ ਅਤੇ ਖ਼ਜ਼ਾਨਾ ਦੇਖ ਸਕਦੇ ਹਨ।</string>
     <string name="ns_dao_share_voter">ਵੋਟਰ</string>
     <string name="ns_dao_share_voter_hint">ਪ੍ਰਸਤਾਵ ਵੇਖ ਸਕਦੇ ਹਨ ਅਤੇ ਵੋਟ ਪਾ ਸਕਦੇ ਹਨ।</string>
     <string name="ns_dao_start">DAO ਸ਼ੁਰੂ ਕਰੋ</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">ਖ਼ਜ਼ਾਨੇ ਵਿੱਚ ਅਜੇ ਕੋਈ %1$s ਨਹੀਂ।</string>
     <string name="ns_dao_treasury_of">%1$s ਖ਼ਜ਼ਾਨਾ</string>
     <string name="ns_dao_treasury_pending">ਇਸ DAO ਦੀ ਪੁਸ਼ਟੀ ਲਈ ਨੈੱਟਵਰਕ ਦੀ ਉਡੀਕ।</string>
-    <string name="ns_dao_treasury_short_note">ਖ਼ਜ਼ਾਨੇ ਵਿੱਚ ਅੱਜ ਇਸ ਤੋਂ ਘੱਟ ਹੈ। ਕਾਫ਼ੀ ਹੋਣ ਤੇ ਹੀ ਭੁਗਤਾਨ ਹੋ ਸਕਦਾ ਹੈ।</string>
+    <string name="ns_dao_treasury_no_key">ਇਸ ਵਾਲਿਟ ਕੋਲ ਖ਼ਜ਼ਾਨਾ ਦੇਖਣ ਲਈ ਕੁੰਜੀ ਨਹੀਂ ਹੈ।</string>
     <string name="ns_dao_try_again">ਮੁੜ ਕੋਸ਼ਿਸ਼ ਕਰੋ</string>
     <string name="ns_dao_tx_failed">ਲੈਣ-ਦੇਣ ਅਸਫਲ ਰਿਹਾ।</string>
     <string name="ns_dao_view_only">ਸਿਰਫ਼ ਵੇਖਣ</string>

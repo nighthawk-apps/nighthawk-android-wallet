@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">वोट देख सकते हैं और पारित प्रस्तावों का भुगतान कर सकते हैं।</string>
     <string name="ns_dao_share_hint">QR कोड दिखाएँ, जिसे स्कैन कर सदस्य इस DAO को आयात कर सके। हर विकल्प केवल उस भूमिका की ज़रूरी कुंजियाँ साझा करता है।</string>
     <string name="ns_dao_share_proposer">प्रस्तावक</string>
-    <string name="ns_dao_share_proposer_hint">भुगतान का प्रस्ताव रख सकते हैं।</string>
+    <string name="ns_dao_share_proposer_hint">भुगतान का प्रस्ताव रख सकते हैं और कोष देख सकते हैं।</string>
     <string name="ns_dao_share_voter">मतदाता</string>
     <string name="ns_dao_share_voter_hint">प्रस्ताव देख सकते हैं और वोट दे सकते हैं।</string>
     <string name="ns_dao_start">DAO शुरू करें</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">कोष में अभी कोई %1$s नहीं है।</string>
     <string name="ns_dao_treasury_of">%1$s का कोष</string>
     <string name="ns_dao_treasury_pending">इस DAO की पुष्टि के लिए नेटवर्क की प्रतीक्षा है।</string>
-    <string name="ns_dao_treasury_short_note">कोष में आज इससे कम है। पर्याप्त होने पर ही भुगतान हो सकता है।</string>
+    <string name="ns_dao_treasury_no_key">इस वॉलेट के पास कोष देखने की कुंजी नहीं है।</string>
     <string name="ns_dao_try_again">फिर कोशिश करें</string>
     <string name="ns_dao_tx_failed">लेनदेन विफल रहा।</string>
     <string name="ns_dao_view_only">केवल देखें</string>

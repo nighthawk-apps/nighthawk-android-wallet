@@ -854,7 +854,7 @@
     <string name="ns_dao_share_executor_hint">يمكنه رؤية الأصوات وصرف المقترحات المعتمدة.</string>
     <string name="ns_dao_share_hint">اعرض رمز QR يمسحه عضو لاستيراد DAO هذه. كل خيار يشارك فقط المفاتيح التي يحتاجها ذلك الدور.</string>
     <string name="ns_dao_share_proposer">مقترِح</string>
-    <string name="ns_dao_share_proposer_hint">يمكنه اقتراح دفعات.</string>
+    <string name="ns_dao_share_proposer_hint">يمكنه اقتراح الدفعات ورؤية الخزينة.</string>
     <string name="ns_dao_share_voter">مصوّت</string>
     <string name="ns_dao_share_voter_hint">يمكنه رؤية المقترحات والتصويت.</string>
     <string name="ns_dao_start">بدء DAO</string>
@@ -881,7 +881,7 @@
     <string name="ns_dao_treasury_holds_none">لا يوجد %1$s في الخزينة بعد.</string>
     <string name="ns_dao_treasury_of">خزينة %1$s</string>
     <string name="ns_dao_treasury_pending">بانتظار تأكيد الشبكة لـ DAO هذه.</string>
-    <string name="ns_dao_treasury_short_note">رصيد الخزينة اليوم أقل من هذا المبلغ. لا يمكن الدفع إلا عند توفر الرصيد الكافي.</string>
+    <string name="ns_dao_treasury_no_key">لا تملك هذه المحفظة مفتاحًا لرؤية الخزينة.</string>
     <string name="ns_dao_try_again">حاول مرة أخرى</string>
     <string name="ns_dao_tx_failed">فشلت المعاملة.</string>
     <string name="ns_dao_view_only">عرض فقط</string>

@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">Peut voir les votes et verser les propositions adoptées.</string>
     <string name="ns_dao_share_hint">Affichez un code QR qu\'un membre scanne pour importer ce DAO. Chaque choix ne partage que les clés nécessaires à ce rôle.</string>
     <string name="ns_dao_share_proposer">Proposant</string>
-    <string name="ns_dao_share_proposer_hint">Peut proposer des paiements.</string>
+    <string name="ns_dao_share_proposer_hint">Peut proposer des paiements et voir la trésorerie.</string>
     <string name="ns_dao_share_voter">Votant</string>
     <string name="ns_dao_share_voter_hint">Peut voir les propositions et voter.</string>
     <string name="ns_dao_start">Démarrer un DAO</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">La trésorerie ne détient pas encore de %1$s.</string>
     <string name="ns_dao_treasury_of">Trésorerie de %1$s</string>
     <string name="ns_dao_treasury_pending">En attente de la confirmation de ce DAO par le réseau.</string>
-    <string name="ns_dao_treasury_short_note">La trésorerie détient moins que cela aujourd\'hui. Elle ne peut payer qu\'une fois qu\'elle en a assez.</string>
+    <string name="ns_dao_treasury_no_key">Ce portefeuille n’a pas de clé pour voir la trésorerie.</string>
     <string name="ns_dao_try_again">Réessayer</string>
     <string name="ns_dao_tx_failed">La transaction a échoué.</string>
     <string name="ns_dao_view_only">Lecture seule</string>

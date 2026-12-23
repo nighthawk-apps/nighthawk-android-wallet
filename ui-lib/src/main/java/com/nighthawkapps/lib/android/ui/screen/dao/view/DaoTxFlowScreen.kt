@@ -333,7 +333,7 @@ private fun ColumnScope.AmountStep(
         modifier = Modifier.fillMaxWidth(),
     )
     Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingSmall))
-    val over = flow.kind == DaoTxKind.Fund && flow.amountExceedsAvailable
+    val over = flow.amountExceedsAvailable
     BodyMedium(
         text = amountHint(flow),
         textAlign = TextAlign.Center,
@@ -633,11 +633,7 @@ private fun reviewLines(flow: DaoTxFlowState): List<Pair<String, String>> {
 private fun reviewNotes(flow: DaoTxFlowState): List<String> =
     when (flow.kind) {
         DaoTxKind.Propose -> {
-            listOfNotNull(
-                stringResource(R.string.ns_dao_treasury_short_note)
-                    .takeIf { flow.amountExceedsAvailable || flow.selectedToken?.available == null },
-                stringResource(R.string.ns_dao_propose_note),
-            )
+            listOf(stringResource(R.string.ns_dao_propose_note))
         }
 
         DaoTxKind.Fund -> {

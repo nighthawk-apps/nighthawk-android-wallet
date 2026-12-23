@@ -80,6 +80,7 @@ class DaoGovernanceTest {
         )
         assertEquals(DaoTreasury.Note.Empty, DaoTreasury.parse("0 DRK").note)
         assertEquals(DaoTreasury.Note.Pending, DaoTreasury.parse("Waiting for the group to be confirmed on chain").note)
+        assertEquals(DaoTreasury.Note.NoKey, DaoTreasury.parse("No key to see the treasury").note)
         assertEquals(DaoTreasury.Note.Text("Not scanned yet"), DaoTreasury.parse("Not scanned yet").note)
     }
 
@@ -154,15 +155,19 @@ class DaoTxFlowStateTest {
     }
 
     @Test
-    fun propose_mayAskMoreThanTreasuryHolds() {
-        val flow =
-            DaoTxFlowState(
-                kind = DaoTxKind.Propose,
-                tokens = DaoTxFlowState.treasuryChoices(DaoTreasury.parse("1 DRK"), DaoTokenNames()),
-                amountInput = "3",
-            )
-        assertTrue(flow.amountExceedsAvailable)
-        assertTrue(flow.canContinue)
+    fun propose_blocksMoreThanTheTreasuryHolds() {
+        fun flow(
+            treasury: String,
+            amount: String
+        ) = DaoTxFlowState(
+            kind = DaoTxKind.Propose,
+            tokens = DaoTxFlowState.treasuryChoices(DaoTreasury.parse(treasury), DaoTokenNames()),
+            amountInput = amount,
+        )
+        assertTrue(flow("1 DRK", "3").amountExceedsAvailable)
+        assertFalse(flow("1 DRK", "3").canContinue)
+        assertTrue(flow("1 DRK", "1").canContinue)
+        assertFalse(flow("0 DRK", "1").canContinue)
     }
 
     @Test

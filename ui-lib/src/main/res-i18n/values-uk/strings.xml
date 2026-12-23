@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">Може бачити голоси й виплачувати ухвалені пропозиції.</string>
     <string name="ns_dao_share_hint">Покажіть QR-код, який учасник сканує, щоб імпортувати цей DAO. Кожен варіант передає лише ключі, потрібні для цієї ролі.</string>
     <string name="ns_dao_share_proposer">Ініціатор</string>
-    <string name="ns_dao_share_proposer_hint">Може пропонувати виплати.</string>
+    <string name="ns_dao_share_proposer_hint">Може пропонувати виплати й бачити скарбницю.</string>
     <string name="ns_dao_share_voter">Голосуючий</string>
     <string name="ns_dao_share_voter_hint">Може бачити пропозиції й голосувати.</string>
     <string name="ns_dao_start">Створити DAO</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">У скарбниці ще немає %1$s.</string>
     <string name="ns_dao_treasury_of">Скарбниця %1$s</string>
     <string name="ns_dao_treasury_pending">Очікуємо підтвердження цього DAO мережею.</string>
-    <string name="ns_dao_treasury_short_note">Сьогодні в скарбниці менше за цю суму. Виплата можлива, лише коли коштів буде достатньо.</string>
+    <string name="ns_dao_treasury_no_key">Цей гаманець не має ключа для перегляду скарбниці.</string>
     <string name="ns_dao_try_again">Спробувати знову</string>
     <string name="ns_dao_tx_failed">Транзакція не виконана.</string>
     <string name="ns_dao_view_only">Лише перегляд</string>

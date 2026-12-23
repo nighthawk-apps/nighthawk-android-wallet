@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">வாக்குகளைப் பார்த்து, நிறைவேறிய முன்மொழிவுகளுக்குப் பணம் வழங்கலாம்.</string>
     <string name="ns_dao_share_hint">உறுப்பினர் இந்த DAO-ஐ இறக்குமதி செய்ய ஸ்கேன் செய்ய QR குறியீட்டைக் காட்டு. ஒவ்வொரு தேர்வும் அந்தப் பாத்திரத்துக்குத் தேவையான சாவிகளை மட்டும் பகிர்கிறது.</string>
     <string name="ns_dao_share_proposer">முன்மொழிபவர்</string>
-    <string name="ns_dao_share_proposer_hint">கட்டணங்களை முன்மொழியலாம்.</string>
+    <string name="ns_dao_share_proposer_hint">கட்டணங்களை முன்மொழியலாம், கருவூலத்தைப் பார்க்கலாம்.</string>
     <string name="ns_dao_share_voter">வாக்காளர்</string>
     <string name="ns_dao_share_voter_hint">முன்மொழிவுகளைப் பார்த்து வாக்களிக்கலாம்.</string>
     <string name="ns_dao_start">DAO தொடங்கு</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">கருவூலத்தில் இன்னும் %1$s இல்லை.</string>
     <string name="ns_dao_treasury_of">%1$s கருவூலம்</string>
     <string name="ns_dao_treasury_pending">இந்த DAO-ஐ வலையமைப்பு உறுதிப்படுத்தக் காத்திருக்கிறது.</string>
-    <string name="ns_dao_treasury_short_note">இன்று கருவூலத்தில் இதைவிடக் குறைவு. போதுமான அளவு சேர்ந்த பின்னரே அது செலுத்த முடியும்.</string>
+    <string name="ns_dao_treasury_no_key">கருவூலத்தைப் பார்க்க இந்த வாலட்டில் விசை இல்லை.</string>
     <string name="ns_dao_try_again">மீண்டும் முயலவும்</string>
     <string name="ns_dao_tx_failed">பரிவர்த்தனை தோல்வியடைந்தது.</string>
     <string name="ns_dao_view_only">பார்க்க மட்டும்</string>

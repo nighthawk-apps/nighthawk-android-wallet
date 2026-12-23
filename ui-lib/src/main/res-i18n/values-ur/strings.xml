@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ووٹ دیکھ سکتا ہے اور منظور شدہ تجاویز کی ادائیگی کر سکتا ہے۔</string>
     <string name="ns_dao_share_hint">ایسا QR کوڈ دکھائیں جسے رکن اسکین کر کے یہ DAO درآمد کرے۔ ہر انتخاب صرف وہ کلیدیں شیئر کرتا ہے جو اس کردار کو چاہیے۔</string>
     <string name="ns_dao_share_proposer">تجویز کنندہ</string>
-    <string name="ns_dao_share_proposer_hint">ادائیگیاں تجویز کر سکتا ہے۔</string>
+    <string name="ns_dao_share_proposer_hint">ادائیگیاں تجویز کر سکتا ہے اور خزانہ دیکھ سکتا ہے۔</string>
     <string name="ns_dao_share_voter">ووٹ دہندہ</string>
     <string name="ns_dao_share_voter_hint">تجاویز دیکھ سکتا ہے اور ووٹ دے سکتا ہے۔</string>
     <string name="ns_dao_start">DAO شروع کریں</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">خزانے میں ابھی کوئی %1$s نہیں۔</string>
     <string name="ns_dao_treasury_of">%1$s خزانہ</string>
     <string name="ns_dao_treasury_pending">نیٹ ورک کی اس DAO کی تصدیق کا انتظار ہے۔</string>
-    <string name="ns_dao_treasury_short_note">خزانے میں آج اس رقم سے کم ہے۔ جب کافی ہو تب ہی ادائیگی ہو سکتی ہے۔</string>
+    <string name="ns_dao_treasury_no_key">اس والیٹ کے پاس خزانہ دیکھنے کی کلید نہیں ہے۔</string>
     <string name="ns_dao_try_again">دوبارہ کوشش کریں</string>
     <string name="ns_dao_tx_failed">لین دین ناکام ہو گیا۔</string>
     <string name="ns_dao_view_only">صرف دیکھیں</string>

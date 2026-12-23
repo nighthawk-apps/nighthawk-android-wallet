@@ -108,5 +108,6 @@ internal fun treasuryNote(note: DaoTreasury.Note): String =
     when (note) {
         DaoTreasury.Note.Empty -> stringResource(R.string.ns_dao_treasury_empty)
         DaoTreasury.Note.Pending -> stringResource(R.string.ns_dao_treasury_pending)
+        DaoTreasury.Note.NoKey -> stringResource(R.string.ns_dao_treasury_no_key)
         is DaoTreasury.Note.Text -> note.text
     }

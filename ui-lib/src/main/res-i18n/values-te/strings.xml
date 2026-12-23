@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">ఓట్లు చూసి ఆమోదమైన ప్రతిపాదనలకు చెల్లించవచ్చు.</string>
     <string name="ns_dao_share_hint">ఈ DAOను దిగుమతి చేయడానికి సభ్యుడు స్కాన్ చేసే QR కోడ్ చూపండి. ప్రతి ఎంపిక ఆ పాత్రకు కావలసిన కీలను మాత్రమే పంచుతుంది.</string>
     <string name="ns_dao_share_proposer">ప్రతిపాదకుడు</string>
-    <string name="ns_dao_share_proposer_hint">చెల్లింపులను ప్రతిపాదించవచ్చు.</string>
+    <string name="ns_dao_share_proposer_hint">చెల్లింపులను ప్రతిపాదించవచ్చు, ఖజానాను చూడవచ్చు.</string>
     <string name="ns_dao_share_voter">ఓటరు</string>
     <string name="ns_dao_share_voter_hint">ప్రతిపాదనలు చూసి ఓటు వేయవచ్చు.</string>
     <string name="ns_dao_start">DAO ప్రారంభించండి</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">ఖజానాలో ఇంకా %1$s లేవు.</string>
     <string name="ns_dao_treasury_of">%1$s ఖజానా</string>
     <string name="ns_dao_treasury_pending">ఈ DAOను నెట్‌వర్క్ నిర్ధారించే వరకు వేచి ఉంది.</string>
-    <string name="ns_dao_treasury_short_note">ఖజానాలో ఈరోజు దీనికంటే తక్కువ ఉంది. తగినంత ఉన్నాకే అది చెల్లించగలదు.</string>
+    <string name="ns_dao_treasury_no_key">ఖజానాను చూడటానికి ఈ వాలెట్‌లో కీ లేదు.</string>
     <string name="ns_dao_try_again">మళ్లీ ప్రయత్నించండి</string>
     <string name="ns_dao_tx_failed">లావాదేవీ విఫలమైంది.</string>
     <string name="ns_dao_view_only">చూడటం మాత్రమే</string>

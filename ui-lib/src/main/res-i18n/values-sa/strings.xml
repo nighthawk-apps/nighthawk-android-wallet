@@ -721,7 +721,7 @@
     <string name="ns_dao_share_executor_hint">मतानि द्रष्टुं स्वीकृतान् प्रस्तावन् वितरितुं च शक्नोति।</string>
     <string name="ns_dao_share_hint">एतत् DAO आयातयितुं सदस्यपठ्यं QR दर्शयतु। प्रत्येकः विकल्पः केवलं तस्या भूमिकायाः आवश्यकाः कुञ्जिकाः सहभाजयति।</string>
     <string name="ns_dao_share_proposer">प्रस्तावकः</string>
-    <string name="ns_dao_share_proposer_hint">भुगतानानि प्रस्तावितुं शक्नोति।</string>
+    <string name="ns_dao_share_proposer_hint">भुगतानानि प्रस्तावितुं कोषागारं द्रष्टुं च शक्नोति।</string>
     <string name="ns_dao_share_voter">मतदाता</string>
     <string name="ns_dao_share_voter_hint">प्रस्तावान् द्रष्टुं मतं दातुं च शक्नोति।</string>
     <string name="ns_dao_start">DAO आरभतु</string>
@@ -751,7 +751,7 @@
     <string name="ns_dao_treasury_holds_none">कोषः अद्यापि %1$s न धारयति।</string>
     <string name="ns_dao_treasury_of">%1$s कोषः</string>
     <string name="ns_dao_treasury_pending">एतत् DAO पुष्टीकर्तुं जालस्य प्रतीक्षा।</string>
-    <string name="ns_dao_treasury_short_note">अद्य कोषे एतस्मात् न्यूनम् अस्ति। पर्याप्तं धारयति चेदेव दातुं शक्नोति।</string>
+    <string name="ns_dao_treasury_no_key">अस्मिन् कोषपुटे कोषागारं द्रष्टुं कुञ्जिका नास्ति।</string>
     <string name="ns_dao_try_again">पुनः प्रयतताम्</string>
     <string name="ns_dao_tx_failed">व्यवहारः विफलः।</string>
     <string name="ns_dao_view_only">केवलं दर्शनम्</string>

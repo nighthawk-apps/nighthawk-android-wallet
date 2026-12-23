@@ -835,7 +835,7 @@
     <string name="ns_dao_share_executor_hint">Může vidět hlasy a vyplácet schválené návrhy.</string>
     <string name="ns_dao_share_hint">Zobrazí se QR kód, který člen naskenuje a importuje toto DAO. Každá volba sdílí jen klíče, které daná role potřebuje.</string>
     <string name="ns_dao_share_proposer">Navrhovatel</string>
-    <string name="ns_dao_share_proposer_hint">Může navrhovat platby.</string>
+    <string name="ns_dao_share_proposer_hint">Může navrhovat platby a vidět pokladnu.</string>
     <string name="ns_dao_share_voter">Hlasující</string>
     <string name="ns_dao_share_voter_hint">Může vidět návrhy a hlasovat.</string>
     <string name="ns_dao_start">Založit DAO</string>
@@ -862,7 +862,7 @@
     <string name="ns_dao_treasury_holds_none">Pokladna zatím nedrží žádné %1$s.</string>
     <string name="ns_dao_treasury_of">Pokladna %1$s</string>
     <string name="ns_dao_treasury_pending">Čeká se, až síť toto DAO potvrdí.</string>
-    <string name="ns_dao_treasury_short_note">Pokladna dnes drží méně, než je tato částka. Zaplatit může, až bude mít dost.</string>
+    <string name="ns_dao_treasury_no_key">Tato peněženka nemá klíč k zobrazení pokladny.</string>
     <string name="ns_dao_try_again">Zkusit znovu</string>
     <string name="ns_dao_tx_failed">Transakce se nezdařila.</string>
     <string name="ns_dao_view_only">Pouze zobrazení</string>

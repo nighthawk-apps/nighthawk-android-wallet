@@ -854,7 +854,7 @@
     <string name="ns_dao_share_executor_hint">投票を見て、可決した提案を払い出せます。</string>
     <string name="ns_dao_share_hint">メンバーがスキャンしてこのDAOをインポートするQRコードを表示します。各選択肢は、その役割に必要な鍵だけを共有します。</string>
     <string name="ns_dao_share_proposer">提案者</string>
-    <string name="ns_dao_share_proposer_hint">支払いを提案できます。</string>
+    <string name="ns_dao_share_proposer_hint">支払いの提案とトレジャリーの確認ができます。</string>
     <string name="ns_dao_share_voter">投票者</string>
     <string name="ns_dao_share_voter_hint">提案を見て投票できます。</string>
     <string name="ns_dao_start">DAOを始める</string>
@@ -881,7 +881,7 @@
     <string name="ns_dao_treasury_holds_none">金庫にはまだ%1$sがありません。</string>
     <string name="ns_dao_treasury_of">%1$sの金庫</string>
     <string name="ns_dao_treasury_pending">ネットワークがこのDAOを確認するのを待っています。</string>
-    <string name="ns_dao_treasury_short_note">金庫の現在の残高はこれより少ないです。足りる額になってから支払えます。</string>
+    <string name="ns_dao_treasury_no_key">このウォレットにはトレジャリーを見るための鍵がありません。</string>
     <string name="ns_dao_try_again">再試行</string>
     <string name="ns_dao_tx_failed">トランザクションが失敗しました。</string>
     <string name="ns_dao_view_only">閲覧のみ</string>
