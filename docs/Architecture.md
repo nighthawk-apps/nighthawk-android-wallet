@@ -107,7 +107,7 @@ These names are shared by the whole app. Add new ones here so they do not collid
 | `darkfi_wallet_secure.preferences_pb` | `DrkWalletPassStore` | Password of the wallet database |
 | `darkfi_chat_secure.preferences_pb` | `DarkfiChatSecureStore` | Chat identity, contacts, relay credentials |
 | `wallet_pin_secure.preferences_pb` | `WalletPinSecureStore` | PIN hash and lockout state |
-| `chat_history_v1.enc`, `chat_receipts_v1.enc` | `ChatHistoryStore`, `ChatReceiptStore` | Messages and payment receipts |
+| `chat_history_v1.enc` | `ChatHistoryStore` | Messages, payment receipts included |
 | `darkfi_chat_outgoing_queue.enc` | `DarkfiChatOutgoingQueueStore` | Messages waiting to be sent |
 | `wallet.db` | Blackhawk | Wallet database, see [cache-encryption.md](cache-encryption.md) |
 

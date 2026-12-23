@@ -30,7 +30,7 @@ internal fun DrkComposerDialog(
     receiveAddress: String,
     payToAddress: String,
     onRequest: (uri: String) -> Unit,
-    onSend: (DrkPayment, uri: String) -> Unit,
+    onSend: (uri: String) -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -49,9 +49,8 @@ internal fun DrkComposerDialog(
         label: Int,
         defaultMemo: String?
     ) {
-        val payment = DrkPayment(address.trim(), amount.trim(), memo.trim().ifBlank { defaultMemo })
-        val uri = link(payment.address, payment.memo)
-        TextButton(onClick = { uri?.let { onSend(payment, it) } }, enabled = uri != null) {
+        val uri = link(address.trim(), memo.trim().ifBlank { defaultMemo })
+        TextButton(onClick = { uri?.let(onSend) }, enabled = uri != null) {
             Text(stringResource(label))
         }
     }

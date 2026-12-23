@@ -135,7 +135,14 @@ fun isOnlyChatPayment(text: String): Boolean =
 object ChatReceiptCodec {
     const val PREFIX = "nh-receipt:v1"
 
-    fun encode(receipt: ChatReceipt): String {
+    /** Desktop's limit too: a longer line is not relayed as one message. */
+    private const val MAX_BYTES = 512
+
+    /** A memo that makes the line too long is left out. */
+    fun encode(receipt: ChatReceipt): String =
+        line(receipt).takeIf { it.toByteArray().size <= MAX_BYTES } ?: line(receipt.copy(memo = null))
+
+    private fun line(receipt: ChatReceipt): String {
         val memo =
             receipt.memo
                 ?.takeIf { it.isNotBlank() }

@@ -18,8 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptPhase
-import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptStore
+import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
@@ -32,6 +31,7 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.authenticate
 import com.nighthawkapps.lib.android.ui.common.typedDecimal
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.screen.chat.LocalDarkfiChatController
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.pin.view.AuthenticatePin
@@ -92,6 +92,11 @@ private fun NighthawkSendFlow(
     val broadcastStarted by sendViewModel.broadcastStarted.collectAsStateWithLifecycle()
     val errorMessage by sendViewModel.errorMessage.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val chatController = LocalDarkfiChatController.current
+    val leave = {
+        homeViewModel.pendingChatPayment = null
+        onExit()
+    }
     val lastTxId by sendViewModel.lastTxId.collectAsStateWithLifecycle()
     val stageName by sendViewModel.stage.collectAsStateWithLifecycle()
     val amountText by sendViewModel.amountText.collectAsStateWithLifecycle()
@@ -153,7 +158,7 @@ private fun NighthawkSendFlow(
         when (stage) {
             SendStage.Amount -> {
                 sendViewModel.onFlowExit()
-                onExit()
+                leave()
             }
 
             SendStage.Recipient -> {
@@ -180,7 +185,7 @@ private fun NighthawkSendFlow(
                 sendViewModel.clearTransientState()
                 sendViewModel.clearDraft()
                 sendViewModel.onFlowExit()
-                onExit()
+                leave()
             }
         }
     }
@@ -290,18 +295,7 @@ private fun NighthawkSendFlow(
                                     tokenId = selectedTokenId,
                                     paymentMemo = memoText.ifBlank { null },
                                     tokenBalances = tokenBalances,
-                                ) { txId ->
-                                    homeViewModel.pendingChatReceiptId?.takeIf { it.isNotBlank() }?.let { receiptId ->
-                                        ChatReceiptStore.mark(
-                                            activity,
-                                            receiptId,
-                                            ChatReceiptPhase.Broadcasted,
-                                            txId,
-                                        )
-                                        homeViewModel.pendingChatReceiptId = null
-                                    }
-                                    sendViewModel.setStage(SendStage.Success)
-                                }
+                                )
                             }
                         },
                         pinPromptResId = R.string.enter_six_digit_pin_code,
@@ -322,18 +316,7 @@ private fun NighthawkSendFlow(
                                     tokenId = selectedTokenId,
                                     paymentMemo = memoText.ifBlank { null },
                                     tokenBalances = tokenBalances,
-                                ) { txId ->
-                                    homeViewModel.pendingChatReceiptId?.takeIf { it.isNotBlank() }?.let { receiptId ->
-                                        ChatReceiptStore.mark(
-                                            activity,
-                                            receiptId,
-                                            ChatReceiptPhase.Broadcasted,
-                                            txId,
-                                        )
-                                        homeViewModel.pendingChatReceiptId = null
-                                    }
-                                    sendViewModel.setStage(SendStage.Success)
-                                }
+                                )
                             }
                         }
                     }
@@ -418,20 +401,7 @@ private fun NighthawkSendFlow(
                                         tokenId = selectedTokenId,
                                         paymentMemo = memoText.ifBlank { null },
                                         tokenBalances = tokenBalances,
-                                    ) { txId ->
-                                        homeViewModel.pendingChatReceiptId
-                                            ?.takeIf { it.isNotBlank() }
-                                            ?.let { receiptId ->
-                                                ChatReceiptStore.mark(
-                                                    activity,
-                                                    receiptId,
-                                                    ChatReceiptPhase.Broadcasted,
-                                                    txId,
-                                                )
-                                                homeViewModel.pendingChatReceiptId = null
-                                            }
-                                        sendViewModel.setStage(SendStage.Success)
-                                    }
+                                    )
                                 }
 
                                 null -> {
@@ -462,7 +432,7 @@ private fun NighthawkSendFlow(
                     onCancel = {
                         sendViewModel.cancelPendingSubmit()
                         sendViewModel.onFlowExit()
-                        onExit()
+                        leave()
                     },
                     onTryAgain = {},
                     onDone = {},
@@ -472,16 +442,17 @@ private fun NighthawkSendFlow(
                         return@LaunchedEffect
                     }
                     if (lastTxId != null) {
-                        val receiptId = homeViewModel.pendingChatReceiptId
-                        if (!receiptId.isNullOrBlank()) {
-                            ChatReceiptStore.mark(
-                                activity,
-                                receiptId,
-                                ChatReceiptPhase.Broadcasted,
-                                lastTxId,
-                            )
-                            homeViewModel.pendingChatReceiptId = null
+                        homeViewModel.pendingChatPayment?.let { payment ->
+                            payment
+                                .receipt(
+                                    recipient = recipient,
+                                    amount = amountText,
+                                    memo = memoText.ifBlank { null },
+                                    isDrk = selectedTokenId == null || isNativeDrkToken(selectedTokenId, tokenBalances),
+                                    txId = lastTxId.orEmpty(),
+                                )?.let { chatController?.sendToChannel(payment.contact, ChatReceiptCodec.encode(it)) }
                         }
+                        homeViewModel.pendingChatPayment = null
                         sendViewModel.setStage(SendStage.Success)
                     } else if (errorMessage != null) {
                         sendViewModel.setStage(SendStage.Failed)
@@ -496,7 +467,7 @@ private fun NighthawkSendFlow(
                     onCancel = {
                         sendViewModel.clearTransientState()
                         sendViewModel.onFlowExit()
-                        onExit()
+                        leave()
                     },
                     onTryAgain = {
                         sendViewModel.clearTransientState()
@@ -515,7 +486,7 @@ private fun NighthawkSendFlow(
                     onDone = {
                         sendViewModel.clearTransientState()
                         sendViewModel.clearDraft()
-                        onExit()
+                        leave()
                     },
                 )
             }

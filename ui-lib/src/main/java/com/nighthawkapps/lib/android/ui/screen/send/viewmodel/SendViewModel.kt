@@ -321,10 +321,10 @@ class SendViewModel(
         tokenId: String? = null,
         paymentMemo: String? = null,
         tokenBalances: List<DarkfiTokenBalance> = emptyList(),
-        onSuccess: (String) -> Unit,
     ) {
         if (_isSubmitting.value) return
         _isSubmitting.value = true
+        _lastTxId.value = null
         _broadcastStarted.value = false
         val generation = submitGeneration
         val sync = synchronizer.value
@@ -366,7 +366,6 @@ class SendViewModel(
         }
 
         _errorMessage.value = null
-        _lastTxId.value = null
         submitJob =
             viewModelScope.launch {
                 try {
@@ -416,7 +415,6 @@ class SendViewModel(
                             if (generation != submitGeneration) return@launch
                             _lastTxId.value = result.value
                             walletCoordinator.rescanBlockchain()
-                            onSuccess(result.value)
                         }
 
                         is DarkfiTransferResult.Failure -> {

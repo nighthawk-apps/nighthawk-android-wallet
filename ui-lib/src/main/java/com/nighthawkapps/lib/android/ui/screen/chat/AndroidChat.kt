@@ -98,10 +98,8 @@ import com.nighthawkapps.lib.android.sdk.chat.ChatDeliveryState
 import com.nighthawkapps.lib.android.sdk.chat.ChatInvoices
 import com.nighthawkapps.lib.android.sdk.chat.ChatLinkGuard
 import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
-import com.nighthawkapps.lib.android.sdk.chat.ChatReceipt
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptPhase
-import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptStore
 import com.nighthawkapps.lib.android.sdk.chat.ChatText
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
@@ -142,7 +140,6 @@ import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationList
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DrkComposerDialog
-import com.nighthawkapps.lib.android.ui.screen.chat.view.DrkPayment
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
@@ -192,7 +189,7 @@ private sealed class FudPromptUi {
 @Composable
 internal fun MainActivity.AndroidChat(
     onChatSettings: () -> Unit,
-    onPayInvoice: (String) -> Unit,
+    onPayInvoice: (uri: String, contact: String?) -> Unit,
 ) {
     val controller = LocalDarkfiChatController.current
     if (controller == null) {
@@ -216,7 +213,6 @@ internal fun MainActivity.AndroidChat(
         syncStatusMessage = snapshot?.syncStatusMessage.orEmpty(),
         pendingThread = pendingThread,
         onConsumeThread = { homeViewModel.pendingChatThread = null },
-        onBeginReceipt = { homeViewModel.pendingChatReceiptId = it },
     )
 }
 
@@ -225,13 +221,12 @@ internal fun MainActivity.AndroidChat(
 private fun ChatScreen(
     controller: DarkfiChatController,
     onChatSettings: () -> Unit,
-    onPayInvoice: (String) -> Unit,
+    onPayInvoice: (uri: String, contact: String?) -> Unit,
     receiveAddress: String,
     chainTip: Long,
     syncStatusMessage: String,
     pendingThread: String?,
     onConsumeThread: () -> Unit,
-    onBeginReceipt: (String) -> Unit,
 ) {
     val connectionState by controller.connectionState.collectAsStateWithLifecycle()
     val nodeStatus by controller.embeddedNodeStatus.collectAsStateWithLifecycle()
@@ -480,6 +475,12 @@ private fun ChatScreen(
                 selectedDmLabel ?: if (wideChat) dmLabels.firstOrNull().orEmpty() else ""
             }
         }
+
+    /** A public channel gets no receipt: it would tie the nickname to a payment. */
+    fun pay(uri: String) {
+        val contact = activeThreadKey.takeIf { inboxMode == ChatInboxMode.Direct && it.isNotBlank() }
+        onPayInvoice(uri, contact)
+    }
     LaunchedEffect(pendingThread) {
         val thread = pendingThread?.trim().orEmpty()
         if (thread.isEmpty()) return@LaunchedEffect
@@ -662,7 +663,7 @@ private fun ChatScreen(
                                 ?.text
                         val uri = fromDraft ?: fromHistory
                         if (uri != null && DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri)) != null) {
-                            onPayInvoice(uri)
+                            pay(uri)
                         } else {
                             Toast
                                 .makeText(
@@ -1071,7 +1072,7 @@ private fun ChatScreen(
                                     myNick = myNick,
                                     isEncryptedThread = isEncryptedThread,
                                     onLongPress = { messageMenuTarget = item.message },
-                                    onPayInvoice = onPayInvoice,
+                                    onPayInvoice = ::pay,
                                     onClearnetLink = { url -> pendingClearnetUrl = url },
                                     onRetry = {
                                         controller.sendToChannel(item.message.channel, item.message.text)
@@ -1185,30 +1186,6 @@ private fun ChatScreen(
         }
     }
 
-    fun postChatPayment(
-        payment: DrkPayment,
-        uri: String,
-    ) {
-        if (activeThreadKey.isBlank()) return
-        val receipt =
-            ChatReceipt(
-                id =
-                    java.util.UUID
-                        .randomUUID()
-                        .toString(),
-                phase = ChatReceiptPhase.Pending,
-                amount = payment.amount.ifBlank { "0" },
-                address = payment.address,
-                memo = payment.memo,
-                txId = null,
-            )
-        ChatReceiptStore.upsert(context, receipt)
-        onBeginReceipt(receipt.id)
-        controller.sendToChannel(activeThreadKey, ChatReceiptCodec.encode(receipt))
-        showDrkComposer = false
-        onPayInvoice(uri)
-    }
-
     if (showDrkComposer) {
         DrkComposerDialog(
             receiveAddress = receiveAddress,
@@ -1221,7 +1198,10 @@ private fun ChatScreen(
                     controller.sendToChannel(activeThreadKey, uri)
                 }
             },
-            onSend = ::postChatPayment,
+            onSend = { uri ->
+                showDrkComposer = false
+                pay(uri)
+            },
             onDismiss = { showDrkComposer = false },
         )
     }
@@ -1717,14 +1697,7 @@ private fun ChatMessageLine(
                     }
                 }
             }
-            val receiptRevision by ChatReceiptStore.revision.collectAsStateWithLifecycle()
-            val context = LocalContext.current
-            val receipt =
-                remember(line.text, receiptRevision) {
-                    val parsed = ChatReceiptCodec.parse(line.text) ?: return@remember null
-                    ChatReceiptStore.get(context, parsed.id) ?: parsed
-                }
-            receipt?.let { card ->
+            remember(line.text) { ChatReceiptCodec.parse(line.text) }?.let { card ->
                 Text(
                     text = stringResource(receiptPhaseLabel(card.phase)),
                     style = MaterialTheme.typography.labelMedium,

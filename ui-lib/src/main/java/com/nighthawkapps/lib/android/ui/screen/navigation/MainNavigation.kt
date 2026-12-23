@@ -52,6 +52,7 @@ import com.nighthawkapps.lib.android.ui.screen.about.nighthawk.AndroidAboutView
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.AndroidAdvancedSetting
 import com.nighthawkapps.lib.android.ui.screen.chat.AndroidChat
 import com.nighthawkapps.lib.android.ui.screen.chat.AndroidChatSettings
+import com.nighthawkapps.lib.android.ui.screen.chat.ChatPayment
 import com.nighthawkapps.lib.android.ui.screen.dao.AndroidDaoDetail
 import com.nighthawkapps.lib.android.ui.screen.dao.AndroidDaoHub
 import com.nighthawkapps.lib.android.ui.screen.dao.AndroidDaoProposalDetail
@@ -254,10 +255,10 @@ internal fun MainActivity.MainNavigation(
             composable(BottomNavItem.Chat.route) {
                 AndroidChat(
                     onChatSettings = { navHostController.navigateJustOnce(CHAT_SETTINGS) },
-                    onPayInvoice = { uri ->
-                        homeViewModel.sendDeepLinkData =
-                            DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri))
-                        if (homeViewModel.sendDeepLinkData != null) {
+                    onPayInvoice = { uri, contact ->
+                        DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri))?.let { payment ->
+                            homeViewModel.sendDeepLinkData = payment
+                            homeViewModel.pendingChatPayment = contact?.let { ChatPayment(payment.address, it) }
                             navHostController.navigateJustOnce(SEND_MONEY)
                         }
                     },

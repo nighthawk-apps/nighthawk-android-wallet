@@ -19,6 +19,7 @@ import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.EncryptedPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
+import com.nighthawkapps.lib.android.ui.screen.chat.ChatPayment
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrencyUiState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
@@ -122,8 +123,7 @@ class HomeViewModel(
 
     val pendingChatThreadFlow: StateFlow<String?> = pendingChatThreadState.asStateFlow()
 
-    /** Receipt posted from chat; marked Broadcasted when send returns a tx id. */
-    var pendingChatReceiptId: String? = null
+    var pendingChatPayment: ChatPayment? = null
 
     private val shortcutActionState = MutableStateFlow<ShortcutAction?>(null)
 

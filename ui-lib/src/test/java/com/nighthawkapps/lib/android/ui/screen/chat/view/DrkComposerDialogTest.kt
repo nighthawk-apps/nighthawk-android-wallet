@@ -32,14 +32,14 @@ class DrkComposerDialogTest {
     @Test
     fun a_wrong_amount_sends_nothing() {
         val requests = mutableListOf<String>()
-        val payments = mutableListOf<DrkPayment>()
+        val payments = mutableListOf<String>()
         compose.setContent {
             WalletTheme(darkTheme = true) {
                 DrkComposerDialog(
                     receiveAddress = "myAddress",
                     payToAddress = "",
                     onRequest = { requests += it },
-                    onSend = { payment, _ -> payments += payment },
+                    onSend = { payments += it },
                     onDismiss = {},
                 )
             }
@@ -55,6 +55,6 @@ class DrkComposerDialogTest {
         button(R.string.ns_chat_tip).assertIsNotEnabled()
         field(R.string.ns_chat_drk_address).performTextInput("theirAddress")
         button(R.string.ns_chat_tip).assertIsEnabled().performClick()
-        assertEquals(listOf(DrkPayment("theirAddress", "1.5", "Tip")), payments)
+        assertEquals(listOf("drk:theirAddress?amount=1.5&memo=VGlw"), payments)
     }
 }

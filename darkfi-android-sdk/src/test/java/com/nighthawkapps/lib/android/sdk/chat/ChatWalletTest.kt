@@ -40,6 +40,22 @@ class ChatWalletTest {
     }
 
     @Test
+    fun aReceiptTooLongForOneMessage_leavesOutTheMemo() {
+        val receipt =
+            ChatReceipt(
+                id = "6f1c0f0e-5a3e-4c8e-9a51-3f2f1f0f7a11",
+                phase = ChatReceiptPhase.Broadcasted,
+                amount = "1.5",
+                address = "fRGoBKrJuxKutPqQVGu6Mpp94uEREg6yDG9MZponXoJ1KzMGEeSAtjxm",
+                memo = "x".repeat(255),
+                txId = "a".repeat(64),
+            )
+        val encoded = ChatReceiptCodec.encode(receipt)
+        assertTrue(encoded.length <= 512)
+        assertEquals(receipt.copy(memo = null), ChatReceiptCodec.parse(encoded))
+    }
+
+    @Test
     fun notification_skipsSelfEchoAndReplay() {
         val now = 1_000_000L
         assertFalse(
