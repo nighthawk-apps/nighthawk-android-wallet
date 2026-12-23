@@ -75,6 +75,7 @@ internal fun phaseDetail(phase: DaoProposalPhase): String =
         }
     }
 
+/** "Pay 2.5 DRK", or "1 payment · 7db3Bx…" when this wallet cannot read the transfer. */
 @Composable
 internal fun paymentTitle(
     proposal: DarkfiDaoProposalSummary,
@@ -82,7 +83,7 @@ internal fun paymentTitle(
 ): String =
     DaoPayment.parse(proposal.summaryLine)?.let {
         stringResource(R.string.ns_dao_pay_title, it.amount, names.label(it.tokenId))
-    } ?: stringResource(R.string.ns_dao_one_payment)
+    } ?: "${stringResource(R.string.ns_dao_one_payment)} · ${proposal.proposalBullaB58.take(6)}…"
 
 @Composable
 internal fun DarkfiDaoSummary.roleSummary(): String {
