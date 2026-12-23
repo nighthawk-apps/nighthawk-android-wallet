@@ -7,6 +7,8 @@ import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
  * warm/diagnostic messages across `messagesByChannel`.
  */
 object DmChannelMatcher {
+    private val QUOTED_TARGET = Regex("^\"([^\"]+)\"\\s+(.*)$", RegexOption.DOT_MATCHES_ALL)
+
     fun resolveContactChannel(
         rawChannel: String,
         contacts: List<DarkircContactCryptoConfig>,
@@ -28,6 +30,29 @@ object DmChannelMatcher {
         storedContacts.firstOrNull { it.dmPublicKey == trimmed }?.let { return it.nickname }
 
         return trimmed
+    }
+
+    /**
+     * The target and the text of `/msg`. A contact's name may have spaces: the longest name in
+     * [contactNames] that [arg] starts with is the target. Any other target is one word, or in quotes.
+     */
+    fun splitMessageTarget(
+        arg: String,
+        contactNames: List<String>,
+    ): Pair<String, String> {
+        val input = arg.trim()
+        QUOTED_TARGET.matchEntire(input)?.let { match ->
+            return match.groupValues[1].trim() to match.groupValues[2].trim()
+        }
+        val target =
+            contactNames
+                .filter { name ->
+                    name.isNotBlank() &&
+                        input.startsWith(name, ignoreCase = true) &&
+                        input.getOrNull(name.length)?.isWhitespace() != false
+                }.maxByOrNull { it.length }
+                ?: input.takeWhile { !it.isWhitespace() }
+        return target to input.drop(target.length).trim()
     }
 
     /**

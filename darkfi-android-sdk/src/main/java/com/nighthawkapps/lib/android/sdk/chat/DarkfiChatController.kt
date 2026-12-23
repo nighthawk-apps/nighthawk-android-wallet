@@ -1488,9 +1488,12 @@ class DarkfiChatController internal constructor(
         channel: String,
         arg: String,
     ) {
-        val parts = arg.split("\\s+".toRegex(), limit = 2)
-        val target = resolveContactTarget(parts.first().trim())
-        val text = parts.getOrNull(1)?.trim().orEmpty()
+        val (name, text) =
+            DmChannelMatcher.splitMessageTarget(
+                arg = arg,
+                contactNames = _dmContacts.value.map { it.nick } + cachedWalletContacts.map { it.nickname },
+            )
+        val target = resolveContactTarget(name)
         if (target.isEmpty() || text.isEmpty()) {
             recordNotice(channel, ChatText.COMMAND_USAGE_MSG)
             return
