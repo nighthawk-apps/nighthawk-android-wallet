@@ -124,6 +124,18 @@ object ChatHistoryStore {
         }
     }
 
+    /** Forget the stored messages of one channel or contact. */
+    fun removeThread(
+        context: Context,
+        channel: String,
+    ) {
+        synchronized(lock) {
+            val stored = (read(context) as? ReadResult.Ok)?.model?.lines ?: return
+            val kept = stored.filterNot { it.channel.equals(channel.trim(), ignoreCase = true) }
+            if (kept.size != stored.size) write(context, FileModel(kept))
+        }
+    }
+
     private fun read(context: Context): ReadResult {
         val enc = encryptedFile(context)
         if (!enc.exists()) return ReadResult.Ok(FileModel())

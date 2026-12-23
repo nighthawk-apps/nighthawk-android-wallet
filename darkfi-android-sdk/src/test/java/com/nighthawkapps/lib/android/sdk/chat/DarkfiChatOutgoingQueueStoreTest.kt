@@ -32,6 +32,23 @@ class DarkfiChatOutgoingQueueStoreTest {
     }
 
     @Test
+    fun aRemovedContactTakesItsWaitingMessagesAlong() {
+        val store = DarkfiChatOutgoingQueueStore(tempFile)
+        listOf("Alice", "Bob").forEach { name ->
+            store.enqueue(
+                PendingOutgoingChatRecord(
+                    id = name,
+                    channelNormalized = name,
+                    textSanitized = "for $name",
+                    queuedAtEpochMs = 1L,
+                ),
+            )
+        }
+        store.removeByChannel("alice")
+        assertEquals(listOf("Bob"), store.loadAll().map { it.id })
+    }
+
+    @Test
     fun corruptFileYieldsEmptySnapshot() {
         tempFile.writeText("{ not valid json")
         val store = DarkfiChatOutgoingQueueStore(tempFile)

@@ -145,4 +145,16 @@ class ChatHistoryStoreTest {
         val restored = ChatHistoryStore.load(context)["alice"].orEmpty()
         assertEquals(listOf("evt-orig"), restored.map { it.eventId })
     }
+
+    @Test
+    fun removingAContactForgetsItsMessagesOnly() {
+        listOf("Alice", "bob").forEach { name ->
+            ChatHistoryStore.append(
+                context,
+                ChatChannelMessage(eventId = "from-$name", channel = name, nick = name, text = "hi", timestampMs = 1L),
+            )
+        }
+        ChatHistoryStore.removeThread(context, "alice")
+        assertEquals(setOf("bob"), ChatHistoryStore.load(context).keys)
+    }
 }

@@ -1430,12 +1430,17 @@ class DarkfiChatController internal constructor(
             "/nick" -> changeNick(channel, arg)
             "/join" -> joinChannel(channel, arg)
             "/part", "/leave" -> leaveChannel(channel)
-            "/clear" -> _messagesByChannel.update { it + (channel to emptyList()) }
+            "/clear" -> clearChannel(channel)
             "/me" -> sendAction(channel, arg)
             "/msg" -> sendDirect(channel, arg)
             "/help" -> recordSystemMessage(channel, COMMAND_HELP.joinToString("\n") { it.resolve(app) })
             else -> recordNotice(channel, ChatText.COMMAND_UNKNOWN, command)
         }
+    }
+
+    private fun clearChannel(channel: String) {
+        _messagesByChannel.update { it + (channel to emptyList()) }
+        scope.launch(ioDispatcher) { ChatHistoryStore.removeThread(app, channel) }
     }
 
     private fun changeNick(
@@ -1670,6 +1675,8 @@ class DarkfiChatController internal constructor(
                 DarkircCryptoManager.removeContact(app, label)
                 NighthawkContactStore.remove(app, label)
                 DmConversationStore.remove(app, label)
+                outgoingQueue.removeByChannel(label)
+                ChatHistoryStore.removeThread(app, label)
                 _messagesByChannel.update { cur -> cur.filterKeys { !it.equals(label, ignoreCase = true) } }
                 refreshDmStateFromDisk()
             }

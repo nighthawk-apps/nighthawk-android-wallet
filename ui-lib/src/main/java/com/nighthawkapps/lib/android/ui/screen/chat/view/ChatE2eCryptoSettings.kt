@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCliKeygen
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
@@ -112,8 +113,9 @@ internal fun ChatE2eCryptoSettings(
                     TextButton(
                         onClick = {
                             scope.launch(Dispatchers.IO) {
-                                DarkircCryptoManager.removeContact(appContext, contact.nick)
-                                val ok = DarkircCryptoManager.applyAndRestartEmbeddedDaemon(appContext)
+                                val removed = DarkfiChatController.getOrCreate(appContext).removeDmContact(contact.nick)
+                                val ok =
+                                    removed.isSuccess && DarkircCryptoManager.applyAndRestartEmbeddedDaemon(appContext)
                                 if (ok) {
                                     reload()
                                 }

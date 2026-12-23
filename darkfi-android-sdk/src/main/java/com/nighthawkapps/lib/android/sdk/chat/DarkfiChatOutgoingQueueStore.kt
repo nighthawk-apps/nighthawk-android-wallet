@@ -25,13 +25,7 @@ class DarkfiChatOutgoingQueueStore internal constructor(
 
     private val lock = Any()
 
-    fun loadAll(): List<PendingOutgoingChatRecord> =
-        synchronized(lock) {
-            val raw = readRawText() ?: return@synchronized emptyList()
-            runCatching {
-                json.decodeFromString<PendingOutgoingChatFile>(raw).items
-            }.getOrDefault(emptyList())
-        }
+    fun loadAll(): List<PendingOutgoingChatRecord> = synchronized(lock) { loadAllUnlocked() }
 
     fun enqueue(record: PendingOutgoingChatRecord) {
         synchronized(lock) {
@@ -70,6 +64,18 @@ class DarkfiChatOutgoingQueueStore internal constructor(
             next.size != cur.size
         }
 
+    /**
+     * Drop what still waits for a contact that was removed. It must not go to whoever is saved
+     * next under that name.
+     */
+    fun removeByChannel(channel: String) {
+        synchronized(lock) {
+            val cur = loadAllUnlocked()
+            val next = cur.filterNot { it.channelNormalized.equals(channel.trim(), ignoreCase = true) }
+            if (next.size != cur.size) writeAllUnlocked(next)
+        }
+    }
+
     fun remove(id: String) {
         synchronized(lock) {
             val cur = loadAllUnlocked()
@@ -83,14 +89,11 @@ class DarkfiChatOutgoingQueueStore internal constructor(
         }
     }
 
-    private fun readRawText(): String? {
-        crypto?.readText()?.let { return it }
-        if (!queueFile.exists()) return null
-        return runCatching { queueFile.readText() }.getOrNull()
-    }
-
     private fun loadAllUnlocked(): List<PendingOutgoingChatRecord> {
-        val raw = readRawText() ?: return emptyList()
+        val raw =
+            crypto?.readText()
+                ?: queueFile.takeIf { it.exists() }?.let { runCatching { it.readText() }.getOrNull() }
+                ?: return emptyList()
         return runCatching {
             json.decodeFromString<PendingOutgoingChatFile>(raw).items
         }.getOrDefault(emptyList())
