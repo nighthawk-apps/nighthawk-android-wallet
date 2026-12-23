@@ -29,6 +29,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.resolveSelectedAsset
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.authenticate
+import com.nighthawkapps.lib.android.ui.common.typedDecimal
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
@@ -218,7 +219,7 @@ private fun NighthawkSendFlow(
                             else -> errorMessage
                         },
                     onBack = { goBackStage() },
-                    onAmountChanged = { sendViewModel.setAmountText(it) },
+                    onAmountChanged = { sendViewModel.setAmountText(it.typedDecimal()) },
                     onTokenSelected = { sendViewModel.setSelectedTokenId(it) },
                     onMaxAmount = {
                         scope.launch {

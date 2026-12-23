@@ -4,6 +4,7 @@ import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiMintAuthority
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTokenBalance
+import com.nighthawkapps.lib.android.ui.common.typedDecimal
 import java.math.BigDecimal
 
 /**
@@ -228,7 +229,7 @@ fun positiveDaoAmount(raw: String): BigDecimal? {
     val normalized =
         raw
             .trim()
-            .replace(',', '.')
+            .typedDecimal()
             .takeIf { it.isNotEmpty() && it.count { c -> c == '.' } <= 1 }
             ?.let { runCatching { BigDecimal(it) }.getOrNull() }
             ?.stripTrailingZeros()

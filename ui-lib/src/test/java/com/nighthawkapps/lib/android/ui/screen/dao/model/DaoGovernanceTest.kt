@@ -100,8 +100,8 @@ class DaoGovernanceTest {
     }
 
     @Test
-    fun amounts_acceptCommaAndRejectExtraDecimals() {
-        assertEquals("2.5", positiveDaoAmount("2,5")?.plainAmount())
+    fun amounts_rejectExtraDecimals() {
+        assertEquals("2.5", positiveDaoAmount("2.50")?.plainAmount())
         assertNull(positiveDaoAmount("0"))
         assertNull(positiveDaoAmount("1.123456789"))
         assertNull(positiveDaoAmount("1.2.3"))
@@ -141,7 +141,7 @@ class DaoTxFlowStateTest {
         assertEquals(DaoTxStep.Amount, flow.step)
         assertSame(flow, flow.next())
 
-        flow = flow.copy(amountInput = "2,5").next()
+        flow = flow.copy(amountInput = "2.50").next()
         assertEquals(DaoTxStep.Recipient, flow.step)
         assertEquals("2.5", flow.amount)
 

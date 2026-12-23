@@ -40,6 +40,7 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.BrightenScreen
 import com.nighthawkapps.lib.android.ui.common.DisableScreenTimeout
 import com.nighthawkapps.lib.android.ui.common.setPlainText
+import com.nighthawkapps.lib.android.ui.common.typedDecimal
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
@@ -112,7 +113,7 @@ internal fun RequestMoneyScreen(
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = amountText,
-            onValueChange = { amountText = it },
+            onValueChange = { amountText = it.typedDecimal() },
             modifier = Modifier.fillMaxWidth(),
             label = { BodyMedium(text = stringResource(R.string.ns_request_amount_hint)) },
             singleLine = true,
