@@ -23,6 +23,7 @@ import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptStore
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
+import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.sdk.wallet.isNativeDrkToken
 import com.nighthawkapps.lib.android.sdk.wallet.maxSpendableAtomic
 import com.nighthawkapps.lib.android.sdk.wallet.resolveSelectedAsset
@@ -252,13 +253,10 @@ private fun NighthawkSendFlow(
             SendStage.Recipient -> {
                 EnterReceiverAddress(
                     receiverAddress = recipient,
-                    isContinueBtnEnabled = recipient.isNotBlank(),
+                    isRecipientValid = isDarkfiAddress(recipient),
                     onBack = { goBackStage() },
                     onValueChanged = { sendViewModel.setRecipient(it) },
-                    onContinue = {
-                        sendViewModel.setRecipient(it)
-                        sendViewModel.setStage(SendStage.Memo)
-                    },
+                    onContinue = { sendViewModel.setStage(SendStage.Memo) },
                     onScan = onScan,
                 )
             }

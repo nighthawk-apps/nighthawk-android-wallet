@@ -3,6 +3,7 @@
 package com.nighthawkapps.lib.android.ui.screen.send.viewmodel
 
 import android.app.Application
+import androidx.core.net.toUri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
@@ -17,8 +18,8 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferResult
 import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
 import com.nighthawkapps.lib.android.sdk.wallet.evaluateAssetAndFeeBalance
 import com.nighthawkapps.lib.android.sdk.wallet.evaluateSendBalance
+import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.sdk.wallet.resolveSelectedAsset
-import com.nighthawkapps.lib.android.sdk.wallet.validateAddressStub
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.ANDROID_STATE_FLOW_TIMEOUT
 import com.nighthawkapps.lib.android.ui.screen.send.model.SendStage
@@ -89,8 +90,10 @@ class SendViewModel(
         savedStateHandle[KEY_AMOUNT] = value
     }
 
+    /** A pasted `drk:` payment link fills in the amount and the memo as well, like a scanned one. */
     fun setRecipient(value: String) {
-        savedStateHandle[KEY_RECIPIENT] = value.trim()
+        val link = DeepLinkUtil.getSendDeepLinkData(value.trim().toUri())
+        if (link != null) applyDeepLink(link) else savedStateHandle[KEY_RECIPIENT] = value.trim()
     }
 
     fun setMemoText(value: String) {
@@ -392,8 +395,7 @@ class SendViewModel(
                         }
                     }
 
-                    val addressType = sync.validateAddressStub(recipientAddress.trim())
-                    if (addressType == com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType.Invalid) {
+                    if (!isDarkfiAddress(recipientAddress)) {
                         _errorMessage.value =
                             getApplication<Application>().getString(R.string.ns_send_invalid_recipient)
                         return@launch

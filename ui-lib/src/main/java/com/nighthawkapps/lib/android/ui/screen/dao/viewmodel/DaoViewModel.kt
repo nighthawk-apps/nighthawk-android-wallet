@@ -12,10 +12,9 @@ import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiMintAuthority
 import com.nighthawkapps.lib.android.sdk.uniffi.DarkfiNativeProbe
-import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSynchronizer
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferResult
-import com.nighthawkapps.lib.android.sdk.wallet.validateAddressStub
+import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoProposalPhase
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoStanding
@@ -366,15 +365,7 @@ class DaoViewModel(
     }
 
     fun setRecipient(value: String) {
-        _flow.update { it?.copy(recipient = value, recipientValid = false) }
-        val sync = walletCoordinator.synchronizer.value ?: return
-        viewModelScope.launch {
-            val valid = sync.validateAddressStub(value.trim()) != DarkfiAddressType.Invalid
-            // Typing may have moved on; only mark the text that was checked.
-            _flow.update { state ->
-                if (state != null && state.recipient == value) state.copy(recipientValid = valid) else state
-            }
-        }
+        _flow.update { it?.copy(recipient = value, recipientValid = isDarkfiAddress(value)) }
     }
 
     fun flowNext() {

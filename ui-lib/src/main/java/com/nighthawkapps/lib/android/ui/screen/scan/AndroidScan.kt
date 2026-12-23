@@ -9,9 +9,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.core.net.toUri
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.global.DeepLinkUtil
-import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
-import com.nighthawkapps.lib.android.sdk.wallet.validateAddressStub
+import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
@@ -57,8 +56,7 @@ fun WrapScan(
                     val amountDisplay =
                         sendDeepLinkData?.amount?.let { DarkfiAmountFormatter.formatAtomic(it) }
                     val memo = sendDeepLinkData?.memo
-                    val isAddressValid = synchronizer.validateAddressStub(address) != DarkfiAddressType.Invalid
-                    if (isAddressValid) {
+                    if (isDarkfiAddress(address)) {
                         onScanValid(address, amountDisplay, memo)
                     } else {
                         snackbarHostState.showSnackbar(

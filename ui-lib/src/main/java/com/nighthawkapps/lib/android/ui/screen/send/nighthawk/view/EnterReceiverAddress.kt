@@ -57,7 +57,7 @@ fun EnterReceiverAddressPreview() {
         Surface {
             EnterReceiverAddress(
                 receiverAddress = "",
-                isContinueBtnEnabled = false,
+                isRecipientValid = false,
                 onBack = {},
                 onValueChanged = {},
                 onContinue = {},
@@ -70,10 +70,10 @@ fun EnterReceiverAddressPreview() {
 @Composable
 fun EnterReceiverAddress(
     receiverAddress: String,
-    isContinueBtnEnabled: Boolean,
+    isRecipientValid: Boolean,
     onBack: () -> Unit,
     onValueChanged: (String) -> Unit,
-    onContinue: (String) -> Unit,
+    onContinue: () -> Unit,
     onScan: () -> Unit
 ) {
     Column(
@@ -138,7 +138,14 @@ fun EnterReceiverAddress(
                 }
             },
             colors = TextFieldDefaults.customColors(),
-            maxLines = 1
+            maxLines = 1,
+            isError = receiverAddress.isNotBlank() && !isRecipientValid,
+            supportingText =
+                if (receiverAddress.isNotBlank() && !isRecipientValid) {
+                    { androidx.compose.material3.Text(stringResource(id = R.string.ns_send_invalid_recipient)) }
+                } else {
+                    null
+                },
         )
         Spacer(modifier = Modifier.height(16.dp))
         if (receiverAddress.isBlank()) {
@@ -182,7 +189,7 @@ fun EnterReceiverAddress(
                 Spacer(modifier = Modifier.height(8.dp))
             }
         }
-        if (receiverAddress.isNotBlank()) {
+        if (isRecipientValid) {
             OutlinedTextField(
                 value = saveLabel,
                 onValueChange = { saveLabel = it },
@@ -208,7 +215,7 @@ fun EnterReceiverAddress(
         }
         Spacer(modifier = Modifier.height(40.dp))
         PrimaryButton(
-            onClick = { onContinue(receiverAddress) },
+            onClick = onContinue,
             text = stringResource(id = R.string.ns_continue).uppercase(),
             modifier =
                 Modifier
@@ -217,7 +224,7 @@ fun EnterReceiverAddress(
                         minWidth = dimensionResource(id = R.dimen.button_min_width),
                         minHeight = dimensionResource(id = R.dimen.button_height)
                     ),
-            enabled = isContinueBtnEnabled
+            enabled = isRecipientValid
         )
     }
 }

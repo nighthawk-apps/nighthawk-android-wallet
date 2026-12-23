@@ -171,18 +171,7 @@ interface DarkfiSynchronizer : java.io.Closeable {
     suspend fun listMintAuthorities(): List<com.nighthawkapps.lib.android.sdk.dao.DarkfiMintAuthority> = emptyList()
 }
 
-suspend fun DarkfiSynchronizer.validateAddressStub(address: String): DarkfiAddressType =
-    when {
-        address.startsWith("drk", ignoreCase = true) -> DarkfiAddressType.ConfidentialFormat
-        address.length >= 32 -> DarkfiAddressType.PublicReceiveFormat
-        else -> DarkfiAddressType.Invalid
-    }
+private val ADDRESS_SHAPE = Regex("[1-9A-HJ-NP-Za-km-z]{40,128}")
 
-enum class DarkfiAddressType {
-    /** Typical confidential / deposit-style encoding (e.g. `drk…`). */
-    ConfidentialFormat,
-
-    /** Shorter public-receive encoding; transfers still settle privately on DarkFi. */
-    PublicReceiveFormat,
-    Invalid,
-}
+/** The shape of a DarkFi address, not of a `drk:` link. The wallet core checks the checksum. */
+fun isDarkfiAddress(text: String): Boolean = ADDRESS_SHAPE.matches(text.trim())

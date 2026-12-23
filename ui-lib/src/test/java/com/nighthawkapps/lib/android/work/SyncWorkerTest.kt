@@ -1,7 +1,6 @@
 package com.nighthawkapps.lib.android.work
 
 import androidx.work.ListenableWorker
-import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAddressType
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPercent
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiProcessorInfo
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
