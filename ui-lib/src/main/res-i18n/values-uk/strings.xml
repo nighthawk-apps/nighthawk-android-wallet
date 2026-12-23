@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Переглянути Tx</string>
     <string name="dialog_first_use_view_tx_title">Можливий ризик для приватності</string>
     <string name="dialog_rescan_initiated_title">Виконується повне пересканування!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Стерти</string>
     <string name="dialog_rescan_wallet_message">Пересканування може тривати до кількох годин — залежно від того, наскільки довга історія транзакцій гаманця. Почати пересканування?</string>
     <string name="dialog_rescan_wallet_title">Пересканувати цей гаманець?</string>
     <string name="enable_face_id_touch_id">Увімкнути Face ID / Touch ID</string>

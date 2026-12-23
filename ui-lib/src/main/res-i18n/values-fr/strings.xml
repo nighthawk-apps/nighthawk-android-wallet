@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Voir la Tx</string>
     <string name="dialog_first_use_view_tx_title">Risque possible pour la confidentialité</string>
     <string name="dialog_rescan_initiated_title">Analyse complète en cours !</string>
-    <string name="dialog_rescan_wallet_button_neutral">Effacer</string>
     <string name="dialog_rescan_wallet_message">La réanalyse peut prendre plusieurs heures selon la longueur de l\'historique des transactions de votre portefeuille. Voulez-vous lancer une réanalyse ?</string>
     <string name="dialog_rescan_wallet_title">Réanalyser ce portefeuille ?</string>
     <string name="enable_face_id_touch_id">Activer Face ID/Touch ID</string>

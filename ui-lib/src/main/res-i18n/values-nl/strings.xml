@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Tx bekijken</string>
     <string name="dialog_first_use_view_tx_title">Mogelijk privacyrisico</string>
     <string name="dialog_rescan_initiated_title">Volledige herscan bezig!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Wissen</string>
     <string name="dialog_rescan_wallet_message">Opnieuw scannen kan een paar uur duren, afhankelijk van hoe lang de transactiegeschiedenis van je wallet is. Wil je een herscan starten?</string>
     <string name="dialog_rescan_wallet_title">Deze wallet opnieuw scannen?</string>
     <string name="enable_face_id_touch_id">Face ID/Touch ID inschakelen</string>

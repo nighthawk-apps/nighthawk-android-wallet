@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Tx anzeigen</string>
     <string name="dialog_first_use_view_tx_title">Mögliches Datenschutzrisiko</string>
     <string name="dialog_rescan_initiated_title">Vollständiger Rescan läuft!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Zurücksetzen</string>
     <string name="dialog_rescan_wallet_message">Das erneute Scannen kann je nach Länge deines Transaktionsverlaufs bis zu einige Stunden dauern. Möchtest du neu scannen?</string>
     <string name="dialog_rescan_wallet_title">Dieses Wallet neu scannen?</string>
     <string name="enable_face_id_touch_id">Face ID/Touch ID aktivieren</string>

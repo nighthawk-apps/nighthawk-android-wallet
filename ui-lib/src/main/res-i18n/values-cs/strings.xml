@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Zobrazit Tx</string>
     <string name="dialog_first_use_view_tx_title">Možné riziko soukromí</string>
     <string name="dialog_rescan_initiated_title">Probíhá úplné prohledání!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Vymazat</string>
     <string name="dialog_rescan_wallet_message">Prohledání může trvat i několik hodin, podle toho, jak dlouhou historii transakcí peněženka má. Chcete prohledání spustit?</string>
     <string name="dialog_rescan_wallet_title">Znovu prohledat tuto peněženku?</string>
     <string name="enable_face_id_touch_id">Zapnout Face ID/Touch ID</string>

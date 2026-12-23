@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">Ver tx</string>
     <string name="dialog_first_use_view_tx_title">Possível risco à privacidade</string>
     <string name="dialog_rescan_initiated_title">Fazendo a varredura completa!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Limpar</string>
     <string name="dialog_rescan_wallet_message">O reescaneamento pode levar algumas horas, conforme o tamanho do histórico de transações da carteira. Quer começar um reescaneamento?</string>
     <string name="dialog_rescan_wallet_title">Reescanear esta carteira?</string>
     <string name="enable_face_id_touch_id">Ativar Face ID/Touch ID</string>

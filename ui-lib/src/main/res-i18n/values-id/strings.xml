@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">Lihat Tx</string>
     <string name="dialog_first_use_view_tx_title">Potensi Risiko Privasi</string>
     <string name="dialog_rescan_initiated_title">Memulai pemindaian ulang penuh!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Kosongkan</string>
     <string name="dialog_rescan_wallet_message">Pemindaian ulang bisa memakan waktu beberapa jam, tergantung panjang riwayat transaksi dompet Anda. Mulai pemindaian ulang?</string>
     <string name="dialog_rescan_wallet_title">Pindai Ulang Dompet Ini?</string>
     <string name="enable_face_id_touch_id">Aktifkan Face ID/Touch ID</string>

@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">Ver transacción</string>
     <string name="dialog_first_use_view_tx_title">Posible riesgo para la privacidad</string>
     <string name="dialog_rescan_initiated_title">¡Reescaneo completo en curso!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Borrado</string>
     <string name="dialog_rescan_wallet_message">El reescaneo puede tardar unas horas, según lo largo que sea el historial de transacciones de tu cartera. ¿Quieres empezar un reescaneo?</string>
     <string name="dialog_rescan_wallet_title">¿Volver a escanear esta cartera?</string>
     <string name="enable_face_id_touch_id">Activar Face ID/Touch ID</string>

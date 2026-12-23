@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">عرض المعاملة</string>
     <string name="dialog_first_use_view_tx_title">خطر محتمل على الخصوصية</string>
     <string name="dialog_rescan_initiated_title">جارٍ تنفيذ إعادة فحص كاملة!</string>
-    <string name="dialog_rescan_wallet_button_neutral">مسح</string>
     <string name="dialog_rescan_wallet_message">قد تستغرق إعادة الفحص بضع ساعات حسب طول سجل معاملات محفظتك. هل تريد البدء؟</string>
     <string name="dialog_rescan_wallet_title">إعادة فحص هذه المحفظة؟</string>
     <string name="enable_face_id_touch_id">تفعيل Face ID/Touch ID</string>

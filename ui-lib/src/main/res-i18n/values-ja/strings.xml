@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">Tx を見る</string>
     <string name="dialog_first_use_view_tx_title">プライバシーリスクの可能性</string>
     <string name="dialog_rescan_initiated_title">フル再スキャンを実行中！</string>
-    <string name="dialog_rescan_wallet_button_neutral">ワイプ</string>
     <string name="dialog_rescan_wallet_message">再スキャンは、取引履歴の長さによって数時間かかることがあります。始めますか？</string>
     <string name="dialog_rescan_wallet_title">このウォレットを再スキャンしますか？</string>
     <string name="enable_face_id_touch_id">Face ID/Touch ID をオンにする</string>

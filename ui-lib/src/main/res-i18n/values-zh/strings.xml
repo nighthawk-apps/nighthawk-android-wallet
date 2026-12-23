@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">查看交易</string>
     <string name="dialog_first_use_view_tx_title">潜在隐私风险</string>
     <string name="dialog_rescan_initiated_title">正在进行完整重新扫描！</string>
-    <string name="dialog_rescan_wallet_button_neutral">擦除</string>
     <string name="dialog_rescan_wallet_message">重新扫描可能需要数小时，具体取决于钱包交易历史的长短。要开始重新扫描吗？</string>
     <string name="dialog_rescan_wallet_title">重新扫描此钱包？</string>
     <string name="enable_face_id_touch_id">启用面容 ID/触控 ID</string>

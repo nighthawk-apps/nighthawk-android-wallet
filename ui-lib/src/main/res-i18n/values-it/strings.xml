@@ -443,7 +443,6 @@
     <string name="ns_view_licences">Vedi le licenze</string>
     <string name="dialog_rescan_wallet_title">Riscansionare questo portafoglio?</string>
     <string name="dialog_rescan_wallet_message">La nuova scansione può richiedere alcune ore, a seconda di quanto è lunga la cronologia delle transazioni del portafoglio. Vuoi avviare una nuova scansione?</string>
-    <string name="dialog_rescan_wallet_button_neutral">Azzera</string>
     <string name="dialog_rescan_initiated_title">Scansione completa in corso!</string>
     <string name="ns_scan_payment_request_text">Se hai una richiesta di pagamento, scansiona qui il codice QR per compilare tutti i dati.</string>
     <string name="ns_choose_send">Scegli quanto inviare</string>

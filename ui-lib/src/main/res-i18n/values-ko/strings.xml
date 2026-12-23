@@ -47,7 +47,6 @@
     <string name="dialog_first_use_view_tx_positive">거래 보기</string>
     <string name="dialog_first_use_view_tx_title">프라이버시 위험이 있을 수 있습니다</string>
     <string name="dialog_rescan_initiated_title">전체 다시 스캔 중!</string>
-    <string name="dialog_rescan_wallet_button_neutral">지우기</string>
     <string name="dialog_rescan_wallet_message">다시 스캔하는 데는 지갑 거래 기록에 따라 몇 시간이 걸릴 수 있습니다. 다시 스캔을 시작할까요?</string>
     <string name="dialog_rescan_wallet_title">이 지갑을 다시 스캔할까요?</string>
     <string name="enable_face_id_touch_id">Face ID/Touch ID 사용</string>

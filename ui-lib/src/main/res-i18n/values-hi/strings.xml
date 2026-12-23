@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Tx देखें</string>
     <string name="dialog_first_use_view_tx_title">संभावित गोपनीयता जोखिम</string>
     <string name="dialog_rescan_initiated_title">पूर्ण रीस्कैन हो रहा है!</string>
-    <string name="dialog_rescan_wallet_button_neutral">मिटाएँ</string>
     <string name="dialog_rescan_wallet_message">रीस्कैन में कुछ घंटे तक लग सकते हैं, यह आपके वॉलेट के लेनदेन इतिहास की लंबाई पर निर्भर करता है। क्या आप रीस्कैन शुरू करना चाहते हैं?</string>
     <string name="dialog_rescan_wallet_title">इस वॉलेट को फिर स्कैन करें?</string>
     <string name="enable_face_id_touch_id">Face ID/Touch ID चालू करें</string>

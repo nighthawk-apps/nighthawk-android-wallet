@@ -314,7 +314,7 @@ fun AdvanceSetting(
             AlertDialog(
                 title = stringResource(id = R.string.dialog_rescan_wallet_title),
                 desc = stringResource(id = R.string.dialog_rescan_wallet_message),
-                confirmText = stringResource(id = R.string.dialog_rescan_wallet_button_neutral).uppercase(),
+                confirmText = stringResource(id = R.string.ns_rescan_wallet).uppercase(),
                 dismissText = stringResource(id = R.string.ns_cancel).uppercase(),
                 onConfirm = {
                     showRescanDialog = false

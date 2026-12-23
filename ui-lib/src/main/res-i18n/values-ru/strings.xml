@@ -34,7 +34,6 @@
     <string name="dialog_first_use_view_tx_positive">Открыть Tx</string>
     <string name="dialog_first_use_view_tx_title">Возможный риск для приватности</string>
     <string name="dialog_rescan_initiated_title">Выполняется полное сканирование!</string>
-    <string name="dialog_rescan_wallet_button_neutral">Стереть</string>
     <string name="dialog_rescan_wallet_message">Повторное сканирование может занять несколько часов — зависит от того, насколько длинная история транзакций. Начать сканирование?</string>
     <string name="dialog_rescan_wallet_title">Пересканировать этот кошелёк?</string>
     <string name="enable_face_id_touch_id">Включить Face ID/Touch ID</string>

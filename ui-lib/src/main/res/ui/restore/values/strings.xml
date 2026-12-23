@@ -633,7 +633,6 @@
     <string name="ns_view_licences">View licenses</string>
     <string name="dialog_rescan_wallet_title">Rescan This Wallet?</string>
     <string name="dialog_rescan_wallet_message">Rescanning may take up to a few hours depending on the length of the history of your wallet’s transactions. Would you like to start a rescan?</string>
-    <string name="dialog_rescan_wallet_button_neutral">Wipe</string>
     <string name="dialog_rescan_initiated_title">Performing Full Rescan!</string>
 
     <!-- Backup/Restore Screen-->
