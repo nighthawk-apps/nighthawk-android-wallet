@@ -14,10 +14,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 /**
- * Kenney Interface Sounds, CC0.
- * Chat is a short glass tick, connect and send are confirmation tones,
- * and receive is switch 003.
- * Audio rings use question 002; video rings use glass 004.
+ * Own sounds, CC0, made by scripts/make-sounds.py in nighthawk-desktop.
+ * Each one is a part of the same four notes. A video call adds a second voice.
  */
 object NighthawkSounds {
     const val RECEIVE_WINDOW_MS = 180_000L
@@ -60,7 +58,7 @@ object NighthawkSounds {
 
     fun receive(context: Context) = play(context, R.raw.sound_receive)
 
-    /** Loops a Kenney ring while an incoming call is ringing. */
+    /** Loops the ring while an incoming call is ringing. */
     fun ring(
         context: Context,
         video: Boolean
