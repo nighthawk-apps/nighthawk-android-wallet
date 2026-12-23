@@ -11,7 +11,8 @@ object DarkfiAmountParser {
 
     /**
      * Converts a user-entered amount (e.g. `1.5`) into a `drk`-compatible decimal string.
-     * Returns null when the input is empty, non-numeric, or not positive.
+     * Returns null when the input is empty, non-numeric, not positive, or finer than the
+     * smallest unit: a payment must be the amount that was typed, not a shortened one.
      */
     fun parseDisplayAmountToDrkString(display: String): String? {
         val trimmed = display.trim()
@@ -19,7 +20,7 @@ object DarkfiAmountParser {
         return runCatching {
             val bd = BigDecimal(trimmed)
             if (bd <= BigDecimal.ZERO) return null
-            bd.setScale(DRK_DECIMALS, RoundingMode.DOWN).stripTrailingZeros().toPlainString()
+            bd.setScale(DRK_DECIMALS, RoundingMode.UNNECESSARY).stripTrailingZeros().toPlainString()
         }.getOrNull()
     }
 

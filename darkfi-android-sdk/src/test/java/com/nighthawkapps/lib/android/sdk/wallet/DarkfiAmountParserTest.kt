@@ -18,6 +18,13 @@ class DarkfiAmountParserTest {
     }
 
     @Test
+    fun rejects_an_amount_finer_than_the_smallest_unit() {
+        assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString("1.123456789"))
+        assertNull(DarkfiAmountParser.parseDisplayAmountToAtomic("0.000000019"))
+        assertEquals("1.12345678", DarkfiAmountParser.parseDisplayAmountToDrkString("1.123456780"))
+    }
+
+    @Test
     fun rejects_invalid_amounts() {
         assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString(""))
         assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString("abc"))
