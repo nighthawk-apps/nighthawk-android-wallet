@@ -79,7 +79,7 @@
     <string name="home_status_stopped">钱包同步已暂停</string>
     <string name="home_status_update">请更新</string>
     <string name="keep_screen_on">保持屏幕常亮</string>
-    <string name="keep_screen_on_detail_msg">如果很久没有打开钱包，同步可能需要一些时间。将屏幕模式设为 \\"保持常亮\\"，可避免手机在同步时休眠。</string>
+    <string name="keep_screen_on_detail_msg">如果很久没有打开钱包，同步可能需要一些时间。将屏幕模式设为 \"保持常亮\"，可避免手机在同步时休眠。</string>
     <string name="mesh_fg_channel_name">Nighthawk Mesh</string>
     <string name="mesh_fg_notif_peers">Nighthawk Mesh 已开启 · 附近 %d 个。不会用蓝牙推断位置。</string>
     <string name="mesh_fg_notif_title">Nighthawk Mesh 已开启</string>
@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">联系人名称</string>
     <string name="ns_chat_dm_contact_label_hint">用于加密私信（不是你的 IRC 昵称）。例如：Bob</string>
     <string name="ns_chat_dm_delete">移除联系人</string>
-    <string name="ns_chat_dm_delete_confirm">移除加密联系人 \\"%1$s\\"？</string>
+    <string name="ns_chat_dm_delete_confirm">移除“%1$s”并删除与此联系人的所有消息？</string>
     <string name="ns_chat_dm_generate_keys">生成我的私钥</string>
     <string name="ns_chat_dm_list_empty">还没有私信。点按 +，用对方的私信公钥添加联系人。</string>
     <string name="ns_chat_dm_my_public">你的公钥（分享给联系人）</string>

@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">Nome do contato</string>
     <string name="ns_chat_dm_contact_label_hint">Usado na DM criptografada (não é o seu apelido de IRC). Exemplo: Bob</string>
     <string name="ns_chat_dm_delete">Remover contato</string>
-    <string name="ns_chat_dm_delete_confirm">Remover o contato criptografado \"%1$s\"?</string>
+    <string name="ns_chat_dm_delete_confirm">Remover “%1$s” e apagar todas as mensagens com este contato?</string>
     <string name="ns_chat_dm_generate_keys">Gerar minha chave secreta</string>
     <string name="ns_chat_dm_list_empty">Nenhuma conversa direta ainda. Toque em + para adicionar um contato com a chave pública de DM.</string>
     <string name="ns_chat_dm_my_public">Sua chave pública (compartilhe com o contato)</string>

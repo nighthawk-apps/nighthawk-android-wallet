@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">Nama kontak</string>
     <string name="ns_chat_dm_contact_label_hint">Dipakai untuk DM terenkripsi (bukan nick IRC Anda). Contoh: Bob</string>
     <string name="ns_chat_dm_delete">Hapus kontak</string>
-    <string name="ns_chat_dm_delete_confirm">Hapus kontak terenkripsi \"%1$s\"?</string>
+    <string name="ns_chat_dm_delete_confirm">Hapus “%1$s” beserta semua pesan dengan kontak ini?</string>
     <string name="ns_chat_dm_generate_keys">Buat kunci rahasia saya</string>
     <string name="ns_chat_dm_list_empty">Belum ada percakapan langsung. Ketuk + untuk menambah kontak dengan kunci publik DM mereka.</string>
     <string name="ns_chat_dm_my_public">Kunci publik Anda (bagikan ke kontak)</string>

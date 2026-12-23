@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">संपर्काचे नाव</string>
     <string name="ns_chat_dm_contact_label_hint">एन्क्रिप्टेड DM साठी वापरले जाते (तुमचे IRC टोपणनाव नाही). उदाहरण: Bob</string>
     <string name="ns_chat_dm_delete">संपर्क काढा</string>
-    <string name="ns_chat_dm_delete_confirm">एन्क्रिप्टेड संपर्क \"%1$s\" काढायचा?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” काढून या संपर्कासोबतचे सर्व संदेश हटवायचे?</string>
     <string name="ns_chat_dm_empty_new_button">नवीन DM</string>
     <string name="ns_chat_dm_generate_keys">माझी गुप्त की तयार करा</string>
     <string name="ns_chat_dm_header_back">Back</string>

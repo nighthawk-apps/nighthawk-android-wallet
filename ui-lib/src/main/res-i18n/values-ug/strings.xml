@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">ئالاقىداش ئىسمى</string>
     <string name="ns_chat_dm_contact_label_hint">شىفىرلانغان DM ئۈچۈن ئىشلىتىلىدۇ (IRC تەخەللۇسىڭىز ئەمەس). مىسال: Bob</string>
     <string name="ns_chat_dm_delete">ئالاقىداشنى ئۆچۈرۈش</string>
-    <string name="ns_chat_dm_delete_confirm">شىفىرلانغان ئالاقىداش «%1$s» نى ئۆچۈرەمسىز؟</string>
+    <string name="ns_chat_dm_delete_confirm">«%1$s» نى چىقىرىۋېتىپ، بۇ ئالاقەداش بىلەن بولغان بارلىق ئۇچۇرلارنى ئۆچۈرەمسىز؟</string>
     <string name="ns_chat_dm_empty_new_button">يېڭى DM</string>
     <string name="ns_chat_dm_generate_keys">مەخپىي ئاچقۇچۇمنى ھاسىل قىلىش</string>
     <string name="ns_chat_dm_header_back">Back</string>

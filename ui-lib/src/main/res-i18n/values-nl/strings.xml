@@ -172,7 +172,7 @@
     <string name="ns_chat_dm_contact_label">Contactnaam</string>
     <string name="ns_chat_dm_contact_label_hint">Gebruikt voor versleutelde DM (niet je IRC-bijnaam). Voorbeeld: Bob</string>
     <string name="ns_chat_dm_delete">Contact verwijderen</string>
-    <string name="ns_chat_dm_delete_confirm">Versleuteld contact “%1$s” verwijderen?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” verwijderen en alle berichten met dit contact wissen?</string>
     <string name="ns_chat_dm_generate_keys">Mijn geheime sleutel genereren</string>
     <string name="ns_chat_dm_list_empty">Nog geen directe gesprekken. Tik op + om een contact toe te voegen met diens openbare DM-sleutel.</string>
     <string name="ns_chat_dm_my_public">Je openbare sleutel (deel met het contact)</string>

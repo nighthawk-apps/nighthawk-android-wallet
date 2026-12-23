@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">Име на контакта</string>
     <string name="ns_chat_dm_contact_label_hint">Използва се за шифровано DM (не е вашият IRC прякор). Пример: Bob</string>
     <string name="ns_chat_dm_delete">Премахни контакта</string>
-    <string name="ns_chat_dm_delete_confirm">Премахване на шифрования контакт „%1$s“?</string>
+    <string name="ns_chat_dm_delete_confirm">Да се премахне ли „%1$s“ и да се изтрият ли всички съобщения с този контакт?</string>
     <string name="ns_chat_dm_empty_new_button">Нов DM</string>
     <string name="ns_chat_dm_generate_keys">Генерирай тайния ми ключ</string>
     <string name="ns_chat_dm_header_back">Back</string>

@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">رابطے کا نام</string>
     <string name="ns_chat_dm_contact_label_hint">خفیہ DM کے لیے ہے (آپ کا IRC نک نہیں)۔ مثال: Bob</string>
     <string name="ns_chat_dm_delete">رابطہ ہٹائیں</string>
-    <string name="ns_chat_dm_delete_confirm">خفیہ رابطہ \"%1$s\" ہٹائیں؟</string>
+    <string name="ns_chat_dm_delete_confirm">”%1$s“ کو ہٹا کر اس رابطے کے ساتھ تمام پیغامات حذف کریں؟</string>
     <string name="ns_chat_dm_empty_new_button">نیا DM</string>
     <string name="ns_chat_dm_generate_keys">میری خفیہ کلید بنائیں</string>
     <string name="ns_chat_dm_header_back">Back</string>

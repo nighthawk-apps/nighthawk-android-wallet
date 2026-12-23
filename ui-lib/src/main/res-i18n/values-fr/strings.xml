@@ -172,7 +172,7 @@
     <string name="ns_chat_dm_contact_label">Nom du contact</string>
     <string name="ns_chat_dm_contact_label_hint">Utilisé pour les DM chiffrés (pas votre pseudo IRC). Exemple : Bob</string>
     <string name="ns_chat_dm_delete">Retirer le contact</string>
-    <string name="ns_chat_dm_delete_confirm">Retirer le contact chiffré « %1$s » ?</string>
+    <string name="ns_chat_dm_delete_confirm">Retirer « %1$s » et supprimer tous les messages avec ce contact ?</string>
     <string name="ns_chat_dm_generate_keys">Générer ma clé secrète</string>
     <string name="ns_chat_dm_list_empty">Aucune conversation directe pour le moment. Appuyez sur + pour ajouter un contact avec sa clé publique DM.</string>
     <string name="ns_chat_dm_my_public">Votre clé publique (à partager avec le contact)</string>

@@ -172,7 +172,7 @@
     <string name="ns_chat_dm_contact_label">संपर्क का नाम</string>
     <string name="ns_chat_dm_contact_label_hint">एन्क्रिप्टेड DM के लिए (आपका IRC निक नहीं)। उदाहरण: Bob</string>
     <string name="ns_chat_dm_delete">संपर्क हटाएँ</string>
-    <string name="ns_chat_dm_delete_confirm">एन्क्रिप्टेड संपर्क “%1$s” हटाएँ?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” को हटाएँ और इस संपर्क के साथ के सभी संदेश मिटाएँ?</string>
     <string name="ns_chat_dm_generate_keys">मेरी गुप्त कुंजी बनाएँ</string>
     <string name="ns_chat_dm_list_empty">अभी कोई सीधी बातचीत नहीं। किसी संपर्क की DM सार्वजनिक कुंजी जोड़ने के लिए + दबाएँ।</string>
     <string name="ns_chat_dm_my_public">आपकी सार्वजनिक कुंजी (संपर्क के साथ साझा करें)</string>

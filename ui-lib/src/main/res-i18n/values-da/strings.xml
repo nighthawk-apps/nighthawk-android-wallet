@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">Kontaktnavn</string>
     <string name="ns_chat_dm_contact_label_hint">Bruges til krypteret DM (ikke dit IRC-kaldenavn). Eksempel: Bob</string>
     <string name="ns_chat_dm_delete">Fjern kontakt</string>
-    <string name="ns_chat_dm_delete_confirm">Fjern krypteret kontakt \"%1$s\"?</string>
+    <string name="ns_chat_dm_delete_confirm">Fjern “%1$s” og slet alle beskeder med denne kontakt?</string>
     <string name="ns_chat_dm_empty_new_button">Ny DM</string>
     <string name="ns_chat_dm_generate_keys">Generér min hemmelige nøgle</string>
     <string name="ns_chat_dm_header_back">Back</string>

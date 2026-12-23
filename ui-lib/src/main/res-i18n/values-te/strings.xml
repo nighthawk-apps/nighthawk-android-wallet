@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">కాంటాక్ట్ పేరు</string>
     <string name="ns_chat_dm_contact_label_hint">ఎన్‌క్రిప్టెడ్ DM కోసం (మీ IRC నిక్ కాదు). ఉదాహరణ: Bob</string>
     <string name="ns_chat_dm_delete">కాంటాక్ట్‌ను తొలగించండి</string>
-    <string name="ns_chat_dm_delete_confirm">ఎన్‌క్రిప్టెడ్ కాంటాక్ట్ \"%1$s\"ను తొలగించాలా?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s”ను తీసివేసి ఈ పరిచయంతో ఉన్న అన్ని సందేశాలను తొలగించాలా?</string>
     <string name="ns_chat_dm_empty_new_button">కొత్త DM</string>
     <string name="ns_chat_dm_generate_keys">నా సీక్రెట్ కీని రూపొందించండి</string>
     <string name="ns_chat_dm_header_back">Back</string>

@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">পরিচিতির নাম</string>
     <string name="ns_chat_dm_contact_label_hint">এনক্রিপ্টেড DM-এর জন্য (আপনার IRC নিক নয়)। উদাহরণ: Bob</string>
     <string name="ns_chat_dm_delete">পরিচিতি সরান</string>
-    <string name="ns_chat_dm_delete_confirm">এনক্রিপ্টেড পরিচিতি \"%1$s\" সরাবেন?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” সরিয়ে এই পরিচিতির সঙ্গে সব বার্তা মুছে ফেলবেন?</string>
     <string name="ns_chat_dm_empty_new_button">নতুন DM</string>
     <string name="ns_chat_dm_generate_keys">আমার গোপন কী তৈরি করুন</string>
     <string name="ns_chat_dm_header_back">Back</string>

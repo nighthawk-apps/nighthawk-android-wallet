@@ -535,7 +535,7 @@
     <string name="ns_chat_dm_added_ok">Contact added. You can send encrypted messages.</string>
     <string name="ns_chat_dm_added_failed">Could not add contact. Check keys and embedded DarkIRC.</string>
     <string name="ns_chat_dm_delete">Remove contact</string>
-    <string name="ns_chat_dm_delete_confirm">Remove encrypted contact \"%1$s\"?</string>
+    <string name="ns_chat_dm_delete_confirm">Remove “%1$s” and delete all messages with this contact?</string>
     <string name="ns_chat_dm_removed_ok">Contact removed.</string>
     <string name="ns_chat_dm_action_start">Start encrypted chat</string>
     <string name="ns_chat_dm_share_pubkey_title">Share DM public key?</string>

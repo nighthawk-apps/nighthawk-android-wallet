@@ -172,7 +172,7 @@
     <string name="ns_chat_dm_contact_label">Kontaktname</string>
     <string name="ns_chat_dm_contact_label_hint">Für verschlüsselte DMs (nicht dein IRC-Nick). Beispiel: Bob</string>
     <string name="ns_chat_dm_delete">Kontakt entfernen</string>
-    <string name="ns_chat_dm_delete_confirm">Verschlüsselten Kontakt „%1$s“ entfernen?</string>
+    <string name="ns_chat_dm_delete_confirm">„%1$s“ entfernen und alle Nachrichten mit diesem Kontakt löschen?</string>
     <string name="ns_chat_dm_generate_keys">Meinen geheimen Schlüssel erzeugen</string>
     <string name="ns_chat_dm_list_empty">Noch keine direkten Unterhaltungen. Tippe auf +, um einen Kontakt mit öffentlichem DM-Schlüssel hinzuzufügen.</string>
     <string name="ns_chat_dm_my_public">Dein öffentlicher Schlüssel (mit dem Kontakt teilen)</string>

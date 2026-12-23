@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">Nombre del contacto</string>
     <string name="ns_chat_dm_contact_label_hint">Se usa para el MD cifrado (no es tu apodo de IRC). Ejemplo: Bob</string>
     <string name="ns_chat_dm_delete">Quitar contacto</string>
-    <string name="ns_chat_dm_delete_confirm">¿Quitar el contacto cifrado «%1$s»?</string>
+    <string name="ns_chat_dm_delete_confirm">¿Quitar «%1$s» y eliminar todos los mensajes con este contacto?</string>
     <string name="ns_chat_dm_generate_keys">Generar mi clave secreta</string>
     <string name="ns_chat_dm_list_empty">Aún no hay conversaciones directas. Toca + para añadir un contacto con su clave pública de MD.</string>
     <string name="ns_chat_dm_my_public">Tu clave pública (compártela con el contacto)</string>

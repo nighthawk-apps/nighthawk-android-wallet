@@ -370,7 +370,7 @@
     <string name="ns_chat_dm_added_ok">Contatto aggiunto. Puoi inviare messaggi cifrati.</string>
     <string name="ns_chat_dm_added_failed">Impossibile aggiungere il contatto. Controlla le chiavi e DarkIRC integrato.</string>
     <string name="ns_chat_dm_delete">Rimuovi contatto</string>
-    <string name="ns_chat_dm_delete_confirm">Rimuovere il contatto cifrato «%1$s»?</string>
+    <string name="ns_chat_dm_delete_confirm">Rimuovere “%1$s” ed eliminare tutti i messaggi con questo contatto?</string>
     <string name="ns_chat_dm_removed_ok">Contatto rimosso.</string>
     <string name="ns_chat_dm_action_start">Avvia chat cifrata</string>
     <string name="ns_chat_dm_share_pubkey_title">Condividere la chiave pubblica DM?</string>

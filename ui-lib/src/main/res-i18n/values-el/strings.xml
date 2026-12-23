@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">Όνομα επαφής</string>
     <string name="ns_chat_dm_contact_label_hint">Χρησιμοποιείται για κρυπτογραφημένο DM (όχι το ψευδώνυμο IRC σας). Παράδειγμα: Bob</string>
     <string name="ns_chat_dm_delete">Κατάργηση επαφής</string>
-    <string name="ns_chat_dm_delete_confirm">Κατάργηση της κρυπτογραφημένης επαφής «%1$s»;</string>
+    <string name="ns_chat_dm_delete_confirm">Αφαίρεση του «%1$s» και διαγραφή όλων των μηνυμάτων με αυτήν την επαφή;</string>
     <string name="ns_chat_dm_empty_new_button">Νέο DM</string>
     <string name="ns_chat_dm_generate_keys">Δημιουργία του μυστικού κλειδιού μου</string>
     <string name="ns_chat_dm_header_back">Back</string>

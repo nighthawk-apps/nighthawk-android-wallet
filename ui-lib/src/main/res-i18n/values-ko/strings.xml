@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">연락처 이름</string>
     <string name="ns_chat_dm_contact_label_hint">암호화 DM에 씁니다(IRC 닉네임이 아님). 예: Bob</string>
     <string name="ns_chat_dm_delete">연락처 제거</string>
-    <string name="ns_chat_dm_delete_confirm">암호화된 연락처 “%1$s”을(를) 제거할까요?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s”을(를) 제거하고 이 연락처와의 메시지를 모두 삭제할까요?</string>
     <string name="ns_chat_dm_generate_keys">내 비밀 키 만들기</string>
     <string name="ns_chat_dm_list_empty">아직 개인 대화가 없습니다. +를 눌러 DM 공개 키로 연락처를 추가하세요.</string>
     <string name="ns_chat_dm_my_public">내 공개 키(연락처와 공유)</string>

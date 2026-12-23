@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">தொடர்பு பெயர்</string>
     <string name="ns_chat_dm_contact_label_hint">மறைகுறியாக்கப்பட்ட DM க்குப் பயன்படும் (உங்கள் IRC புனைப்பெயர் அல்ல). எடுத்துக்காட்டு: Bob</string>
     <string name="ns_chat_dm_delete">தொடர்பை நீக்கு</string>
-    <string name="ns_chat_dm_delete_confirm">மறைகுறியாக்கப்பட்ட தொடர்பு \"%1$s\" ஐ நீக்கவா?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” ஐ அகற்றி, இந்தத் தொடர்புடனான எல்லாச் செய்திகளையும் நீக்கவா?</string>
     <string name="ns_chat_dm_empty_new_button">புதிய DM</string>
     <string name="ns_chat_dm_generate_keys">என் ரகசிய விசையை உருவாக்கு</string>
     <string name="ns_chat_dm_header_back">Back</string>

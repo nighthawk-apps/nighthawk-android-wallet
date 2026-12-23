@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">連絡先の名前</string>
     <string name="ns_chat_dm_contact_label_hint">暗号化 DM に使います（IRC のニックネームではありません）。例: Bob</string>
     <string name="ns_chat_dm_delete">連絡先を削除</string>
-    <string name="ns_chat_dm_delete_confirm">暗号化された連絡先「%1$s」を削除しますか？</string>
+    <string name="ns_chat_dm_delete_confirm">「%1$s」を削除し、この連絡先とのメッセージをすべて消去しますか？</string>
     <string name="ns_chat_dm_generate_keys">自分の秘密鍵を生成</string>
     <string name="ns_chat_dm_list_empty">ダイレクトな会話はまだありません。+ をタップし、相手の DM 公開鍵で連絡先を追加してください。</string>
     <string name="ns_chat_dm_my_public">あなたの公開鍵（連絡先と共有）</string>

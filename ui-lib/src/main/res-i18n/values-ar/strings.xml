@@ -185,7 +185,7 @@
     <string name="ns_chat_dm_contact_label">اسم جهة الاتصال</string>
     <string name="ns_chat_dm_contact_label_hint">يُستخدم للرسائل المباشرة المشفّرة (وليس اسمك في IRC). مثال: Bob</string>
     <string name="ns_chat_dm_delete">إزالة جهة الاتصال</string>
-    <string name="ns_chat_dm_delete_confirm">إزالة جهة الاتصال المشفّرة «‎%1$s»؟</string>
+    <string name="ns_chat_dm_delete_confirm">هل تريد إزالة «%1$s» وحذف جميع الرسائل مع جهة الاتصال هذه؟</string>
     <string name="ns_chat_dm_generate_keys">إنشاء مفتاحي السرّي</string>
     <string name="ns_chat_dm_list_empty">لا محادثات مباشرة بعد. انقر + لإضافة جهة اتصال بمفتاحها العام للرسائل المباشرة.</string>
     <string name="ns_chat_dm_my_public">مفتاحك العام (شارِكه مع جهة الاتصال)</string>

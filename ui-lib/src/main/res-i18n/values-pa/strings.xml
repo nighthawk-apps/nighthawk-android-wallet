@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">ਸੰਪਰਕ ਦਾ ਨਾਮ</string>
     <string name="ns_chat_dm_contact_label_hint">ਐਨਕ੍ਰਿਪਟਡ DM ਲਈ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ (ਤੁਹਾਡਾ IRC ਨਿੱਕ ਨਹੀਂ)। ਉਦਾਹਰਨ: Bob</string>
     <string name="ns_chat_dm_delete">ਸੰਪਰਕ ਹਟਾਓ</string>
-    <string name="ns_chat_dm_delete_confirm">ਐਨਕ੍ਰਿਪਟਡ ਸੰਪਰਕ \"%1$s\" ਹਟਾਉਣਾ ਹੈ?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” ਨੂੰ ਹਟਾ ਕੇ ਇਸ ਸੰਪਰਕ ਨਾਲ ਸਾਰੇ ਸੁਨੇਹੇ ਮਿਟਾਉਣੇ ਹਨ?</string>
     <string name="ns_chat_dm_empty_new_button">ਨਵਾਂ DM</string>
     <string name="ns_chat_dm_generate_keys">ਮੇਰੀ ਗੁਪਤ ਕੁੰਜੀ ਬਣਾਓ</string>
     <string name="ns_chat_dm_header_back">Back</string>

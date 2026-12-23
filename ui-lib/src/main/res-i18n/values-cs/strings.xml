@@ -172,7 +172,7 @@
     <string name="ns_chat_dm_contact_label">Jméno kontaktu</string>
     <string name="ns_chat_dm_contact_label_hint">Slouží pro šifrované DM (není to vaše přezdívka IRC). Příklad: Bob</string>
     <string name="ns_chat_dm_delete">Odebrat kontakt</string>
-    <string name="ns_chat_dm_delete_confirm">Odebrat šifrovaný kontakt „%1$s“?</string>
+    <string name="ns_chat_dm_delete_confirm">Odebrat „%1$s“ a smazat všechny zprávy s tímto kontaktem?</string>
     <string name="ns_chat_dm_generate_keys">Vygenerovat můj tajný klíč</string>
     <string name="ns_chat_dm_list_empty">Zatím žádné přímé konverzace. Klepněte na + a přidejte kontakt s jeho veřejným klíčem DM.</string>
     <string name="ns_chat_dm_my_public">Váš veřejný klíč (sdílejte s kontaktem)</string>

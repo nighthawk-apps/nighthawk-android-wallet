@@ -172,7 +172,7 @@
     <string name="ns_chat_dm_contact_label">Ім’я контакту</string>
     <string name="ns_chat_dm_contact_label_hint">Для зашифрованих особистих повідомлень (це не ваш нік IRC). Наприклад: Bob</string>
     <string name="ns_chat_dm_delete">Видалити контакт</string>
-    <string name="ns_chat_dm_delete_confirm">Видалити зашифрований контакт «%1$s»?</string>
+    <string name="ns_chat_dm_delete_confirm">Вилучити «%1$s» і видалити всі повідомлення з цим контактом?</string>
     <string name="ns_chat_dm_generate_keys">Згенерувати мій секретний ключ</string>
     <string name="ns_chat_dm_list_empty">Особистих розмов ще немає. Торкніться +, щоб додати контакт за його відкритим ключем для особистих повідомлень.</string>
     <string name="ns_chat_dm_my_public">Ваш відкритий ключ (поділіться з контактом)</string>

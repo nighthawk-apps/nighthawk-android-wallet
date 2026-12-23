@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">שם איש קשר</string>
     <string name="ns_chat_dm_contact_label_hint">משמש להודעה ישירה מוצפנת (לא הכינוי ב-IRC). לדוגמה: Bob</string>
     <string name="ns_chat_dm_delete">הסר איש קשר</string>
-    <string name="ns_chat_dm_delete_confirm">להסיר את איש הקשר המוצפן \"%1$s\"?</string>
+    <string name="ns_chat_dm_delete_confirm">להסיר את ”%1$s“ ולמחוק את כל ההודעות עם איש הקשר הזה?</string>
     <string name="ns_chat_dm_empty_new_button">הודעה ישירה חדשה</string>
     <string name="ns_chat_dm_generate_keys">צור מפתח סודי</string>
     <string name="ns_chat_dm_header_back">Back</string>

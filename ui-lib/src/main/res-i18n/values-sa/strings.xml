@@ -408,7 +408,7 @@
     <string name="ns_chat_dm_contact_label">सम्पर्कनम</string>
     <string name="ns_chat_dm_contact_label_hint">कूटित DM कृते उपयुज्यते (IRC उपनामतः भिन्नम्)। उदाहरणम्: Bob</string>
     <string name="ns_chat_dm_delete">सम्पर्कं अपनय</string>
-    <string name="ns_chat_dm_delete_confirm">कूटितसम्पर्कम् \"%1$s\" अपनयसि?</string>
+    <string name="ns_chat_dm_delete_confirm">“%1$s” अपनीय अनेन सम्पर्केण सह सर्वान् सन्देशान् नाशयेत् वा?</string>
     <string name="ns_chat_dm_empty_new_button">नूतनं DM</string>
     <string name="ns_chat_dm_generate_keys">मम गुप्तकुञ्जिकां जनय</string>
     <string name="ns_chat_dm_header_back">Back</string>
