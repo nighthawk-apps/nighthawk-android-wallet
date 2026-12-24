@@ -18,6 +18,9 @@ object EncryptedPreferenceKeys {
 
     val ADDRESS_BOOK_JSON = StringPreferenceDefault(PreferenceKey("device_address_book_json"), "")
 
+    /** Failed sends the user was already told about: transaction hashes, separated by commas. */
+    val SEEN_FAILED_SENDS = StringPreferenceDefault(PreferenceKey("seen_failed_sends"), "")
+
     val SELECTED_SERVER = StringPreferenceDefault(PreferenceKey("selected_server"), "default")
 
     val DARKFI_ENDPOINT_PRESET =

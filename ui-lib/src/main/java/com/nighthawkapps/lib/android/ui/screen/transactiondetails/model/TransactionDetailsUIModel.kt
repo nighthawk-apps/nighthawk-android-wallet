@@ -15,12 +15,16 @@ data class TransactionDetailsUIModel(
 enum class DarkfiTransactionUiState {
     Confirmed,
     Pending,
-    Expired,
+    Failed,
 }
 
 val DarkfiTransactionOverview.uiTransactionState: DarkfiTransactionUiState
     get() =
-        if (minedHeight != null) DarkfiTransactionUiState.Confirmed else DarkfiTransactionUiState.Pending
+        when {
+            minedHeight != null -> DarkfiTransactionUiState.Confirmed
+            isFailed -> DarkfiTransactionUiState.Failed
+            else -> DarkfiTransactionUiState.Pending
+        }
 
 val DarkfiTransactionOverview.blockTimeEpochSeconds: Long?
     get() = timestampEpochMillis?.div(1000)

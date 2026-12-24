@@ -106,7 +106,7 @@ internal fun TransactionDetailAndNextSteps(
             text =
                 transaction.minedHeight?.let { height ->
                     stringResource(id = R.string.ns_block_id) + " $height"
-                } ?: stringResource(id = R.string.ns_pending),
+                } ?: stringResource(id = if (transaction.isFailed) R.string.ns_failed else R.string.ns_pending),
             color = WalletTheme.colors.secondaryTitleText,
         )
         if (recipient != null) {

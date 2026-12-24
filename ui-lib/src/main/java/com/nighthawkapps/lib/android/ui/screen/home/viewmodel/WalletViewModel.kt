@@ -25,6 +25,8 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.history.state.TransactionHistorySyncState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
+import com.nighthawkapps.lib.android.ui.screen.home.model.nextFailedSend
+import com.nighthawkapps.lib.android.ui.screen.home.model.withSeenFailedSend
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.collections.immutable.ImmutableList
@@ -185,6 +187,32 @@ class WalletViewModel(
                 SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
                 persistentListOf(),
             )
+
+    /** A failed send the user has not been told about yet. */
+    val failedSend: StateFlow<DarkfiTransactionOverview?> =
+        combine(
+            transactionSnapshot,
+            flow {
+                emitAll(
+                    EncryptedPreferenceKeys.SEEN_FAILED_SENDS.observe(
+                        EncryptedPreferenceSingleton.getInstance(application),
+                    ),
+                )
+            },
+            ::nextFailedSend,
+        ).stateIn(
+            viewModelScope,
+            SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
+            null,
+        )
+
+    fun onFailedSendSeen(rawId: String) {
+        viewModelScope.launch {
+            val preferenceProvider = EncryptedPreferenceSingleton.getInstance(getApplication())
+            val seen = EncryptedPreferenceKeys.SEEN_FAILED_SENDS.getValue(preferenceProvider)
+            EncryptedPreferenceKeys.SEEN_FAILED_SENDS.putValue(preferenceProvider, withSeenFailedSend(seen, rawId))
+        }
+    }
 
     init {
         viewModelScope.launch {

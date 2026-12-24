@@ -51,4 +51,27 @@ class DrkTransactionMappingTest {
         assertEquals("Money: Transfer", mined.contractSummary)
         assertEquals("drk1recipient", pending.recipientAddress)
     }
+
+    @Test
+    fun only_a_lost_send_is_failed() {
+        val failed =
+            listOf("PendingBroadcast", "Broadcasted", "Reverted", "Confirmed", "Failed").filter { status ->
+                DrkTransactionMapping
+                    .overview(
+                        DrkTransactionRecord(
+                            txHash = "abc",
+                            status = status,
+                            blockHeight = -1L,
+                            timestampUnix = null,
+                            feeAtomic = 0L,
+                            isSent = true,
+                            netValueAtomic = 0L,
+                            contractSummary = "Money: Transfer",
+                            recipientAddress = null,
+                            syncMethod = SyncMethod.UNKNOWN,
+                        ),
+                    ).isFailed
+            }
+        assertEquals(listOf("Failed"), failed)
+    }
 }

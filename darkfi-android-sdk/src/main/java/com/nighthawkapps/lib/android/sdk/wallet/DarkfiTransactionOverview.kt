@@ -11,4 +11,6 @@ data class DarkfiTransactionOverview(
     val recipientAddress: String? = null,
     /** How this transaction was discovered/built (from Rust `SyncMethod`). */
     val syncMethod: DarkfiSyncMethod = DarkfiSyncMethod.UNKNOWN,
+    /** A send that never reached a block. Its coins can be spent again. */
+    val isFailed: Boolean = false,
 )

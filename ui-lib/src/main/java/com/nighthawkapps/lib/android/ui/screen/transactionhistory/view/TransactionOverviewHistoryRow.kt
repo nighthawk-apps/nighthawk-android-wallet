@@ -90,10 +90,10 @@ fun TransactionOverviewHistoryRow(
                     text =
                         stringResource(
                             id =
-                                if (transactionOverview.isSentTransaction) {
-                                    R.string.ns_sent
-                                } else {
-                                    R.string.ns_received
+                                when {
+                                    transactionOverview.isFailed -> R.string.ns_failed
+                                    transactionOverview.isSentTransaction -> R.string.ns_sent
+                                    else -> R.string.ns_received
                                 },
                         ),
                     textAlign = TextAlign.Center,

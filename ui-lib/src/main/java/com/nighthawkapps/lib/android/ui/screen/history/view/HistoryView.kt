@@ -222,8 +222,8 @@ fun HistoryItem(transaction: DarkfiTransactionOverview,) {
                 transactionIcon = Icons.Outlined.ArrowCircleDown
             }
 
-            TransactionExtendedState.EXPIRED -> {
-                transactionText = stringResource(id = R.string.history_item_expired)
+            TransactionExtendedState.FAILED -> {
+                transactionText = stringResource(id = R.string.ns_failed)
                 transactionIcon = Icons.Filled.Cancel
             }
         }
@@ -278,13 +278,13 @@ enum class TransactionExtendedState {
     SENDING,
     RECEIVED,
     RECEIVING,
-    EXPIRED
+    FAILED
 }
 
 private fun DarkfiTransactionOverview.getExtendedState(): TransactionExtendedState =
     when (uiTransactionState) {
-        DarkfiTransactionUiState.Expired -> {
-            TransactionExtendedState.EXPIRED
+        DarkfiTransactionUiState.Failed -> {
+            TransactionExtendedState.FAILED
         }
 
         DarkfiTransactionUiState.Confirmed -> {

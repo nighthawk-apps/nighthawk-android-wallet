@@ -195,8 +195,8 @@ fun TransactionDetails(
                         Pair(R.string.ns_pending, R.drawable.ic_icon_preparing)
                     }
 
-                    DarkfiTransactionUiState.Expired -> {
-                        Pair(R.string.ns_expired, R.drawable.ic_done_24dp)
+                    DarkfiTransactionUiState.Failed -> {
+                        Pair(R.string.ns_failed, android.R.drawable.ic_menu_close_clear_cancel)
                     }
                 }
 
@@ -292,7 +292,9 @@ fun TransactionDetails(
                     color = WalletTheme.colors.secondaryTitleText
                 )
                 BodyMedium(
-                    text = overview.minedHeight?.toString() ?: stringResource(id = R.string.ns_pending),
+                    text =
+                        overview.minedHeight?.toString()
+                            ?: stringResource(id = if (overview.isFailed) R.string.ns_failed else R.string.ns_pending),
                     color = WalletTheme.colors.secondaryTitleText
                 )
             }
@@ -536,6 +538,7 @@ private fun getCountText(transactionDetailsUIModel: TransactionDetailsUIModel): 
     return when {
         latestBlockHeight != null && minedHeight != null -> "${latestBlockHeight - minedHeight}"
         minedHeight != null -> "Confirmed"
+        transactionDetailsUIModel.transactionOverview?.isFailed == true -> "Failed"
         else -> "Pending"
     }
 }

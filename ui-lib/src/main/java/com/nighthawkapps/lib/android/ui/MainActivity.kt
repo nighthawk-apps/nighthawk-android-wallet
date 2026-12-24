@@ -70,6 +70,7 @@ import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
+import com.nighthawkapps.lib.android.ui.screen.home.view.FailedSendDialog
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.SecretState
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
@@ -512,6 +513,9 @@ class MainActivity : FragmentActivity() {
                                 }
                             } else {
                                 NavigationMainContent()
+                                walletViewModel.failedSend.collectAsStateWithLifecycle().value?.let { failed ->
+                                    FailedSendDialog(failed) { walletViewModel.onFailedSendSeen(failed.rawId) }
+                                }
                             }
                         }
                     }

@@ -15,6 +15,8 @@ internal object DrkTransactionMapping {
             contractSummary = record.contractSummary,
             recipientAddress = record.recipientAddress,
             syncMethod = DarkfiSyncMethod.fromRust(record.syncMethod),
+            // "Reverted" is not it: after a reorg the next blocks hold the payment again.
+            isFailed = record.status == "Failed",
         )
 
     fun overviews(records: List<DrkTransactionRecord>): List<DarkfiTransactionOverview> = records.map(::overview)
