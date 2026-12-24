@@ -1,0 +1,1 @@
+Failed sends are shown clearly and coins from a payment that never reached the network come back after sync. Chat opens where you stopped reading. Restored wallets list your own payments as sent. New message, payment and call sounds. Sync handles reorgs and lost broadcasts more safely.
