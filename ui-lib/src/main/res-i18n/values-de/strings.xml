@@ -245,6 +245,7 @@
     <string name="ns_chat_mesh_unavailable">Die Mesh-Engine ist in diesem Build nicht verfügbar</string>
     <string name="ns_chat_message_copied">Nachricht in die Zwischenablage kopiert</string>
     <string name="ns_chat_message_hint">Nachricht</string>
+    <string name="ns_chat_new_messages">Neue Nachrichten</string>
     <string name="ns_chat_mode_channels">Kanäle</string>
     <string name="ns_chat_mode_direct">Direkt</string>
     <string name="ns_chat_new_dm">Neue Unterhaltung</string>

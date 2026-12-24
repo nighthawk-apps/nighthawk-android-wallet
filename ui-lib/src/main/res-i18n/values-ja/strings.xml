@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">このビルドではメッシュを使えません</string>
     <string name="ns_chat_message_copied">メッセージをクリップボードにコピーしました</string>
     <string name="ns_chat_message_hint">メッセージ</string>
+    <string name="ns_chat_new_messages">新着メッセージ</string>
     <string name="ns_chat_mode_channels">チャンネル</string>
     <string name="ns_chat_mode_direct">ダイレクト</string>
     <string name="ns_chat_new_dm">新しい会話</string>

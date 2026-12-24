@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">Mesin mesh tidak tersedia pada build ini</string>
     <string name="ns_chat_message_copied">Pesan disalin ke papan klip</string>
     <string name="ns_chat_message_hint">Pesan</string>
+    <string name="ns_chat_new_messages">Pesan baru</string>
     <string name="ns_chat_mode_channels">Kanal</string>
     <string name="ns_chat_mode_direct">Langsung</string>
     <string name="ns_chat_new_dm">Percakapan baru</string>

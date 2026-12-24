@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">محرّك الشبكة المتداخلة غير متاح في هذا البناء</string>
     <string name="ns_chat_message_copied">تم نسخ الرسالة إلى الحافظة</string>
     <string name="ns_chat_message_hint">رسالة</string>
+    <string name="ns_chat_new_messages">رسائل جديدة</string>
     <string name="ns_chat_mode_channels">القنوات</string>
     <string name="ns_chat_mode_direct">مباشر</string>
     <string name="ns_chat_new_dm">محادثة جديدة</string>

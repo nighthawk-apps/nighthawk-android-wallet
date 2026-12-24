@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">இந்த பில்டில் மெஷ் எஞ்சின் இல்லை</string>
     <string name="ns_chat_message_copied">செய்தி கிளிப்போர்டுக்கு நகலெடுக்கப்பட்டது</string>
     <string name="ns_chat_message_hint">செய்தி</string>
+    <string name="ns_chat_new_messages">புதிய செய்திகள்</string>
     <string name="ns_chat_mode_channels">சேனல்கள்</string>
     <string name="ns_chat_mode_direct">நேரடி</string>
     <string name="ns_chat_new_dm">புதிய உரையாடல்</string>

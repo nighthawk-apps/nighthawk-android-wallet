@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಮೆಶ್ ಎಂಜಿನ್ ಲಭ್ಯವಿಲ್ಲ</string>
     <string name="ns_chat_message_copied">ಸಂದೇಶವನ್ನು ಕ್ಲಿಪ್‌ಬೋರ್ಡ್‌ಗೆ ನಕಲಿಸಲಾಗಿದೆ</string>
     <string name="ns_chat_message_hint">ಸಂದೇಶ</string>
+    <string name="ns_chat_new_messages">ಹೊಸ ಸಂದೇಶಗಳು</string>
     <string name="ns_chat_mode_channels">ಚಾನೆಲ್‌ಗಳು</string>
     <string name="ns_chat_mode_direct">ನೇರ</string>
     <string name="ns_chat_new_dm">ಹೊಸ ಸಂಭಾಷಣೆ</string>

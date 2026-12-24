@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">이 빌드에서는 메시 엔진을 쓸 수 없습니다</string>
     <string name="ns_chat_message_copied">메시지를 클립보드에 복사했습니다</string>
     <string name="ns_chat_message_hint">메시지</string>
+    <string name="ns_chat_new_messages">새 메시지</string>
     <string name="ns_chat_mode_channels">채널</string>
     <string name="ns_chat_mode_direct">개인</string>
     <string name="ns_chat_new_dm">새 대화</string>

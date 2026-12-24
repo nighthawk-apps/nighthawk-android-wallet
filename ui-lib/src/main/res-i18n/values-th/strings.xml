@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">เอนจินเมชใช้ไม่ได้ในรุ่นนี้</string>
     <string name="ns_chat_message_copied">คัดลอกข้อความไปยังคลิปบอร์ดแล้ว</string>
     <string name="ns_chat_message_hint">ข้อความ</string>
+    <string name="ns_chat_new_messages">ข้อความใหม่</string>
     <string name="ns_chat_mode_channels">ช่อง</string>
     <string name="ns_chat_mode_direct">ส่วนตัว</string>
     <string name="ns_chat_new_dm">สนทนาใหม่</string>

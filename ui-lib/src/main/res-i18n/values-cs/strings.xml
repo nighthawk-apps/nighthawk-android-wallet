@@ -245,6 +245,7 @@
     <string name="ns_chat_mesh_unavailable">Modul mesh v tomto sestavení není k dispozici</string>
     <string name="ns_chat_message_copied">Zpráva je zkopírovaná do schránky</string>
     <string name="ns_chat_message_hint">Zpráva</string>
+    <string name="ns_chat_new_messages">Nové zprávy</string>
     <string name="ns_chat_mode_channels">Kanály</string>
     <string name="ns_chat_mode_direct">Přímo</string>
     <string name="ns_chat_new_dm">Nová konverzace</string>

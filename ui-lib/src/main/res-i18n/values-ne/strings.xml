@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">यो बिल्डमा मेष इन्जिन उपलब्ध छैन</string>
     <string name="ns_chat_message_copied">सन्देश क्लिपबोर्डमा कपी भयो</string>
     <string name="ns_chat_message_hint">सन्देश</string>
+    <string name="ns_chat_new_messages">नयाँ सन्देशहरू</string>
     <string name="ns_chat_mode_channels">च्यानलहरू</string>
     <string name="ns_chat_mode_direct">प्रत्यक्ष</string>
     <string name="ns_chat_new_dm">नयाँ कुराकानी</string>

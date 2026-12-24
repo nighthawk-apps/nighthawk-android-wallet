@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">Двигателят на мрежата не е наличен в тази версия</string>
     <string name="ns_chat_message_copied">Съобщението е копирано в буфера</string>
     <string name="ns_chat_message_hint">Съобщение</string>
+    <string name="ns_chat_new_messages">Нови съобщения</string>
     <string name="ns_chat_mode_channels">Канали</string>
     <string name="ns_chat_mode_direct">Директни</string>
     <string name="ns_chat_new_dm">Нов разговор</string>

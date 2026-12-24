@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">ਇਸ ਬਿਲਡ ’ਤੇ ਮੈਸ਼ ਇੰਜਣ ਉਪਲਬਧ ਨਹੀਂ</string>
     <string name="ns_chat_message_copied">ਸੁਨੇਹਾ ਕਲਿੱਪਬੋਰਡ ’ਤੇ ਕਾਪੀ ਹੋ ਗਿਆ</string>
     <string name="ns_chat_message_hint">ਸੁਨੇਹਾ</string>
+    <string name="ns_chat_new_messages">ਨਵੇਂ ਸੁਨੇਹੇ</string>
     <string name="ns_chat_mode_channels">ਚੈਨਲ</string>
     <string name="ns_chat_mode_direct">ਸਿੱਧੇ</string>
     <string name="ns_chat_new_dm">ਨਵੀਂ ਗੱਲਬਾਤ</string>

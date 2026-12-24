@@ -245,6 +245,7 @@
     <string name="ns_chat_mesh_unavailable">Рушій mesh недоступний у цій збірці</string>
     <string name="ns_chat_message_copied">Повідомлення скопійовано в буфер обміну</string>
     <string name="ns_chat_message_hint">Повідомлення</string>
+    <string name="ns_chat_new_messages">Нові повідомлення</string>
     <string name="ns_chat_mode_channels">Канали</string>
     <string name="ns_chat_mode_direct">Особисті</string>
     <string name="ns_chat_new_dm">Нова розмова</string>

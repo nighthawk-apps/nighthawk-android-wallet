@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">Motorul mesh nu este disponibil în această versiune</string>
     <string name="ns_chat_message_copied">Mesaj copiat în clipboard</string>
     <string name="ns_chat_message_hint">Mesaj</string>
+    <string name="ns_chat_new_messages">Mesaje noi</string>
     <string name="ns_chat_mode_channels">Canale</string>
     <string name="ns_chat_mode_direct">Direct</string>
     <string name="ns_chat_new_dm">Conversație nouă</string>

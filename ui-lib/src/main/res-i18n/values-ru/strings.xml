@@ -245,6 +245,7 @@
     <string name="ns_chat_mesh_unavailable">Движок Mesh недоступен в этой сборке</string>
     <string name="ns_chat_message_copied">Сообщение скопировано в буфер обмена</string>
     <string name="ns_chat_message_hint">Сообщение</string>
+    <string name="ns_chat_new_messages">Новые сообщения</string>
     <string name="ns_chat_mode_channels">Каналы</string>
     <string name="ns_chat_mode_direct">Личные</string>
     <string name="ns_chat_new_dm">Новый разговор</string>

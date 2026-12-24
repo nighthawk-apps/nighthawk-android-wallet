@@ -49,6 +49,7 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,8 +61,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -117,6 +118,7 @@ import com.nighthawkapps.lib.android.sdk.chat.fud.FudUri
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatChrome
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatInlineSpan
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatMessageLexer
+import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadLine
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimeline
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimelineItem
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
@@ -959,35 +961,26 @@ private fun ChatScreen(
                 // DarkIRC stays on Connecting/Starting through Nym handshake, peer wait, static sync,
                 // DAG sync, and history load. Hard errors keep their text but hide the wave.
                 val showDagSyncWave = shouldShowChatFlowSyncWave(connectionState, nodeStatus)
-                val listState = rememberLazyListState()
+                // A list per thread: the position in one must not count as reading in the next.
+                val listState = key(activeThreadKey) { rememberLazyListState() }
                 val threadMessages = messages[activeThreadKey].orEmpty()
-                val timeline = remember(threadMessages) { ChatTimeline.group(threadMessages) }
-                val shouldAutoScroll by remember(listState) {
-                    derivedStateOf {
-                        val info = listState.layoutInfo
-                        val lastVisible = info.visibleItemsInfo.lastOrNull()?.index ?: 0
-                        shouldAutoScrollOnNewMessage(lastVisible, info.totalItemsCount)
+                val visit =
+                    rememberChatVisit(
+                        threadKey = activeThreadKey,
+                        listState = listState,
+                        readMarks = controller.readMarks,
+                        onRead = { controller.markThreadRead(activeThreadKey, it) },
+                        onLeave = controller::flushReadMarks,
+                    )
+                val timeline =
+                    remember(threadMessages, visit) {
+                        ChatTimeline.group(
+                            messages = threadMessages,
+                            firstMissedId =
+                                visit?.let { ChatReadLine.firstMissed(threadMessages, it.mark, it.openedAtMs) },
+                        )
                     }
-                }
-
-                // Scroll to bottom on initial load and when switching channels/DM threads.
-                LaunchedEffect(activeThreadKey) {
-                    if (timeline.isNotEmpty()) {
-                        listState.scrollToItem(timeline.lastIndex)
-                    }
-                }
-
-                // Auto-scroll to bottom only when already near bottom or sending our own message.
-                LaunchedEffect(timeline.size) {
-                    if (timeline.isEmpty()) return@LaunchedEffect
-                    val lastMessage = (timeline.lastOrNull() as? ChatTimelineItem.Message)?.message
-                    val isOwnNewMessage =
-                        lastMessage != null &&
-                            (lastMessage.eventId.startsWith("local-") || lastMessage.eventId.startsWith("queued-"))
-                    if (shouldAutoScroll || isOwnNewMessage) {
-                        listState.animateScrollToItem(timeline.lastIndex)
-                    }
-                }
+                ChatVisitScroll(visit, timeline, listState)
 
                 if (showDagSyncWave) {
                     val connectCaption =
@@ -1053,8 +1046,11 @@ private fun ChatScreen(
                                 is ChatTimelineItem.DateSeparator -> "day-${item.epochDay}-$index"
 
                                 is ChatTimelineItem.Message -> item.message.eventId
+
+                                ChatTimelineItem.NewMessages -> "new-messages"
                             }
                         },
+                        contentType = { _, item -> item::class },
                     ) { _, item ->
                         when (item) {
                             is ChatTimelineItem.DateSeparator -> {
@@ -1064,6 +1060,10 @@ private fun ChatScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.fillMaxWidth(),
                                 )
+                            }
+
+                            ChatTimelineItem.NewMessages -> {
+                                NewMessagesLine()
                             }
 
                             is ChatTimelineItem.Message -> {
@@ -1934,6 +1934,23 @@ private fun chatConnectionLabel(state: DarkfiChatConnectionState): String =
             DarkfiChatConnectionState.Error -> R.string.ns_chat_state_error
         },
     )
+
+@Composable
+private fun NewMessagesLine() {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
+        Text(
+            text = stringResource(R.string.ns_chat_new_messages),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.primary,
+        )
+        HorizontalDivider(modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.primary)
+    }
+}
 
 internal fun shouldAutoScrollOnNewMessage(
     lastVisibleIndex: Int,

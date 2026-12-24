@@ -3,6 +3,7 @@ package com.nighthawkapps.lib.android.sdk.chat
 import android.content.Context
 import androidx.annotation.VisibleForTesting
 import com.google.crypto.tink.Aead
+import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadMark
 import com.nighthawkapps.lib.android.sdk.util.SecureDataStoreSerializer
 import com.nighthawkapps.lib.android.spackle.Twig
 import kotlinx.serialization.Serializable
@@ -17,7 +18,7 @@ import java.io.File
 object ChatHistoryStore {
     private const val ENC_FILE_NAME = "chat_history_v1.enc"
     private const val KEYSET_NAME = "darkfi_chat_history"
-    private const val MAX_PER_THREAD = 200
+    internal const val MAX_PER_THREAD = 200
     private val json =
         Json {
             ignoreUnknownKeys = true
@@ -34,6 +35,7 @@ object ChatHistoryStore {
     @Serializable
     private data class FileModel(
         val lines: List<Line> = emptyList(),
+        val readMarks: Map<String, ChatReadMark> = emptyMap(),
     )
 
     @Serializable
@@ -44,7 +46,17 @@ object ChatHistoryStore {
         val text: String,
         val timestampMs: Long,
         val isOutgoing: Boolean = false,
-    )
+    ) {
+        fun toMessage() =
+            ChatChannelMessage(
+                eventId = eventId,
+                channel = channel,
+                nick = nick,
+                text = text,
+                timestampMs = timestampMs,
+                isOutgoing = isOutgoing,
+            )
+    }
 
     private sealed interface ReadResult {
         data class Ok(
@@ -92,10 +104,10 @@ object ChatHistoryStore {
             return
         }
         synchronized(lock) {
-            val stored =
+            val model =
                 when (val result = read(context)) {
                     is ReadResult.Ok -> {
-                        result.model.lines
+                        result.model
                     }
 
                     ReadResult.Unavailable -> {
@@ -103,6 +115,7 @@ object ChatHistoryStore {
                         return
                     }
                 }
+            val stored = model.lines
             if (stored.any { it.eventId == message.eventId && it.channel == message.channel }) return
             // The real echo of our own send replaces its optimistic "local-"/"queued-" line, as it
             // does in memory; otherwise both come back after a restart.
@@ -120,19 +133,39 @@ object ChatHistoryStore {
                 current
                     .groupBy { it.channel }
                     .flatMap { (_, rows) -> rows.takeLast(MAX_PER_THREAD) }
-            write(context, FileModel(capped))
+            write(context, model.copy(lines = capped))
         }
     }
 
-    /** Forget the stored messages of one channel or contact. */
+    /** How far each thread has been read, by channel or contact. */
+    fun loadReadMarks(context: Context): Map<String, ChatReadMark> =
+        synchronized(lock) { (read(context) as? ReadResult.Ok)?.model?.readMarks.orEmpty() }
+
+    /** [marks] is read under the lock, so a mark dropped meanwhile is not written back. */
+    fun saveReadMarks(
+        context: Context,
+        marks: () -> Map<String, ChatReadMark>,
+    ) {
+        synchronized(lock) {
+            val model = (read(context) as? ReadResult.Ok)?.model ?: return
+            val next = marks()
+            if (next != model.readMarks) write(context, model.copy(readMarks = next))
+        }
+    }
+
+    /** Forget the stored messages and the read mark of one channel or contact. */
     fun removeThread(
         context: Context,
         channel: String,
     ) {
         synchronized(lock) {
-            val stored = (read(context) as? ReadResult.Ok)?.model?.lines ?: return
-            val kept = stored.filterNot { it.channel.equals(channel.trim(), ignoreCase = true) }
-            if (kept.size != stored.size) write(context, FileModel(kept))
+            val model = (read(context) as? ReadResult.Ok)?.model ?: return
+            val kept =
+                FileModel(
+                    lines = model.lines.filterNot { it.channel.equals(channel.trim(), ignoreCase = true) },
+                    readMarks = model.readMarks.filterKeys { !it.equals(channel.trim(), ignoreCase = true) },
+                )
+            if (kept != model) write(context, kept)
         }
     }
 
@@ -201,24 +234,12 @@ object ChatHistoryStore {
         stored: List<Line>,
         message: ChatChannelMessage,
     ): List<Line> {
-        if (!message.isOutgoing || isOptimistic(message.eventId)) return stored
+        val isOptimistic = listOf("local-", "queued-", "failed-").any(message.eventId::startsWith)
+        if (!message.isOutgoing || isOptimistic) return stored
         val inThread = stored.filter { it.channel == message.channel }.map { it.toMessage() }
         val kept = pruneOptimisticMatch(inThread, message).map { it.eventId }.toSet()
         return stored.filter { it.channel != message.channel || it.eventId in kept }
     }
 
-    private fun isOptimistic(eventId: String) =
-        eventId.startsWith("local-") || eventId.startsWith("queued-") || eventId.startsWith("failed-")
-
     private fun encryptedFile(context: Context): File = File(context.applicationContext.filesDir, ENC_FILE_NAME)
-
-    private fun Line.toMessage() =
-        ChatChannelMessage(
-            eventId = eventId,
-            channel = channel,
-            nick = nick,
-            text = text,
-            timestampMs = timestampMs,
-            isOutgoing = isOutgoing,
-        )
 }

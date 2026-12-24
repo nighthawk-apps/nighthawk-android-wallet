@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">Η μηχανή Mesh δεν είναι διαθέσιμη σε αυτό το build</string>
     <string name="ns_chat_message_copied">Το μήνυμα αντιγράφηκε στο πρόχειρο</string>
     <string name="ns_chat_message_hint">Μήνυμα</string>
+    <string name="ns_chat_new_messages">Νέα μηνύματα</string>
     <string name="ns_chat_mode_channels">Κανάλια</string>
     <string name="ns_chat_mode_direct">Απευθείας</string>
     <string name="ns_chat_new_dm">Νέα συνομιλία</string>

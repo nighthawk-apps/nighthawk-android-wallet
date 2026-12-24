@@ -441,6 +441,7 @@
     <string name="ns_chat_state_degraded">Degraded</string>
     <string name="ns_chat_state_error">Error</string>
     <string name="ns_chat_message_hint">Message</string>
+    <string name="ns_chat_new_messages">New messages</string>
     <string name="ns_chat_send">Send</string>
     <string name="ns_chat_message_copied">Message copied to clipboard</string>
     <string name="ns_chat_copy_message">Copy message</string>

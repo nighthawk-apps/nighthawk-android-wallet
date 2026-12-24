@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">此版本不提供 Mesh 引擎</string>
     <string name="ns_chat_message_copied">消息已复制到剪贴板</string>
     <string name="ns_chat_message_hint">留言</string>
+    <string name="ns_chat_new_messages">新留言</string>
     <string name="ns_chat_mode_channels">频道</string>
     <string name="ns_chat_mode_direct">私信</string>
     <string name="ns_chat_new_dm">新对话</string>

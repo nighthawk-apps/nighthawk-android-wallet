@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">এই বিল্ডে মেশ ইঞ্জিন নেই</string>
     <string name="ns_chat_message_copied">বার্তা ক্লিপবোর্ডে কপি হয়েছে</string>
     <string name="ns_chat_message_hint">বার্তা</string>
+    <string name="ns_chat_new_messages">নতুন বার্তা</string>
     <string name="ns_chat_mode_channels">চ্যানেল</string>
     <string name="ns_chat_mode_direct">সরাসরি</string>
     <string name="ns_chat_new_dm">নতুন কথোপকথন</string>

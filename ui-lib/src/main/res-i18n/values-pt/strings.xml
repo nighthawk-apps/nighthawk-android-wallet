@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">O motor da malha não está disponível nesta versão</string>
     <string name="ns_chat_message_copied">Mensagem copiada para a área de transferência</string>
     <string name="ns_chat_message_hint">Mensagem</string>
+    <string name="ns_chat_new_messages">Novas mensagens</string>
     <string name="ns_chat_mode_channels">Canais</string>
     <string name="ns_chat_mode_direct">Direto</string>
     <string name="ns_chat_new_dm">Nova conversa</string>

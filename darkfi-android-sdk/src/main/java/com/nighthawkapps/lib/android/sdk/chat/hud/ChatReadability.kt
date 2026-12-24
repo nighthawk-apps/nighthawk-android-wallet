@@ -16,6 +16,9 @@ sealed class ChatTimelineItem {
     data class Message(
         val message: ChatChannelMessage,
     ) : ChatTimelineItem()
+
+    /** Everything below arrived since the thread was last read. */
+    data object NewMessages : ChatTimelineItem()
 }
 
 sealed class ChatInlineSpan {
@@ -39,6 +42,7 @@ object ChatTimeline {
     fun group(
         messages: List<ChatChannelMessage>,
         zone: ZoneId = ZoneId.systemDefault(),
+        firstMissedId: String? = null,
     ): List<ChatTimelineItem> {
         if (messages.isEmpty()) {
             return emptyList()
@@ -51,6 +55,7 @@ object ChatTimeline {
                     .ofEpochMilli(message.timestampMs.coerceAtLeast(0L))
                     .atZone(zone)
                     .toLocalDate()
+            if (message.eventId == firstMissedId) items += ChatTimelineItem.NewMessages
             if (day != lastDay) {
                 items +=
                     ChatTimelineItem.DateSeparator(

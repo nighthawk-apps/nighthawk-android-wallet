@@ -245,6 +245,7 @@
     <string name="ns_chat_mesh_unavailable">इस बिल्ड पर मेश इंजन उपलब्ध नहीं</string>
     <string name="ns_chat_message_copied">संदेश क्लिपबोर्ड पर कॉपी हुआ</string>
     <string name="ns_chat_message_hint">संदेश</string>
+    <string name="ns_chat_new_messages">नए संदेश</string>
     <string name="ns_chat_mode_channels">चैनल</string>
     <string name="ns_chat_mode_direct">सीधा</string>
     <string name="ns_chat_new_dm">नई बातचीत</string>

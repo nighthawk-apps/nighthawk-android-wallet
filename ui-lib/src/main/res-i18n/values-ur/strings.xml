@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">اس بلڈ پر میش انجن دستیاب نہیں</string>
     <string name="ns_chat_message_copied">پیغام کلپ بورڈ پر کاپی ہو گیا</string>
     <string name="ns_chat_message_hint">پیغام</string>
+    <string name="ns_chat_new_messages">نئے پیغامات</string>
     <string name="ns_chat_mode_channels">چینلز</string>
     <string name="ns_chat_mode_direct">براہ راست</string>
     <string name="ns_chat_new_dm">نئی گفتگو</string>

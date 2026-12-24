@@ -245,6 +245,7 @@
     <string name="ns_chat_mesh_unavailable">Le moteur mesh n\'est pas disponible dans cette version</string>
     <string name="ns_chat_message_copied">Message copié dans le presse-papiers</string>
     <string name="ns_chat_message_hint">Message</string>
+    <string name="ns_chat_new_messages">Nouveaux messages</string>
     <string name="ns_chat_mode_channels">Canaux</string>
     <string name="ns_chat_mode_direct">Direct</string>
     <string name="ns_chat_new_dm">Nouvelle conversation</string>

@@ -258,6 +258,7 @@
     <string name="ns_chat_mesh_unavailable">El motor de malla no está disponible en esta compilación</string>
     <string name="ns_chat_message_copied">Mensaje copiado al portapapeles</string>
     <string name="ns_chat_message_hint">Mensaje</string>
+    <string name="ns_chat_new_messages">Mensajes nuevos</string>
     <string name="ns_chat_mode_channels">Canales</string>
     <string name="ns_chat_mode_direct">Directo</string>
     <string name="ns_chat_new_dm">Conversación nueva</string>

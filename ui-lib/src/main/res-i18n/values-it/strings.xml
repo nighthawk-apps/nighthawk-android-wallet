@@ -287,6 +287,7 @@
     <string name="ns_chat_state_degraded">Degradata</string>
     <string name="ns_chat_state_error">Errore</string>
     <string name="ns_chat_message_hint">Messaggio</string>
+    <string name="ns_chat_new_messages">Nuovi messaggi</string>
     <string name="ns_chat_send">Invia</string>
     <string name="ns_chat_message_copied">Messaggio copiato negli appunti</string>
     <string name="ns_chat_copy_message">Copia messaggio</string>

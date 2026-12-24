@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">Mesh-moottori ei ole käytettävissä tässä koontiversiossa</string>
     <string name="ns_chat_message_copied">Viesti kopioitu leikepöydälle</string>
     <string name="ns_chat_message_hint">Viesti</string>
+    <string name="ns_chat_new_messages">Uusia viestejä</string>
     <string name="ns_chat_mode_channels">Kanavat</string>
     <string name="ns_chat_mode_direct">Suorat</string>
     <string name="ns_chat_new_dm">Uusi keskustelu</string>

@@ -18,6 +18,8 @@ import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationLimits
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationMeta
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationStore
+import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadLine
+import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadMark
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerSlot
 import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerSlots
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiChatStatusRegistry
@@ -145,6 +147,12 @@ class DarkfiChatController internal constructor(
     private val _messagesByChannel = MutableStateFlow<Map<String, List<ChatChannelMessage>>>(emptyMap())
     val messagesByChannel: StateFlow<Map<String, List<ChatChannelMessage>>> = _messagesByChannel.asStateFlow()
 
+    private val _readMarks = MutableStateFlow<Map<String, ChatReadMark>?>(null)
+
+    /** How far each thread has been read. Null until loaded from disk. */
+    val readMarks: StateFlow<Map<String, ChatReadMark>?> = _readMarks.asStateFlow()
+    private var readMarkSave: Job? = null
+
     private val _joinedChannels = MutableStateFlow(DarkfiChatDefaults.DEFAULT_PUBLIC_CHANNELS.toMutableList())
     val joinedChannels: StateFlow<List<String>> = _joinedChannels.asStateFlow()
 
@@ -226,8 +234,10 @@ class DarkfiChatController internal constructor(
             refreshDmStateFromDisk()
             refreshChatIdentity(DarkfiChatIdentity(app))
             val loaded = ChatHistoryStore.load(app)
-            if (loaded.isEmpty()) return@launch
-            _messagesByChannel.update { cur -> if (cur.isEmpty()) loaded else cur }
+            if (loaded.isNotEmpty()) {
+                _messagesByChannel.update { cur -> if (cur.isEmpty()) loaded else cur }
+            }
+            _readMarks.value = ChatHistoryStore.loadReadMarks(app)
         }
     }
 
@@ -269,6 +279,36 @@ class DarkfiChatController internal constructor(
             DmConversationStore.markRead(app, label)
             refreshDmStateFromDisk()
         }
+    }
+
+    /** The message [eventId] of [thread] has been on screen. */
+    fun markThreadRead(
+        thread: String,
+        eventId: String,
+    ) {
+        val marks = _readMarks.value ?: return
+        val messages = _messagesByChannel.value[thread].orEmpty()
+        val mark = ChatReadLine.advance(messages, marks[thread], eventId, System.currentTimeMillis())
+        if (mark == null || mark == marks[thread]) return
+        _readMarks.update { it.orEmpty() + (thread to mark) }
+        saveReadMarks(READ_MARK_SAVE_DELAY_MS)
+    }
+
+    /** Write the read marks now: the thread closes or the app goes to the background. */
+    fun flushReadMarks() = saveReadMarks(delayMs = 0L)
+
+    private fun saveReadMarks(delayMs: Long) {
+        if (_readMarks.value == null) return
+        readMarkSave?.cancel()
+        readMarkSave =
+            scope.launch(ioDispatcher) {
+                delay(delayMs)
+                ChatHistoryStore.saveReadMarks(app) { _readMarks.value.orEmpty() }
+            }
+    }
+
+    private fun forgetReadMark(thread: String) {
+        _readMarks.update { marks -> marks?.filterKeys { !it.equals(thread, ignoreCase = true) } }
     }
 
     fun onAppResume() {
@@ -901,6 +941,15 @@ class DarkfiChatController internal constructor(
         awaitDaemonNotRunning(timeoutMs)
     }
 
+    /**
+     * DarkIRC replays its whole history at every start. What a full thread has already let go
+     * would come back below its newest messages, and look new.
+     */
+    private fun wasTrimmed(
+        kept: List<ChatChannelMessage>,
+        msg: ChatChannelMessage,
+    ) = kept.size >= ChatHistoryStore.MAX_PER_THREAD && msg.timestampMs < kept.minOf { it.timestampMs }
+
     private fun ingestIncomingMessage(rawMsg: ChatChannelMessage) {
         // Deduplicate: skip if this event was already delivered
         synchronized(seenEventIds) {
@@ -943,7 +992,7 @@ class DarkfiChatController internal constructor(
             val existing = cur[msg.channel].orEmpty()
             // A resent DM keeps its delivery id, so its echo can arrive after the copy restored
             // from history. Showing it twice would also crash the thread's keyed list.
-            alreadyShown = existing.any { it.eventId == msg.eventId }
+            alreadyShown = existing.any { it.eventId == msg.eventId } || wasTrimmed(existing, msg)
             if (alreadyShown) return@update cur
             val next = cur.toMutableMap()
             // Drop optimistic local/queued echo once the real EventGraph id arrives.
@@ -1440,6 +1489,7 @@ class DarkfiChatController internal constructor(
 
     private fun clearChannel(channel: String) {
         _messagesByChannel.update { it + (channel to emptyList()) }
+        forgetReadMark(channel)
         scope.launch(ioDispatcher) { ChatHistoryStore.removeThread(app, channel) }
     }
 
@@ -1676,8 +1726,9 @@ class DarkfiChatController internal constructor(
                 NighthawkContactStore.remove(app, label)
                 DmConversationStore.remove(app, label)
                 outgoingQueue.removeByChannel(label)
-                ChatHistoryStore.removeThread(app, label)
                 _messagesByChannel.update { cur -> cur.filterKeys { !it.equals(label, ignoreCase = true) } }
+                forgetReadMark(label)
+                ChatHistoryStore.removeThread(app, label)
                 refreshDmStateFromDisk()
             }
         }
@@ -1695,6 +1746,9 @@ class DarkfiChatController internal constructor(
         private const val DM_CONTACT_NOT_REGISTERED = "DM contact is not registered"
 
         private const val MILLIS_PER_SECOND = 1000L
+
+        /** Scrolling moves the read mark often. The history file is written once it rests. */
+        private const val READ_MARK_SAVE_DELAY_MS = 1_000L
 
         /** How long a background drain waits for acknowledgements before stopping DarkIRC. */
         private const val HEADLESS_ACK_WAIT_MS = 20_000L

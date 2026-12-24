@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">अस्मिन् निर्माणे Mesh यन्त्रम् अनुपलब्धम्</string>
     <string name="ns_chat_message_copied">सन्देशः क्लिपबोर्डे प्रतिलिखितः</string>
     <string name="ns_chat_message_hint">सन्देशः</string>
+    <string name="ns_chat_new_messages">नूतनाः सन्देशाः</string>
     <string name="ns_chat_mode_channels">चैनलानि</string>
     <string name="ns_chat_mode_direct">प्रत्यक्षम्</string>
     <string name="ns_chat_new_dm">नूतनः संवादः</string>

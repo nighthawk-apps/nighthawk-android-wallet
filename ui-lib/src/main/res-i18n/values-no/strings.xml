@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">Mesh-motoren er utilgjengelig i dette bygget</string>
     <string name="ns_chat_message_copied">Melding kopiert til utklippstavlen</string>
     <string name="ns_chat_message_hint">Melding</string>
+    <string name="ns_chat_new_messages">Nye meldinger</string>
     <string name="ns_chat_mode_channels">Kanaler</string>
     <string name="ns_chat_mode_direct">Direkte</string>
     <string name="ns_chat_new_dm">Ny samtale</string>

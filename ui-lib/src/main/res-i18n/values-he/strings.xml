@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">מנוע Mesh לא זמין בגרסה הזו</string>
     <string name="ns_chat_message_copied">ההודעה הועתקה ללוח</string>
     <string name="ns_chat_message_hint">הודעה</string>
+    <string name="ns_chat_new_messages">הודעות חדשות</string>
     <string name="ns_chat_mode_channels">ערוצים</string>
     <string name="ns_chat_mode_direct">ישיר</string>
     <string name="ns_chat_new_dm">שיחה חדשה</string>

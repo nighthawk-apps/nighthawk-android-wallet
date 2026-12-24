@@ -9,6 +9,7 @@ import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.aead.AeadConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoStore
+import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadMark
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkircEventCallback
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
 import kotlinx.coroutines.CoroutineScope
@@ -103,6 +104,9 @@ class DarkfiChatControllerAuditRegressionTest {
         var statusAfterStart: String = "running"
         val startedTransports = CopyOnWriteArrayList<DarkircTransport>()
 
+        @Volatile
+        var callback: DarkircEventCallback? = null
+
         override suspend fun nymSocksPort(context: Context): Int? = nymPort
 
         override fun configure(
@@ -117,6 +121,7 @@ class DarkfiChatControllerAuditRegressionTest {
             callback: DarkircEventCallback,
         ) {
             startedTransports += transport
+            this.callback = callback
             daemonStatus = statusAfterStart
         }
 
@@ -583,4 +588,71 @@ class DarkfiChatControllerAuditRegressionTest {
             .orEmpty()
             .filter { it.isOutgoing }
             .map { it.text }
+
+    @Test
+    fun theReadMarkIsThereAfterARestartAndGoesWithTheContact() =
+        runTest {
+            listOf("a1", "a2").forEachIndexed { at, id ->
+                ChatHistoryStore.append(
+                    app,
+                    ChatChannelMessage(
+                        eventId = id,
+                        channel = "alice",
+                        nick = "alice",
+                        text = id,
+                        timestampMs = at + 1L,
+                    ),
+                )
+            }
+            val controller = newController(FakeNativeGateway())
+            runCurrent()
+            controller.markThreadRead("alice", "a2")
+            controller.markThreadRead("alice", "a1")
+            controller.flushReadMarks()
+            runCurrent()
+
+            val restarted = newController(FakeNativeGateway())
+            runCurrent()
+            assertEquals(mapOf("alice" to ChatReadMark("a2", 2L)), restarted.readMarks.value)
+
+            restarted.removeDmContact("Alice").getOrThrow()
+            assertTrue(restarted.readMarks.value!!.isEmpty())
+            assertTrue(ChatHistoryStore.loadReadMarks(app).isEmpty())
+        }
+
+    /** DarkIRC replays its history at every start, also what the thread no longer keeps. */
+    @Test
+    fun aReplayedMessageOlderThanAFullThreadIsNotShownAsNew() {
+        val now = System.currentTimeMillis()
+        val kept =
+            List(ChatHistoryStore.MAX_PER_THREAD) { at ->
+                ChatChannelMessage(
+                    eventId = "kept-$at",
+                    channel = "#dev",
+                    nick = "x",
+                    text = "$at",
+                    timestampMs = now + at,
+                )
+            }
+        kept.forEach { ChatHistoryStore.append(app, it) }
+        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            runBlocking { withTimeout(10_000L) { controller.readMarks.first { it != null } } }
+            controller.connectOrRetry()
+            val deadline = System.currentTimeMillis() + 10_000L
+            while (gateway.callback == null && System.currentTimeMillis() < deadline) {
+                Thread.sleep(20L)
+            }
+            val daemon = gateway.callback!!
+            daemon.onMessage("trimmed", "#dev", "x", "old", (now - 60_000L).toULong(), false)
+            daemon.onMessage("missed", "#dev", "x", "new", (now + 60_000L).toULong(), false)
+
+            val shown = controller.messagesByChannel.value.getValue("#dev")
+            assertEquals(kept.map { it.eventId } + "missed", shown.map { it.eventId })
+        } finally {
+            scope.cancel()
+        }
+    }
 }

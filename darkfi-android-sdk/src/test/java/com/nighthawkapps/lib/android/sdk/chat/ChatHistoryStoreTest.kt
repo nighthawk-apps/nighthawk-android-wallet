@@ -5,6 +5,7 @@ import com.google.crypto.tink.Aead
 import com.google.crypto.tink.KeyTemplates
 import com.google.crypto.tink.KeysetHandle
 import com.google.crypto.tink.aead.AeadConfig
+import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadMark
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -156,5 +157,34 @@ class ChatHistoryStoreTest {
         }
         ChatHistoryStore.removeThread(context, "alice")
         assertEquals(setOf("bob"), ChatHistoryStore.load(context).keys)
+    }
+
+    private fun line(
+        id: String,
+        thread: String,
+    ) = ChatChannelMessage(eventId = id, channel = thread, nick = thread, text = "hi", timestampMs = 1L)
+
+    @Test
+    fun readMarksSurviveNewMessagesAndGoWithTheirThread() {
+        val marks = mapOf("Alice" to ChatReadMark("a1", 1L), "#dev" to ChatReadMark("d1", 1L))
+        ChatHistoryStore.append(context, line("a1", "Alice"))
+        ChatHistoryStore.saveReadMarks(context) { marks }
+        ChatHistoryStore.append(context, line("d1", "#dev"))
+        assertEquals(marks, ChatHistoryStore.loadReadMarks(context))
+        assertEquals(setOf("Alice", "#dev"), ChatHistoryStore.load(context).keys)
+
+        ChatHistoryStore.removeThread(context, "alice")
+        assertEquals(marks - "Alice", ChatHistoryStore.loadReadMarks(context))
+    }
+
+    /** Files written before read marks existed. */
+    @Test
+    fun historyWithoutReadMarksStillLoads() {
+        val old =
+            """{"lines":[{"eventId":"a1","channel":"alice","nick":"alice","text":"hi","timestampMs":1}]}"""
+        File(context.filesDir, "chat_history_v1.enc")
+            .writeBytes(ChatHistoryStore.aeadOverride!!.encrypt(old.encodeToByteArray(), null))
+        assertEquals(listOf("a1"), ChatHistoryStore.load(context).getValue("alice").map { it.eventId })
+        assertTrue(ChatHistoryStore.loadReadMarks(context).isEmpty())
     }
 }

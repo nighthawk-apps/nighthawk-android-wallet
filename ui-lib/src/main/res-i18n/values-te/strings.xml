@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">ఈ బిల్డ్‌లో మెష్ ఇంజిన్ అందుబాటులో లేదు</string>
     <string name="ns_chat_message_copied">సందేశం క్లిప్‌బోర్డ్‌కు కాపీ అయింది</string>
     <string name="ns_chat_message_hint">సందేశం</string>
+    <string name="ns_chat_new_messages">కొత్త సందేశాలు</string>
     <string name="ns_chat_mode_channels">ఛానెల్స్</string>
     <string name="ns_chat_mode_direct">డైరెక్ట్</string>
     <string name="ns_chat_new_dm">కొత్త సంభాషణ</string>

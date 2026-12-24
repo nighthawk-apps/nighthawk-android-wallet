@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">بۇ نەشرىدە Mesh موتۇرى يوق</string>
     <string name="ns_chat_message_copied">ئۇچۇر چاپلاش تاختىسىغا كۆچۈرۈلدى</string>
     <string name="ns_chat_message_hint">ئۇچۇر</string>
+    <string name="ns_chat_new_messages">يېڭى ئۇچۇرلار</string>
     <string name="ns_chat_mode_channels">قاناللار</string>
     <string name="ns_chat_mode_direct">بىۋاسىتە</string>
     <string name="ns_chat_new_dm">يېڭى سۆھبەت</string>

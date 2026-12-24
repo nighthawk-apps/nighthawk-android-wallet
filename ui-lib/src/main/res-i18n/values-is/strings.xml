@@ -493,6 +493,7 @@
     <string name="ns_chat_mesh_unavailable">Möskvavél er ekki tiltæk í þessari útgáfu</string>
     <string name="ns_chat_message_copied">Skilaboð afrituð á klippiborð</string>
     <string name="ns_chat_message_hint">Skilaboð</string>
+    <string name="ns_chat_new_messages">Ný skilaboð</string>
     <string name="ns_chat_mode_channels">Rásir</string>
     <string name="ns_chat_mode_direct">Beint</string>
     <string name="ns_chat_new_dm">Nýtt samtal</string>
