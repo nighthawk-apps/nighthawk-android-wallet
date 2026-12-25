@@ -77,6 +77,8 @@ import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowState
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxKind
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxStep
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoVotingClock
+import com.nighthawkapps.lib.android.ui.sketch.PaymentArt
+import com.nighthawkapps.lib.android.ui.sketch.PaymentPhase
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.coroutines.launch
 
@@ -155,11 +157,25 @@ private fun DaoTxResult(
             Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingSmall))
         }
         Spacer(modifier = Modifier.weight(1f))
-        LottieAnimation(
-            composition = composition,
-            iterations = if (flow.step == DaoTxStep.Sending) LottieConstants.IterateForever else 1,
-            modifier = Modifier.height(220.dp),
-        )
+        val sketch = LocalSketch.current
+        if (sketch != null && !sketch.plain) {
+            PaymentArt(
+                sketch = sketch,
+                phase =
+                    when (flow.step) {
+                        DaoTxStep.Sending -> PaymentPhase.SENDING
+                        DaoTxStep.Success -> PaymentPhase.SENT
+                        else -> PaymentPhase.FAILED
+                    },
+                modifier = Modifier.height(220.dp),
+            )
+        } else {
+            LottieAnimation(
+                composition = composition,
+                iterations = if (flow.step == DaoTxStep.Sending) LottieConstants.IterateForever else 1,
+                modifier = Modifier.height(220.dp),
+            )
+        }
         Spacer(modifier = Modifier.weight(1f))
         ResultButtons(flow.step, actions)
     }

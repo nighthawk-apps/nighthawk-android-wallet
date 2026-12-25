@@ -30,8 +30,11 @@ import com.airbnb.lottie.compose.rememberLottieComposition
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.send.nighthawk.model.SendConfirmationState
+import com.nighthawkapps.lib.android.ui.sketch.PaymentArt
+import com.nighthawkapps.lib.android.ui.sketch.PaymentPhase
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 
 @Preview
@@ -120,19 +123,28 @@ fun SendConfirmation(
         }
         Spacer(modifier = Modifier.weight(1f))
 
-        LottieAnimation(
-            composition = composition,
-            iterations =
-                if (sendConfirmationState is SendConfirmationState.Sending) {
-                    LottieConstants.IterateForever
-                } else {
-                    1
-                },
-            modifier =
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .height(250.dp)
-        )
+        val sketch = LocalSketch.current
+        if (sketch != null && !sketch.plain) {
+            PaymentArt(
+                sketch = sketch,
+                phase = sendConfirmationState.phase,
+                modifier = Modifier.align(Alignment.CenterHorizontally).height(250.dp),
+            )
+        } else {
+            LottieAnimation(
+                composition = composition,
+                iterations =
+                    if (sendConfirmationState is SendConfirmationState.Sending) {
+                        LottieConstants.IterateForever
+                    } else {
+                        1
+                    },
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .height(250.dp)
+            )
+        }
 
         Spacer(modifier = Modifier.weight(1f))
 
@@ -195,3 +207,11 @@ fun SendConfirmation(
         }
     }
 }
+
+private val SendConfirmationState.phase: PaymentPhase
+    get() =
+        when (this) {
+            SendConfirmationState.Sending -> PaymentPhase.SENDING
+            SendConfirmationState.Failed -> PaymentPhase.FAILED
+            is SendConfirmationState.Success -> PaymentPhase.SENT
+        }

@@ -2,6 +2,8 @@ package com.nighthawkapps.lib.android.ui
 
 import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.res.Resources
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -29,6 +31,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -67,6 +71,7 @@ import com.nighthawkapps.lib.android.ui.design.component.ConfigurationOverride
 import com.nighthawkapps.lib.android.ui.design.component.Override
 import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.sketch.SketchGround
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchBox
 import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
@@ -81,6 +86,11 @@ import com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view.SeedBac
 import com.nighthawkapps.lib.android.ui.screen.pin.AndroidPin
 import com.nighthawkapps.lib.android.ui.screen.warning.WrapNotEnoughSpace
 import com.nighthawkapps.lib.android.ui.screen.warning.viewmodel.StorageCheckViewModel
+import com.nighthawkapps.lib.android.ui.sketch.LocalSketchStage
+import com.nighthawkapps.lib.android.ui.sketch.ShowSketchScene
+import com.nighthawkapps.lib.android.ui.sketch.SketchScene
+import com.nighthawkapps.lib.android.ui.sketch.SketchStage
+import com.nighthawkapps.lib.android.ui.sketch.SketchStreet
 import com.nighthawkapps.lib.android.ui.splash.RouteBootstrap
 import com.nighthawkapps.lib.android.ui.splash.RouteNotice
 import com.nighthawkapps.lib.android.work.WorkIds
@@ -182,7 +192,7 @@ class MainActivity : FragmentActivity() {
             val tagline =
                 TextView(this).apply {
                     text = getString(R.string.splash_built_on_darkfi)
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.splash_tagline_text))
+                    setTextColor(splashTextColor(splashHost))
                     textSize = 13f
                     letterSpacing = 0.03f
                     includeFontPadding = false
@@ -198,6 +208,23 @@ class MainActivity : FragmentActivity() {
                         bottomMargin = bottomPx
                     }
             splashHost.addView(tagline, lp)
+        }
+    }
+
+    /** Android draws the splash before the theme is known, so its text follows the ground it stands on. */
+    private fun splashTextColor(splashHost: View): Int {
+        val ground = (splashHost.background as? ColorDrawable)?.color ?: AndroidColor.BLACK
+        val light = Color(ground).luminance() > LIGHT_GROUND
+        val text = if (light) R.color.splash_tagline_text_paper else R.color.splash_tagline_text
+        return ContextCompat.getColor(this, text)
+    }
+
+    /** Android 12 and later draw the splash themselves, so Paper leaves word for the next start. */
+    private fun keepSplashFor(variant: AppThemeVariant) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            splashScreen.setSplashScreenTheme(
+                if (variant == AppThemeVariant.PAPER) R.style.Theme_App_Starting_Paper else Resources.ID_NULL,
+            )
         }
     }
 
@@ -223,7 +250,7 @@ class MainActivity : FragmentActivity() {
                 TextView(this).apply {
                     id = R.id.splash_app_version
                     text = getString(R.string.splash_app_version, versionName)
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.splash_tagline_text))
+                    setTextColor(splashTextColor(splashHost))
                     textSize = 12f
                     letterSpacing = 0.02f
                     includeFontPadding = false
@@ -256,7 +283,7 @@ class MainActivity : FragmentActivity() {
             val statusView =
                 existing ?: TextView(this).apply {
                     id = R.id.splash_tor_status
-                    setTextColor(ContextCompat.getColor(this@MainActivity, R.color.splash_tagline_text))
+                    setTextColor(splashTextColor(splashHost))
                     textSize = 12f
                     letterSpacing = 0.02f
                     includeFontPadding = false
@@ -312,6 +339,7 @@ class MainActivity : FragmentActivity() {
             return
         }
         val sketch = LocalSketch.current
+        val ground = MaterialTheme.colorScheme.background
         Text(
             text = stringResource(R.string.splash_app_version, versionName),
             color =
@@ -322,7 +350,17 @@ class MainActivity : FragmentActivity() {
                 },
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp),
+            modifier =
+                Modifier
+                    .padding(top = 8.dp)
+                    .then(
+                        // Words never sit on the drawing itself.
+                        if (sketch == null) {
+                            Modifier
+                        } else {
+                            Modifier.sketchBox(sketch, under = ground).padding(horizontal = 10.dp, vertical = 4.dp)
+                        },
+                    ),
         )
     }
 
@@ -373,9 +411,14 @@ class MainActivity : FragmentActivity() {
                         window.isStatusBarContrastEnforced = false
                     }
                 }
+                LaunchedEffect(themeVariant) { keepSplashFor(themeVariant) }
+                val sketchStage = remember { SketchStage() }
                 WalletTheme(themeVariant = themeVariant) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        LocalSketch.current?.let { SketchGround(it) }
+                        LocalSketch.current?.let {
+                            SketchGround(it)
+                            SketchStreet(sketchStage)
+                        }
                         Surface(
                             modifier =
                                 Modifier
@@ -397,7 +440,9 @@ class MainActivity : FragmentActivity() {
                                         WrapNotEnoughSpace()
                                     }
                                 } else {
-                                    MainContent()
+                                    CompositionLocalProvider(LocalSketchStage provides sketchStage) {
+                                        MainContent()
+                                    }
                                 }
                             }
                         }
@@ -468,6 +513,7 @@ class MainActivity : FragmentActivity() {
         // Navigation stays mounted while Nym or Tor bootstraps. A banner offers
         // a session-only skip; it does not replace the NavHost.
         if (waitingOnWallet) {
+            ShowSketchScene(SketchScene.STREET)
             Box(
                 modifier = Modifier.fillMaxSize().safeDrawingPadding(),
                 contentAlignment = Alignment.BottomCenter,
@@ -591,5 +637,7 @@ class MainActivity : FragmentActivity() {
     companion object {
         @VisibleForTesting
         internal val SPLASH_SCREEN_DELAY = 0.seconds
+
+        private const val LIGHT_GROUND = 0.5f
     }
 }

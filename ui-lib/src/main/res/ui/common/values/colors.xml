@@ -2,5 +2,7 @@
 <resources>
     <color name="splash_screen_background">@color/ns_stealth_moonlit</color>
     <color name="splash_screen_background_night">@color/ns_stealth_moonlit</color>
+    <color name="splash_screen_background_paper">#F4F1EA</color>
     <color name="splash_tagline_text">#A8B2BD</color>
+    <color name="splash_tagline_text_paper">#565E68</color>
 </resources>

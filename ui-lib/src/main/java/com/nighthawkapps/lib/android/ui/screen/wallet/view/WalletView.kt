@@ -80,6 +80,8 @@ import com.nighthawkapps.lib.android.ui.screen.transactionhistory.view.Transacti
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceDisplayValues
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceUIModel
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceViewType
+import com.nighthawkapps.lib.android.ui.sketch.ShowSketchScene
+import com.nighthawkapps.lib.android.ui.sketch.SketchScene
 import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
@@ -159,6 +161,7 @@ fun WalletView(
     onRequestMoney: () -> Unit = {},
     sendDisabled: Boolean = false,
 ) {
+    ShowSketchScene(SketchScene.FAINT_STREET)
     Column(
         modifier =
             Modifier

@@ -44,10 +44,12 @@ import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.sketch.sketchRing
 import com.nighthawkapps.lib.android.ui.design.theme.NickInk
 import com.nighthawkapps.lib.android.ui.screen.chat.ChatThreadDisplayNames
+import com.nighthawkapps.lib.android.ui.sketch.EmptyChatArt
 
 private const val SHORT_NHID_MAX = 16
 private const val SHORT_NHID_HEAD = 10
 private const val SHORT_NHID_TAIL = 4
+private const val EMPTY_ART_WIDTH = 0.8f
 
 internal fun formatShortNhid(nhId: String?): String? {
     val trimmed = nhId?.trim()?.takeIf { it.isNotEmpty() } ?: return null
@@ -112,12 +114,17 @@ internal fun DmConversationList(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Icon(
-                imageVector = Icons.Filled.Lock,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(36.dp),
-            )
+            val sketch = LocalSketch.current
+            if (sketch != null && !sketch.plain) {
+                EmptyChatArt(sketch, Modifier.fillMaxWidth(EMPTY_ART_WIDTH).weight(1f, fill = false))
+            } else {
+                Icon(
+                    imageVector = Icons.Filled.Lock,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(36.dp),
+                )
+            }
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 text = stringResource(R.string.ns_chat_dm_list_empty),
