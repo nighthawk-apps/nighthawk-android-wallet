@@ -3,8 +3,9 @@ package com.nighthawkapps.lib.android.ui.design.theme
 /**
  * User-selectable visual themes. With no stored choice the app follows the
  * system: **Cyberpunk** in dark mode, **Paper** in light mode. **Stealth** is
- * the moonlit dark palette; **Light** is the mist palette; **Paper** is a white
- * reading theme; **Midnight** is a darker violet-accent variant.
+ * the moonlit dark palette; **Light** is the mist palette;
+ * **Midnight** is a darker violet-accent variant. **Cyberpunk** and **Paper**
+ * are drawn: neon chalk on a blackboard, and colored pencil on a warm sheet.
  */
 enum class AppThemeVariant {
     STEALTH_DEFAULT,

@@ -2,4 +2,6 @@
     <string name="amount_with_drk_currency_symbol" formatted="true">$<xliff:g id="drk_amount" example="123">%1$s</xliff:g></string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
+    <!-- Read by a screen reader on a field that has a mistake in it. -->
+    <string name="nighthawk_field_error">Invalid input</string>
 </resources>

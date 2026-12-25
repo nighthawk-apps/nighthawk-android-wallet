@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CallEnd
 import androidx.compose.material.icons.filled.Mic
@@ -23,12 +22,9 @@ import androidx.compose.material.icons.filled.MicOff
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.VideocamOff
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
@@ -43,7 +39,10 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.ui.R
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.component.Button
+import com.nighthawkapps.lib.android.ui.design.component.NighthawkCard
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedButton
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
@@ -106,37 +105,37 @@ internal fun CallStatusBanner(
             }
         }
 
-    val cyberpunkChrome = LocalCyberpunkChrome.current
-    val isLight = StatusInk.lightSurface(MaterialTheme.colorScheme.surface)
+    val drawn = LocalSketch.current != null
+    val ink = StatusInk.on(MaterialTheme.colorScheme.surface)
     val containerColor =
-        if (cyberpunkChrome) {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
+        if (drawn) {
+            MaterialTheme.colorScheme.surfaceVariant
         } else {
             MaterialTheme.colorScheme.primaryContainer
         }
     val contentColor = contentColorFor(containerColor)
     val borderColor =
-        if (cyberpunkChrome) {
-            WalletTheme.colors.reference.copy(alpha = 0.55f)
+        if (drawn) {
+            WalletTheme.colors.reference
         } else {
             MaterialTheme.colorScheme.outlineVariant
         }
     val statusDotColor =
         when (snapshot.phase) {
             NhCallSession.Phase.Active -> {
-                if (snapshot.mediaLinked) StatusInk.live(isLight) else StatusInk.warning(isLight)
+                if (snapshot.mediaLinked) ink.live else ink.warning
             }
 
             NhCallSession.Phase.Outgoing, NhCallSession.Phase.Incoming -> {
-                StatusInk.warning(isLight)
+                ink.warning
             }
 
             NhCallSession.Phase.Ended, NhCallSession.Phase.Idle -> {
-                StatusInk.danger(isLight)
+                ink.danger
             }
         }
 
-    Surface(
+    NighthawkCard(
         modifier =
             modifier
                 .fillMaxWidth()
@@ -144,8 +143,8 @@ internal fun CallStatusBanner(
                 .clickable(onClick = onOpenThread),
         color = containerColor,
         contentColor = contentColor,
-        border = BorderStroke(1.dp, borderColor),
-        shape = RoundedCornerShape(12.dp),
+        border = borderColor,
+        corner = 12.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -181,7 +180,7 @@ internal fun CallStatusBanner(
                         style = MaterialTheme.typography.labelMedium,
                         color =
                             if (snapshot.phase == NhCallSession.Phase.Active && snapshot.mediaLinked) {
-                                StatusInk.live(isLight)
+                                ink.live
                             } else {
                                 MaterialTheme.colorScheme.primary
                             },

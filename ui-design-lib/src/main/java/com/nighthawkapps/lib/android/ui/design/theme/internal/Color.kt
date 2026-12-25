@@ -247,28 +247,70 @@ internal val LightColorPalette =
         onError = Light.onDangerous,
     )
 
+/** Neon chalk on a blackboard. The same colors as desktop. */
+internal object Chalk {
+    val board = Color(0xFF0B0D12)
+    val boardDeep = Color(0xFF10141B)
+    val card = Color(0xFF141922)
+    val raised = Color(0xFF1B222D)
+    val edge = Color(0xFF4A5665)
+    val edgeQuiet = Color(0xFF364250)
+    val header = Color(0xFFEDEFF2)
+    val body = Color(0xFFE3E7EC)
+    val muted = Color(0xFFAEB7C2)
+    val navigation = Color(0xFFD5DAE1)
+    val track = Color(0xFF2B3440)
+    val cyan = Color(0xFF5CE1FF)
+    val onCyan = Color(0xFF041018)
+
+    /** Your own messages, and anything else that is lightly cyan. */
+    val cyanWash = Color(0xFF0F2A36)
+    val magenta = Color(0xFFFF6AD5)
+
+    /** The picked channel or person in Chat. */
+    val chat = Color(0xFF73266A)
+    val onChat = Color(0xFFFFE3F7)
+    val green = Color(0xFF5CFF9D)
+    val violet = Color(0xFFA992FF)
+    val amber = Color(0xFFFFB84D)
+    val red = Color(0xFFFF6B78)
+    val onRed = Color(0xFF1C0509)
+    val redWash = Color(0xFF3A1820)
+    val onRedWash = Color(0xFFFFD0D5)
+}
+
 internal val CyberpunkColorPalette =
     DarkColorPalette.copy(
-        // Cyan kept for primary CTAs; channel/DM FilterChips use secondaryContainer
-        // dark pink sampled from the Wallhaven cyberpunk wallpaper neon.
-        primary = Color(0xFF5CE1FF),
-        onPrimary = Color(0xFF041018),
-        primaryContainer = Color(0xCC102833),
-        onPrimaryContainer = Color(0xFFF4FBFF),
-        secondary = Color(0xCC1A1024),
-        onSecondary = Color(0xFFF4FBFF),
-        secondaryContainer = Color(0xFF6B1A6B),
-        onSecondaryContainer = Color(0xFFFFD6F6),
-        tertiary = Color(0xFF1A2230),
-        onTertiary = Color(0xFFF4FBFF),
-        background = Color(0x99050810),
-        onBackground = Color(0xFFF4FBFF),
-        surface = Color(0xC010121C),
-        onSurface = Color(0xFFF4FBFF),
-        surfaceVariant = Color(0xB8161C28),
-        onSurfaceVariant = Color(0xFFD5DEEA),
-        outline = Color(0xFF3D4C5C),
-        outlineVariant = Color(0xFF2A3544),
+        // Cyan is money: the main buttons. Magenta is chat: channel and DM chips.
+        primary = Chalk.cyan,
+        onPrimary = Chalk.onCyan,
+        primaryContainer = Chalk.cyanWash,
+        onPrimaryContainer = Chalk.header,
+        secondary = Chalk.raised,
+        onSecondary = Chalk.header,
+        secondaryContainer = Chalk.chat,
+        onSecondaryContainer = Chalk.onChat,
+        tertiary = Chalk.raised,
+        onTertiary = Chalk.header,
+        background = Chalk.board,
+        onBackground = Chalk.body,
+        surface = Chalk.card,
+        onSurface = Chalk.body,
+        surfaceVariant = Chalk.raised,
+        onSurfaceVariant = Chalk.muted,
+        // A raised surface keeps its color instead of turning cyan.
+        surfaceTint = Chalk.card,
+        surfaceContainerLowest = Chalk.board,
+        surfaceContainerLow = Chalk.boardDeep,
+        surfaceContainer = Chalk.card,
+        surfaceContainerHigh = Chalk.card,
+        surfaceContainerHighest = Chalk.raised,
+        outline = Chalk.edge,
+        outlineVariant = Chalk.edgeQuiet,
+        error = Chalk.red,
+        onError = Chalk.onRed,
+        errorContainer = Chalk.redWash,
+        onErrorContainer = Chalk.onRedWash,
     )
 
 internal val MidnightColorPalette =
@@ -327,25 +369,33 @@ internal val DarkExtendedColorPalette =
 
 internal val CyberpunkExtendedColorPalette =
     DarkExtendedColorPalette.copy(
-        surfaceEnd = Color(0x99050810),
-        onBackgroundHeader = Color(0xFFF7FBFF),
-        // Wallpaper magenta for chat selection / reference chrome.
-        reference = Color(0xFFC94BB8),
-        selectedPageIndicator = Color(0xFFC94BB8),
-        progressStart = Color(0xFF5CE1FF),
-        progressEnd = Color(0xFFC94BB8),
-        highlight = Color(0x336B1A6B),
-        navigationIcon = Color(0xFFE7EEF8),
-        navigationContainer = Color(0xC0050810),
-        secondaryTitleText = Color(0xFFD5DEEA),
-        divider = Color(0xFF3D4C5C),
-        addressHighlightBorder = Color(0xFF3D4C5C),
-        addressHighlightUnified = Color(0xFF5CE1FF),
-        addressHighlightPublic = Color(0xFFC94BB8),
-        flowNetwork = Color(0xFF5CE1FF),
-        flowDecrypt = Color(0xFFC94BB8),
-        flowTree = Color(0xFF39FF88),
-        flowOmr = Color(0xFFFFD6F6),
+        surfaceEnd = Chalk.board,
+        onBackgroundHeader = Chalk.header,
+        tertiary = Chalk.raised,
+        onTertiary = Chalk.header,
+        callout = Chalk.raised,
+        onCallout = Chalk.header,
+        progressStart = Chalk.cyan,
+        progressEnd = Chalk.magenta,
+        progressBackground = Chalk.track,
+        chipIndex = Chalk.cyan,
+        highlight = Chalk.chat,
+        addressHighlightBorder = Chalk.edge,
+        addressHighlightUnified = Chalk.cyan,
+        addressHighlightConfidential = Chalk.muted,
+        addressHighlightPublic = Chalk.magenta,
+        dangerous = Chalk.red,
+        onDangerous = Chalk.onRed,
+        reference = Chalk.magenta,
+        divider = Chalk.edge,
+        navigationIcon = Chalk.navigation,
+        navigationContainer = Chalk.board,
+        selectedPageIndicator = Chalk.magenta,
+        secondaryTitleText = Chalk.muted,
+        flowNetwork = Chalk.cyan,
+        flowDecrypt = Chalk.magenta,
+        flowTree = Chalk.green,
+        flowOmr = Chalk.violet,
     )
 
 internal val MidnightExtendedColorPalette =
@@ -367,123 +417,95 @@ internal val MidnightExtendedColorPalette =
         flowOmr = Color(0xFFFFD37A),
     )
 
-private object PaperTokens {
-    val paper = Color(0xFFFFFFFF)
-    val paperEnd = Color(0xFFF4F6F8)
-    val surface = Color(0xFFFFFFFF)
-    val surfaceVariant = Color(0xFFF2F4F7)
-    val outline = Color(0xFFD0D7DE)
-    val outlineVariant = Color(0xFFE6EBEF)
-    val accent = Color(0xFF2C333A)
-    val accentPressed = Color(0xFF1C2228)
-    val accentDeep = Color(0xFF12171C)
-    val ink = Color(0xFF12171C)
-    val inkBody = Color(0xFF1B242C)
-    val inkMuted = Color(0xFF5E6A74)
-    val secondaryFill = Color(0xFFE8EBEE)
-    val secondaryFillHighlight = Color(0xFFDDE1E6)
-    val calloutFill = Color(0xFFEEF1F4)
-}
-
-internal object Paper {
-    val backgroundStart = PaperTokens.paper
-    val backgroundEnd = PaperTokens.paperEnd
-    val surface = PaperTokens.surface
-    val surfaceVariant = PaperTokens.surfaceVariant
-    val outline = PaperTokens.outline
-    val outlineVariant = PaperTokens.outlineVariant
-    val textHeaderOnBackground = PaperTokens.ink
-    val textBodyOnBackground = PaperTokens.inkBody
-    val textPrimaryButton = Color(0xFFFFFFFF)
-    val textSecondaryButton = PaperTokens.ink
-    val textTertiaryButton = PaperTokens.accent
-    val textCaption = PaperTokens.inkMuted
-    val textChipIndex = PaperTokens.accentDeep
-    val primaryButton = PaperTokens.accent
-    val primaryButtonPressed = PaperTokens.accentPressed
-    val primaryContainer = Color(0xFFE6E9ED)
-    val onPrimaryContainer = PaperTokens.ink
-    val secondaryButton = PaperTokens.secondaryFill
-    val secondaryButtonPressed = PaperTokens.secondaryFillHighlight
-    val secondaryContainer = PaperTokens.secondaryFillHighlight
-    val onSecondaryContainer = PaperTokens.ink
-    val tertiaryButton = PaperTokens.secondaryFill
-    val tertiaryButtonPressed = PaperTokens.secondaryFillHighlight
-    val navigationIcon = PaperTokens.inkMuted
-    val progressStart = PaperTokens.accent
-    val progressEnd = PaperTokens.accentDeep
-    val progressBackground = PaperTokens.outlineVariant
-    val callout = PaperTokens.calloutFill
-    val onCallout = PaperTokens.inkBody
-    val overlay = Color(0x33000000)
-    val highlight = PaperTokens.accent.copy(alpha = 0.12f)
-    val addressHighlightBorder = PaperTokens.outline
-    val addressHighlightUnified = PaperTokens.ink
-    val addressHighlightConfidential = PaperTokens.inkMuted
-    val addressHighlightPublic = PaperTokens.accent
-    val dangerous = Color(0xFFB42318)
-    val onDangerous = Color(0xFFFFFFFF)
-    val reference = PaperTokens.accent
-    val divider = PaperTokens.outline
-    val navigationContainer = PaperTokens.paper
-    val selectedPageIndicator = PaperTokens.inkMuted
-    val secondaryTitleText = PaperTokens.inkMuted
+/** Colored pencil on a warm sheet. The same colors as desktop, each doing the job of its chalk twin. */
+internal object Pencil {
+    val sheet = Color(0xFFF4F1EA)
+    val sheetDeep = Color(0xFFEFEBE1)
+    val card = Color(0xFFEAE6DC)
+    val edge = Color(0xFFA9A79E)
+    val edgeQuiet = Color(0xFFC2BEB2)
+    val ink = Color(0xFF20252C)
+    val muted = Color(0xFF565E68)
+    val navigation = Color(0xFF3B424B)
+    val track = Color(0xFFD3CEC0)
+    val teal = Color(0xFF00667F)
+    val onTeal = Color(0xFFFFFFFF)
+    val tealDeep = Color(0xFF005A70)
+    val tealWash = Color(0xFFD5E6E8)
+    val magenta = Color(0xFFA8107A)
+    val chat = Color(0xFFF0CFE4)
+    val onChat = Color(0xFF5E0944)
+    val green = Color(0xFF0B6E3D)
+    val violet = Color(0xFF5236C4)
+    val amber = Color(0xFF8A5000)
+    val red = Color(0xFFB81C2B)
+    val onRed = Color(0xFFFFFFFF)
+    val redWash = Color(0xFFF6DCDC)
+    val onRedWash = Color(0xFF7A0F1B)
 }
 
 internal val PaperColorPalette =
     lightColorScheme(
-        primary = Paper.primaryButton,
-        onPrimary = Paper.textPrimaryButton,
-        primaryContainer = Paper.primaryContainer,
-        onPrimaryContainer = Paper.onPrimaryContainer,
-        secondary = Paper.secondaryButton,
-        onSecondary = Paper.textSecondaryButton,
-        secondaryContainer = Paper.secondaryContainer,
-        onSecondaryContainer = Paper.onSecondaryContainer,
-        tertiary = Paper.tertiaryButton,
-        onTertiary = Paper.textTertiaryButton,
-        background = Paper.backgroundStart,
-        onBackground = Paper.textBodyOnBackground,
-        surface = Paper.surface,
-        onSurface = Paper.textBodyOnBackground,
-        surfaceVariant = Paper.surfaceVariant,
-        onSurfaceVariant = Paper.textCaption,
-        outline = Paper.outline,
-        outlineVariant = Paper.outlineVariant,
-        error = Paper.dangerous,
-        onError = Paper.onDangerous,
+        primary = Pencil.teal,
+        onPrimary = Pencil.onTeal,
+        primaryContainer = Pencil.tealWash,
+        onPrimaryContainer = Pencil.ink,
+        secondary = Pencil.sheetDeep,
+        onSecondary = Pencil.ink,
+        secondaryContainer = Pencil.chat,
+        onSecondaryContainer = Pencil.onChat,
+        tertiary = Pencil.sheetDeep,
+        onTertiary = Pencil.ink,
+        background = Pencil.sheet,
+        onBackground = Pencil.ink,
+        surface = Pencil.card,
+        onSurface = Pencil.ink,
+        surfaceVariant = Pencil.sheetDeep,
+        onSurfaceVariant = Pencil.muted,
+        surfaceTint = Pencil.card,
+        surfaceContainerLowest = Pencil.sheet,
+        surfaceContainerLow = Pencil.sheetDeep,
+        surfaceContainer = Pencil.sheetDeep,
+        surfaceContainerHigh = Pencil.sheetDeep,
+        surfaceContainerHighest = Pencil.card,
+        outline = Pencil.edge,
+        outlineVariant = Pencil.edgeQuiet,
+        error = Pencil.red,
+        onError = Pencil.onRed,
+        errorContainer = Pencil.redWash,
+        onErrorContainer = Pencil.onRedWash,
     )
 
 internal val PaperExtendedColorPalette =
     ExtendedColors(
-        surfaceEnd = Paper.backgroundEnd,
-        onBackgroundHeader = Paper.textHeaderOnBackground,
-        tertiary = Paper.tertiaryButton,
-        onTertiary = Paper.textTertiaryButton,
-        callout = Paper.callout,
-        onCallout = Paper.onCallout,
-        progressStart = Paper.progressStart,
-        progressEnd = Paper.progressEnd,
-        progressBackground = Paper.progressBackground,
-        chipIndex = Paper.textChipIndex,
-        overlay = Paper.overlay,
-        highlight = Paper.highlight,
-        addressHighlightBorder = Paper.addressHighlightBorder,
-        addressHighlightUnified = Paper.addressHighlightUnified,
-        addressHighlightConfidential = Paper.addressHighlightConfidential,
-        addressHighlightPublic = Paper.addressHighlightPublic,
-        dangerous = Paper.dangerous,
-        onDangerous = Paper.onDangerous,
-        reference = Paper.reference,
-        divider = Paper.divider,
-        navigationIcon = Paper.navigationIcon,
-        navigationContainer = Paper.navigationContainer,
-        selectedPageIndicator = Paper.selectedPageIndicator,
-        secondaryTitleText = Paper.secondaryTitleText,
-        flowNetwork = Color(0xFF2C5F7A),
-        flowDecrypt = Color(0xFF7A3E65),
-        flowTree = Color(0xFF4F6B2C),
-        flowOmr = Color(0xFF9A5B12),
+        surfaceEnd = Pencil.sheetDeep,
+        onBackgroundHeader = Pencil.ink,
+        tertiary = Pencil.sheetDeep,
+        onTertiary = Pencil.ink,
+        callout = Pencil.sheetDeep,
+        onCallout = Pencil.ink,
+        progressStart = Pencil.teal,
+        progressEnd = Pencil.magenta,
+        progressBackground = Pencil.track,
+        chipIndex = Pencil.teal,
+        overlay = Color(0x33000000),
+        highlight = Pencil.chat,
+        addressHighlightBorder = Pencil.edge,
+        addressHighlightUnified = Pencil.tealDeep,
+        addressHighlightConfidential = Pencil.muted,
+        addressHighlightPublic = Pencil.magenta,
+        dangerous = Pencil.red,
+        onDangerous = Pencil.onRed,
+        reference = Pencil.magenta,
+        divider = Pencil.edge,
+        navigationIcon = Pencil.navigation,
+        navigationContainer = Pencil.sheet,
+        selectedPageIndicator = Pencil.magenta,
+        secondaryTitleText = Pencil.muted,
+        flowNetwork = Pencil.teal,
+        flowDecrypt = Pencil.magenta,
+        flowTree = Pencil.green,
+        flowOmr = Pencil.violet,
     )
 
 internal val LightExtendedColorPalette =

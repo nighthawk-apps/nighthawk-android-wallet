@@ -46,7 +46,10 @@ import com.nighthawkapps.lib.android.ui.NavigationArguments
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.ShortcutAction
 import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.SketchEdge
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchMark
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchRule
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.about.nighthawk.AndroidAboutView
 import com.nighthawkapps.lib.android.ui.screen.advancesetting.AndroidAdvancedSetting
@@ -548,10 +551,16 @@ internal fun BottomNavigation(navController: NavController) {
     val currentRoute = navBackStackEntry?.destination?.route
     val showBottomNavBar = destinationsWithBottomBar.any { it.contentEquals(currentRoute, true) }
     if (showBottomNavBar) {
-        val cyberpunk = LocalCyberpunkChrome.current
+        val sketch = LocalSketch.current
         NavigationBar(
-            containerColor = WalletTheme.colors.navigationContainer,
-            tonalElevation = if (cyberpunk) 0.dp else NavigationBarDefaults.Elevation,
+            modifier =
+                if (sketch != null) {
+                    Modifier.sketchRule(sketch, WalletTheme.colors.divider, SketchEdge.TOP)
+                } else {
+                    Modifier
+                },
+            containerColor = if (sketch == null) WalletTheme.colors.navigationContainer else Color.Transparent,
+            tonalElevation = if (sketch == null) NavigationBarDefaults.Elevation else 0.dp,
             windowInsets = NavigationBarDefaults.windowInsets,
         ) {
             navItemList.forEach { bottomNavItem ->
@@ -559,7 +568,9 @@ internal fun BottomNavigation(navController: NavController) {
                 val marker = MaterialTheme.colorScheme.primary
                 NavigationBarItem(
                     modifier =
-                        if (selected) {
+                        if (selected && sketch != null) {
+                            Modifier.sketchMark(sketch, marker, SketchEdge.TOP)
+                        } else if (selected) {
                             Modifier.drawBehind {
                                 val barWidth = size.width * 0.8f
                                 drawRect(

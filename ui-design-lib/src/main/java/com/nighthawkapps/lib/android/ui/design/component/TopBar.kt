@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.design.R
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 enum class NighthawkTopBarLeading {
@@ -30,8 +29,6 @@ enum class NighthawkTopBarLeading {
     Close,
     None,
 }
-
-private val CYBERPUNK_SIGN_CLEARANCE = 24.dp
 
 /**
  * Shared top chrome for stacked Nighthawk screens (Phase 1–2 audit).
@@ -49,8 +46,6 @@ fun NighthawkTopBar(
         modifier =
             modifier
                 .fillMaxWidth()
-                // The Cyberpunk wallpaper has a NIGHTHAWK sign at the top; stay below it.
-                .padding(top = if (LocalCyberpunkChrome.current) CYBERPUNK_SIGN_CLEARANCE else 0.dp)
                 .heightIn(min = 44.dp)
                 .padding(horizontal = WalletTheme.dimens.spacingTiny),
         verticalAlignment = Alignment.CenterVertically,

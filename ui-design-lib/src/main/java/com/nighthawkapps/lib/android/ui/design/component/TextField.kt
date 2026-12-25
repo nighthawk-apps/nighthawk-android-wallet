@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.input.KeyboardType
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 
 @Suppress("LongParameterList")
 @OptIn(ExperimentalMaterial3Api::class)
@@ -33,6 +34,19 @@ fun FormTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     shape: Shape = TextFieldDefaults.shape
 ) {
+    if (LocalSketch.current != null) {
+        OutlinedTextField(
+            value = value,
+            onValueChange = onValueChange,
+            label = label,
+            keyboardOptions = keyboardOptions,
+            modifier = modifier,
+            leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon,
+            keyboardActions = keyboardActions,
+        )
+        return
+    }
     TextField(
         value = value,
         onValueChange = onValueChange,

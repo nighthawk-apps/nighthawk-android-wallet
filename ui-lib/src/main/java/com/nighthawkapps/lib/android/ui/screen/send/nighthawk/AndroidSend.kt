@@ -32,7 +32,7 @@ import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.authenticate
 import com.nighthawkapps.lib.android.ui.common.typedDecimal
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.screen.chat.LocalDarkfiChatController
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
@@ -197,7 +197,7 @@ private fun NighthawkSendFlow(
 
     Surface(
         color =
-            if (LocalCyberpunkChrome.current) {
+            if (LocalSketch.current != null) {
                 Color.Transparent
             } else {
                 MaterialTheme.colorScheme.background

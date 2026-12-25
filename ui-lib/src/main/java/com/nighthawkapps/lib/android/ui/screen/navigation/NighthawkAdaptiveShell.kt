@@ -33,7 +33,9 @@ import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.SketchEdge
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchMark
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 /**
@@ -66,11 +68,11 @@ internal fun NighthawkAdaptiveShell(
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
         val useRail = maxWidth >= NighthawkExpandedWidth && showTabChrome
         val showBottom = showTabChrome && !useRail
-        val cyberpunk = LocalCyberpunkChrome.current
+        val drawn = LocalSketch.current != null
         Scaffold(
-            // Transparent so the wallpaper continues under the status bar
+            // Transparent so the drawn ground continues under the status bar
             // and the system navigation bar. Content still respects insets.
-            containerColor = if (cyberpunk) Color.Transparent else MaterialTheme.colorScheme.background,
+            containerColor = if (drawn) Color.Transparent else MaterialTheme.colorScheme.background,
             contentColor = MaterialTheme.colorScheme.onBackground,
             bottomBar = {
                 if (showBottom) {
@@ -119,11 +121,12 @@ private val NavigationRailWidth = 80.dp
 private fun NighthawkNavigationRail(navController: NavController) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val sketch = LocalSketch.current
     NavigationRail(
-        // Clears the wallpaper wordmark.
+        // Starts below the first row of the screen beside it.
         modifier =
             Modifier.padding(top = dimensionResource(id = R.dimen.wallpaper_wordmark_clearance)),
-        containerColor = WalletTheme.colors.navigationContainer,
+        containerColor = if (sketch == null) WalletTheme.colors.navigationContainer else Color.Transparent,
         windowInsets = WindowInsets(0, 0, 0, 0),
     ) {
         navItemList.forEach { item ->
@@ -158,16 +161,20 @@ private fun NighthawkNavigationRail(navController: NavController) {
                 if (selected) {
                     Box(
                         modifier =
-                            Modifier
-                                .matchParentSize()
-                                .drawBehind {
-                                    val barHeight = size.height * 0.8f
-                                    drawRect(
-                                        color = marker,
-                                        topLeft = Offset(0f, (size.height - barHeight) / 2f),
-                                        size = Size(4.dp.toPx(), barHeight),
-                                    )
+                            Modifier.matchParentSize().then(
+                                if (sketch != null) {
+                                    Modifier.sketchMark(sketch, marker, SketchEdge.START)
+                                } else {
+                                    Modifier.drawBehind {
+                                        val barHeight = size.height * 0.8f
+                                        drawRect(
+                                            color = marker,
+                                            topLeft = Offset(0f, (size.height - barHeight) / 2f),
+                                            size = Size(4.dp.toPx(), barHeight),
+                                        )
+                                    }
                                 },
+                            ),
                     )
                 }
             }

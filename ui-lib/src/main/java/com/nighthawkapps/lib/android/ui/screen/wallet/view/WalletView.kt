@@ -37,6 +37,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -59,9 +61,14 @@ import com.nighthawkapps.lib.android.ui.daemon.DarkfiDaemonStatusIndicator
 import com.nighthawkapps.lib.android.ui.design.component.BalanceText
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.Card
 import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
 import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
+import com.nighthawkapps.lib.android.ui.design.component.StatusDot
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.SketchFill
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchBox
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.fixture.WalletSnapshotFixture
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
@@ -167,7 +174,7 @@ fun WalletView(
         androidx.compose.animation.AnimatedVisibility(
             visible = daemonStatus == DarkfiDaemonStatus.ReorgRecovery,
         ) {
-            androidx.compose.material3.Card(
+            Card(
                 modifier =
                     Modifier
                         .fillMaxWidth()
@@ -256,6 +263,7 @@ fun WalletView(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_icon_scan_qr),
+                        colorFilter = drawnTint(),
                         contentDescription = stringResource(id = R.string.home_action_show_qr_content_description),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.size(24.dp),
@@ -273,6 +281,7 @@ fun WalletView(
                 ) {
                     Image(
                         painter = painterResource(id = R.drawable.ic_qr_scan),
+                        colorFilter = drawnTint(),
                         contentDescription = stringResource(id = R.string.home_action_scan_qr_content_description),
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.size(24.dp),
@@ -440,6 +449,13 @@ private fun WalletActionRow(
     }
 }
 
+/** The icons above the balance are pictures with a fixed color, so a drawn theme gives them its own. */
+@Composable
+private fun drawnTint(): ColorFilter? {
+    val ink = WalletTheme.colors.onBackgroundHeader
+    return if (LocalSketch.current == null) null else ColorFilter.tint(ink)
+}
+
 /**
  * Money action chip — same selected-chip language as Chat Channels / Direct
  * (FilterChip ~8dp corners, translucent fill), but **teal/cyan** instead of magenta.
@@ -462,17 +478,34 @@ private fun WalletActionButton(
         } else {
             MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.45f)
         }
-    Box(
-        modifier =
-            modifier
-                .heightIn(min = 44.dp)
+    val sketch = LocalSketch.current
+    val look =
+        if (sketch == null) {
+            Modifier
                 .clip(chipShape)
                 .background(teal.copy(alpha = fillAlpha))
                 .border(
                     width = 1.dp,
                     color = teal.copy(alpha = strokeAlpha),
                     shape = chipShape,
-                ).clickable(
+                )
+        } else {
+            // Hatched, with the line around it: a light button, one step below a solid one.
+            Modifier
+                .sketchBox(
+                    sketch = sketch,
+                    line = if (enabled) teal else MaterialTheme.colorScheme.outline,
+                    under = with(MaterialTheme.colorScheme) { if (enabled) primaryContainer else surface },
+                    fill = if (enabled) teal.copy(alpha = 0.3f) else Color.Unspecified,
+                    texture = SketchFill.HATCH,
+                ).clip(chipShape)
+        }
+    Box(
+        modifier =
+            modifier
+                .heightIn(min = 44.dp)
+                .then(look)
+                .clickable(
                     enabled = enabled,
                     role = androidx.compose.ui.semantics.Role.Button,
                     onClick = onClick,
@@ -489,11 +522,13 @@ fun PageIndicator(
     pageCount: Int,
     pagerState: PagerState
 ) {
+    val drawn = LocalSketch.current != null
     Row(
         Modifier
             .height(20.dp)
             .fillMaxWidth(),
-        horizontalArrangement = Arrangement.Center
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = if (drawn) Alignment.CenterVertically else Alignment.Top,
     ) {
         repeat(pageCount) { iteration ->
             val color =
@@ -502,6 +537,15 @@ fun PageIndicator(
                 } else {
                     MaterialTheme.colorScheme.outline
                 }
+            if (drawn) {
+                // The open page has a ring as well, so color is not its only sign.
+                StatusDot(
+                    color = color,
+                    size = if (pagerState.currentPage == iteration) 16.dp else 11.dp,
+                    modifier = Modifier.padding(horizontal = 4.dp),
+                )
+                return@repeat
+            }
             Box(
                 modifier =
                     Modifier
@@ -537,6 +581,7 @@ fun BalanceView(
         ) {
             Image(
                 painter = painterResource(id = balanceDisplayValues.iconDrawableRes),
+                colorFilter = drawnTint(),
                 contentDescription = null,
                 contentScale = ContentScale.Inside,
                 modifier = Modifier.align(Alignment.CenterHorizontally)

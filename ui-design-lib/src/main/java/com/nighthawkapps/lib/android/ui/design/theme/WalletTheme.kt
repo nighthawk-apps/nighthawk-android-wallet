@@ -3,7 +3,9 @@ package com.nighthawkapps.lib.android.ui.design.theme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.rememberMoreContrast
+import com.nighthawkapps.lib.android.ui.design.sketch.rememberSketch
 import com.nighthawkapps.lib.android.ui.design.theme.internal.CyberpunkColorPalette
 import com.nighthawkapps.lib.android.ui.design.theme.internal.CyberpunkExtendedColorPalette
 import com.nighthawkapps.lib.android.ui.design.theme.internal.DarkColorPalette
@@ -21,13 +23,11 @@ import com.nighthawkapps.lib.android.ui.design.theme.internal.Typography
 import com.nighthawkapps.lib.android.ui.design.theme.internal.extendedTypography
 import com.nighthawkapps.lib.android.ui.design.theme.internal.paperTypography
 
-/** True while Cyberpunk is the active theme, so chrome can stay see-through. */
-val LocalCyberpunkChrome = staticCompositionLocalOf { false }
-
 /**
  * Root Compose theme: **Stealth** (dark, default) uses moonlit neutrals + cool slate accent;
- * light mode uses the same accent family on mist neutrals; **Paper** is white with a text serif;
- * **Midnight** uses a deeper base with violet accent.
+ * light mode uses the same accent family on mist neutrals; **Midnight** uses a deeper base with
+ * violet accent. **Cyberpunk** is neon chalk on a blackboard and **Paper** is colored pencil on a
+ * warm sheet, with a text serif: those two are drawn, see [LocalSketch].
  */
 @Composable
 fun WalletTheme(
@@ -56,7 +56,7 @@ fun WalletTheme(
     CompositionLocalProvider(
         LocalExtendedColors provides extendedColors,
         LocalExtendedTypography provides extendedTypography(paper),
-        LocalCyberpunkChrome provides (themeVariant == AppThemeVariant.CYBERPUNK),
+        LocalSketch provides rememberSketch(themeVariant, moreContrast = rememberMoreContrast()),
     ) {
         ProvideDimens {
             MaterialTheme(

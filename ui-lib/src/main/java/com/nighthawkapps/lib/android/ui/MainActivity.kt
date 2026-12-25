@@ -61,11 +61,12 @@ import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
 import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.BindCompLocalProvider
-import com.nighthawkapps.lib.android.ui.common.CyberpunkWallpaper
 import com.nighthawkapps.lib.android.ui.common.ShortcutAction
 import com.nighthawkapps.lib.android.ui.configuration.RemoteConfig
 import com.nighthawkapps.lib.android.ui.design.component.ConfigurationOverride
 import com.nighthawkapps.lib.android.ui.design.component.Override
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.SketchGround
 import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
@@ -310,9 +311,15 @@ class MainActivity : FragmentActivity() {
         if (versionName.isBlank()) {
             return
         }
+        val sketch = LocalSketch.current
         Text(
             text = stringResource(R.string.splash_app_version, versionName),
-            color = colorResource(R.color.splash_tagline_text),
+            color =
+                if (sketch == null) {
+                    colorResource(R.color.splash_tagline_text)
+                } else {
+                    WalletTheme.colors.secondaryTitleText
+                },
             fontSize = 12.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(top = 8.dp),
@@ -340,7 +347,8 @@ class MainActivity : FragmentActivity() {
                 val themeVariant = homeViewModel.appThemeVariant.collectAsStateWithLifecycle().value
                 val lightChrome =
                     themeVariant == AppThemeVariant.PAPER || themeVariant == AppThemeVariant.LIGHT
-                val cyberpunk = themeVariant == AppThemeVariant.CYBERPUNK
+                // The two drawn themes paint one ground under everything, bars included.
+                val drawn = themeVariant == AppThemeVariant.CYBERPUNK || themeVariant == AppThemeVariant.PAPER
                 SideEffect {
                     enableEdgeToEdge(
                         statusBarStyle =
@@ -357,28 +365,30 @@ class MainActivity : FragmentActivity() {
                             },
                     )
                     // Android paints its own scrim over a transparent bar. That
-                    // hides the wallpaper in the status and gesture areas.
-                    if (cyberpunk && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    // hides the ground in the status and gesture areas.
+                    if (drawn && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                         window.isNavigationBarContrastEnforced = false
                     }
-                    if (cyberpunk && Build.VERSION.SDK_INT >= 35) {
+                    if (drawn && Build.VERSION.SDK_INT >= 35) {
                         window.isStatusBarContrastEnforced = false
                     }
                 }
                 WalletTheme(themeVariant = themeVariant) {
                     Box(modifier = Modifier.fillMaxSize()) {
-                        if (cyberpunk) CyberpunkWallpaper()
+                        LocalSketch.current?.let { SketchGround(it) }
                         Surface(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
                                     .fillMaxHeight(),
                             color =
-                                if (cyberpunk) {
+                                if (drawn) {
                                     Color.Transparent
                                 } else {
                                     MaterialTheme.colorScheme.background
                                 },
+                            // A transparent surface has no color to match, and black is lost on the board.
+                            contentColor = MaterialTheme.colorScheme.onBackground,
                         ) {
                             BindCompLocalProvider {
                                 val isEnoughSpace by storageCheckViewModel.isEnoughSpace.collectAsStateWithLifecycle()

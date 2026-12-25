@@ -30,6 +30,8 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchBox
 
 private val HudShape = RoundedCornerShape(8.dp)
 
@@ -45,15 +47,26 @@ fun NighthawkHudPanel(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val border = MaterialTheme.colorScheme.outline
+    val sketch = LocalSketch.current
     val glow = if (connectedGlow) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else Color.Transparent
-    Surface(
-        modifier =
-            modifier
+    val frame =
+        if (sketch == null) {
+            Modifier
                 .shadow(if (connectedGlow) 8.dp else 0.dp, HudShape, ambientColor = glow, spotColor = glow)
                 .border(BorderStroke(1.dp, border), HudShape)
-                .testTag(CommonTag.HUD_PANEL),
+        } else {
+            // A line can't glow, so a connected panel has an accent outline instead.
+            Modifier.sketchBox(
+                sketch,
+                line = if (connectedGlow) MaterialTheme.colorScheme.primary else border,
+                under = MaterialTheme.colorScheme.surface,
+            )
+        }
+    Surface(
+        modifier = modifier.then(frame).testTag(CommonTag.HUD_PANEL),
         shape = HudShape,
-        color = MaterialTheme.colorScheme.surface,
+        color = if (sketch == null) MaterialTheme.colorScheme.surface else Color.Transparent,
+        contentColor = MaterialTheme.colorScheme.onSurface,
         tonalElevation = 2.dp,
     ) {
         Column(
@@ -125,17 +138,19 @@ fun TransportSegment(
     enabled: Boolean = true,
     compact: Boolean = false,
 ) {
-    val rowModifier =
-        if (compact) {
-            modifier
-                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), HudShape)
-                .testTag(CommonTag.HUD_TRANSPORT)
+    val sketch = LocalSketch.current
+    val outline = MaterialTheme.colorScheme.outline
+    val frame =
+        if (sketch == null) {
+            Modifier.border(BorderStroke(1.dp, outline), HudShape)
         } else {
-            modifier
-                .fillMaxWidth()
-                .border(BorderStroke(1.dp, MaterialTheme.colorScheme.outline), HudShape)
-                .testTag(CommonTag.HUD_TRANSPORT)
+            Modifier.sketchBox(sketch, line = outline)
         }
+    val rowModifier =
+        modifier
+            .then(if (compact) Modifier else Modifier.fillMaxWidth())
+            .then(frame)
+            .testTag(CommonTag.HUD_TRANSPORT)
     Row(modifier = rowModifier) {
         options.forEachIndexed { index, label ->
             TransportChip(
@@ -179,16 +194,18 @@ private fun TransportChip(
     modifier: Modifier = Modifier,
     compact: Boolean = false,
 ) {
-    val bg =
-        if (selected) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)
-        } else {
-            Color.Transparent
+    val sketch = LocalSketch.current
+    val primary = MaterialTheme.colorScheme.primary
+    val picked =
+        when {
+            !selected -> Modifier.background(Color.Transparent)
+            sketch == null -> Modifier.background(primary.copy(alpha = 0.18f))
+            else -> Modifier.sketchBox(sketch, line = primary)
         }
     Box(
         modifier =
             modifier
-                .background(bg)
+                .then(picked)
                 .clickable(enabled = enabled, onClick = onClick)
                 .semantics {
                     role = Role.Tab

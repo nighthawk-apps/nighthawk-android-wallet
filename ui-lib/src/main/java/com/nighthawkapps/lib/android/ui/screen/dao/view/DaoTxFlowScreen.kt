@@ -3,7 +3,6 @@
 package com.nighthawkapps.lib.android.ui.screen.dao.view
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
@@ -29,8 +27,6 @@ import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
@@ -60,17 +56,20 @@ import com.airbnb.lottie.compose.LottieCompositionSpec
 import com.airbnb.lottie.compose.LottieConstants
 import com.airbnb.lottie.compose.rememberLottieComposition
 import com.nighthawkapps.lib.android.ui.R
-import com.nighthawkapps.lib.android.ui.common.CyberpunkWallpaper
 import com.nighthawkapps.lib.android.ui.common.customColors
 import com.nighthawkapps.lib.android.ui.common.pastePlainText
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.NighthawkCard
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
+import com.nighthawkapps.lib.android.ui.design.component.RadioButton
 import com.nighthawkapps.lib.android.ui.design.component.SecondaryButton
 import com.nighthawkapps.lib.android.ui.design.component.TitleLarge
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.SketchGround
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoProposalPhase
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowActions
@@ -98,13 +97,18 @@ internal fun DaoTxFlowHost(
             ),
     ) {
         // The dialog has its own window: paint the screen background here or the
-        // screen underneath shows through the translucent Cyberpunk surface.
-        val cyberpunk = LocalCyberpunkChrome.current
+        // screen underneath shows through.
+        val sketch = LocalSketch.current
         Box(modifier = Modifier.fillMaxSize()) {
-            if (cyberpunk) CyberpunkWallpaper()
+            sketch?.let { SketchGround(it) }
             Surface(
                 modifier = Modifier.fillMaxSize(),
-                color = if (cyberpunk) Color.Transparent else MaterialTheme.colorScheme.background.copy(alpha = 1f),
+                color =
+                    if (sketch == null) {
+                        MaterialTheme.colorScheme.background.copy(alpha = 1f)
+                    } else {
+                        Color.Transparent
+                    },
             ) {
                 BackHandler(onBack = actions.back)
                 Box(modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
@@ -508,14 +512,9 @@ private fun ChoiceRow(
     detail: String? = null,
     onClick: () -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(8.dp),
+    NighthawkCard(
         color = MaterialTheme.colorScheme.background,
-        border =
-            BorderStroke(
-                1.dp,
-                if (selected) MaterialTheme.colorScheme.primary else WalletTheme.colors.divider,
-            ),
+        border = if (selected) MaterialTheme.colorScheme.primary else WalletTheme.colors.divider,
         modifier = Modifier.fillMaxWidth().clickable(onClick = onClick),
     ) {
         Row(

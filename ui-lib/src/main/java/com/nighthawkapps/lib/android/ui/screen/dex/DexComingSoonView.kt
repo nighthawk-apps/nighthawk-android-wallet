@@ -15,7 +15,6 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 @Preview
@@ -31,22 +30,11 @@ fun DexComingSoonPreview() {
 @Composable
 fun DexComingSoonView() {
     val margin = dimensionResource(id = R.dimen.screen_standard_margin)
-    val wordmarkClearance =
-        if (LocalCyberpunkChrome.current) {
-            dimensionResource(id = R.dimen.wallpaper_wordmark_clearance)
-        } else {
-            0.dp
-        }
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
-                .padding(
-                    start = margin,
-                    end = margin,
-                    bottom = margin,
-                    top = margin + wordmarkClearance,
-                ),
+                .padding(margin),
     ) {
         TitleMedium(text = stringResource(id = R.string.ns_dex))
         Spacer(modifier = Modifier.height(13.dp))

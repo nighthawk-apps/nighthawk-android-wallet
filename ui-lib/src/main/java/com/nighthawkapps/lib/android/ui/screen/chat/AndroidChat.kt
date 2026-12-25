@@ -43,17 +43,12 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Payment
 import androidx.compose.material.icons.filled.RequestQuote
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -131,8 +126,14 @@ import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
+import com.nighthawkapps.lib.android.ui.design.component.AlertDialog
+import com.nighthawkapps.lib.android.ui.design.component.FilterChip
 import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchBox
+import com.nighthawkapps.lib.android.ui.design.theme.NickInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
@@ -513,19 +514,6 @@ private fun ChatScreen(
 
     SecureScreen()
 
-    val cyberpunkChrome = LocalCyberpunkChrome.current
-    // Wallhaven magenta, translucent so Channels / Direct / #channel chips don't dominate.
-    val chatSelectionColors =
-        if (cyberpunkChrome) {
-            FilterChipDefaults.filterChipColors(
-                selectedContainerColor = Color(0xFF6B1A6B).copy(alpha = 0.38f),
-                selectedLabelColor = Color(0xFFFFD6F6),
-                selectedLeadingIconColor = Color(0xFFC94BB8),
-            )
-        } else {
-            FilterChipDefaults.filterChipColors()
-        }
-
     Row(modifier = Modifier.fillMaxSize()) {
         if (wideChat) {
             val leftColumnModifier =
@@ -543,7 +531,6 @@ private fun ChatScreen(
                             selected = ch == selectedChannel,
                             onClick = { openRoom { selectedChannel = ch } },
                             label = { Text(text = ch) },
-                            colors = chatSelectionColors,
                         )
                     }
                 }
@@ -574,8 +561,7 @@ private fun ChatScreen(
                     .padding(
                         start = 12.dp,
                         end = 12.dp,
-                        // Just below the wallpaper wordmark, so the tabs never cover it.
-                        top = chatWordmarkClearance(),
+                        top = if (LocalSketch.current == null) chatWordmarkClearance() else 8.dp,
                         bottom = 4.dp,
                     ).imePadding(),
         ) {
@@ -588,7 +574,6 @@ private fun ChatScreen(
                     selected = inboxMode == ChatInboxMode.Channels,
                     onClick = { openRoom { inboxMode = ChatInboxMode.Channels } },
                     label = { Text(stringResource(R.string.ns_chat_mode_channels)) },
-                    colors = chatSelectionColors,
                 )
                 FilterChip(
                     selected = inboxMode == ChatInboxMode.Direct,
@@ -601,7 +586,6 @@ private fun ChatScreen(
                         }
                     },
                     label = { Text(stringResource(R.string.ns_chat_mode_direct)) },
-                    colors = chatSelectionColors,
                 )
             }
             // Own row so five IconButtons are not squeezed beside the chips on a phone.
@@ -874,7 +858,6 @@ private fun ChatScreen(
                                     selected = ch == selectedChannel,
                                     onClick = { openRoom { selectedChannel = ch } },
                                     label = { Text(text = ch) },
-                                    colors = chatSelectionColors,
                                 )
                             }
                         }
@@ -1501,7 +1484,7 @@ private fun ChatMessageLine(
     val surfaceColor = MaterialTheme.colorScheme.surface
     val isDarkSurface =
         (surfaceColor.red * 0.299f + surfaceColor.green * 0.587f + surfaceColor.blue * 0.114f) < 0.5f
-    val nickColor = Color(ChatChrome.nickArgb(line.nick, myNick, dark = isDarkSurface))
+    val nickColor = chatNickColor(line.nick, myNick, dark = isDarkSurface)
     val bodyColor =
         if (isEncryptedThread) {
             if (isOwn) {
@@ -1648,14 +1631,25 @@ private fun ChatMessageLine(
                 }
             }
             ChatInvoices.find(line.text)?.let { invoice ->
+                val sketch = LocalSketch.current
                 Column(
                     modifier =
                         Modifier
                             .padding(top = 6.dp)
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .padding(10.dp),
+                            .then(
+                                if (sketch == null) {
+                                    Modifier
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                                } else {
+                                    Modifier.sketchBox(
+                                        sketch,
+                                        line = MaterialTheme.colorScheme.primary,
+                                        under = MaterialTheme.colorScheme.background,
+                                    )
+                                },
+                            ).padding(10.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Text(
@@ -1739,6 +1733,22 @@ private fun ChatMessageLine(
                     .width(40.dp)
                     .combinedClickable(onClick = {}, onLongClick = onLongPress),
         )
+    }
+}
+
+/** The color of a name. The two drawn themes have their own eight, picked by the same hash. */
+@Composable
+private fun chatNickColor(
+    nick: String,
+    myNick: String,
+    dark: Boolean,
+): Color {
+    val inks = NickInk.current()
+    return when {
+        inks == null -> Color(ChatChrome.nickArgb(nick, myNick, dark = dark))
+        nick.equals("System", ignoreCase = true) -> WalletTheme.colors.secondaryTitleText
+        ChatChrome.isOwnNick(nick, myNick) -> MaterialTheme.colorScheme.primary
+        else -> inks[ChatChrome.peerNickIndex(nick) % inks.size]
     }
 }
 
@@ -1962,14 +1972,15 @@ internal fun formatTlsPinSummary(pinBytes: List<UByte>?): String? {
     return "sha256:$hex..."
 }
 
-// Bottom edge of the NIGHTHAWK wordmark in the 1920x896 wallpaper, in image pixels, plus a small gap.
+// Bottom edge of the NIGHTHAWK wordmark in the 1920x896 wallpaper that Cyberpunk had,
+// in image pixels, plus a small gap.
 private const val WALLPAPER_WIDTH_PX = 1920f
 private const val WALLPAPER_HEIGHT_PX = 896f
 private const val WORDMARK_BOTTOM_PX = 92f
 
 /**
- * Top padding that puts the chat header just under the wordmark. The wallpaper is scaled to
- * cover the window from the top-left, so the wordmark's height on screen depends on the window.
+ * Top padding of the chat header in the plain themes. It comes from the wordmark of a wallpaper
+ * that is gone: the two drawn themes start higher, and the others keep the place they had.
  */
 @Composable
 private fun chatWordmarkClearance(): Dp {

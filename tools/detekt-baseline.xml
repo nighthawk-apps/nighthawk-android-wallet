@@ -16,7 +16,6 @@
     <ID>ComposableParamOrder:TopBar.kt$NighthawkTopBar</ID>
     <ID>ComposableParamOrder:TransactionOverviewHistoryRow.kt$TransactionOverviewHistoryRow</ID>
     <ID>CompositionLocalAllowlist:ChatCompositionLocals.kt$LocalDarkfiChatController</ID>
-    <ID>CompositionLocalAllowlist:WalletTheme.kt$LocalCyberpunkChrome</ID>
     <ID>CompositionLocalNaming:ConfigurationLocal.kt$RemoteConfig</ID>
     <ID>ContentSlotReused:Override.kt$content</ID>
     <ID>CyclomaticComplexMethod:AppNymCoordinator.kt$AppNymCoordinator$suspend fun ensureReady(context: Context): Int?</ID>

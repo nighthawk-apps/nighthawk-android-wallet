@@ -1,7 +1,6 @@
 package com.nighthawkapps.lib.android.ui.screen.chat.view
 
 import android.content.Intent
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,20 +9,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
@@ -45,9 +40,11 @@ import com.nighthawkapps.lib.android.sdk.chat.NighthawkContactStore
 import com.nighthawkapps.lib.android.sdk.chat.NighthawkContacts
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
 import com.nighthawkapps.lib.android.ui.R
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
+import com.nighthawkapps.lib.android.ui.design.component.AlertDialog
+import com.nighthawkapps.lib.android.ui.design.component.NighthawkCard
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
-import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 @Composable
 internal fun DmConversationHeader(
@@ -80,28 +77,16 @@ internal fun DmConversationHeader(
             e2eLabel
         }
 
-    val cyberpunkChrome = LocalCyberpunkChrome.current
-    val isLightSurface = StatusInk.lightSurface(MaterialTheme.colorScheme.surface)
-    val headerBg =
-        if (cyberpunkChrome) {
-            MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        }
+    val scheme = MaterialTheme.colorScheme
+    val headerBg = if (LocalSketch.current == null) scheme.surfaceVariant else scheme.surface
     val headerFg = contentColorFor(headerBg)
-    val borderColor =
-        if (cyberpunkChrome) {
-            WalletTheme.colors.reference.copy(alpha = 0.45f)
-        } else {
-            MaterialTheme.colorScheme.outlineVariant
-        }
 
-    Surface(
+    NighthawkCard(
         modifier = modifier.fillMaxWidth(),
         color = headerBg,
         contentColor = headerFg,
-        border = BorderStroke(1.dp, borderColor),
-        shape = RoundedCornerShape(10.dp),
+        border = MaterialTheme.colorScheme.outlineVariant,
+        corner = 10.dp,
     ) {
         Row(
             modifier =
@@ -138,7 +123,7 @@ internal fun DmConversationHeader(
                     Icon(
                         imageVector = Icons.Filled.Lock,
                         contentDescription = null,
-                        tint = StatusInk.success(isLightSurface),
+                        tint = StatusInk.on(MaterialTheme.colorScheme.surface).success,
                         modifier = Modifier.size(12.dp),
                     )
                     Text(

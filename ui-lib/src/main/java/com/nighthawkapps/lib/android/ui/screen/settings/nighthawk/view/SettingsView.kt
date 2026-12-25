@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,8 +26,8 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.AlertDialog
 import com.nighthawkapps.lib.android.ui.common.SettingsListItem
 import com.nighthawkapps.lib.android.ui.common.VersionInfo
+import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
-import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.fixture.VersionInfoFixture
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.NighthawkSettingsNavigationCallbacks
@@ -70,23 +69,12 @@ fun SettingsView(
     var showShareAppDialog by remember { mutableStateOf(false) }
 
     val margin = dimensionResource(id = R.dimen.screen_standard_margin)
-    val wordmarkClearance =
-        if (LocalCyberpunkChrome.current) {
-            dimensionResource(id = R.dimen.wallpaper_wordmark_clearance)
-        } else {
-            0.dp
-        }
     Column(
         modifier =
             Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(
-                    start = margin,
-                    end = margin,
-                    bottom = margin,
-                    top = margin + wordmarkClearance,
-                ),
+                .padding(margin),
     ) {
         TitleMedium(text = stringResource(id = R.string.ns_settings).uppercase())
         Spacer(modifier = Modifier.height(12.dp))

@@ -13,7 +13,7 @@
     <dimen name="text_margin">15dp</dimen>
     <dimen name="screen_bottom_margin">65dp</dimen>
     <dimen name="screen_standard_margin">25dp</dimen>
-    <!-- Clears the wallpaper NIGHTHAWK wordmark under the status bar (fold rail / chat / dex / settings). -->
+    <!-- Where the fold rail starts: level with the first row of the screen beside it. -->
     <dimen name="wallpaper_wordmark_clearance">88dp</dimen>
     <dimen name="back_icon_size">22dp</dimen>
     <dimen name="setting_list_item_min_height">56dp</dimen>
