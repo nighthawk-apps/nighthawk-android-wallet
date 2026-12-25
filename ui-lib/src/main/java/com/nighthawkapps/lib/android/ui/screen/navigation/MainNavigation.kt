@@ -102,6 +102,7 @@ import com.nighthawkapps.lib.android.ui.screen.syncnotification.AndroidSyncNotif
 import com.nighthawkapps.lib.android.ui.screen.transactiondetails.AndroidTransactionDetails
 import com.nighthawkapps.lib.android.ui.screen.transactionhistory.AndroidTransactionHistory
 import com.nighthawkapps.lib.android.ui.screen.wallet.AndroidWallet
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 import kotlinx.collections.immutable.persistentListOf
 
 @Composable
@@ -585,7 +586,12 @@ internal fun BottomNavigation(navController: NavController) {
                     selected = selected,
                     onClick = { navController.navigateBottomDestination(bottomNavItem.route) },
                     // The label below names the tab.
-                    icon = { Icon(painter = painterResource(id = bottomNavItem.icon), contentDescription = null) },
+                    icon = {
+                        Icon(
+                            painter = painterResource(id = sketchIcon(bottomNavItem.icon)),
+                            contentDescription = null,
+                        )
+                    },
                     enabled = true,
                     label = {
                         FittedLabel(

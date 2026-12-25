@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -26,8 +25,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 
 @Preview
 @Composable
@@ -69,7 +70,7 @@ fun SettingsListItem(
             ) {
                 // The drawables are plain white or black and vanish on a background of their own colour.
                 Icon(
-                    painter = painterResource(id = iconRes),
+                    painter = painterResource(id = sketchIcon(iconRes)),
                     contentDescription = null,
                     tint = WalletTheme.colors.onBackgroundHeader,
                     modifier = Modifier.size(24.dp).rotate(rotateByDegree)

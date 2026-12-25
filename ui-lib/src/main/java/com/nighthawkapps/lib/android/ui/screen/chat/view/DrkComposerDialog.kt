@@ -3,8 +3,6 @@ package com.nighthawkapps.lib.android.ui.screen.chat.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -20,6 +18,8 @@ import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentMemo
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.typedDecimal
+import com.nighthawkapps.lib.android.ui.design.component.AlertDialog
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 
 /**
  * Ask for DRK in the chat, or pay some. A button works only when a payment link can be made from

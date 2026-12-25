@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import com.nighthawkapps.lib.android.sdk.mesh.NighthawkMeshService
 import com.nighthawkapps.lib.android.sdk.mesh.enableFromForeground
 import com.nighthawkapps.lib.android.sdk.mesh.findActivity
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.Switch
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton

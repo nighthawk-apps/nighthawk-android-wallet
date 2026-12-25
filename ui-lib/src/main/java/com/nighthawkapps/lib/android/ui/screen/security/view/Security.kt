@@ -13,10 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -32,10 +30,13 @@ import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.AlertDialog
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
+import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
+import com.nighthawkapps.lib.android.ui.design.component.Switch
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 
 @Preview
 @Composable
@@ -99,7 +100,7 @@ fun Security(
         ) {
             BodyMedium(text = stringResource(id = R.string.set_change_pin_code))
             Icon(
-                painter = painterResource(id = R.drawable.ic_arrow_right),
+                painter = painterResource(id = sketchIcon(R.drawable.ic_arrow_right)),
                 contentDescription = null
             )
         }

@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="900"
+    android:viewportHeight="900">
+  <path
+      android:pathData="M380 667l-10 -7 -19 -18 -22 -13 -5 -5 0 -3 17 -20 31 -24 37 -45 18 -19 15 -22 26 -19 22 -28 -15 -20 -46 -45 -36 -23 -12 -10 -15 -17 -19 -29 -25 -24 1 -4 9 -11 20 -14 16 -16 10 -7 3 2 10 20 29 25 20 26 10 8 24 15 16 18 36 33 26 27 24 29 20 16 2 3 -26 24 -14 16 -55 54 -17 24 -32 29 -23 28 -25 20 -17 19z"
+      android:fillColor="#ffffff"
+      android:fillType="evenOdd"/>
+</vector>

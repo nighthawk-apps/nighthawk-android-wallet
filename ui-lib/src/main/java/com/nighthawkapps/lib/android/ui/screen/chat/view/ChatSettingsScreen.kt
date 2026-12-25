@@ -14,8 +14,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,7 +42,9 @@ import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
+import com.nighthawkapps.lib.android.ui.design.component.Switch
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch

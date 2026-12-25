@@ -11,8 +11,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -29,7 +27,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.AlertDialog
 import com.nighthawkapps.lib.android.ui.design.component.Body
+import com.nighthawkapps.lib.android.ui.design.component.Button
 import com.nighthawkapps.lib.android.ui.design.component.FormTextField
 import com.nighthawkapps.lib.android.ui.design.component.GradientSurface
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme

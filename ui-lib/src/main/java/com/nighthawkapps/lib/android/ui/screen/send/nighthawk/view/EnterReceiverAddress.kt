@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,10 +43,12 @@ import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.DottedBorderTextButton
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.addressbook.AddressBookEntry
 import com.nighthawkapps.lib.android.ui.screen.addressbook.DeviceAddressBook
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 import kotlinx.coroutines.launch
 
 @Composable
@@ -130,7 +131,7 @@ fun EnterReceiverAddress(
                     )
                 } else {
                     Icon(
-                        painter = painterResource(id = R.drawable.ic_qr_scan),
+                        painter = painterResource(id = sketchIcon(R.drawable.ic_qr_scan)),
                         contentDescription = "",
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.clickable { onScan() }

@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.vectorResource
@@ -28,10 +31,13 @@ import com.nighthawkapps.lib.android.ui.design.component.Body
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
 import com.nighthawkapps.lib.android.ui.design.component.MaxWidthHorizontalDivider
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.fixture.DarkfiTransactionOverviewFixture
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrencyUiState
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
@@ -80,8 +86,9 @@ fun TransactionOverviewHistoryRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(
-                imageVector = ImageVector.vectorResource(id = R.drawable.ic_icon_downloading),
+                imageVector = ImageVector.vectorResource(id = sketchIcon(R.drawable.ic_icon_downloading)),
                 contentDescription = null,
+                tint = transactionInk(sent = transactionOverview.isSentTransaction),
                 modifier = Modifier.rotate(if (transactionOverview.isSentTransaction) 180f else 0f),
             )
             Spacer(modifier = Modifier.width(14.dp))
@@ -131,3 +138,12 @@ fun TransactionOverviewHistoryRow(
         MaxWidthHorizontalDivider()
     }
 }
+
+/** Money in is green and money out is the accent in the two drawn themes. The arrow says it too. */
+@Composable
+internal fun transactionInk(sent: Boolean): Color =
+    when {
+        LocalSketch.current == null -> LocalContentColor.current
+        sent -> MaterialTheme.colorScheme.primary
+        else -> StatusInk.on(MaterialTheme.colorScheme.background).success
+    }

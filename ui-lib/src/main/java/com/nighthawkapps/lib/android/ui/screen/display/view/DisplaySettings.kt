@@ -13,8 +13,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -27,13 +25,16 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
+import com.nighthawkapps.lib.android.ui.design.component.RadioButton
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.design.theme.AppThemeVariant
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.navigation.DefaultHomeTab
+import com.nighthawkapps.lib.android.ui.sketch.ThemeSwatch
 
 @Preview
 @Composable
@@ -143,6 +144,7 @@ private fun ThemeSection(
                 detail = stringResource(id = detail),
                 selected = selected == variant,
                 onClick = { onSelect(variant) },
+                swatch = { ThemeSwatch(variant) },
             )
         }
     }
@@ -178,6 +180,7 @@ private fun DisplayRadioRow(
     detail: String?,
     selected: Boolean,
     onClick: () -> Unit,
+    swatch: @Composable () -> Unit = {},
 ) {
     Row(
         modifier =
@@ -195,6 +198,7 @@ private fun DisplayRadioRow(
             if (detail != null) {
                 BodySmall(text = detail)
             }
+            swatch()
         }
     }
 }

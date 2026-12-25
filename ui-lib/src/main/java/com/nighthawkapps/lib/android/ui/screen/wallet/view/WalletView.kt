@@ -80,6 +80,7 @@ import com.nighthawkapps.lib.android.ui.screen.transactionhistory.view.Transacti
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceDisplayValues
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceUIModel
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceViewType
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -262,7 +263,7 @@ fun WalletView(
                     contentAlignment = Alignment.TopEnd,
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.ic_icon_scan_qr),
+                        painter = painterResource(id = sketchIcon(R.drawable.ic_icon_scan_qr)),
                         colorFilter = drawnTint(),
                         contentDescription = stringResource(id = R.string.home_action_show_qr_content_description),
                         contentScale = ContentScale.Fit,
@@ -280,7 +281,7 @@ fun WalletView(
                     contentAlignment = Alignment.TopEnd,
                 ) {
                     Image(
-                        painter = painterResource(id = R.drawable.ic_qr_scan),
+                        painter = painterResource(id = sketchIcon(R.drawable.ic_qr_scan)),
                         colorFilter = drawnTint(),
                         contentDescription = stringResource(id = R.string.home_action_scan_qr_content_description),
                         contentScale = ContentScale.Fit,
@@ -404,7 +405,7 @@ fun WalletView(
             ) {
                 TitleMedium(text = stringResource(id = R.string.ns_view_all_transactions))
                 Icon(
-                    imageVector = ImageVector.vectorResource(id = R.drawable.ic_arrow_right),
+                    imageVector = ImageVector.vectorResource(id = sketchIcon(R.drawable.ic_arrow_right)),
                     contentDescription = null
                 )
             }
@@ -580,7 +581,7 @@ fun BalanceView(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Image(
-                painter = painterResource(id = balanceDisplayValues.iconDrawableRes),
+                painter = painterResource(id = sketchIcon(balanceDisplayValues.iconDrawableRes)),
                 colorFilter = drawnTint(),
                 contentDescription = null,
                 contentScale = ContentScale.Inside,

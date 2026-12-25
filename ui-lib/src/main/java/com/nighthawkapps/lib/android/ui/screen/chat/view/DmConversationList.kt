@@ -40,6 +40,9 @@ import com.nighthawkapps.lib.android.sdk.chat.hud.ChatChrome
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatTimeline
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchRing
+import com.nighthawkapps.lib.android.ui.design.theme.NickInk
 import com.nighthawkapps.lib.android.ui.screen.chat.ChatThreadDisplayNames
 
 private const val SHORT_NHID_MAX = 16
@@ -65,14 +68,19 @@ internal fun DmAvatarCircle(
             ?.uppercaseChar()
             ?.toString()
             ?: "?"
-    val tint = Color(ChatChrome.peerNickArgb(displayName, dark = true)).copy(alpha = 0.22f)
-    val textColor = Color(ChatChrome.peerNickArgb(displayName, dark = true))
+    val sketch = LocalSketch.current
+    val inks = NickInk.current()
+    val textColor =
+        inks?.get(ChatChrome.peerNickIndex(displayName) % inks.size)
+            ?: Color(ChatChrome.peerNickArgb(displayName, dark = true))
+    val look =
+        if (sketch == null) {
+            Modifier.clip(CircleShape).background(textColor.copy(alpha = 0.22f))
+        } else {
+            Modifier.sketchRing(sketch, textColor)
+        }
     Box(
-        modifier =
-            modifier
-                .size(sizeDp.dp)
-                .clip(CircleShape)
-                .background(tint),
+        modifier = modifier.size(sizeDp.dp).then(look),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -165,7 +173,9 @@ internal fun DmConversationList(
                         .clip(RoundedCornerShape(10.dp))
                         .clickable { onSelect(label) },
                 color =
-                    if (isSelected) {
+                    if (LocalSketch.current != null) {
+                        with(MaterialTheme.colorScheme) { if (isSelected) primaryContainer else surface }
+                    } else if (isSelected) {
                         MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.35f)
                     } else {
                         MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.25f)

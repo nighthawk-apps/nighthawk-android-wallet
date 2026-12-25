@@ -23,8 +23,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -49,7 +47,11 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.customColors
 import com.nighthawkapps.lib.android.ui.design.component.Body
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedButton
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchBox
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
 @Preview
@@ -75,13 +77,25 @@ fun EncryptedPdfDialog(
                 securePolicy = SecureFlagPolicy.SecureOn
             )
     ) {
+        val sketch = LocalSketch.current
+        val ground = MaterialTheme.colorScheme.background
         Box {
             Column(
                 modifier =
                     Modifier
                         .requiredWidth(LocalConfiguration.current.screenWidthDp.dp * 0.96f)
-                        .background(color = MaterialTheme.colorScheme.background)
-                        .padding(16.dp),
+                        .then(
+                            if (sketch == null) {
+                                Modifier.background(color = ground)
+                            } else {
+                                Modifier.sketchBox(
+                                    sketch = sketch,
+                                    line = MaterialTheme.colorScheme.outline,
+                                    under = ground,
+                                    corner = 14.dp,
+                                )
+                            },
+                        ).padding(16.dp),
                 verticalArrangement = Arrangement.Center
             ) {
                 var password by remember { mutableStateOf("") }

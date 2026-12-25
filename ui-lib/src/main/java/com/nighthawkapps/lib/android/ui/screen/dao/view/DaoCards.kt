@@ -4,7 +4,6 @@ package com.nighthawkapps.lib.android.ui.screen.dao.view
 
 import android.content.Context
 import android.widget.Toast
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -28,7 +25,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Snackbar
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -46,7 +42,9 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.copySensitiveToClipboard
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.NighthawkCard
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.dao.viewmodel.DaoViewModel
 
@@ -57,10 +55,10 @@ internal fun DaoCard(
     highlight: Boolean = false,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = MaterialTheme.colorScheme.surface.copy(alpha = CARD_ALPHA),
-        border = BorderStroke(1.dp, if (highlight) MaterialTheme.colorScheme.primary else WalletTheme.colors.divider),
+    NighthawkCard(
+        corner = 12.dp,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = if (LocalSketch.current == null) CARD_ALPHA else 1f),
+        border = if (highlight) MaterialTheme.colorScheme.primary else WalletTheme.colors.divider,
         modifier =
             Modifier
                 .fillMaxWidth()
@@ -76,10 +74,10 @@ internal fun DaoPill(
     highlight: Boolean,
 ) {
     val color = if (highlight) MaterialTheme.colorScheme.primary else WalletTheme.colors.secondaryTitleText
-    Surface(
-        shape = CircleShape,
+    NighthawkCard(
+        corner = PillCorner,
         color = MaterialTheme.colorScheme.background.copy(alpha = 0f),
-        border = BorderStroke(1.dp, color),
+        border = color,
         modifier = Modifier.padding(top = 4.dp),
     ) {
         Text(
@@ -237,3 +235,6 @@ internal fun ActionResultBanner(
 }
 
 private const val CARD_ALPHA = 0.6f
+
+/** Half the height of a pill or more, so its ends are round. */
+private val PillCorner = 50.dp

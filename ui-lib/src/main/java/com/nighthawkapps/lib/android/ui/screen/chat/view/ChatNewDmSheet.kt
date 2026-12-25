@@ -14,24 +14,17 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.contentColorFor
@@ -60,6 +53,12 @@ import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.pastePlainText
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
+import com.nighthawkapps.lib.android.ui.design.component.AlertDialog
+import com.nighthawkapps.lib.android.ui.design.component.Button
+import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
+import com.nighthawkapps.lib.android.ui.design.component.NighthawkCard
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedButton
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -171,7 +170,7 @@ internal fun ChatNewDmSheet(
 
     val sheetContainerColor = MaterialTheme.colorScheme.surface
     val sheetContentColor = contentColorFor(sheetContainerColor)
-    val isLightSurface = StatusInk.lightSurface(sheetContainerColor)
+    val ink = StatusInk.on(sheetContainerColor)
 
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -263,16 +262,15 @@ internal fun ChatNewDmSheet(
             if (parsedCard != null && resolvedPeerKey != null) {
                 val badgeTint =
                     if (parsedCard.signatureVerified) {
-                        StatusInk.success(isLightSurface)
+                        ink.success
                     } else {
-                        StatusInk.warning(isLightSurface)
+                        ink.warning
                     }
-                Surface(
+                NighthawkCard(
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceVariant),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(10.dp),
+                    border = MaterialTheme.colorScheme.outlineVariant,
+                    corner = 10.dp,
                 ) {
                     Column(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -419,12 +417,10 @@ internal fun ChatNewDmSheet(
             }
             Spacer(modifier = Modifier.height(6.dp))
             if (!myCard.isNullOrBlank()) {
-                Surface(
+                NighthawkCard(
                     modifier = Modifier.fillMaxWidth(),
                     color = MaterialTheme.colorScheme.surfaceVariant,
-                    contentColor = contentColorFor(MaterialTheme.colorScheme.surfaceVariant),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                    shape = RoundedCornerShape(8.dp),
+                    border = MaterialTheme.colorScheme.outlineVariant,
                 ) {
                     Text(
                         text = myCard,

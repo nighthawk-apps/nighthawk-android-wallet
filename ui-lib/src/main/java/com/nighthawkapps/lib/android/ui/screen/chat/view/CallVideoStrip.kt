@@ -10,7 +10,6 @@ import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -46,6 +44,7 @@ import com.nighthawkapps.lib.android.sdk.chat.call.NhCallCameraLifecycle
 import com.nighthawkapps.lib.android.sdk.chat.call.NhCallSession
 import com.nighthawkapps.lib.android.sdk.chat.call.YuvPlane
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.NighthawkCard
 import java.util.concurrent.Executors
 
 private const val NANOS_PER_MICRO = 1_000L
@@ -90,14 +89,14 @@ internal fun CallVideoStrip(
         }
     }
 
-    Surface(
+    NighthawkCard(
         modifier =
             modifier
                 .fillMaxWidth()
                 .padding(bottom = 4.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        shape = RoundedCornerShape(12.dp),
+        border = MaterialTheme.colorScheme.outlineVariant,
+        corner = 12.dp,
     ) {
         Row(
             modifier =

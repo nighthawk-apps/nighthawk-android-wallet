@@ -522,8 +522,8 @@ private fun Status(
                     walletSnapshot.status == DarkfiSyncStatus.SYNCED ||
                         walletSnapshot.status == DarkfiSyncStatus.SYNCING ||
                         walletSnapshot.status == DarkfiSyncStatus.SCANNING
-                val lightSurface = StatusInk.lightSurface(MaterialTheme.colorScheme.background)
-                val notLiveColor = StatusInk.idle(lightSurface)
+                val inks = StatusInk.on(MaterialTheme.colorScheme.background)
+                val notLiveColor = inks.idle
 
                 if (syncMethod != DarkfiSyncMethod.UNKNOWN) {
                     Spacer(modifier = Modifier.height(2.dp))
@@ -583,7 +583,7 @@ private fun Status(
                             if (!lwdLive) {
                                 notLiveColor
                             } else if (syncMethod.isPrivateRetrieval) {
-                                StatusInk.live(lightSurface)
+                                inks.live
                             } else {
                                 MaterialTheme.colorScheme.primary.copy(alpha = 0.7f)
                             },
@@ -598,11 +598,11 @@ private fun Status(
                             }
 
                             syncTypeMsg.startsWith("OMR") -> {
-                                StatusInk.live(lightSurface)
+                                inks.live
                             }
 
                             syncTypeMsg.contains("fallback", ignoreCase = true) -> {
-                                StatusInk.idle(lightSurface)
+                                inks.idle
                             }
 
                             // Amber — degraded to fallback

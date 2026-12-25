@@ -6,9 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -20,6 +18,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonStatus
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.StatusDot
 import com.nighthawkapps.lib.android.ui.design.theme.StatusInk
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
@@ -38,29 +37,23 @@ fun DarkfiDaemonStatusIndicator(
                 .clickable(role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Surface(
-            modifier = Modifier.size(14.dp),
-            shape = CircleShape,
-            color = daemonStatusColor(status),
-        ) {
-            Box {}
-        }
+        StatusDot(color = daemonStatusColor(status), size = 14.dp)
     }
 }
 
 @Composable
 private fun daemonStatusColor(status: DarkfiDaemonStatus): Color {
-    val light = StatusInk.lightSurface(MaterialTheme.colorScheme.background)
+    val ink = StatusInk.on(MaterialTheme.colorScheme.background)
     return when (status) {
-        DarkfiDaemonStatus.Connected -> StatusInk.success(light)
-        DarkfiDaemonStatus.Connecting -> StatusInk.warning(light)
+        DarkfiDaemonStatus.Connected -> ink.success
+        DarkfiDaemonStatus.Connecting -> ink.warning
         DarkfiDaemonStatus.Starting -> MaterialTheme.colorScheme.primary
-        DarkfiDaemonStatus.Reconnecting -> StatusInk.warning(light)
+        DarkfiDaemonStatus.Reconnecting -> ink.warning
         DarkfiDaemonStatus.Stopped -> MaterialTheme.colorScheme.outline
         DarkfiDaemonStatus.Error -> WalletTheme.colors.dangerous
         DarkfiDaemonStatus.Unknown -> MaterialTheme.colorScheme.outline
         DarkfiDaemonStatus.Disabled -> MaterialTheme.colorScheme.outlineVariant
-        DarkfiDaemonStatus.ReorgRecovery -> StatusInk.warning(light)
+        DarkfiDaemonStatus.ReorgRecovery -> ink.warning
     }
 }
 

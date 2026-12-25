@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -18,10 +17,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.LinearProgressIndicator
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.sketchBox
 import kotlinx.coroutines.delay
 
 /**
@@ -45,12 +48,19 @@ internal fun RouteNotice(
         }
     }
     val elapsedMs = NymSplashProgress.elapsedSeconds(startedAtMs, nowMs) * MS_PER_SECOND
+    val sketch = LocalSketch.current
+    val ground = MaterialTheme.colorScheme.surfaceVariant
     Surface(
-        modifier = modifier,
-        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier =
+            if (sketch == null) {
+                modifier
+            } else {
+                modifier.sketchBox(sketch, line = MaterialTheme.colorScheme.outline, under = ground, corner = 16.dp)
+            },
+        color = if (sketch == null) ground else Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
         shape = RoundedCornerShape(16.dp),
-        shadowElevation = 4.dp,
+        shadowElevation = if (sketch == null) 4.dp else 0.dp,
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),

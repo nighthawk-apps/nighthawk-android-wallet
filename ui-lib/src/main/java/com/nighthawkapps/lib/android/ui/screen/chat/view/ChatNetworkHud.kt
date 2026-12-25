@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -30,6 +29,7 @@ import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerState
 import com.nighthawkapps.lib.android.sdk.chat.hud.PeerHostDisplay
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.component.AlertDialog
 import com.nighthawkapps.lib.android.ui.design.component.CommonTag
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkHudPanel
 import com.nighthawkapps.lib.android.ui.design.component.PeerSlotRow

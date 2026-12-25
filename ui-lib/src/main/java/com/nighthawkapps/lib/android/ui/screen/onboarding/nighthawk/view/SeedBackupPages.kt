@@ -15,10 +15,7 @@ import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,8 +29,10 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.Checkbox
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
+import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.component.TertiaryButton
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
@@ -158,10 +157,7 @@ internal fun WordsWrittenCheckbox(
             checked = checked,
             onCheckedChange = null,
             modifier = Modifier.size(24.dp),
-            colors =
-                CheckboxDefaults.colors(
-                    uncheckedColor = MaterialTheme.colorScheme.onSurface,
-                ),
+            uncheckedColor = MaterialTheme.colorScheme.onSurface,
         )
         BodyMedium(
             text = stringResource(id = R.string.ns_create_wallet_confirm_text),

@@ -37,6 +37,7 @@ import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.design.sketch.SketchEdge
 import com.nighthawkapps.lib.android.ui.design.sketch.sketchMark
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 
 /**
  * Phones and a fold cover keep the bottom bar. A wide window uses a leading rail.
@@ -143,7 +144,7 @@ private fun NighthawkNavigationRail(navController: NavController) {
                     onClick = { navController.navigateBottomDestination(item.route) },
                     icon = {
                         Icon(
-                            painter = painterResource(id = item.icon),
+                            painter = painterResource(id = sketchIcon(item.icon)),
                             contentDescription = null,
                         )
                     },

@@ -55,7 +55,9 @@ import com.nighthawkapps.lib.android.ui.screen.transactiondetails.model.DarkfiTr
 import com.nighthawkapps.lib.android.ui.screen.transactiondetails.model.TransactionDetailsUIModel
 import com.nighthawkapps.lib.android.ui.screen.transactiondetails.model.blockTimeEpochSeconds
 import com.nighthawkapps.lib.android.ui.screen.transactiondetails.model.uiTransactionState
+import com.nighthawkapps.lib.android.ui.screen.transactionhistory.view.transactionInk
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceUIModel
+import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
 import java.time.LocalDateTime
 import java.time.ZoneOffset
 
@@ -151,7 +153,8 @@ fun TransactionDetails(
             )
         } else {
             Icon(
-                painter = painterResource(id = R.drawable.ic_icon_downloading),
+                painter = painterResource(id = sketchIcon(R.drawable.ic_icon_downloading)),
+                tint = transactionInk(sent = overview.isSentTransaction),
                 contentDescription = null,
                 modifier =
                     Modifier

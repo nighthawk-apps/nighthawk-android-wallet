@@ -33,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.drawSketchDab
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import kotlinx.coroutines.delay
 import kotlin.math.PI
@@ -89,6 +91,7 @@ private const val MIN_PITCH_DP = 5f
 private const val MAX_PITCH_DP = 12f
 private const val MIDLINE_GAP_DP = 8f
 private const val EMPTY_ALPHA = 0.22f
+private const val EMPTY_DAB_ALPHA = 0.16f
 private const val OLD_ALPHA = 0.78f
 private const val SCAN_ALPHA = 0.55f
 private const val SCAN_TAIL = 4
@@ -251,6 +254,8 @@ fun FlowSyncWave(
     val upColor = colors.networkColor
     val downColor = colors.decryptColor
 
+    val sketch = LocalSketch.current
+    val emptyColor = WalletTheme.colors.secondaryTitleText
     val flowDescription = stringResource(R.string.ns_flow_sync_description)
     Column(
         modifier =
@@ -332,6 +337,24 @@ fun FlowSyncWave(
                         Triple(downColor, r < downDots && flight == null, midY + dy),
                     )) {
                         val center = Offset(x, y)
+                        if (sketch != null) {
+                            // Short dabs of chalk or pencil instead of dots.
+                            val alpha =
+                                when {
+                                    filled -> if (newest) 1f else OLD_ALPHA
+                                    r == 0 && scanned > 0f -> scanned
+                                    else -> 0f
+                                }
+                            drawSketchDab(
+                                sketch = sketch,
+                                center = center,
+                                length = pitch * 0.36f,
+                                width = min(rowPitch * 0.5f, pitch * 0.46f),
+                                color = if (alpha > 0f) color else emptyColor,
+                                alpha = if (alpha > 0f) alpha else EMPTY_DAB_ALPHA,
+                            )
+                            continue
+                        }
                         when {
                             filled -> {
                                 drawCircle(

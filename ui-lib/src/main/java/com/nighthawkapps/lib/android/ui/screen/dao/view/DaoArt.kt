@@ -33,6 +33,12 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoTally
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
+import com.nighthawkapps.lib.android.ui.design.sketch.Sketch
+import com.nighthawkapps.lib.android.ui.design.sketch.drawSketchArc
+import com.nighthawkapps.lib.android.ui.design.sketch.drawSketchLine
+import com.nighthawkapps.lib.android.ui.design.sketch.ringLine
+import com.nighthawkapps.lib.android.ui.design.sketch.straightLine
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoClockMarks
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoProposalPhase
@@ -51,6 +57,7 @@ internal fun StarSignArt(
     bullaB58: String,
     size: Dp = 52.dp,
 ) {
+    val sketch = LocalSketch.current
     val sign = remember(bullaB58) { DaoStarSign.of(bullaB58) }
     val sky = MaterialTheme.colorScheme.background
     val rim = WalletTheme.colors.divider
@@ -60,9 +67,17 @@ internal fun StarSignArt(
     Canvas(modifier = Modifier.size(size)) {
         val unit = this.size.minDimension
         val at = sign.stars.map { Offset((it.x * unit).toFloat(), (it.y * unit).toFloat()) }
-        drawCircle(sky)
-        drawCircle(rim, radius = (unit - 1.dp.toPx()) / 2, style = Stroke(1.dp.toPx()))
-        sign.lines.forEach { (from, to) -> drawLine(line, at[from], at[to], strokeWidth = unit * 0.015f) }
+        if (sketch == null) {
+            drawCircle(sky)
+            drawCircle(rim, radius = (unit - 1.dp.toPx()) / 2, style = Stroke(1.dp.toPx()))
+            sign.lines.forEach { (from, to) -> drawLine(line, at[from], at[to], strokeWidth = unit * 0.015f) }
+        } else {
+            drawCircle(sky, radius = unit / 2 - 1.dp.toPx())
+            drawSketchLine(sketch, sketch.ringLine(center, unit / 2 - 1.dp.toPx(), density), rim, 1.4.dp.toPx())
+            sign.lines.forEachIndexed { index, (from, to) ->
+                drawSketchLine(sketch, sketch.straightLine(at[from], at[to], density, index), line, 1.2.dp.toPx())
+            }
+        }
         at.forEachIndexed { index, center ->
             if (index == sign.bright) {
                 drawCircle(star.copy(alpha = 0.35f), radius = unit * 0.1f, center = center)
@@ -82,6 +97,11 @@ internal fun VoteBar(tally: DarkfiDaoTally) {
     val yes = MaterialTheme.colorScheme.primary.copy(alpha = alpha)
     val no = WalletTheme.colors.secondaryTitleText.copy(alpha = alpha * 0.55f)
     val mark = WalletTheme.colors.onBackgroundHeader
+    val sketch = LocalSketch.current
+    if (sketch != null) {
+        DrawnVoteBar(sketch, tally, track, yes, no, mark)
+        return
+    }
     Canvas(modifier = Modifier.fillMaxWidth().height(16.dp)) {
         scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
             val thick = 8.dp.toPx()
@@ -117,6 +137,7 @@ internal fun VoteDial(
             time = WalletTheme.colors.flowOmr,
             share = MaterialTheme.colorScheme.primary,
             notch = WalletTheme.colors.onBackgroundHeader,
+            sketch = LocalSketch.current,
         )
     val share = tally?.takeIf { it.hasVotes }?.let { percentText(it.yesPercent) }
     val label = dialLabel(phase, tally)
@@ -162,6 +183,7 @@ private data class DialColors(
     val time: Color,
     val share: Color,
     val notch: Color,
+    val sketch: Sketch?,
 )
 
 private fun DrawScope.drawClock(
@@ -174,7 +196,7 @@ private fun DrawScope.drawClock(
         // Time runs out clockwise: the marks that are left end at the top.
         val lit = index >= clock.marks - clock.left
         val color = if (lit) colors.time else colors.track
-        ring(color, CLOCK_RADIUS.dp, CLOCK_WIDTH.dp, index * step + gap / 2, step - gap)
+        ring(color, clockBand, index * step + gap / 2, step - gap, colors.sketch)
     }
 }
 
@@ -182,11 +204,11 @@ private fun DrawScope.drawShare(
     tally: DarkfiDaoTally?,
     colors: DialColors,
 ) {
-    ring(colors.track, SHARE_RADIUS.dp, SHARE_WIDTH.dp, 0f, CIRCLE)
+    ring(colors.track, shareBand, 0f, CIRCLE, colors.sketch)
     if (tally == null) return
     if (tally.hasVotes) {
         val color = colors.share.copy(alpha = if (tally.turnoutPercent < FULL) DIM else 1f)
-        ring(color, SHARE_RADIUS.dp, SHARE_WIDTH.dp, 0f, tally.yesPercent.toFloat() / FULL * CIRCLE)
+        ring(color, shareBand, 0f, tally.yesPercent.toFloat() / FULL * CIRCLE, colors.sketch)
     }
     val turn = tally.neededPercent / FULL * 2 * PI
 
@@ -200,15 +222,24 @@ private fun DrawScope.drawShare(
     )
 }
 
+private class Band(
+    val radius: Dp,
+    val width: Dp,
+)
+
 /** An arc of [sweep] degrees, [from] degrees clockwise from the top. */
 private fun DrawScope.ring(
     color: Color,
-    radius: Dp,
-    width: Dp,
+    band: Band,
     from: Float,
     sweep: Float,
+    sketch: Sketch?,
 ) {
-    val r = radius.toPx()
+    val r = band.radius.toPx()
+    if (sketch != null) {
+        drawSketchArc(sketch, color, center, r, band.width.toPx(), from - QUARTER, sweep)
+        return
+    }
     drawArc(
         color = color,
         startAngle = from - QUARTER,
@@ -216,7 +247,7 @@ private fun DrawScope.ring(
         useCenter = false,
         topLeft = center - Offset(r, r),
         size = Size(2 * r, 2 * r),
-        style = Stroke(width.toPx()),
+        style = Stroke(band.width.toPx()),
     )
 }
 
@@ -268,12 +299,26 @@ private fun PathDot(
     val off = WalletTheme.colors.divider
     val on = MaterialTheme.colorScheme.primary
     val muted = WalletTheme.colors.secondaryTitleText
+    val sketch = LocalSketch.current
     val background = MaterialTheme.colorScheme.background
+    val card = MaterialTheme.colorScheme.surface
     Canvas(modifier = Modifier.fillMaxWidth().height(20.dp)) {
         scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
             val thick = 2.dp.toPx()
             val left = Offset(0f, center.y)
             val right = Offset(size.width, center.y)
+            if (sketch != null) {
+                if (index > 0) drawPathLine(sketch, left, center, if (index <= at) on else off)
+                if (index < LAST_PATH_STEP) drawPathLine(sketch, center, right, if (index < at) on else off)
+                val ink =
+                    when {
+                        index > at -> off
+                        index == at && lost -> muted
+                        else -> on
+                    }
+                drawPathStep(sketch, done = index < at, now = index == at, ink = ink, ground = card)
+                return@scale
+            }
             if (index > 0) drawLine(if (index <= at) on else off, left, center, thick)
             if (index < LAST_PATH_STEP) drawLine(if (index < at) on else off, center, right, thick)
             val reached = if (index == at && lost) muted else on
@@ -298,3 +343,5 @@ private const val CLOCK_RADIUS = 85
 private const val CLOCK_WIDTH = 6
 private const val SHARE_RADIUS = 67
 private const val SHARE_WIDTH = 11
+private val clockBand = Band(CLOCK_RADIUS.dp, CLOCK_WIDTH.dp)
+private val shareBand = Band(SHARE_RADIUS.dp, SHARE_WIDTH.dp)
