@@ -1,0 +1,16 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.56"
+        android:scaleY="0.56"
+        android:translateX="26"
+        android:translateY="24.71">
+        <path
+            android:fillColor="#FFFFFF"
+            android:fillType="evenOdd"
+            android:pathData="M50 6L5 70L25 78L35 70L39 92L50 80ZM50 15.39L13.34 67.52L24.08 71.82L38.69 60.13L42.37 80.33L50 72.01ZM50 6L95 70L75 78L65 70L61 92L50 80Z" />
+    </group>
+</vector>
