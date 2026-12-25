@@ -622,6 +622,7 @@
     <string name="ns_view_source">View Source</string>
     <string name="ns_about_text">Nighthawk v%s &amp; Licenses</string>
     <string name="ns_view_license">Open-source licenses</string>
+    <string name="ns_nighthawk_apps" translatable="false">Nighthawk Apps</string>
     <string name="ns_source_code_link" translatable="false">https://github.com/nighthawk-apps/nighthawk-android-wallet</string>
     <string name="ns_block_explorer_url_testnet" translatable="false">https://explorer.testnet.dark.fi/tx/%s</string>
     <string name="ns_block_explorer_url_main_net" translatable="false">https://explorer.dark.fi/tx/%s</string>
