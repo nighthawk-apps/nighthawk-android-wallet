@@ -583,13 +583,13 @@
     <string name="default_home_tab_wallet">Portefeuille</string>
     <string name="default_home_tab_chat">Discussion</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">entrer dans Nighthawk avec style</string>
+    <string name="theme_variant_cyberpunk_detail">Craie néon sur tableau noir.</string>
     <string name="theme_variant_light">Clair</string>
     <string name="theme_variant_light_detail">Neutres brumeux pour les environnements lumineux.</string>
     <string name="theme_variant_midnight">Minuit</string>
     <string name="theme_variant_midnight_detail">Base plus profonde, avec un accent violet.</string>
     <string name="theme_variant_paper">Papier</string>
-    <string name="theme_variant_paper_detail">Fond blanc et empattements. Conçu pour la lecture prolongée.</string>
+    <string name="theme_variant_paper_detail">Crayon de couleur sur papier.</string>
     <string name="theme_variant_stealth">Furtif</string>
     <string name="theme_variant_stealth_detail">Neutres au clair de lune avec un accent ardoise — thème sombre standard de Nighthawk.</string>
     <string name="transaction_id_copied">L\'ID de transaction a été copié dans le presse-papiers.</string>

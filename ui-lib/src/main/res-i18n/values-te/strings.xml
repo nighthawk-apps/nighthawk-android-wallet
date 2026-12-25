@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">చాట్</string>
     <string name="theme_variant_cyberpunk">సైబర్‌పంక్</string>
-    <string name="theme_variant_cyberpunk_detail">శైలితో nighthawkలోకి రండి</string>
+    <string name="theme_variant_cyberpunk_detail">నల్లబల్లపై నియాన్ సుద్ద.</string>
     <string name="theme_variant_light">లైట్</string>
     <string name="theme_variant_light_detail">ప్రకాశవంతమైన చోట్లకు పొగమంచు తటస్థాలు.</string>
     <string name="theme_variant_midnight">మిడ్‌నైట్</string>
     <string name="theme_variant_midnight_detail">వైలెట్ యాక్సెంట్‌తో లోతైన బేస్.</string>
     <string name="theme_variant_paper">పేపర్</string>
-    <string name="theme_variant_paper_detail">సెరిఫ్ టెక్స్ట్‌తో తెల్ల నేపథ్యం. ఎక్కువసేపు చదవడానికి రూపొందించబడింది.</string>
+    <string name="theme_variant_paper_detail">కాగితంపై రంగు పెన్సిల్.</string>
     <string name="theme_variant_stealth">స్టెల్త్</string>
     <string name="theme_variant_stealth_detail">స్లేట్ యాక్సెంట్‌తో చంద్రకాంతి తటస్థాలు — ప్రామాణిక Nighthawk డార్క్ థీమ్.</string>
     <string name="theme_variant_system">Default</string>

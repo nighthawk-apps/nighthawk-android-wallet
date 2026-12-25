@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">चॅट</string>
     <string name="theme_variant_cyberpunk">सायबरपंक</string>
-    <string name="theme_variant_cyberpunk_detail">स्टाइलने Nighthawk मध्ये या</string>
+    <string name="theme_variant_cyberpunk_detail">फळ्यावर निऑन खडू.</string>
     <string name="theme_variant_light">उजळ</string>
     <string name="theme_variant_light_detail">तेजस्वी वातावरणासाठी धुकेदार तटस्थ रंग.</string>
     <string name="theme_variant_midnight">मध्यरात्र</string>
     <string name="theme_variant_midnight_detail">व्हायोलेट अॅक्सेंटसह अधिक खोल पाया.</string>
     <string name="theme_variant_paper">पेपर</string>
-    <string name="theme_variant_paper_detail">सेरिफ मजकुरासह पांढरी पार्श्वभूमी. दीर्घ वाचनासाठी.</string>
+    <string name="theme_variant_paper_detail">कागदावर रंगीत पेन्सिल.</string>
     <string name="theme_variant_stealth">स्टेल्थ</string>
     <string name="theme_variant_stealth_detail">स्लेट अॅक्सेंटसह चंद्रप्रकाशी तटस्थ रंग — Nighthawk ची मानक गडद थीम.</string>
     <string name="theme_variant_system">Default</string>

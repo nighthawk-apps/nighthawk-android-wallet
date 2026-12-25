@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">چیٹ</string>
     <string name="theme_variant_cyberpunk">سائبرپنک</string>
-    <string name="theme_variant_cyberpunk_detail">سٹائل کے ساتھ nighthawk میں داخل ہوں</string>
+    <string name="theme_variant_cyberpunk_detail">تختۂ سیاہ پر نیون چاک۔</string>
     <string name="theme_variant_light">روشن</string>
     <string name="theme_variant_light_detail">روشن ماحول کے لیے دھندلے نیوٹرل۔</string>
     <string name="theme_variant_midnight">نصف شب</string>
     <string name="theme_variant_midnight_detail">گہری بنیاد، بنفشی لہجے۔</string>
     <string name="theme_variant_paper">کاغذ</string>
-    <string name="theme_variant_paper_detail">سفید پس منظر، سیرِف متن کے ساتھ۔ لمبے مطالعے کے لیے بنایا گیا۔</string>
+    <string name="theme_variant_paper_detail">کاغذ پر رنگین پنسل۔</string>
     <string name="theme_variant_stealth">اسٹیلتھ</string>
     <string name="theme_variant_stealth_detail">چاندنی نیوٹرل، سلیٹ لہجے کے ساتھ — Nighthawk کا معیاری تاریک تھیم۔</string>
     <string name="theme_variant_system">Default</string>

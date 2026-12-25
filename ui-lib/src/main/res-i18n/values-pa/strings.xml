@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">ਚੈਟ</string>
     <string name="theme_variant_cyberpunk">ਸਾਈਬਰਪੰਕ</string>
-    <string name="theme_variant_cyberpunk_detail">ਸ਼ੈਲੀ ਨਾਲ nighthawk ਵਿੱਚ ਆਓ</string>
+    <string name="theme_variant_cyberpunk_detail">ਬਲੈਕਬੋਰਡ ਉੱਤੇ ਨਿਓਨ ਚਾਕ।</string>
     <string name="theme_variant_light">ਹਲਕਾ</string>
     <string name="theme_variant_light_detail">ਚਮਕੀਲੇ ਮਾਹੌਲ ਲਈ ਧੁੰਦਲੇ ਨਿਰਪੱਖ ਰੰਗ।</string>
     <string name="theme_variant_midnight">ਅੱਧੀ ਰਾਤ</string>
     <string name="theme_variant_midnight_detail">ਵਾਇਲਟ ਐਕਸੈਂਟ ਨਾਲ ਡੂੰਘਾ ਬੇਸ।</string>
     <string name="theme_variant_paper">ਪੇਪਰ</string>
-    <string name="theme_variant_paper_detail">ਟੈਕਸਟ ਸੈਰਿਫ਼ ਨਾਲ ਚਿੱਟਾ ਪਿਛੋਕੜ। ਲੰਬੇ ਪੜ੍ਹਨ ਲਈ ਬਣਿਆ।</string>
+    <string name="theme_variant_paper_detail">ਕਾਗਜ਼ ਉੱਤੇ ਰੰਗਦਾਰ ਪੈਨਸਿਲ।</string>
     <string name="theme_variant_stealth">ਸਟੈਲਥ</string>
     <string name="theme_variant_stealth_detail">ਸਲੇਟ ਐਕਸੈਂਟ ਨਾਲ ਚੰਦਰਮਈ ਨਿਰਪੱਖ ਰੰਗ — ਮਿਆਰੀ Nighthawk ਡਾਰਕ ਥੀਮ।</string>
     <string name="theme_variant_system">Default</string>

@@ -602,13 +602,13 @@
     <string name="default_home_tab_wallet">钱包</string>
     <string name="default_home_tab_chat">聊天</string>
     <string name="theme_variant_cyberpunk">赛博朋克</string>
-    <string name="theme_variant_cyberpunk_detail">有型地进入 nighthawk</string>
+    <string name="theme_variant_cyberpunk_detail">黑板上的霓虹粉笔。</string>
     <string name="theme_variant_light">浅色</string>
     <string name="theme_variant_light_detail">薄雾中性色，适合明亮环境。</string>
     <string name="theme_variant_midnight">午夜</string>
     <string name="theme_variant_midnight_detail">更深的底色，紫色点缀。</string>
     <string name="theme_variant_paper">纸张</string>
-    <string name="theme_variant_paper_detail">白底衬线正文。为长时间阅读而设计。</string>
+    <string name="theme_variant_paper_detail">纸上的彩色铅笔。</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">月光中性色，石板色点缀 — 标准 Nighthawk 深色主题。</string>
     <string name="transaction_id_copied">交易 ID 已复制到剪贴板。</string>

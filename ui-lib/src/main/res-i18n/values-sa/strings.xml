@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">संवादः</string>
     <string name="theme_variant_cyberpunk">साइबरपङ्कः</string>
-    <string name="theme_variant_cyberpunk_detail">शैल्या सह Nighthawk प्रविशतु</string>
+    <string name="theme_variant_cyberpunk_detail">कृष्णफलके नियॉन-सुधाखण्डः।</string>
     <string name="theme_variant_light">प्रकाशः</string>
     <string name="theme_variant_light_detail">दीप्तपरिवेशाय कुहासा-तटस्थवर्णाः।</string>
     <string name="theme_variant_midnight">मध्यरात्रिः</string>
     <string name="theme_variant_midnight_detail">नीललोहित-आधारेण गम्भीरतरं मूलम्।</string>
     <string name="theme_variant_paper">पत्रम्</string>
-    <string name="theme_variant_paper_detail">श्वेता पृष्ठभूमिः सशिरोरखैः अक्षरैः। दीर्घपठनाय निर्मिता।</string>
+    <string name="theme_variant_paper_detail">कागदे वर्णाङ्कनी।</string>
     <string name="theme_variant_stealth">गूढम्</string>
     <string name="theme_variant_stealth_detail">चन्द्रालोकिताः तटस्थवर्णाः नीलधूसर-आधारेण — मानकं Nighthawk-तमोविषयम्।</string>
     <string name="theme_variant_system">Default</string>

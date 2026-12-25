@@ -602,13 +602,13 @@
     <string name="default_home_tab_wallet">Dompet</string>
     <string name="default_home_tab_chat">Obrolan</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">masuki nighthawk dengan gaya</string>
+    <string name="theme_variant_cyberpunk_detail">Kapur neon di papan tulis.</string>
     <string name="theme_variant_light">Terang</string>
     <string name="theme_variant_light_detail">Netral kabut untuk ruangan terang.</string>
     <string name="theme_variant_midnight">Midnight</string>
     <string name="theme_variant_midnight_detail">Dasar lebih dalam dengan aksen ungu.</string>
     <string name="theme_variant_paper">Kertas</string>
-    <string name="theme_variant_paper_detail">Latar putih dengan huruf serif. Untuk bacaan panjang.</string>
+    <string name="theme_variant_paper_detail">Pensil warna di atas kertas.</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">Netral rembulan dengan aksen batu sabak — tema gelap standar Nighthawk.</string>
     <string name="transaction_id_copied">ID transaksi telah disalin ke papan klip.</string>

@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">træd ind i nighthawk med stil</string>
+    <string name="theme_variant_cyberpunk_detail">Neonkridt på en tavle.</string>
     <string name="theme_variant_light">Lys</string>
     <string name="theme_variant_light_detail">Disede neutrale toner til lyse omgivelser.</string>
     <string name="theme_variant_midnight">Midnat</string>
     <string name="theme_variant_midnight_detail">Dybere bund med violet accent.</string>
     <string name="theme_variant_paper">Papir</string>
-    <string name="theme_variant_paper_detail">Hvid baggrund med serifskrift. Lavet til lang læsning.</string>
+    <string name="theme_variant_paper_detail">Farveblyant på papir.</string>
     <string name="theme_variant_stealth">Skjult</string>
     <string name="theme_variant_stealth_detail">Månebelyste neutrale toner med skiferaccent — Nighthawks almindelige mørke tema.</string>
     <string name="theme_variant_system">Default</string>

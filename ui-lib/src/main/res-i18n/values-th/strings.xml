@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">แชท</string>
     <string name="theme_variant_cyberpunk">ไซเบอร์พังก์</string>
-    <string name="theme_variant_cyberpunk_detail">เข้า Nighthawk อย่างมีสไตล์</string>
+    <string name="theme_variant_cyberpunk_detail">ชอล์กนีออนบนกระดานดำ</string>
     <string name="theme_variant_light">สว่าง</string>
     <string name="theme_variant_light_detail">โทนกลางหมอกสำหรับที่สว่าง</string>
     <string name="theme_variant_midnight">เที่ยงคืน</string>
     <string name="theme_variant_midnight_detail">พื้นเข้มขึ้นพร้อมสีเน้นม่วง</string>
     <string name="theme_variant_paper">กระดาษ</string>
-    <string name="theme_variant_paper_detail">พื้นหลังขาวพร้อมตัวอักษรเซริฟ ออกแบบมาเพื่อการอ่านยาว</string>
+    <string name="theme_variant_paper_detail">ดินสอสีบนกระดาษ</string>
     <string name="theme_variant_stealth">ลอบเร้น</string>
     <string name="theme_variant_stealth_detail">โทนกลางแสงจันทร์พร้อมสีเน้นสเลต — ธีมมืดมาตรฐานของ Nighthawk</string>
     <string name="theme_variant_system">Default</string>

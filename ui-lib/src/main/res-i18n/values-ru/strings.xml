@@ -583,13 +583,13 @@
     <string name="default_home_tab_wallet">Кошелёк</string>
     <string name="default_home_tab_chat">Чат</string>
     <string name="theme_variant_cyberpunk">Киберпанк</string>
-    <string name="theme_variant_cyberpunk_detail">войди в nighthawk со стилем</string>
+    <string name="theme_variant_cyberpunk_detail">Неоновый мел на доске.</string>
     <string name="theme_variant_light">Светлая</string>
     <string name="theme_variant_light_detail">Туманные нейтральные тона для яркого окружения.</string>
     <string name="theme_variant_midnight">Полночь</string>
     <string name="theme_variant_midnight_detail">Более глубокая основа с фиолетовым акцентом.</string>
     <string name="theme_variant_paper">Бумага</string>
-    <string name="theme_variant_paper_detail">Белый фон и шрифт с засечками. Для долгого чтения.</string>
+    <string name="theme_variant_paper_detail">Цветной карандаш на бумаге.</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">Лунные нейтральные тона с грифельным акцентом — стандартная тёмная тема Nighthawk.</string>
     <string name="transaction_id_copied">ID транзакции скопирован в буфер обмена.</string>

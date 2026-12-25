@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">ಚಾಟ್</string>
     <string name="theme_variant_cyberpunk">ಸೈಬರ್‌ಪಂಕ್</string>
-    <string name="theme_variant_cyberpunk_detail">ಶೈಲಿಯೊಂದಿಗೆ Nighthawk ಪ್ರವೇಶಿಸಿ</string>
+    <string name="theme_variant_cyberpunk_detail">ಕಪ್ಪು ಹಲಗೆಯ ಮೇಲೆ ನಿಯಾನ್ ಸೀಮೆಸುಣ್ಣ.</string>
     <string name="theme_variant_light">ಬೆಳಕು</string>
     <string name="theme_variant_light_detail">ಪ್ರಕಾಶಮಾನ ಸ್ಥಳಗಳಿಗೆ ಮಂಜಿನ ತಟಸ್ಥ ಬಣ್ಣಗಳು.</string>
     <string name="theme_variant_midnight">ಮಧ್ಯರಾತ್ರಿ</string>
     <string name="theme_variant_midnight_detail">ನೇರಳೆ ಒತ್ತು ಬಣ್ಣದೊಂದಿಗೆ ಆಳವಾದ ಬೇಸ್.</string>
     <string name="theme_variant_paper">ಕಾಗದ</string>
-    <string name="theme_variant_paper_detail">ಪಠ್ಯ ಸೆರಿಫ್‌ನೊಂದಿಗೆ ಬಿಳಿ ಹಿನ್ನೆಲೆ. ದೀರ್ಘ ಓದುವಿಕೆಗಾಗಿ.</string>
+    <string name="theme_variant_paper_detail">ಕಾಗದದ ಮೇಲೆ ಬಣ್ಣದ ಪೆನ್ಸಿಲ್.</string>
     <string name="theme_variant_stealth">ಗುಪ್ತ</string>
     <string name="theme_variant_stealth_detail">ಸ್ಲೇಟ್ ಒತ್ತು ಬಣ್ಣದೊಂದಿಗೆ ಚಂದ್ರಬೆಳಕಿನ ತಟಸ್ಥ ಬಣ್ಣಗಳು — ಪ್ರಮಾಣಿತ Nighthawk ಡಾರ್ಕ್ ಥೀಮ್.</string>
     <string name="theme_variant_system">Default</string>

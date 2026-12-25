@@ -583,13 +583,13 @@
     <string name="default_home_tab_wallet">Peněženka</string>
     <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">vstupte do nighthawk se stylem</string>
+    <string name="theme_variant_cyberpunk_detail">Neonová křída na tabuli.</string>
     <string name="theme_variant_light">Světlý</string>
     <string name="theme_variant_light_detail">Mlžné neutrální tóny do světlého prostředí.</string>
     <string name="theme_variant_midnight">Půlnoc</string>
     <string name="theme_variant_midnight_detail">Tmavší základ s fialovým akcentem.</string>
     <string name="theme_variant_paper">Papír</string>
-    <string name="theme_variant_paper_detail">Bílé pozadí a patkové písmo. Pro dlouhé čtení.</string>
+    <string name="theme_variant_paper_detail">Pastelka na papíře.</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">Měsíční neutrální tóny s břidlicovým akcentem — standardní tmavý motiv Nighthawk.</string>
     <string name="transaction_id_copied">ID transakce bylo zkopírováno do schránky.</string>

@@ -502,11 +502,11 @@
     <string name="theme_variant_light">Chiaro</string>
     <string name="theme_variant_light_detail">Neutri nebbia per gli ambienti luminosi.</string>
     <string name="theme_variant_paper">Carta</string>
-    <string name="theme_variant_paper_detail">Sfondo bianco con un carattere serif. Pensato per leggere a lungo.</string>
+    <string name="theme_variant_paper_detail">Matita colorata su carta.</string>
     <string name="theme_variant_midnight">Mezzanotte</string>
     <string name="theme_variant_midnight_detail">Base più profonda, con accento viola.</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">entra in nighthawk con stile</string>
+    <string name="theme_variant_cyberpunk_detail">Gesso neon su una lavagna.</string>
     <string name="ns_host">Host</string>
     <string name="ns_port">Porta</string>
     <string name="ns_use_tls">Usa TLS (https://)</string>

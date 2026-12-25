@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">চ্যাট</string>
     <string name="theme_variant_cyberpunk">সাইবারপাঙ্ক</string>
-    <string name="theme_variant_cyberpunk_detail">স্টাইল করে Nighthawk-এ ঢুকুন</string>
+    <string name="theme_variant_cyberpunk_detail">ব্ল্যাকবোর্ডে নিয়ন চক।</string>
     <string name="theme_variant_light">লাইট</string>
     <string name="theme_variant_light_detail">উজ্জ্বল পরিবেশের জন্য কুয়াশার নিরপেক্ষ রং।</string>
     <string name="theme_variant_midnight">মিডনাইট</string>
     <string name="theme_variant_midnight_detail">আরও গাঢ় ভিত্তি, বেগুনি অ্যাকসেন্ট।</string>
     <string name="theme_variant_paper">পেপার</string>
-    <string name="theme_variant_paper_detail">সাদা পটভূমি, সেরিফ হরফ। দীর্ঘ পড়ার জন্য।</string>
+    <string name="theme_variant_paper_detail">কাগজে রঙিন পেন্সিল।</string>
     <string name="theme_variant_stealth">স্টিলথ</string>
     <string name="theme_variant_stealth_detail">চাঁদনির নিরপেক্ষ রং, স্লেট অ্যাকসেন্ট — Nighthawk-এর সাধারণ ডার্ক থিম।</string>
     <string name="theme_variant_system">Default</string>

@@ -602,13 +602,13 @@
     <string name="default_home_tab_wallet">المحفظة</string>
     <string name="default_home_tab_chat">الدردشة</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">ادخل nighthawk بأناقة</string>
+    <string name="theme_variant_cyberpunk_detail">طباشير نيون على سبورة.</string>
     <string name="theme_variant_light">فاتح</string>
     <string name="theme_variant_light_detail">درجات محايدة ضبابية للبيئات الساطعة.</string>
     <string name="theme_variant_midnight">منتصف الليل</string>
     <string name="theme_variant_midnight_detail">قاعدة أعمق مع لمسة بنفسجية.</string>
     <string name="theme_variant_paper">ورقي</string>
-    <string name="theme_variant_paper_detail">خلفية بيضاء بخط ذي ذنابات. مُعد للقراءة الطويلة.</string>
+    <string name="theme_variant_paper_detail">قلم ألوان على ورق.</string>
     <string name="theme_variant_stealth">التخفي</string>
     <string name="theme_variant_stealth_detail">درجات محايدة قمرية مع لمسة رمادية أردوازية — سمة Nighthawk الداكنة القياسية.</string>
     <string name="transaction_id_copied">تم نسخ معرّف المعاملة إلى الحافظة.</string>

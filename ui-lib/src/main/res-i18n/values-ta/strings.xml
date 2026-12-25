@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">அரட்டை</string>
     <string name="theme_variant_cyberpunk">சைபர்பங்க்</string>
-    <string name="theme_variant_cyberpunk_detail">ஸ்டைலுடன் nighthawk நுழை</string>
+    <string name="theme_variant_cyberpunk_detail">கரும்பலகையில் நியான் சுண்ணாம்பு.</string>
     <string name="theme_variant_light">வெளிர்</string>
     <string name="theme_variant_light_detail">பிரகாசமான சூழலுக்கான மூடுபனி நடுநிலைகள்.</string>
     <string name="theme_variant_midnight">நள்ளிரவு</string>
     <string name="theme_variant_midnight_detail">ஊதா அழுத்தத்துடன் ஆழமான அடிப்படை.</string>
     <string name="theme_variant_paper">காகிதம்</string>
-    <string name="theme_variant_paper_detail">செரிஃப் உரையுடன் வெள்ளை பின்னணி. நீண்ட வாசிப்புக்காக அமைந்தது.</string>
+    <string name="theme_variant_paper_detail">காகிதத்தில் வண்ணப் பென்சில்.</string>
     <string name="theme_variant_stealth">மறைவு</string>
     <string name="theme_variant_stealth_detail">ஸ்லேட் அழுத்தத்துடன் நிலவொளி நடுநிலைகள் — நிலையான Nighthawk இருண்ட தீம்.</string>
     <string name="theme_variant_system">Default</string>

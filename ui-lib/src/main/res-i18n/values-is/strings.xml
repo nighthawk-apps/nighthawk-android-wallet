@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">Spjall</string>
     <string name="theme_variant_cyberpunk">Netpönk</string>
-    <string name="theme_variant_cyberpunk_detail">komdu inn í Nighthawk með stíl</string>
+    <string name="theme_variant_cyberpunk_detail">Neonkrít á krítartöflu.</string>
     <string name="theme_variant_light">Ljóst</string>
     <string name="theme_variant_light_detail">Þokuhlutlausir tónar fyrir bjart umhverfi.</string>
     <string name="theme_variant_midnight">Miðnætti</string>
     <string name="theme_variant_midnight_detail">Dýpri grunnur með fjólublárri áherslu.</string>
     <string name="theme_variant_paper">Pappír</string>
-    <string name="theme_variant_paper_detail">Hvítur bakgrunnur með serif-texta. Hannað fyrir langan lestur.</string>
+    <string name="theme_variant_paper_detail">Litblýantur á pappír.</string>
     <string name="theme_variant_stealth">Laumur</string>
     <string name="theme_variant_stealth_detail">Tunglskinshlutlausir tónar með skiferáherslu — venjulegt dökkt Nighthawk-þema.</string>
     <string name="theme_variant_system">Default</string>

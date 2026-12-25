@@ -583,13 +583,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">Chat</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">nighthawk mit stil</string>
+    <string name="theme_variant_cyberpunk_detail">Neonkreide auf einer Tafel.</string>
     <string name="theme_variant_light">Hell</string>
     <string name="theme_variant_light_detail">Neblige Neutraltöne für helle Umgebungen.</string>
     <string name="theme_variant_midnight">Mitternacht</string>
     <string name="theme_variant_midnight_detail">Dunklere Basis mit Violettakzent.</string>
     <string name="theme_variant_paper">Papier</string>
-    <string name="theme_variant_paper_detail">Weißer Hintergrund mit Serifenschrift. Für langes Lesen.</string>
+    <string name="theme_variant_paper_detail">Buntstift auf Papier.</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">Mondhelle Neutraltöne mit Schieferakzent – das Standard-Dunkeldesign von Nighthawk.</string>
     <string name="transaction_id_copied">Die Transaktions-ID wurde in die Zwischenablage kopiert.</string>

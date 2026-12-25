@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">پاراڭ</string>
     <string name="theme_variant_cyberpunk">كىبېرپانك</string>
-    <string name="theme_variant_cyberpunk_detail">ئۇسلۇب بىلەن Nighthawk كىرىڭ</string>
+    <string name="theme_variant_cyberpunk_detail">قارا دوسكىدىكى نېئون بور.</string>
     <string name="theme_variant_light">يورۇق</string>
     <string name="theme_variant_light_detail">يورۇق مۇھىت ئۈچۈن تۇمان نېيترالى.</string>
     <string name="theme_variant_midnight">يېرىم كېچە</string>
     <string name="theme_variant_midnight_detail">چوڭقۇرراق ئاساس، بىنەپشە ئەكسەنت.</string>
     <string name="theme_variant_paper">قەغەز</string>
-    <string name="theme_variant_paper_detail">ئاق تەگلىك، يېزىق سېرىف. ئۇزۇن ئوقۇش ئۈچۈن ياسالغان.</string>
+    <string name="theme_variant_paper_detail">قەغەزدىكى رەڭلىك قېرىنداش.</string>
     <string name="theme_variant_stealth">يوشۇرۇن</string>
     <string name="theme_variant_stealth_detail">ئاي نۇرلۇق نېيترال، كۆك كۈلرەڭ ئەكسەنت — ئۆلچەملىك Nighthawk قاراڭغۇ تېمىسى.</string>
     <string name="theme_variant_system">Default</string>

@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">च्याट</string>
     <string name="theme_variant_cyberpunk">साइबरपङ्क</string>
-    <string name="theme_variant_cyberpunk_detail">स्टाइलमा Nighthawk प्रवेश</string>
+    <string name="theme_variant_cyberpunk_detail">कालोपाटीमा नियोन चक।</string>
     <string name="theme_variant_light">लाइट</string>
     <string name="theme_variant_light_detail">उज्यालो वातावरणका लागि कुहिरो तटस्थ।</string>
     <string name="theme_variant_midnight">मिडनाइट</string>
     <string name="theme_variant_midnight_detail">बैजनी एक्सेंटसहित गहिरो आधार।</string>
     <string name="theme_variant_paper">पेपर</string>
-    <string name="theme_variant_paper_detail">सेरिफ अक्षर भएको सेतो पृष्ठभूमि। लामो पढाइका लागि बनाइएको।</string>
+    <string name="theme_variant_paper_detail">कागजमा रङ्गीन पेन्सिल।</string>
     <string name="theme_variant_stealth">स्टेल्थ</string>
     <string name="theme_variant_stealth_detail">स्लेट एक्सेंटसहित चन्द्रप्रकाश तटस्थ — मानक Nighthawk अँध्यारो थिम।</string>
     <string name="theme_variant_system">Default</string>

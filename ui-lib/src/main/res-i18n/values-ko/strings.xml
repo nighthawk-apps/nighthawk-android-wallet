@@ -602,13 +602,13 @@
     <string name="default_home_tab_wallet">지갑</string>
     <string name="default_home_tab_chat">채팅</string>
     <string name="theme_variant_cyberpunk">사이버펑크</string>
-    <string name="theme_variant_cyberpunk_detail">스타일 있게 nighthawk로</string>
+    <string name="theme_variant_cyberpunk_detail">칠판 위의 네온 분필.</string>
     <string name="theme_variant_light">라이트</string>
     <string name="theme_variant_light_detail">밝은 곳을 위한 안개색 뉴트럴.</string>
     <string name="theme_variant_midnight">미드나잇</string>
     <string name="theme_variant_midnight_detail">더 깊은 바탕에 바이올렛 포인트.</string>
     <string name="theme_variant_paper">페이퍼</string>
-    <string name="theme_variant_paper_detail">흰 배경에 본문용 세리프. 오래 읽도록 만들었습니다.</string>
+    <string name="theme_variant_paper_detail">종이 위에 색연필로 그렸습니다.</string>
     <string name="theme_variant_stealth">스텔스</string>
     <string name="theme_variant_stealth_detail">달빛 뉴트럴에 슬레이트 포인트. Nighthawk 기본 다크 테마입니다.</string>
     <string name="transaction_id_copied">거래 ID를 클립보드에 복사했습니다.</string>

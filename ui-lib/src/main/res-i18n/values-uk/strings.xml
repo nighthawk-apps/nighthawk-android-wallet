@@ -583,13 +583,13 @@
     <string name="default_home_tab_wallet">Гаманець</string>
     <string name="default_home_tab_chat">Чат</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">увійдіть у nighthawk зі стилем</string>
+    <string name="theme_variant_cyberpunk_detail">Неонова крейда на дошці.</string>
     <string name="theme_variant_light">Світла</string>
     <string name="theme_variant_light_detail">Туманні нейтральні тони для світлого оточення.</string>
     <string name="theme_variant_midnight">Північ</string>
     <string name="theme_variant_midnight_detail">Глибша основа з фіолетовим акцентом.</string>
     <string name="theme_variant_paper">Папір</string>
-    <string name="theme_variant_paper_detail">Біле тло з антиквою. Для довгого читання.</string>
+    <string name="theme_variant_paper_detail">Кольоровий олівець на папері.</string>
     <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">Місячні нейтральні тони зі сланцевим акцентом — типова темна тема Nighthawk.</string>
     <string name="transaction_id_copied">ID транзакції скопійовано в буфер обміну.</string>

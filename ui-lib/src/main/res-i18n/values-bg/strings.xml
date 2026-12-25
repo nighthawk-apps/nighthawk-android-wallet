@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">Чат</string>
     <string name="theme_variant_cyberpunk">Киберпънк</string>
-    <string name="theme_variant_cyberpunk_detail">влез в nighthawk със стил</string>
+    <string name="theme_variant_cyberpunk_detail">Неонов тебешир върху черна дъска.</string>
     <string name="theme_variant_light">Светла</string>
     <string name="theme_variant_light_detail">Мъгливи неутрални тонове за светла среда.</string>
     <string name="theme_variant_midnight">Полунощ</string>
     <string name="theme_variant_midnight_detail">По-дълбока основа с виолетов акцент.</string>
     <string name="theme_variant_paper">Хартия</string>
-    <string name="theme_variant_paper_detail">Бял фон със серифен шрифт. За дълго четене.</string>
+    <string name="theme_variant_paper_detail">Цветен молив върху хартия.</string>
     <string name="theme_variant_stealth">Стелт</string>
     <string name="theme_variant_stealth_detail">Лунни неутрални тонове с шистов акцент — стандартната тъмна тема на Nighthawk.</string>
     <string name="theme_variant_system">Default</string>

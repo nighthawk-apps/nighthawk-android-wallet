@@ -583,13 +583,13 @@
     <string name="default_home_tab_wallet">वॉलेट</string>
     <string name="default_home_tab_chat">चैट</string>
     <string name="theme_variant_cyberpunk">साइबरपंक</string>
-    <string name="theme_variant_cyberpunk_detail">स्टाइल के साथ Nighthawk में आएँ</string>
+    <string name="theme_variant_cyberpunk_detail">ब्लैकबोर्ड पर नियॉन चॉक।</string>
     <string name="theme_variant_light">हल्का</string>
     <string name="theme_variant_light_detail">रोशनी वाली जगहों के लिए धुंध जैसे तटस्थ रंग।</string>
     <string name="theme_variant_midnight">मध्यरात्रि</string>
     <string name="theme_variant_midnight_detail">बैंगनी एक्सेंट के साथ और गहरा आधार।</string>
     <string name="theme_variant_paper">कागज़</string>
-    <string name="theme_variant_paper_detail">सेरिफ़ टेक्स्ट के साथ सफ़ेद पृष्ठभूमि। लंबा पढ़ने के लिए।</string>
+    <string name="theme_variant_paper_detail">काग़ज़ पर रंगीन पेंसिल।</string>
     <string name="theme_variant_stealth">स्टेल्थ</string>
     <string name="theme_variant_stealth_detail">स्लेट एक्सेंट के साथ चाँदनी तटस्थ रंग — Nighthawk की मानक गहरी थीम।</string>
     <string name="transaction_id_copied">लेनदेन आईडी क्लिपबोर्ड पर कॉपी हो गई।</string>

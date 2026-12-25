@@ -706,11 +706,11 @@
     <string name="theme_variant_light">Light</string>
     <string name="theme_variant_light_detail">Mist neutrals for bright environments.</string>
     <string name="theme_variant_paper">Paper</string>
-    <string name="theme_variant_paper_detail">White background with a text serif. Built for long reading.</string>
+    <string name="theme_variant_paper_detail">Colored pencil on paper.</string>
     <string name="theme_variant_midnight">Midnight</string>
     <string name="theme_variant_midnight_detail">Deeper base with violet accent.</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">enter nighthawk with style</string>
+    <string name="theme_variant_cyberpunk_detail">Neon chalk on a blackboard.</string>
     <string name="ns_host">Host</string>
     <string name="ns_port">Port</string>
     <string name="ns_use_tls">Use TLS (https://)</string>

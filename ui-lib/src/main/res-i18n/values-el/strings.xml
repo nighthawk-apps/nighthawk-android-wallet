@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">Συνομιλία</string>
     <string name="theme_variant_cyberpunk">Κυβερνοπάνκ</string>
-    <string name="theme_variant_cyberpunk_detail">μπείτε στο Nighthawk με στυλ</string>
+    <string name="theme_variant_cyberpunk_detail">Κιμωλία νέον σε μαυροπίνακα.</string>
     <string name="theme_variant_light">Φωτεινό</string>
     <string name="theme_variant_light_detail">Ουδέτερα ομίχλης για φωτεινά περιβάλλοντα.</string>
     <string name="theme_variant_midnight">Μεσάνυχτα</string>
     <string name="theme_variant_midnight_detail">Βαθύτερη βάση με έμφαση βιολετί.</string>
     <string name="theme_variant_paper">Χαρτί</string>
-    <string name="theme_variant_paper_detail">Λευκό φόντο με γραμματοσειρά serif. Σχεδιασμένο για πολύωρη ανάγνωση.</string>
+    <string name="theme_variant_paper_detail">Χρωματιστό μολύβι σε χαρτί.</string>
     <string name="theme_variant_stealth">Αθόρυβο</string>
     <string name="theme_variant_stealth_detail">Σεληνόφωτα ουδέτερα με έμφαση σχιστόλιθου — το βασικό σκοτεινό θέμα του Nighthawk.</string>
     <string name="theme_variant_system">Default</string>

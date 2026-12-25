@@ -904,13 +904,13 @@
     <string name="default_home_tab_wallet">Wallet</string>
     <string name="default_home_tab_chat">Keskustelu</string>
     <string name="theme_variant_cyberpunk">Cyberpunk</string>
-    <string name="theme_variant_cyberpunk_detail">astu nighthawkiin tyylillä</string>
+    <string name="theme_variant_cyberpunk_detail">Neonliitua liitutaululla.</string>
     <string name="theme_variant_light">Vaalea</string>
     <string name="theme_variant_light_detail">Usvaiset neutraalit sävyt kirkkaisiin ympäristöihin.</string>
     <string name="theme_variant_midnight">Keskiyö</string>
     <string name="theme_variant_midnight_detail">Syvempi pohja violetilla korostuksella.</string>
     <string name="theme_variant_paper">Paperi</string>
-    <string name="theme_variant_paper_detail">Valkoinen tausta ja serif-kirjasin. Tehty pitkään lukemiseen.</string>
+    <string name="theme_variant_paper_detail">Värikynää paperilla.</string>
     <string name="theme_variant_stealth">Häive</string>
     <string name="theme_variant_stealth_detail">Kuunvaloiset neutraalit sävyt siniharmaalla korostuksella — Nighthawkin tavallinen tumma teema.</string>
     <string name="theme_variant_system">Default</string>
