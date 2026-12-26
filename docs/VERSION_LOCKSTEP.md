@@ -4,12 +4,12 @@ These are the versions of 2026-12-24. Every repository builds against the same D
 
 | Component | Version | Default network | Default testnet server |
 |---|---|---|---|
-| Android (`nighthawk-android-wallet`) | `3.3.05` (`30300805`) | Nym | `https://testnet.lightwalletd.com:443` |
-| iOS (`nighthawk-ios-wallet`) | `3.3.05` (`30300805`) | Nym | `https://testnet.lightwalletd.com` |
-| Desktop (`nighthawk-desktop`) | `3.3.6` | Tor | `https://testnet.lightwalletd.com` |
-| Moonshine | `3.3.5` | Tor | `https://testnet.lightwalletd.com` |
-| `darkfi-lightwalletd` | `0.3.25` | – | serves the wallets |
-| `blackhawk` | `0.4.11` | – | shared library for Android, iOS and desktop |
+| Android (`nighthawk-android-wallet`) | `3.4.00` (`30400800`) | Nym | `https://testnet.lightwalletd.com:443` |
+| iOS (`nighthawk-ios-wallet`) | `3.4.00` (`30400800`) | Nym | `https://testnet.lightwalletd.com` |
+| Desktop (`nighthawk-desktop`) | `3.4.0` | Tor | `https://testnet.lightwalletd.com` |
+| Moonshine | `3.4.0` | Tor | `https://testnet.lightwalletd.com` |
+| `darkfi-lightwalletd` | `0.3.26` | – | serves the wallets |
+| `blackhawk` | `0.4.12` | – | shared library for Android, iOS and desktop |
 
 | Shared pin | Value |
 |---|---|

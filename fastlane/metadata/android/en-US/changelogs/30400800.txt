@@ -1,0 +1,1 @@
+Nighthawk 3.4.00 aligns with Blackhawk 0.4.12, darkfi-lightwalletd 0.3.26, Moonshine 3.4.0, and Desktop 3.4.0. Rejects dot-thousands inputs in comma locales and 9th decimals in payment links, improves rescan and interrupted circuit downloads, adds persistent chat read marks, and updates the theme contrast tests.
