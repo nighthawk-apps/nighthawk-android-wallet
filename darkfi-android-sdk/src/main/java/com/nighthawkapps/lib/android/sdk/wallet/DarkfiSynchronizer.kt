@@ -66,6 +66,9 @@ interface DarkfiSynchronizer : java.io.Closeable {
 
     suspend fun refreshNow()
 
+    /** Reads the chain again from the wallet birthday and rebuilds balances and history from it. */
+    suspend fun rescan()
+
     /** Updates wallet status from darkfid RPC probe (upstream `connect` signal parity). */
     fun applyDarkfidReachability(reachable: Boolean) {}
 

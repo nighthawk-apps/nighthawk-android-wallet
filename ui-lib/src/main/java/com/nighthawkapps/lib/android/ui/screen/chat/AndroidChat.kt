@@ -755,7 +755,7 @@ private fun ChatScreen(
                                     }
 
                                     else -> {
-                                        connectionState.name
+                                        stringResource(R.string.ns_chat_route_none)
                                     }
                                 }
                             Text(
@@ -807,10 +807,6 @@ private fun ChatScreen(
                                     style = MaterialTheme.typography.labelSmall,
                                 )
                             }
-                            Text(
-                                text = stringResource(R.string.ns_chat_diag_route, connectionState.name),
-                                style = MaterialTheme.typography.labelSmall,
-                            )
                             Text(
                                 text =
                                     if (chainTip > 0L) {

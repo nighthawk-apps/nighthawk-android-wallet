@@ -76,9 +76,17 @@ class DarkfiWalletCoordinator internal constructor(
         }
     }
 
-    fun rescanBlockchain() {
+    /** Reads balances and history that the engine already has. */
+    fun refresh() {
         scope.launch {
             synchronizer.value?.refreshNow()
+        }
+    }
+
+    /** Scans the chain again from the wallet birthday. */
+    fun rescanBlockchain() {
+        scope.launch {
+            synchronizer.value?.rescan()
         }
     }
 

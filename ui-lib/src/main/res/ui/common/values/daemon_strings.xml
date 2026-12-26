@@ -16,7 +16,7 @@
     <string name="daemon_status_reorg_recovery">⚠️ Chain reorganization detected — updating transactions</string>
     <string name="reorg_banner_message">Chain reorganization detected at height %1$d. Rewound to %2$d — %3$d blocks and %4$d transactions affected.</string>
     <string name="daemon_restart_dialog_title">Restart connection?</string>
-    <string name="daemon_restart_dialog_body">This restarts wallet sync (darkfid) and embedded DarkIRC if enabled. Your keys stay on device.</string>
+    <string name="daemon_restart_dialog_body">Your wallet and chat disconnect for a moment and connect again. Your keys stay on this phone.</string>
     <string name="daemon_restart_dialog_confirm">Restart</string>
     <string name="daemon_restart_dialog_cancel">Cancel</string>
 </resources>

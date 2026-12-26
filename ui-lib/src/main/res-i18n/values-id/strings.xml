@@ -173,7 +173,6 @@
     <string name="ns_chat_diag_height">Tinggi lightwalletd %1$d</string>
     <string name="ns_chat_diag_height_unknown">Tinggi lightwalletd tidak tersedia</string>
     <string name="ns_chat_diag_mesh">Peer mesh di sekitar %1$d</string>
-    <string name="ns_chat_diag_route">Rute privasi: %1$s</string>
     <string name="ns_chat_diag_sync_status">Status sinkronisasi: %1$s</string>
     <string name="ns_chat_diag_tls_pin">Sematan TLS LWD: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">Sematan TLS LWD: tidak disematkan (hanya loopback)</string>
@@ -307,7 +306,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Koneksi</string>
     <string name="ns_chat_transport_tor">Tor (seed .onion)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">Pengontrol obrolan belum diinisialisasi.</string>
     <string name="ns_choose_send">Pilih jumlah yang akan dikirim</string>
     <string name="ns_choose_who">Pilih penerimanya</string>
@@ -480,10 +479,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · cadangan dekripsi percobaan</string>
     <string name="ns_syncing_wallet">Menyinkronkan…%1$.2f%%</string>
     <string name="ns_time_utc">Waktu (UTC)</string>
-    <string name="ns_top_up_no_providers_body">Ramp swap/kartu terpadu dihapus dari fork ini demi netralitas dan tinjauan privasi. Salin alamat dompet secara manual di tempat lain.</string>
-    <string name="ns_top_up_text">Dapatkan DRK (belum ada mitra)</string>
-    <string name="ns_top_up_your_wallet">Isi saldo dompet Anda</string>
-    <string name="ns_top_up_your_wallet_msg">Dapatkan DRK lewat bursa atau peer yang Anda percayai—tidak ada di sini yang membuka vendor secara otomatis.</string>
     <string name="ns_tor_network_applied">Pengaturan proksi Tor diterapkan</string>
     <string name="ns_tor_network_apply">Terapkan proksi Tor</string>
     <string name="ns_tor_network_done">Selesai</string>

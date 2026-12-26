@@ -929,11 +929,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address(
     ): Int
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_rescan(
+    ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only(
+    ): Int
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_now(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_snapshot(
     ): Int
@@ -1030,12 +1034,16 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_rescan(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_reorg_callback(`ptr`: Long,`callback`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_strict_omr_only(`ptr`: Long,`strict`: Byte,uniffi_out_err: Pointer, 
     ): Unit
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_strict_omr_only(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Byte
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_sync_now(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_sync_snapshot(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_token_freeze(`ptr`: Long,`tokenId`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
@@ -1490,6 +1498,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() and 0xFFFF) != 16707) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_rescan() and 0xFFFF) != 23954) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() and 0xFFFF) != 3054) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1497,6 +1508,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only() and 0xFFFF) != 31802) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_now() and 0xFFFF) != 7849) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_snapshot() and 0xFFFF) != 4326) {
@@ -2066,6 +2080,11 @@ public interface DarkfiWalletHandleInterface {
     fun `primaryDepositAddress`(): kotlin.String
     
     /**
+     * Read the chain again from the wallet birthday and rebuild balances and history.
+     */
+    fun `rescan`()
+    
+    /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
      */
@@ -2080,6 +2099,11 @@ public interface DarkfiWalletHandleInterface {
      * Whether strict UnifOMR-only sync is currently enabled.
      */
     fun `strictOmrOnly`(): kotlin.Boolean
+    
+    /**
+     * Sync now instead of at the end of the current pause.
+     */
+    fun `syncNow`()
     
     fun `syncSnapshot`(): DrkSyncSnapshot
     
@@ -2580,6 +2604,21 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
 
     
     /**
+     * Read the chain again from the wallet birthday and rebuild balances and history.
+     */override fun `rescan`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_rescan(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
      */override fun `setReorgCallback`(`callback`: ReorgEventCallback?)
@@ -2625,6 +2664,21 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
     }
     )
     }
+    
+
+    
+    /**
+     * Sync now instead of at the end of the current pause.
+     */override fun `syncNow`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_sync_now(
+        it,
+        _status)
+}
+    }
+    
     
 
     

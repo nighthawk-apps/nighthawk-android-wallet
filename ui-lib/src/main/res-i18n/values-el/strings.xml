@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Ύψος Lightwalletd %1$d</string>
     <string name="ns_chat_diag_height_unknown">Ύψος Lightwalletd μη διαθέσιμο</string>
     <string name="ns_chat_diag_mesh">Κοντινοί ομότιμοι mesh %1$d</string>
-    <string name="ns_chat_diag_route">Διαδρομή απορρήτου: %1$s</string>
     <string name="ns_chat_diag_sync_status">Κατάσταση συγχρονισμού: %1$s</string>
     <string name="ns_chat_diag_tls_pin">Καρφίτσωμα TLS LWD: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">Καρφίτσωμα TLS LWD: Χωρίς καρφίτσωμα (μόνο loopback)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Σύνδεση</string>
     <string name="ns_chat_transport_tor">Tor (seeds .onion)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">Ο ελεγκτής συνομιλίας δεν έχει αρχικοποιηθεί.</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">Αντιγραφή ID συναλλαγής</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">Δοκιμαστική αποκρυπτογράφηση</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · εφεδρική δοκιμαστική αποκρυπτογράφηση</string>
-    <string name="ns_top_up_no_providers_body">Οι ενσωματωμένες ράμπες ανταλλαγής/κάρτας αφαιρέθηκαν από αυτή τη διακλάδωση για ουδετερότητα και έλεγχο απορρήτου. Αντιγράψτε χειροκίνητα τη διεύθυνση του πορτοφολιού σας αλλού.</string>
-    <string name="ns_top_up_text">Απόκτηση DRK (δεν έχει οριστεί συνεργάτης)</string>
-    <string name="ns_top_up_your_wallet_msg">Αποκτήστε DRK μέσω ανταλλακτηρίων ή ομότιμων που εμπιστεύεστε—τίποτα εδώ δεν εκκινεί αυτόματα κάποιον προμηθευτή.</string>
     <string name="ns_tor_network_applied">Οι ρυθμίσεις του διακομιστή μεσολάβησης Tor εφαρμόστηκαν</string>
     <string name="ns_tor_network_apply">Εφαρμογή διακομιστή μεσολάβησης Tor</string>
     <string name="ns_tor_network_done">Done</string>

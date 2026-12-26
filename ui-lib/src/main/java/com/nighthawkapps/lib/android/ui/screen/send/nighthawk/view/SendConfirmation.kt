@@ -71,7 +71,7 @@ fun SendConfirmation(
     ) {
         val composition by rememberLottieComposition(LottieCompositionSpec.RawRes(sendConfirmationState.animRes))
 
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(40.dp))
         BodyMedium(
             text = stringResource(id = sendConfirmationState.titleResId),
             textAlign = TextAlign.Center,

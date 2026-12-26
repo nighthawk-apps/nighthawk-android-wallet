@@ -173,7 +173,6 @@
     <string name="ns_chat_diag_height">Altura do lightwalletd %1$d</string>
     <string name="ns_chat_diag_height_unknown">Altura do lightwalletd indisponível</string>
     <string name="ns_chat_diag_mesh">Pares da malha por perto %1$d</string>
-    <string name="ns_chat_diag_route">Rota de privacidade: %1$s</string>
     <string name="ns_chat_diag_sync_status">Estado da sincronização: %1$s</string>
     <string name="ns_chat_diag_tls_pin">Pin TLS do LWD: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">Pin TLS do LWD: não fixado (apenas loopback)</string>
@@ -307,7 +306,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Conexão</string>
     <string name="ns_chat_transport_tor">Tor (seeds .onion)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">O controlador do chat não foi inicializado.</string>
     <string name="ns_choose_send">Escolha quanto enviar</string>
     <string name="ns_choose_who">Escolha para quem enviar</string>
@@ -480,10 +479,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · reserva de descriptografia por tentativa</string>
     <string name="ns_syncing_wallet">Sincronizando…%1$.2f%%</string>
     <string name="ns_time_utc">Horário (UTC)</string>
-    <string name="ns_top_up_no_providers_body">As rampas integradas de swap e cartão saíram deste fork, por neutralidade e revisão de privacidade. Copie o endereço da carteira na mão, em outro lugar.</string>
-    <string name="ns_top_up_text">Obter DRK (nenhum parceiro configurado)</string>
-    <string name="ns_top_up_your_wallet">Recarregar a carteira</string>
-    <string name="ns_top_up_your_wallet_msg">Consiga DRK em corretoras ou com pessoas em quem você confia — nada aqui abre um fornecedor sozinho.</string>
     <string name="ns_tor_network_applied">Definições do proxy Tor aplicadas</string>
     <string name="ns_tor_network_apply">Aplicar proxy Tor</string>
     <string name="ns_tor_network_done">Concluído</string>

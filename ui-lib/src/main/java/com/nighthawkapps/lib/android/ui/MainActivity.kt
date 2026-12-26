@@ -512,17 +512,22 @@ class MainActivity : FragmentActivity() {
                                     )
                                 }
                             } else {
-                                NavigationMainContent()
+                                NavigationMainContent(
+                                    notice = {
+                                        if (splash.isPending) {
+                                            PendingRouteNotice(
+                                                splash,
+                                                Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                                            )
+                                        }
+                                    },
+                                )
                                 walletViewModel.failedSend.collectAsStateWithLifecycle().value?.let { failed ->
                                     FailedSendDialog(failed) { walletViewModel.onFailedSendSeen(failed.rawId) }
                                 }
                             }
                         }
                     }
-                }
-                // Over the tabs, clear of the wordmark and the tab bar. Onboarding has its own place for it.
-                if (splash.isPending && secretState is SecretState.Ready && onboardingDone) {
-                    PendingRouteNotice(splash, Modifier.align(Alignment.Center).padding(horizontal = 24.dp))
                 }
             }
         }

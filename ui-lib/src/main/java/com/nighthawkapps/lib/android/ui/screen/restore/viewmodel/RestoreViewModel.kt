@@ -15,12 +15,12 @@ import com.nighthawkapps.lib.uniffi.blackhawk.validateDarkfiMnemonic
 import kotlinx.collections.immutable.ImmutableSet
 import kotlinx.collections.immutable.toPersistentSet
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -66,22 +66,23 @@ class RestoreViewModel(
             CompleteWordSetState.Loading,
         )
 
-    @OptIn(ExperimentalCoroutinesApi::class)
     val seedPhraseValidation: StateFlow<SeedPhraseValidation?> =
-        userWordList.current
-            .flatMapLatest { words ->
-                flow {
-                    if (words.isEmpty()) {
-                        emit(null)
-                    } else if (words.size != 22) {
-                        emit(SeedPhraseValidation.BadCount)
-                    } else if (validateDarkfiMnemonic(words)) {
-                        emit(SeedPhraseValidation.Valid(words))
-                    } else {
-                        emit(SeedPhraseValidation.FailedChecksum)
-                    }
+        combine(userWordList.current, completeWordList) { words, dictionary ->
+            val unknown =
+                (dictionary as? CompleteWordSetState.Loaded)?.let { loaded ->
+                    // The last word may still be being typed.
+                    val finished = if (words.size < SEED_WORDS) words.dropLast(1) else words
+                    finished.firstOrNull { it !in loaded.list }
                 }
-            }.stateIn(
+            when {
+                words.isEmpty() -> null
+                unknown != null -> SeedPhraseValidation.BadWord(unknown)
+                words.size != SEED_WORDS -> SeedPhraseValidation.BadCount
+                validateDarkfiMnemonic(words) -> SeedPhraseValidation.Valid(words)
+                else -> SeedPhraseValidation.FailedChecksum
+            }
+        }.flowOn(Dispatchers.Default)
+            .stateIn(
                 viewModelScope,
                 SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
                 null,
@@ -99,6 +100,8 @@ class RestoreViewModel(
         private const val KEY_STAGE = "stage" // $NON-NLS
 
         private const val KEY_BIRTHDAY_HEIGHT = "birthday_height" // $NON-NLS
+
+        private const val SEED_WORDS = 22
     }
 }
 

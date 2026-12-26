@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd-hæð %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd-hæð ekki tiltæk</string>
     <string name="ns_chat_diag_mesh">Nálægir mesh-jafningjar %1$d</string>
-    <string name="ns_chat_diag_route">Einkaleið: %1$s</string>
     <string name="ns_chat_diag_sync_status">Samstillingarstaða: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS-festa: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS-festa: Ekki fest (aðeins baklykkja)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Tenging</string>
     <string name="ns_chat_transport_tor">Tor (.onion-fræ)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">Spjallstýring er ekki frumstillt.</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">Afrita færsluauðkenni</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">Tilraunaafkóðun</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · tilraunaafkóðun til vara</string>
-    <string name="ns_top_up_no_providers_body">Innbyggðar skipti- og kortaleiðir voru fjarlægðar úr þessari kvísl vegna hlutleysis og persónuverndarskoðunar. Afritaðu vistfang veskisins handvirkt annars staðar.</string>
-    <string name="ns_top_up_text">Útvega DRK (enginn samstarfsaðili stilltur)</string>
-    <string name="ns_top_up_your_wallet_msg">Fáðu þér DRK hjá kauphöllum eða jafningjum sem þú treystir—ekkert hér ræsir söluaðila sjálfkrafa.</string>
     <string name="ns_tor_network_applied">Tor-umboðsstillingar virkjaðar</string>
     <string name="ns_tor_network_apply">Virkja Tor-umboð</string>
     <string name="ns_tor_network_done">Done</string>

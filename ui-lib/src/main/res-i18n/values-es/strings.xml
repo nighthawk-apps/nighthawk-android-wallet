@@ -173,7 +173,6 @@
     <string name="ns_chat_diag_height">Altura de lightwalletd %1$d</string>
     <string name="ns_chat_diag_height_unknown">Altura de lightwalletd no disponible</string>
     <string name="ns_chat_diag_mesh">Pares de malla cercanos %1$d</string>
-    <string name="ns_chat_diag_route">Ruta de privacidad: %1$s</string>
     <string name="ns_chat_diag_sync_status">Estado de sincronización: %1$s</string>
     <string name="ns_chat_diag_tls_pin">Fijación TLS de LWD: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">Fijación TLS de LWD: sin fijar (solo loopback)</string>
@@ -307,7 +306,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Conexión</string>
     <string name="ns_chat_transport_tor">Tor (semillas .onion)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">El controlador del chat no está inicializado.</string>
     <string name="ns_choose_send">Elige cuánto enviar</string>
     <string name="ns_choose_who">Elige a quién enviarlo</string>
@@ -480,10 +479,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · respaldo por descifrado de prueba</string>
     <string name="ns_syncing_wallet">Sincronizando…%1$.2f%%</string>
     <string name="ns_time_utc">Hora (UTC)</string>
-    <string name="ns_top_up_no_providers_body">Las pasarelas integradas de intercambio y de tarjeta se han quitado de esta bifurcación por neutralidad y por la revisión de privacidad. Copia la dirección de tu cartera a mano en otro sitio.</string>
-    <string name="ns_top_up_text">Conseguir DRK (no hay ningún socio configurado)</string>
-    <string name="ns_top_up_your_wallet">Recarga tu cartera</string>
-    <string name="ns_top_up_your_wallet_msg">Consigue DRK en casas de cambio o con pares de tu confianza: aquí no se abre ningún proveedor automáticamente.</string>
     <string name="ns_tor_network_applied">Ajustes del proxy de Tor aplicados</string>
     <string name="ns_tor_network_apply">Aplicar proxy de Tor</string>
     <string name="ns_tor_network_done">Hecho</string>

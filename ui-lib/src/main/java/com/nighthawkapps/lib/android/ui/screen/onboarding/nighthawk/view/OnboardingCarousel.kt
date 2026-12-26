@@ -114,7 +114,6 @@ fun OnboardingCarousel(onComplete: () -> Unit) {
                         }
                     },
                     text = stringResource(id = R.string.ns_next),
-                    modifier = Modifier.padding(end = 16.dp)
                 )
             } else {
                 PrimaryButton(

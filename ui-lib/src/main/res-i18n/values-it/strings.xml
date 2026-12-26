@@ -180,7 +180,6 @@
     <string name="ns_chat_delivery_sending">Invio</string>
     <string name="ns_chat_delivery_relayed">Inoltrato</string>
     <string name="ns_chat_delivery_retry">Non riuscito — tocca per riprovare</string>
-    <string name="ns_chat_diag_route">Percorso privacy: %1$s</string>
     <string name="ns_chat_diag_height">Altezza lightwalletd %1$d</string>
     <string name="ns_chat_diag_height_unknown">Altezza lightwalletd non disponibile</string>
     <string name="ns_chat_diag_mesh">Peer mesh vicini %1$d</string>
@@ -191,7 +190,6 @@
     <string name="ns_address_book_label_hint">Etichetta (solo questo dispositivo)</string>
     <string name="ns_address_book_empty">Nessun indirizzo salvato su questo dispositivo.</string>
     <string name="ns_send_ffi_unavailable">Libreria nativa del portafoglio non disponibile. L\'invio è disattivato.</string>
-    <string name="ns_top_up_text">Ottieni DRK (nessun partner configurato)</string>
     <string name="ns_dao_hub">DAO</string>
     <string name="ns_dao_hub_title">DAO</string>
     <string name="ns_dao_propose_payment">Proponi un pagamento</string>
@@ -251,15 +249,12 @@
     <string name="ns_show_qr_code">Mostra codice QR</string>
     <string name="ns_show_qr_code_text">Fai scansionare a qualcuno per ricevere denaro.</string>
     <string name="ns_copy_private_address_text">L\'indirizzo del portafoglio verrà copiato negli appunti.</string>
-    <string name="ns_top_up_your_wallet">Ricarica il portafoglio</string>
-    <string name="ns_top_up_your_wallet_msg">Ottieni DRK tramite exchange o persone di cui ti fidi: qui non si apre nessun fornitore in automatico.</string>
-    <string name="ns_top_up_no_providers_body">Le rampe integrate di scambio e di carta sono state rimosse da questa versione, per neutralità e per la revisione della privacy. Copia altrove, a mano, l\'indirizzo del portafoglio.</string>
     <string name="ns_copied">Copiato</string>
     <string name="ns_chat">Chat</string>
     <string name="ns_chat_hud_title">Rete</string>
     <string name="ns_chat_hud_peers">Peer</string>
     <string name="ns_chat_hud_peers_empty">Nessun peer connesso</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_fud_toggle">Consenti offerte fud://</string>
     <string name="ns_chat_fud_toggle_desc">Metti in coda le offerte di file dalla chat. Non scarica mai in automatico. Richiede Tor o la mesh Bluetooth, non il clearnet.</string>
     <string name="ns_chat_fud_queue">Metti in coda l\'offerta</string>

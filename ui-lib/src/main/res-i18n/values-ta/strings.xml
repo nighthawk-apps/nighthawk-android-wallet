@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd உயரம் %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd உயரம் இல்லை</string>
     <string name="ns_chat_diag_mesh">அருகிலுள்ள mesh பியர்கள் %1$d</string>
-    <string name="ns_chat_diag_route">தனியுரிமை வழி: %1$s</string>
     <string name="ns_chat_diag_sync_status">ஒத்திசைவு நிலை: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS பின்: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS பின்: பின் இல்லை (loopback மட்டும்)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">இணைப்பு</string>
     <string name="ns_chat_transport_tor">Tor (.onion சீடுகள்)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">அரட்டை கட்டுப்படுத்தி தொடங்கப்படவில்லை.</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">பரிவர்த்தனை ID-ஐ நகலெடு</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">சோதனை மறைவிலக்கம்</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · சோதனை-மறைவிலக்கல் மாற்று</string>
-    <string name="ns_top_up_no_providers_body">நடுநிலை மற்றும் தனியுரிமை மதிப்பாய்வுக்காக ஒருங்கிணைந்த இடமாற்று/அட்டை வாங்கும் வழிகள் இந்தப் பதிப்பிலிருந்து நீக்கப்பட்டன. உங்கள் பணப்பை முகவரியை வேறு இடத்தில் கைமுறையாக நகலெடுக்கவும்.</string>
-    <string name="ns_top_up_text">DRK பெறு (கூட்டாளர் அமைக்கப்படவில்லை)</string>
-    <string name="ns_top_up_your_wallet_msg">நீங்கள் நம்பும் பரிமாற்றகங்கள் அல்லது சகாக்கள் மூலம் DRK பெறுங்கள்—இங்கு எதுவும் ஒரு விற்பனையாளரைத் தானாகத் தொடங்காது.</string>
     <string name="ns_tor_network_applied">Tor ப்ராக்ஸி அமைப்புகள் பயன்படுத்தப்பட்டன</string>
     <string name="ns_tor_network_apply">Tor ப்ராக்ஸியைப் பயன்படுத்து</string>
     <string name="ns_tor_network_done">Done</string>

@@ -1,9 +1,9 @@
 <resources>
     <string name="app_name">Nighthawk</string>
 
-    <string name="onboarding_1_body">Welcome to the new Nighthawk — a DarkFi experience.\n\nPrivate DRK transfers, on-device wallet keys, and sync through your chosen darkfid endpoint.</string>
-    <string name="onboarding_2_body">Your wallet runs through upstream drk: scan the chain, view balance, receive deposit addresses, and send DRK with fee estimates.\n\nBack up your recovery phrase and pick servers you trust.</string>
-    <string name="onboarding_3_body">Chat over DarkIRC: public channels, optional embedded darkirc, and Tor-aware outbound routing.\n\nJoin preset channels or connect to your own node.</string>
+    <string name="onboarding_1_body">Welcome to the new Nighthawk — a DarkFi experience.\n\nSend and receive DRK privately. Your keys stay on this phone, and you choose the server your wallet syncs from.</string>
+    <string name="onboarding_2_body">See your balance, share your address or QR code, and check the fee before you send.\n\nBack up your recovery phrase. It is the only way to get your wallet back.</string>
+    <string name="onboarding_3_body">Chat on DarkIRC in public channels, or in private with end-to-end encryption.\n\nYour traffic goes through the Nym mixnet by default. You can switch to Tor in Settings → Network.</string>
 
     <string name="ns_onboarding_welcome">Welcome to Nighthawk</string>
     <string name="ns_onboarding_wallet_features">Wallet &amp; features</string>

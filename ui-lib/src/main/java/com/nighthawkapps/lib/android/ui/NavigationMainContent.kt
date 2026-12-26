@@ -18,7 +18,7 @@ import com.nighthawkapps.lib.android.ui.screen.navigation.MainNavigation
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkAdaptiveShell
 
 @Composable
-internal fun MainActivity.NavigationMainContent() {
+internal fun MainActivity.NavigationMainContent(notice: @Composable () -> Unit = {}) {
     val appContext = applicationContext
     // Application-scoped singleton — must not use Activity lifecycleScope or the
     // chat read/connect jobs are cancelled when MainActivity is destroyed.
@@ -70,6 +70,7 @@ internal fun MainActivity.NavigationMainContent() {
     ) {
         NighthawkAdaptiveShell(
             navController = navController,
+            notice = notice,
         ) { padding ->
             MainNavigation(
                 navHostController = navController,

@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd-høyde %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd-høyde utilgjengelig</string>
     <string name="ns_chat_diag_mesh">Mesh-noder i nærheten %1$d</string>
-    <string name="ns_chat_diag_route">Personvernrute: %1$s</string>
     <string name="ns_chat_diag_sync_status">Synkroniseringsstatus: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS-pin: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS-pin: Ikke festet (kun loopback)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Tilkobling</string>
     <string name="ns_chat_transport_tor">Tor (.onion-seeds)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">Chatkontrolleren er ikke initialisert.</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">Kopier transaksjons-ID</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">Prøvedekryptering</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · reserve: prøvedekryptering</string>
-    <string name="ns_top_up_no_providers_body">Integrerte vekslings- og kortramper er fjernet fra denne forken for gjennomgang av nøytralitet og personvern. Kopier lommebokadressen din manuelt et annet sted.</string>
-    <string name="ns_top_up_text">Skaff DRK (ingen partner konfigurert)</string>
-    <string name="ns_top_up_your_wallet_msg">Skaff DRK via børser eller likemenn du stoler på—ingenting her starter en leverandør automatisk.</string>
     <string name="ns_tor_network_applied">Tor-proxyinnstillinger er tatt i bruk</string>
     <string name="ns_tor_network_apply">Bruk Tor-proxy</string>
     <string name="ns_tor_network_done">Done</string>

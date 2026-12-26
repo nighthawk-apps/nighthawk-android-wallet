@@ -45,7 +45,7 @@ import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.NavigationArguments
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.ShortcutAction
-import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.about.nighthawk.AndroidAboutView
@@ -80,7 +80,6 @@ import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.SECU
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.SEND_MONEY
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.SETTING_BACK_UP_WALLET
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.SYNC_NOTIFICATION
-import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.TOP_UP
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.TOR_NETWORK_SETTINGS
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.TRANSACTION_DETAILS
 import com.nighthawkapps.lib.android.ui.screen.navigation.NavigationTargets.TRANSACTION_HISTORY
@@ -97,7 +96,6 @@ import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.AndroidSetting
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.AndroidTorNetworkSettings
 import com.nighthawkapps.lib.android.ui.screen.settings.nighthawk.model.NighthawkSettingsNavigationCallbacks
 import com.nighthawkapps.lib.android.ui.screen.syncnotification.AndroidSyncNotification
-import com.nighthawkapps.lib.android.ui.screen.topup.AndroidTopUp
 import com.nighthawkapps.lib.android.ui.screen.transactiondetails.AndroidTransactionDetails
 import com.nighthawkapps.lib.android.ui.screen.transactionhistory.AndroidTransactionHistory
 import com.nighthawkapps.lib.android.ui.screen.wallet.AndroidWallet
@@ -331,9 +329,6 @@ internal fun MainActivity.MainNavigation(
                 NighthawkReadableColumn {
                     AndroidSend(
                         onBack = { navHostController.popBackStackJustOnce(SEND_MONEY) },
-                        onTopUpWallet = {
-                            navHostController.navigateJustOnce(TOP_UP)
-                        },
                         navigateTo = { navHostController.popBackStack(it, false) },
                /* onMoreDetails = {
                     navHostController.popBackStack(BottomNavItem.Wallet.route, false)
@@ -350,9 +345,6 @@ internal fun MainActivity.MainNavigation(
                     AndroidReceive(
                         onBack = { navHostController.popBackStackJustOnce(RECEIVE_MONEY) },
                         onShowQrCode = { navHostController.navigateJustOnce(RECEIVE_QR_CODES) },
-                        onTopUpWallet = {
-                            navHostController.navigateJustOnce(TOP_UP)
-                        }
                     )
                 }
             }
@@ -360,11 +352,6 @@ internal fun MainActivity.MainNavigation(
                 NighthawkReadableColumn {
                     WrapRequest(goBack = { navHostController.popBackStackJustOnce(REQUEST_MONEY) })
                 }
-            }
-            composable(TOP_UP) {
-                AndroidTopUp(
-                    onBack = { navHostController.popBackStackJustOnce(TOP_UP) }
-                )
             }
             composable(DAO_HUB) {
                 AndroidDaoHub(
@@ -430,9 +417,6 @@ internal fun MainActivity.MainNavigation(
             composable(RECEIVE_QR_CODES) {
                 AndroidReceiveQrCodes(
                     onBack = { navHostController.popBackStackJustOnce(RECEIVE_QR_CODES) },
-                    onSeeMoreTopUpOption = {
-                        navHostController.navigateJustOnce(TOP_UP)
-                    }
                 )
             }
             composable(SCAN) {
@@ -589,9 +573,10 @@ internal fun BottomNavigation(navController: NavController) {
                         },
                     selected = selected,
                     onClick = { navController.navigateBottomDestination(bottomNavItem.route) },
-                    icon = { Icon(painter = painterResource(id = bottomNavItem.icon), contentDescription = bottomNavItem.route) },
+                    // The label below names the tab.
+                    icon = { Icon(painter = painterResource(id = bottomNavItem.icon), contentDescription = null) },
                     enabled = true,
-                    label = { BodySmall(text = stringResource(id = bottomNavItem.title)) },
+                    label = { FittedLabel(stringResource(id = bottomNavItem.title), MaterialTheme.typography.bodySmall) },
                     alwaysShowLabel = true,
                     colors =
                         NavigationBarItemDefaults.colors(
@@ -680,7 +665,6 @@ object NavigationTargets {
     const val SEND_MONEY = "send_money"
     const val RECEIVE_MONEY = "receive_money"
     const val REQUEST_MONEY = "request"
-    const val TOP_UP = "top_up"
     const val SCAN = "scan"
     const val RECEIVE_QR_CODES = "receive_qr_codes"
 

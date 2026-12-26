@@ -14,9 +14,8 @@ import com.nighthawkapps.lib.android.ui.screen.receive.nighthawk.view.ReceiveVie
 internal fun MainActivity.AndroidReceive(
     onBack: () -> Unit,
     onShowQrCode: () -> Unit,
-    onTopUpWallet: () -> Unit
 ) {
-    WrapReceive(this, onBack = onBack, onShowQrCode = onShowQrCode, onTopUpWallet = onTopUpWallet)
+    WrapReceive(this, onBack = onBack, onShowQrCode = onShowQrCode)
 }
 
 @Composable
@@ -24,7 +23,6 @@ internal fun WrapReceive(
     activity: ComponentActivity,
     onBack: () -> Unit,
     onShowQrCode: () -> Unit,
-    onTopUpWallet: () -> Unit
 ) {
     val walletViewModel by activity.viewModels<WalletViewModel>()
     val walletAddresses = walletViewModel.addresses.collectAsStateWithLifecycle().value
@@ -41,6 +39,5 @@ internal fun WrapReceive(
                 )
             }
         },
-        onTopUpWallet = onTopUpWallet
     )
 }

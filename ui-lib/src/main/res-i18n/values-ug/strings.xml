@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd ئېگىزلىكى %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd ئېگىزلىكى يوق</string>
     <string name="ns_chat_diag_mesh">يېقىن Mesh تەڭداشلىرى %1$d</string>
-    <string name="ns_chat_diag_route">مەخپىيەتلىك يولى: %1$s</string>
     <string name="ns_chat_diag_sync_status">ماسقەدەم ھالىتى: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS پىن: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS پىن: پىنلانمىغان (پەقەت قايتما)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">ئۇلىنىش</string>
     <string name="ns_chat_transport_tor">Tor (.onion seeds)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">سۆھبەت كونتروللىغۇچى دەسلەپلەشتۈرۈلمىگەن.</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">سودا كىملىكىنى كۆچۈرۈش</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">سىناق يېشىش</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · سىناق يېشىش زاپاس يولى</string>
-    <string name="ns_top_up_no_providers_body">بىرلەشتۈرۈلگەن ئالماشتۇرۇش/كارتا كىرىش يوللىرى بىتەرەپلىك ۋە مەخپىيەتلىك تەكشۈرۈشى ئۈچۈن بۇ تارماقتىن ئېلىۋېتىلدى. ھەميان ئادرېسىڭىزنى باشقا يەرگە قولدا كۆچۈرۈڭ.</string>
-    <string name="ns_top_up_text">DRK ئېلىش (ھەمكارلاشقۇچى تەڭشەلمىگەن)</string>
-    <string name="ns_top_up_your_wallet_msg">ئىشەنگەن ئالماشتۇرۇش سۇپىلىرى ياكى تورداشلار ئارقىلىق DRK ئېلىڭ—بۇ يەردە ھېچقانداق ساتقۇچى ئۆزلۈكىدىن ئېچىلمايدۇ.</string>
     <string name="ns_tor_network_applied">Tor ۋاكالەتچى تەڭشىكى قوللىنىلدى</string>
     <string name="ns_tor_network_apply">Tor ۋاكالەتچىنى قوللىنىش</string>
     <string name="ns_tor_network_done">Done</string>

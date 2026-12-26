@@ -128,6 +128,8 @@ class SyncWorkerTest {
 
         override suspend fun refreshNow() = Unit
 
+        override suspend fun rescan() = Unit
+
         override suspend fun estimateTransferFee(
             recipientAddress: String,
             amountDisplay: String,

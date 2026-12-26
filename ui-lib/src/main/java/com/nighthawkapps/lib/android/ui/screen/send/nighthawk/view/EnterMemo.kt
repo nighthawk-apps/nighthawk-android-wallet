@@ -35,6 +35,7 @@ const val SEND_MEMO_MAX_CHARS = DarkfiPaymentMemo.MAX_BYTES
 @Composable
 fun EnterMemo(
     memoText: String,
+    isUnifOmrActive: Boolean,
     onBack: () -> Unit,
     onMemoChanged: (String) -> Unit,
     onContinue: () -> Unit,
@@ -59,13 +60,15 @@ fun EnterMemo(
             textAlign = TextAlign.Center,
             modifier = Modifier.align(Alignment.CenterHorizontally),
         )
-        Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingDefault))
-        BodyMedium(
-            text = stringResource(id = R.string.send_omr_default_hint),
-            color = WalletTheme.colors.secondaryTitleText,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
+        if (isUnifOmrActive) {
+            Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingDefault))
+            BodyMedium(
+                text = stringResource(id = R.string.send_omr_default_hint),
+                color = WalletTheme.colors.secondaryTitleText,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+        }
         Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingLarge))
         OutlinedTextField(
             value = memoText,

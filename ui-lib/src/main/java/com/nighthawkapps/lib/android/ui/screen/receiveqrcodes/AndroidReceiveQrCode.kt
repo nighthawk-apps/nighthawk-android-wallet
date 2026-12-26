@@ -10,18 +10,14 @@ import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.receiveqrcodes.view.ReceiveQrCodes
 
 @Composable
-internal fun MainActivity.AndroidReceiveQrCodes(
-    onBack: () -> Unit,
-    onSeeMoreTopUpOption: () -> Unit
-) {
-    WrapReceiveQrCodes(activity = this, onBack = onBack, onSeeMoreTopUpOption = onSeeMoreTopUpOption)
+internal fun MainActivity.AndroidReceiveQrCodes(onBack: () -> Unit) {
+    WrapReceiveQrCodes(activity = this, onBack = onBack)
 }
 
 @Composable
 fun WrapReceiveQrCodes(
     activity: ComponentActivity,
     onBack: () -> Unit,
-    onSeeMoreTopUpOption: () -> Unit
 ) {
     val walletViewModel by activity.viewModels<WalletViewModel>()
     val walletAddresses = walletViewModel.addresses.collectAsStateWithLifecycle().value
@@ -31,7 +27,6 @@ fun WrapReceiveQrCodes(
         ReceiveQrCodes(
             walletAddresses = walletAddresses,
             onBack = onBack,
-            onSeeMoreTopUpOption = onSeeMoreTopUpOption,
         )
     }
 }

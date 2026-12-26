@@ -19,8 +19,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod
 import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
 import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.sdk.wallet.isNativeDrkToken
@@ -53,14 +55,12 @@ import kotlinx.coroutines.launch
  *
  * Amount → Recipient → Memo → Review → Sending → Success | Failed
  *
- * OMR/OMD (PerfOMR) is the default and only send path: Rust
- * `build_transfer` / `broadcast_transfer` wrap the tx and call
- * lightwalletd `RegisterOmrClue` after broadcast.
+ * Transfers are found by trial decryption. With UnifOMR switched on in Advanced
+ * settings, Rust `build_transfer` / `broadcast_transfer` also attach a clue.
  */
 @Composable
 internal fun MainActivity.AndroidSend(
     onBack: () -> Unit,
-    onTopUpWallet: () -> Unit,
     navigateTo: (String) -> Unit,
     onScan: () -> Unit,
     sendArgumentsWrapper: SendArgumentsWrapper? = null,
@@ -141,6 +141,9 @@ private fun NighthawkSendFlow(
     val amountOk = DarkfiAmountParser.parseDisplayAmountToDrkString(amountText) != null
     val balanceAtomic = walletSnapshot?.confirmedBalanceAtomic ?: 0L
     val nativeAvailable = synchronizer?.supportsNativeTransfer == true
+    val isUnifOmrActive =
+        walletSnapshot?.syncMethod == DarkfiSyncMethod.UNIF_OMR ||
+            remember(stage) { DarkfiChatPreferences(activity).strictOmrOnly }
     val fieldsReady = nativeAvailable && recipient.isNotBlank() && amountOk
 
     LaunchedEffect(recipient, amountText, memoText, selectedTokenId, fieldsReady, stage) {
@@ -208,6 +211,17 @@ private fun NighthawkSendFlow(
                         tokenBalances = tokenBalances,
                         selectedTokenId = selectedTokenId,
                     )
+                val amountCheck =
+                    if (amountOk) {
+                        sendViewModel.evaluateBalance(
+                            confirmedDrkBalanceAtomic = balanceAtomic,
+                            tokenBalances = tokenBalances,
+                            selectedTokenId = selectedTokenId,
+                            amountDisplay = amountText,
+                        )
+                    } else {
+                        null
+                    }
                 EnterAmount(
                     amountText = amountText,
                     spendableBalanceLabel =
@@ -218,10 +232,12 @@ private fun NighthawkSendFlow(
                         ),
                     tokenBalances = tokenBalances,
                     selectedTokenId = selectedTokenId,
-                    isContinueEnabled = amountOk && nativeAvailable,
+                    isContinueEnabled =
+                        amountOk && nativeAvailable && amountCheck !is SendBalanceCheck.Insufficient,
                     errorMessage =
                         when {
                             !nativeAvailable -> stringResource(R.string.send_body_unavailable)
+                            amountCheck is SendBalanceCheck.Insufficient -> insufficientBalanceText(amountCheck)
                             else -> errorMessage
                         },
                     onBack = { goBackStage() },
@@ -269,6 +285,7 @@ private fun NighthawkSendFlow(
             SendStage.Memo -> {
                 EnterMemo(
                     memoText = memoText,
+                    isUnifOmrActive = isUnifOmrActive,
                     onBack = { goBackStage() },
                     onMemoChanged = { sendViewModel.setMemoText(it) },
                     onContinue = { sendViewModel.setStage(SendStage.Review) },
@@ -343,14 +360,8 @@ private fun NighthawkSendFlow(
                             tokenBalances = tokenBalances,
                             selectedTokenId = selectedTokenId,
                         )
-                    val isStrictOmr =
-                        walletSnapshot?.syncMethod ==
-                            com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod.UNIF_OMR ||
-                            com.nighthawkapps.lib.android.sdk.chat
-                                .DarkfiChatPreferences(activity)
-                                .strictOmrOnly
                     val syncMethodLabel =
-                        if (isStrictOmr) {
+                        if (isUnifOmrActive) {
                             stringResource(R.string.send_omr_scheme_label)
                         } else {
                             stringResource(R.string.send_trial_scheme_label)
@@ -361,7 +372,7 @@ private fun NighthawkSendFlow(
                         memo = memoText.ifBlank { null },
                         feeLabel = sendViewModel.formatFeeAtomic(feeAtomic)?.let { "$it DRK" },
                         syncMethodLabel = syncMethodLabel,
-                        isUnifOmrActive = isStrictOmr,
+                        isUnifOmrActive = isUnifOmrActive,
                         isEstimatingFee = isEstimatingFee,
                         isSendEnabled = canSend,
                         errorMessage =
@@ -371,13 +382,7 @@ private fun NighthawkSendFlow(
                                 }
 
                                 balanceCheck is SendBalanceCheck.Insufficient -> {
-                                    val req = DarkfiAmountFormatter.formatAtomic(balanceCheck.requiredAtomic)
-                                    val avail = DarkfiAmountFormatter.formatAtomic(balanceCheck.availableAtomic)
-                                    stringResource(
-                                        R.string.send_insufficient_balance,
-                                        "$req ${balanceCheck.unit}",
-                                        "$avail ${balanceCheck.unit}",
-                                    )
+                                    insufficientBalanceText(balanceCheck)
                                 }
 
                                 else -> {
@@ -493,3 +498,11 @@ private fun NighthawkSendFlow(
         }
     }
 }
+
+@Composable
+private fun insufficientBalanceText(check: SendBalanceCheck.Insufficient): String =
+    stringResource(
+        R.string.send_insufficient_balance,
+        "${DarkfiAmountFormatter.formatAtomic(check.requiredAtomic)} ${check.unit}",
+        "${DarkfiAmountFormatter.formatAtomic(check.availableAtomic)} ${check.unit}",
+    )

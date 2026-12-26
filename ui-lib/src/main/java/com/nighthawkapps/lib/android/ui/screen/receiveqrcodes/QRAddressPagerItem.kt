@@ -25,12 +25,4 @@ sealed class QRAddressPagerItem(
         @DrawableRes val id: Int,
         val backGroundColor: Color
     ) : QRAddressPagerItem(titleText, bodyText, btnText, id, backGroundColor)
-
-    data class TOP_UP(
-        val titleText: String,
-        val bodyText: String,
-        val btnText: String,
-        @DrawableRes val id: Int,
-        val backGroundColor: Color
-    ) : QRAddressPagerItem(titleText, bodyText, btnText, id, backGroundColor)
 }

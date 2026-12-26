@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd उच्चता %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd उच्चता अनुपलब्धा</string>
     <string name="ns_chat_diag_mesh">समीपे mesh साथिनः %1$d</string>
-    <string name="ns_chat_diag_route">गोपनीयतामार्गः: %1$s</string>
     <string name="ns_chat_diag_sync_status">समन्वय-स्थितिः %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS-पिनः %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS-पिनः न पिनितम् (केवलं लूपबैक)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">संयोजनम्</string>
     <string name="ns_chat_transport_tor">Tor (.onion सीड्)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">चर्चानियन्त्रकः प्रारम्भितः नास्ति।</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">व्यवहारपरिचयम् अनुलिखतु</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">परीक्षणविगुप्तीकरणम्</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · परीक्षणविगुप्तीकरणविकल्पः</string>
-    <string name="ns_top_up_no_providers_body">तटस्थतायै गोपनीयतासमीक्षायै च अस्मात् शाखातः समाकलिताः विनिमय/कार्ड-प्रवेशमार्गाः अपास्ताः। कोशसङ्केतम् अन्यत्र स्वहस्तेन अनुलिपय।</string>
-    <string name="ns_top_up_text">DRK अर्जयतु (सहयोगी न निर्दिष्टः)</string>
-    <string name="ns_top_up_your_wallet_msg">विश्वसनीयैः विनिमयैः समवयस्कैः वा DRK लभस्व—अत्र विक्रेता स्वयमेव न प्रारभ्यते।</string>
     <string name="ns_tor_network_applied">Tor-प्रॉक्सी-विन्यासाः प्रयुक्ताः</string>
     <string name="ns_tor_network_apply">Tor-प्रॉक्सी प्रयोजयतु</string>
     <string name="ns_tor_network_done">Done</string>

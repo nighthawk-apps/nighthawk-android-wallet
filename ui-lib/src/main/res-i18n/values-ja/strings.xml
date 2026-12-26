@@ -173,7 +173,6 @@
     <string name="ns_chat_diag_height">Lightwalletd のブロック高 %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd のブロック高は不明</string>
     <string name="ns_chat_diag_mesh">近くのメッシュのピア %1$d</string>
-    <string name="ns_chat_diag_route">プライバシー経路: %1$s</string>
     <string name="ns_chat_diag_sync_status">同期状態: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD の TLS ピン: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD の TLS ピン: ピン留めなし（ループバックのみ）</string>
@@ -307,7 +306,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">接続</string>
     <string name="ns_chat_transport_tor">Tor（.onion シード）</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">チャットの制御が初期化されていません。</string>
     <string name="ns_choose_send">送る金額を選ぶ</string>
     <string name="ns_choose_who">送り先を選ぶ</string>
@@ -480,10 +479,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · トライアル復号にフォールバック</string>
     <string name="ns_syncing_wallet">同期中…%1$.2f%%</string>
     <string name="ns_time_utc">時刻（UTC）</string>
-    <string name="ns_top_up_no_providers_body">中立性とプライバシー確認のため、このフォークではスワップとカード入金の連携を外しました。ウォレットアドレスは、別の場所へ手動でコピーしてください。</string>
-    <string name="ns_top_up_text">DRK を入手（パートナー未設定）</string>
-    <string name="ns_top_up_your_wallet">ウォレットに入金</string>
-    <string name="ns_top_up_your_wallet_msg">信頼できる取引所やピアから DRK を入手してください。ここから業者が自動で開くことはありません。</string>
     <string name="ns_tor_network_applied">Tor プロキシの設定を適用しました</string>
     <string name="ns_tor_network_apply">Tor プロキシを適用</string>
     <string name="ns_tor_network_done">完了</string>

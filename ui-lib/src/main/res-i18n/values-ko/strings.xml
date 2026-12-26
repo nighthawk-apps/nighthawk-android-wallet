@@ -173,7 +173,6 @@
     <string name="ns_chat_diag_height">Lightwalletd 높이 %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd 높이를 알 수 없음</string>
     <string name="ns_chat_diag_mesh">근처 메시 피어 %1$d</string>
-    <string name="ns_chat_diag_route">프라이버시 경로: %1$s</string>
     <string name="ns_chat_diag_sync_status">동기화 상태: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS 핀: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS 핀: 고정되지 않음(루프백만)</string>
@@ -307,7 +306,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">연결</string>
     <string name="ns_chat_transport_tor">Tor(.onion 시드)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">채팅 컨트롤러가 초기화되지 않았습니다.</string>
     <string name="ns_choose_send">보낼 금액을 고르세요</string>
     <string name="ns_choose_who">받는 사람을 고르세요</string>
@@ -480,10 +479,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · 시험 복호화 폴백</string>
     <string name="ns_syncing_wallet">동기화 중…%1$.2f%%</string>
     <string name="ns_time_utc">시간(UTC)</string>
-    <string name="ns_top_up_no_providers_body">중립성과 프라이버시 검토를 위해 통합 스왑과 카드 온램프는 이 포크에서 제거되었습니다. 지갑 주소는 다른 곳에 직접 복사하세요.</string>
-    <string name="ns_top_up_text">DRK 획득(파트너 없음)</string>
-    <string name="ns_top_up_your_wallet">지갑 충전</string>
-    <string name="ns_top_up_your_wallet_msg">신뢰하는 거래소나 피어를 통해 DRK를 구하세요. 여기서는 판매처를 자동으로 열지 않습니다.</string>
     <string name="ns_tor_network_applied">Tor 프록시 설정을 적용했습니다</string>
     <string name="ns_tor_network_apply">Tor 프록시 적용</string>
     <string name="ns_tor_network_done">완료</string>

@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.ui.design.component
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -13,6 +14,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import com.nighthawkapps.lib.android.ui.design.R
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
@@ -97,6 +99,29 @@ fun BodySmall(
         color = color,
         modifier = modifier,
         textAlign = textAlign
+    )
+}
+
+/**
+ * A label that must stay on one line in a narrow space, like a tab or a button. With large system
+ * text it shrinks to fit instead of breaking in the middle of a word.
+ */
+@Composable
+fun FittedLabel(
+    text: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+) {
+    Text(
+        text = text,
+        modifier = modifier,
+        color = color,
+        autoSize = TextAutoSize.StepBased(minFontSize = 8.sp, maxFontSize = style.fontSize),
+        textAlign = TextAlign.Center,
+        softWrap = false,
+        maxLines = 1,
+        style = style,
     )
 }
 

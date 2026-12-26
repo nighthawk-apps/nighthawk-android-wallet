@@ -62,7 +62,6 @@ fun ReceiveQrCodesPreview() {
                         privateAddresses = listOf("preview_default_address"),
                     ),
                 onBack = {},
-                onSeeMoreTopUpOption = {},
             )
         }
     }
@@ -94,7 +93,6 @@ private const val QR_CARD_HEIGHT_PER = 0.8f
 fun ReceiveQrCodes(
     walletAddresses: DarkfiWalletAddresses,
     onBack: () -> Unit,
-    onSeeMoreTopUpOption: () -> Unit,
 ) {
     Twig.debug { "WalletAddresses $walletAddresses" }
     val clipboard = LocalClipboard.current

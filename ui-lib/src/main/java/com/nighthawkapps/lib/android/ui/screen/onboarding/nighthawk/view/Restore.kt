@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -56,7 +57,7 @@ private val TOKEN_SPLIT_REGEX = "\\s+".toRegex()
 fun RestorePreview() {
     WalletTheme(darkTheme = false) {
         Surface {
-            Restore(isSeedValid = false, onSeedValueChanged = {}, onContinue = { _, _ -> }) {}
+            Restore(validation = SeedPhraseValidation.BadWord("zebar"), onSeedValueChanged = {}, onContinue = { _, _ -> }) {}
         }
     }
 }
@@ -67,8 +68,6 @@ internal fun RestoreWallet(activity: ComponentActivity) {
     val onBoardingViewModel by activity.viewModels<OnboardingViewModel>()
     val restoreViewModel by activity.viewModels<RestoreViewModel>()
     val phraseValid by restoreViewModel.seedPhraseValidation.collectAsStateWithLifecycle(initialValue = null)
-    val isSeedValid = phraseValid is SeedPhraseValidation.Valid
-
     val onSeedValueChanged = { seedPhrase: String ->
         restoreViewModel.userWordList.set(
             seedPhrase
@@ -85,7 +84,7 @@ internal fun RestoreWallet(activity: ComponentActivity) {
         )
     }
     Restore(
-        isSeedValid = isSeedValid,
+        validation = phraseValid,
         onSeedValueChanged = onSeedValueChanged,
         onContinue = onContinue,
     ) {
@@ -95,12 +94,19 @@ internal fun RestoreWallet(activity: ComponentActivity) {
 
 @Composable
 internal fun Restore(
-    isSeedValid: Boolean,
+    validation: SeedPhraseValidation?,
     onSeedValueChanged: (seed: String) -> Unit,
     onContinue: (seedPhrase: String, birthdayHeight: Long?) -> Unit,
     onBack: () -> Unit,
 ) {
     SecureScreen()
+    val isSeedValid = validation is SeedPhraseValidation.Valid
+    val seedError =
+        when (validation) {
+            is SeedPhraseValidation.BadWord -> stringResource(R.string.ns_restore_unknown_word, validation.word)
+            SeedPhraseValidation.FailedChecksum -> stringResource(R.string.ns_restore_bad_checksum)
+            else -> null
+        }
     val scrollState = rememberScrollState()
     var seeds by remember { mutableStateOf("") }
     var birthday by rememberSaveable { mutableStateOf("") }
@@ -152,6 +158,15 @@ internal fun Restore(
             label = {
                 BodyMedium(text = stringResource(id = R.string.ns_your_seed_phrase))
             },
+            // Keeps the phrase out of the keyboard's suggestions and learned words.
+            keyboardOptions =
+                KeyboardOptions(
+                    capitalization = KeyboardCapitalization.None,
+                    autoCorrectEnabled = false,
+                    keyboardType = KeyboardType.Password,
+                ),
+            isError = seedError != null,
+            supportingText = seedError?.let { { BodyMedium(text = it, color = MaterialTheme.colorScheme.error) } },
             colors =
                 OutlinedTextFieldDefaults.colors(
                     focusedBorderColor =

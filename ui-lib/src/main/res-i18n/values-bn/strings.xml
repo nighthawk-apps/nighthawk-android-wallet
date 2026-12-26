@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd উচ্চতা %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd উচ্চতা পাওয়া যাচ্ছে না</string>
     <string name="ns_chat_diag_mesh">কাছাকাছি মেশ পিয়ার %1$d</string>
-    <string name="ns_chat_diag_route">গোপনীয় রুট: %1$s</string>
     <string name="ns_chat_diag_sync_status">সিঙ্ক স্ট্যাটাস: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS পিন: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS পিন: পিন করা নেই (শুধু লুপব্যাক)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">সংযোগ</string>
     <string name="ns_chat_transport_tor">Tor (.onion সিড)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">চ্যাট কন্ট্রোলার প্রস্তুত নয়।</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">লেনদেন আইডি কপি করুন</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">ট্রায়াল ডিক্রিপশন</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · ট্রায়াল-ডিক্রিপ্ট ফলব্যাক</string>
-    <string name="ns_top_up_no_providers_body">নিরপেক্ষতা ও গোপনীয়তা পর্যালোচনার জন্য এই ফর্ক থেকে ইন্টিগ্রেটেড সোয়াপ/কার্ড র্যাম্প সরানো হয়েছে। ওয়ালেট ঠিকানা অন্য জায়গায় নিজে কপি করুন।</string>
-    <string name="ns_top_up_text">DRK সংগ্রহ (পার্টনার সেট নেই)</string>
-    <string name="ns_top_up_your_wallet_msg">বিশ্বস্ত এক্সচেঞ্জ বা পিয়ার থেকে DRK নিন—এখান থেকে কোনো বিক্রেতা নিজে থেকে চালু হয় না।</string>
     <string name="ns_tor_network_applied">Tor প্রক্সি সেটিং প্রয়োগ হয়েছে</string>
     <string name="ns_tor_network_apply">Tor প্রক্সি প্রয়োগ করুন</string>
     <string name="ns_tor_network_done">Done</string>

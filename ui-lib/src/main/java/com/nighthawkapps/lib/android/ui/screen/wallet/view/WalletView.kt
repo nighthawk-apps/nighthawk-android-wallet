@@ -59,6 +59,7 @@ import com.nighthawkapps.lib.android.ui.daemon.DarkfiDaemonStatusIndicator
 import com.nighthawkapps.lib.android.ui.design.component.BalanceText
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
 import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
@@ -478,11 +479,7 @@ private fun WalletActionButton(
                 ).padding(horizontal = 10.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center,
     ) {
-        TitleMedium(
-            text = text,
-            color = label,
-            textAlign = TextAlign.Center,
-        )
+        FittedLabel(text = text, style = MaterialTheme.typography.titleMedium, color = label)
     }
 }
 
@@ -619,7 +616,8 @@ private fun isWalletSyncWarning(message: String): Boolean =
     message.contains("stale", ignoreCase = true) ||
         message.contains("error", ignoreCase = true) ||
         message.contains("fail", ignoreCase = true) ||
-        message.contains("mismatch", ignoreCase = true)
+        message.contains("mismatch", ignoreCase = true) ||
+        message.contains("server is at block", ignoreCase = true)
 
 fun isSendDisabled(status: DarkfiSyncStatus): Boolean =
     status == DarkfiSyncStatus.ERROR ||

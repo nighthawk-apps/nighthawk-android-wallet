@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.ui.screen.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -31,7 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.nighthawkapps.lib.android.ui.R
-import com.nighthawkapps.lib.android.ui.design.component.BodySmall
+import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
 import com.nighthawkapps.lib.android.ui.design.theme.LocalCyberpunkChrome
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 
@@ -56,6 +57,7 @@ internal val NighthawkReadableColumnWidth = 640.dp
 @Composable
 internal fun NighthawkAdaptiveShell(
     navController: NavController,
+    notice: @Composable () -> Unit = {},
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val navBackStackEntry by navController.currentBackStackEntryAsState()
@@ -98,7 +100,13 @@ internal fun NighthawkAdaptiveShell(
                             .weight(1f)
                             .fillMaxHeight(),
                 ) {
-                    content(PaddingValues())
+                    Column {
+                        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+                            content(PaddingValues())
+                        }
+                        // Takes its own space above the tab bar, so it never covers the page.
+                        if (showTabChrome) notice()
+                    }
                 }
             }
         }
@@ -133,10 +141,10 @@ private fun NighthawkNavigationRail(navController: NavController) {
                     icon = {
                         Icon(
                             painter = painterResource(id = item.icon),
-                            contentDescription = item.route,
+                            contentDescription = null,
                         )
                     },
-                    label = { BodySmall(text = stringResource(id = item.title)) },
+                    label = { FittedLabel(stringResource(id = item.title), MaterialTheme.typography.bodySmall) },
                     alwaysShowLabel = true,
                     colors =
                         NavigationRailItemDefaults.colors(
@@ -168,6 +176,10 @@ private fun NighthawkNavigationRail(navController: NavController) {
 }
 
 internal fun NavController.navigateBottomDestination(route: String) {
+    // On a page inside this tab (Receive, a DAO, ...), its tab leads back to the first page.
+    if (isBottomNavItemSelected(route, currentDestination?.route) && popBackStack(route, inclusive = false)) {
+        return
+    }
     navigate(route) {
         graph.startDestinationRoute?.let { screenRoute ->
             popUpTo(screenRoute) {

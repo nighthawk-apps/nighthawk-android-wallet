@@ -132,7 +132,6 @@
     <string name="ns_show_qr_code">Show QR Code</string>
     <string name="ns_show_qr_code_text">Let someone scan to send you money.</string>
     <string name="ns_copy_private_address_text">Your wallet address will be copied to the clipboard.</string>
-    <string name="ns_top_up_your_wallet">Top up your wallet</string>
     <string name="ns_copied">Copied</string>
     <string name="ns_settings">Settings</string>
     <string name="ns_sync_notifications">Sync notifications</string>
@@ -394,7 +393,6 @@
     <string name="ns_chat_diag_height">Lightwalletd ਉਚਾਈ %1$d</string>
     <string name="ns_chat_diag_height_unknown">Lightwalletd ਉਚਾਈ ਉਪਲਬਧ ਨਹੀਂ</string>
     <string name="ns_chat_diag_mesh">ਨੇੜਲੇ ਮੈਸ਼ ਪੀਅਰ %1$d</string>
-    <string name="ns_chat_diag_route">ਪਰਦੇਦਾਰੀ ਰੂਟ: %1$s</string>
     <string name="ns_chat_diag_sync_status">ਸਿੰਕ ਸਥਿਤੀ: %1$s</string>
     <string name="ns_chat_diag_tls_pin">LWD TLS ਪਿੰਨ: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">LWD TLS ਪਿੰਨ: ਪਿੰਨ ਨਹੀਂ (ਸਿਰਫ਼ ਲੂਪਬੈਕ)</string>
@@ -557,7 +555,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">ਕਨੈਕਸ਼ਨ</string>
     <string name="ns_chat_transport_tor">Tor (.onion ਸੀਡ)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">ਚੈਟ ਕੰਟਰੋਲਰ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਇਆ।</string>
     <string name="ns_close">Close</string>
     <string name="ns_copy_transaction_id">ਲੈਣ-ਦੇਣ ID ਕਾਪੀ ਕਰੋ</string>
@@ -855,9 +853,6 @@
     <string name="ns_sync_trial_decryption">ਅਜ਼ਮਾਇਸ਼ੀ ਡੀਕ੍ਰਿਪਸ਼ਨ</string>
     <string name="ns_sync_unifomr">UnifOMR</string>
     <string name="ns_sync_unifomr_fallback">UnifOMR · ਅਜ਼ਮਾਇਸ਼ੀ ਡੀਕ੍ਰਿਪਸ਼ਨ ਫਾਲਬੈਕ</string>
-    <string name="ns_top_up_no_providers_body">ਨਿਰਪੱਖਤਾ ਅਤੇ ਪਰਦੇਦਾਰੀ ਸਮੀਖਿਆ ਲਈ ਇਸ ਫੋਰਕ ਵਿੱਚੋਂ ਏਕੀਕ੍ਰਿਤ ਸਵੈਪ/ਕਾਰਡ ਰੈਂਪ ਹਟਾ ਦਿੱਤੇ ਗਏ ਹਨ। ਆਪਣਾ ਵਾਲਿਟ ਪਤਾ ਹੱਥੀਂ ਕਿਤੇ ਹੋਰ ਕਾਪੀ ਕਰੋ।</string>
-    <string name="ns_top_up_text">DRK ਹਾਸਲ ਕਰੋ (ਕੋਈ ਸਾਥੀ ਸੰਰਚਿਤ ਨਹੀਂ)</string>
-    <string name="ns_top_up_your_wallet_msg">ਭਰੋਸੇਯੋਗ ਐਕਸਚੇਂਜਾਂ ਜਾਂ ਸਾਥੀਆਂ ਤੋਂ DRK ਲਵੋ—ਇੱਥੇ ਕੋਈ ਵਿਕਰੇਤਾ ਆਪਣੇ ਆਪ ਨਹੀਂ ਖੁੱਲ੍ਹਦਾ।</string>
     <string name="ns_tor_network_applied">Tor ਪ੍ਰਾਕਸੀ ਸੈਟਿੰਗਾਂ ਲਾਗੂ ਹੋ ਗਈਆਂ</string>
     <string name="ns_tor_network_apply">Tor ਪ੍ਰਾਕਸੀ ਲਾਗੂ ਕਰੋ</string>
     <string name="ns_tor_network_done">Done</string>

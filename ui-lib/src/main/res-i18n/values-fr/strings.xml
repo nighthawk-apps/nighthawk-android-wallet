@@ -160,7 +160,6 @@
     <string name="ns_chat_diag_height">Hauteur lightwalletd %1$d</string>
     <string name="ns_chat_diag_height_unknown">Hauteur lightwalletd indisponible</string>
     <string name="ns_chat_diag_mesh">Pairs mesh à proximité %1$d</string>
-    <string name="ns_chat_diag_route">Route de confidentialité : %1$s</string>
     <string name="ns_chat_diag_sync_status">État de synchronisation : %1$s</string>
     <string name="ns_chat_diag_tls_pin">Épinglage TLS LWD : %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">Épinglage TLS LWD : non épinglé (boucle locale uniquement)</string>
@@ -294,7 +293,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Connexion</string>
     <string name="ns_chat_transport_tor">Tor (seeds .onion)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">Le contrôleur de discussion n\'est pas initialisé.</string>
     <string name="ns_choose_send">Choisissez le montant à envoyer</string>
     <string name="ns_choose_who">Choisissez le destinataire</string>
@@ -462,10 +461,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · repli par déchiffrement d\'essai</string>
     <string name="ns_syncing_wallet">Synchronisation…%1$.2f%%</string>
     <string name="ns_time_utc">Heure (UTC)</string>
-    <string name="ns_top_up_no_providers_body">Les rampes d\'achat intégrées (échange et carte) ont été retirées de cette version, pour des raisons de neutralité et de confidentialité. Copiez l\'adresse de votre portefeuille ailleurs, manuellement.</string>
-    <string name="ns_top_up_text">Obtenir des DRK (aucun partenaire configuré)</string>
-    <string name="ns_top_up_your_wallet">Recharger votre portefeuille</string>
-    <string name="ns_top_up_your_wallet_msg">Obtenez des DRK auprès de plateformes d\'échange ou de pairs de confiance : rien ici ne lance un prestataire automatiquement.</string>
     <string name="ns_tor_network_applied">Paramètres du proxy Tor appliqués</string>
     <string name="ns_tor_network_apply">Appliquer le proxy Tor</string>
     <string name="ns_tor_network_done">Terminé</string>

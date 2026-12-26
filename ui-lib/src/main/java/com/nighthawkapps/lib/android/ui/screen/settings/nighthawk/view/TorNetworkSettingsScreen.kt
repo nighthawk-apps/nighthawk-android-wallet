@@ -81,124 +81,126 @@ internal fun TorNetworkSettingsScreen(
         modifier =
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = WalletTheme.dimens.spacingDefault)
                 .padding(vertical = dimensionResource(id = R.dimen.screen_standard_margin)),
     ) {
+        // Stays in place, so Back is always in reach on this long page.
         TorNetworkSettingsTopBar(onBack)
-        serverSection()
-        TorSectionDivider()
-        CallRelaySettingsSection(prefs)
-        TorSectionDivider()
-        TorSectionHeading(stringResource(R.string.ns_privacy_network_section_wallet))
-        TorNetworkSettingsIntro()
-        BodyMedium(
-            text = stringResource(R.string.ns_privacy_network_section_wallet_desc),
-            color = WalletTheme.colors.secondaryTitleText,
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        PrivacyNetworkPicker(
-            selected = privacyNetwork,
-            showDirect = !directDisabled,
-            onSelect = { network ->
-                if (network != privacyNetwork) {
-                    privacyNetwork = network
-                    AppNymCoordinator.applyPrivacyNetworkAsync(
-                        context,
-                        network,
-                        AppWalletCoordinator.get(context),
-                    )
-                }
-            },
-        )
-        if (directDisabled) {
-            Spacer(modifier = Modifier.height(6.dp))
-            BodyMedium(
-                text = stringResource(R.string.disable_direct_connection_active_banner),
-                color = WalletTheme.colors.secondaryTitleText,
-            )
-        }
-        if (privacyNetwork != PrivacyNetwork.Direct) {
+        Column(modifier = Modifier.weight(1f).verticalScroll(rememberScrollState())) {
+            serverSection()
             TorSectionDivider()
-            CallRelayViaNetworkSwitchRow(
-                network = privacyNetwork,
-                checked = callRelayViaNetwork || directDisabled,
-                enabled = !directDisabled,
-                onCheckedChange = { enabled ->
-                    callRelayViaNetwork = enabled
-                    prefs.rtcRelayOverPrivacyNetwork = enabled
-                },
-            )
-        }
-        if (privacyNetwork == PrivacyNetwork.Tor) {
+            CallRelaySettingsSection(prefs)
             TorSectionDivider()
-            TorSectionHeading(stringResource(R.string.ns_tor_network_section_builtin))
+            TorSectionHeading(stringResource(R.string.ns_privacy_network_section_wallet))
+            TorNetworkSettingsIntro()
             BodyMedium(
-                text = stringResource(R.string.ns_tor_network_section_builtin_desc),
+                text = stringResource(R.string.ns_privacy_network_section_wallet_desc),
                 color = WalletTheme.colors.secondaryTitleText,
             )
             Spacer(modifier = Modifier.height(8.dp))
-            TorEmbeddedBuiltinSwitchRow(
-                checked = useEmbeddedTor,
-                enabled = true,
-                onCheckedChange = { enabled ->
-                    useEmbeddedTor = enabled
-                    prefs.useEmbeddedTor = enabled
-                    applyProfileChange()
-                },
-            )
-            TorSectionDivider()
-            TorSectionHeading(stringResource(R.string.ns_tor_network_section_socks))
-            BodyMedium(
-                text =
-                    stringResource(
-                        if (useEmbeddedTor) {
-                            R.string.ns_tor_network_section_socks_desc_embedded
-                        } else {
-                            R.string.ns_tor_network_section_socks_desc_external
-                        },
-                    ),
-                color = WalletTheme.colors.secondaryTitleText,
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            TorSocksHostField(
-                enabled = true,
-                socksHost = socksHost,
-                onSocksHostChange = { socksHost = it },
-            )
-            Spacer(modifier = Modifier.height(8.dp))
-            val parsedPort = socksPortText.toIntOrNull()?.takeIf { it in 1..65535 }
-            val hasPendingSocksEdits =
-                socksHost.trim() != prefs.socksHost || parsedPort != prefs.socksPort
-
-            fun commitSocksAndApply() {
-                val port = parsedPort ?: return
-                val host = socksHost.trim().ifBlank { prefs.socksHost }
-                socksHost = host
-                prefs.socksHost = host
-                prefs.socksPort = port
-                applyProfileChange()
-                Toast.makeText(context, R.string.ns_tor_network_applied, Toast.LENGTH_SHORT).show()
-            }
-            TorSocksPortField(
-                enabled = true,
-                socksPortText = socksPortText,
-                onSocksPortTextChange = { raw ->
-                    if (raw.all { it.isDigit() } && raw.length <= 5) {
-                        socksPortText = raw
+            PrivacyNetworkPicker(
+                selected = privacyNetwork,
+                showDirect = !directDisabled,
+                onSelect = { network ->
+                    if (network != privacyNetwork) {
+                        privacyNetwork = network
+                        AppNymCoordinator.applyPrivacyNetworkAsync(
+                            context,
+                            network,
+                            AppWalletCoordinator.get(context),
+                        )
                     }
                 },
-                onDone = { commitSocksAndApply() },
             )
-            Spacer(modifier = Modifier.height(12.dp))
-            PrimaryButton(
-                onClick = { commitSocksAndApply() },
-                enabled = parsedPort != null && hasPendingSocksEdits,
-                text = stringResource(R.string.ns_tor_network_apply),
-                modifier = Modifier.fillMaxWidth(),
-            )
+            if (directDisabled) {
+                Spacer(modifier = Modifier.height(6.dp))
+                BodyMedium(
+                    text = stringResource(R.string.disable_direct_connection_active_banner),
+                    color = WalletTheme.colors.secondaryTitleText,
+                )
+            }
+            if (privacyNetwork != PrivacyNetwork.Direct) {
+                TorSectionDivider()
+                CallRelayViaNetworkSwitchRow(
+                    network = privacyNetwork,
+                    checked = callRelayViaNetwork || directDisabled,
+                    enabled = !directDisabled,
+                    onCheckedChange = { enabled ->
+                        callRelayViaNetwork = enabled
+                        prefs.rtcRelayOverPrivacyNetwork = enabled
+                    },
+                )
+            }
+            if (privacyNetwork == PrivacyNetwork.Tor) {
+                TorSectionDivider()
+                TorSectionHeading(stringResource(R.string.ns_tor_network_section_builtin))
+                BodyMedium(
+                    text = stringResource(R.string.ns_tor_network_section_builtin_desc),
+                    color = WalletTheme.colors.secondaryTitleText,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                TorEmbeddedBuiltinSwitchRow(
+                    checked = useEmbeddedTor,
+                    enabled = true,
+                    onCheckedChange = { enabled ->
+                        useEmbeddedTor = enabled
+                        prefs.useEmbeddedTor = enabled
+                        applyProfileChange()
+                    },
+                )
+                TorSectionDivider()
+                TorSectionHeading(stringResource(R.string.ns_tor_network_section_socks))
+                BodyMedium(
+                    text =
+                        stringResource(
+                            if (useEmbeddedTor) {
+                                R.string.ns_tor_network_section_socks_desc_embedded
+                            } else {
+                                R.string.ns_tor_network_section_socks_desc_external
+                            },
+                        ),
+                    color = WalletTheme.colors.secondaryTitleText,
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                TorSocksHostField(
+                    enabled = true,
+                    socksHost = socksHost,
+                    onSocksHostChange = { socksHost = it },
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                val parsedPort = socksPortText.toIntOrNull()?.takeIf { it in 1..65535 }
+                val hasPendingSocksEdits =
+                    socksHost.trim() != prefs.socksHost || parsedPort != prefs.socksPort
+
+                fun commitSocksAndApply() {
+                    val port = parsedPort ?: return
+                    val host = socksHost.trim().ifBlank { prefs.socksHost }
+                    socksHost = host
+                    prefs.socksHost = host
+                    prefs.socksPort = port
+                    applyProfileChange()
+                    Toast.makeText(context, R.string.ns_tor_network_applied, Toast.LENGTH_SHORT).show()
+                }
+                TorSocksPortField(
+                    enabled = true,
+                    socksPortText = socksPortText,
+                    onSocksPortTextChange = { raw ->
+                        if (raw.all { it.isDigit() } && raw.length <= 5) {
+                            socksPortText = raw
+                        }
+                    },
+                    onDone = { commitSocksAndApply() },
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                PrimaryButton(
+                    onClick = { commitSocksAndApply() },
+                    enabled = parsedPort != null && hasPendingSocksEdits,
+                    text = stringResource(R.string.ns_tor_network_apply),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+            TorNetworkSettingsFooter(onBack = onBack)
         }
-        TorNetworkSettingsFooter(onBack = onBack)
     }
 }
 

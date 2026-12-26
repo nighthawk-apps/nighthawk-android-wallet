@@ -302,9 +302,23 @@ class NativeDarkfiSynchronizer internal constructor(
         handle.setStrictOmrOnly(strict)
     }
 
+    override suspend fun rescan() {
+        withContext(Dispatchers.IO) {
+            runCatching { handle.rescan() }
+                .onSuccess { _status.value = DarkfiSyncStatus.SYNCING }
+                .onFailure { e ->
+                    if (!isDestroyedHandle(e)) {
+                        Twig.error(e) { "NativeDarkfiSynchronizer: rescan failed" }
+                    }
+                }
+        }
+    }
+
     override suspend fun refreshNow() {
         withContext(Dispatchers.IO) {
             _status.value = DarkfiSyncStatus.SYNCING
+            // Ends the engine's pause between two sync cycles, up to five minutes after failures.
+            runCatching { handle.syncNow() }
             runCatching { handle.syncSnapshot() }
                 .onSuccess {
                     applySyncSnapshot(it)

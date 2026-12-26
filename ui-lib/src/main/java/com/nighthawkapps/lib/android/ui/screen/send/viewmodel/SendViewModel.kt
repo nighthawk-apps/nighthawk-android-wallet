@@ -414,7 +414,7 @@ class SendViewModel(
                         is DarkfiTransferResult.Success -> {
                             if (generation != submitGeneration) return@launch
                             _lastTxId.value = result.value
-                            walletCoordinator.rescanBlockchain()
+                            walletCoordinator.refresh()
                         }
 
                         is DarkfiTransferResult.Failure -> {

@@ -93,6 +93,8 @@ class StubDarkfiSynchronizer(
 
     override fun generateNewAddress(): String = error(NATIVE_UNAVAILABLE)
 
+    override suspend fun rescan() = refreshNow()
+
     override suspend fun refreshNow() {
         pingDarkfidBestEffort()
         _status.value = DarkfiSyncStatus.ERROR

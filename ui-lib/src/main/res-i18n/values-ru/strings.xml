@@ -160,7 +160,6 @@
     <string name="ns_chat_diag_height">Высота lightwalletd: %1$d</string>
     <string name="ns_chat_diag_height_unknown">Высота lightwalletd недоступна</string>
     <string name="ns_chat_diag_mesh">Соседние участники Mesh: %1$d</string>
-    <string name="ns_chat_diag_route">Маршрут приватности: %1$s</string>
     <string name="ns_chat_diag_sync_status">Статус синхронизации: %1$s</string>
     <string name="ns_chat_diag_tls_pin">TLS-пин LWD: %1$s</string>
     <string name="ns_chat_diag_tls_unpinned">TLS-пин LWD: не закреплён (только loopback)</string>
@@ -294,7 +293,7 @@
     <string name="ns_chat_transport_nym_short">Nym</string>
     <string name="ns_chat_transport_section_title">Подключение</string>
     <string name="ns_chat_transport_tor">Tor (сиды .onion)</string>
-    <string name="ns_chat_transport_tor_short">tor</string>
+    <string name="ns_chat_transport_tor_short">Tor</string>
     <string name="ns_chat_unavailable">Контроллер чата не инициализирован.</string>
     <string name="ns_choose_send">Выберите, сколько отправить</string>
     <string name="ns_choose_who">Выберите, кому отправить</string>
@@ -462,10 +461,6 @@
     <string name="ns_sync_unifomr_fallback">UnifOMR · запасная пробная расшифровка</string>
     <string name="ns_syncing_wallet">Синхронизация…%1$.2f%%</string>
     <string name="ns_time_utc">Время (UTC)</string>
-    <string name="ns_top_up_no_providers_body">Встроенные обмены и покупка картой убраны из этой сборки ради нейтральности и проверки приватности. Скопируйте адрес кошелька и используйте его вручную в другом месте.</string>
-    <string name="ns_top_up_text">Получить DRK (партнёр не настроен)</string>
-    <string name="ns_top_up_your_wallet">Пополнить кошелёк</string>
-    <string name="ns_top_up_your_wallet_msg">Получайте DRK на биржах или у людей, которым доверяете — здесь ничего не открывает продавца автоматически.</string>
     <string name="ns_tor_network_applied">Настройки прокси Tor применены</string>
     <string name="ns_tor_network_apply">Применить прокси Tor</string>
     <string name="ns_tor_network_done">Готово</string>

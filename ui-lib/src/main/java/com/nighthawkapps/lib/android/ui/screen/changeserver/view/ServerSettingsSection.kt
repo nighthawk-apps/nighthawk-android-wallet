@@ -82,7 +82,8 @@ internal fun ServerSettingsSection(
             if (isCustomOptionSelected) CustomServerDraft.from(localPresetSelected.value) else CustomServerDraft(),
         )
     }
-    var showRestartDialog by remember { mutableStateOf(false) }
+    var presetToConfirm by remember { mutableStateOf<DarkfiEndpointPreset?>(null) }
+    var showCustomError by remember(customDraft, isCustomOptionSelected) { mutableStateOf(false) }
 
     Twig.info {
         "selectedPreset=$selectedPreset local=${localPresetSelected.value} custom=$isCustomOptionSelected"
@@ -106,27 +107,30 @@ internal fun ServerSettingsSection(
             onClick = { localPresetSelected.value = DarkfiEndpointCatalog.incompleteCustom() },
         )
         AnimatedVisibility(visible = isCustomOptionSelected) {
-            CustomServerFields(draft = customDraft, onDraftChange = { customDraft = it })
+            CustomServerFields(
+                draft = customDraft,
+                isInvalid = showCustomError,
+                onDraftChange = { customDraft = it },
+            )
         }
         Spacer(modifier = Modifier.height(12.dp))
         PrimaryButton(
             onClick = {
-                presetToSave(base = localPresetSelected.value, draft = customDraft)?.let {
-                    localPresetSelected.value = it
-                    onPresetSelect(it)
-                    showRestartDialog = true
-                }
+                presetToConfirm = presetToSave(base = localPresetSelected.value, draft = customDraft)
+                showCustomError = isCustomOptionSelected && presetToConfirm == null
             },
             text = stringResource(id = R.string.ns_network_server_save),
             modifier = Modifier.fillMaxWidth(),
         )
-        if (showRestartDialog) {
+        presetToConfirm?.let { preset ->
             DarkfiRestartConnectionDialog(
                 onConfirm = {
-                    showRestartDialog = false
+                    presetToConfirm = null
+                    localPresetSelected.value = preset
+                    onPresetSelect(preset)
                     AppDaemonCoordinator.get().restartConnection()
                 },
-                onDismiss = { showRestartDialog = false },
+                onDismiss = { presetToConfirm = null },
             )
         }
     }
@@ -211,6 +215,7 @@ private fun ServerOptionRow(
 @Composable
 private fun CustomServerFields(
     draft: CustomServerDraft,
+    isInvalid: Boolean,
     onDraftChange: (CustomServerDraft) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
@@ -227,8 +232,14 @@ private fun CustomServerFields(
                         color = WalletTheme.colors.secondaryTitleText,
                     )
                 },
-                keyboardOptions = KeyboardOptions.Default.copy(imeAction = ImeAction.Done),
-                maxLines = 1,
+                isError = isInvalid,
+                keyboardOptions =
+                    KeyboardOptions.Default.copy(
+                        autoCorrectEnabled = false,
+                        keyboardType = KeyboardType.Uri,
+                        imeAction = ImeAction.Next,
+                    ),
+                singleLine = true,
                 modifier = Modifier.weight(HOST_FIELD_WEIGHT),
             )
             Spacer(modifier = Modifier.width(10.dp))
@@ -246,8 +257,16 @@ private fun CustomServerFields(
                         keyboardType = KeyboardType.Number,
                         imeAction = ImeAction.Done,
                     ),
-                maxLines = 1,
+                isError = isInvalid,
+                singleLine = true,
                 modifier = Modifier.weight(PORT_FIELD_WEIGHT),
+            )
+        }
+        if (isInvalid) {
+            Spacer(modifier = Modifier.height(4.dp))
+            BodyMedium(
+                text = stringResource(id = R.string.ns_network_server_invalid),
+                color = MaterialTheme.colorScheme.error,
             )
         }
         Spacer(modifier = Modifier.height(12.dp))
