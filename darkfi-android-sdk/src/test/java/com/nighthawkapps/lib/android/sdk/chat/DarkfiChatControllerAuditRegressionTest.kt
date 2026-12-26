@@ -17,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.TestScope
@@ -200,6 +201,29 @@ class DarkfiChatControllerAuditRegressionTest {
             } finally {
                 scope.cancel()
             }
+        }
+    }
+
+    /** The first sync over Nym takes minutes. Each hour of history must show once it is there. */
+    @Test
+    fun messagesShowWhileTheSyncStillRuns() {
+        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
+        gateway.phase = "syncing_dag"
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            controller.connectOrRetry()
+            runBlocking {
+                withTimeout(10_000L) {
+                    while (gateway.callback == null) delay(20L)
+                    gateway.callback?.onMessage("first-hour", "#dev", "alice", "hi", 1_000uL, false)
+                    val shown = controller.messagesByChannel.first { it["#dev"].orEmpty().isNotEmpty() }
+                    assertEquals(listOf("first-hour"), shown["#dev"].orEmpty().map { it.eventId })
+                }
+            }
+            assertEquals(DarkfiChatConnectionState.Connecting, controller.connectionState.value)
+        } finally {
+            scope.cancel()
         }
     }
 
