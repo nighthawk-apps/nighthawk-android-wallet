@@ -576,7 +576,12 @@ internal fun BottomNavigation(navController: NavController) {
                     // The label below names the tab.
                     icon = { Icon(painter = painterResource(id = bottomNavItem.icon), contentDescription = null) },
                     enabled = true,
-                    label = { FittedLabel(stringResource(id = bottomNavItem.title), MaterialTheme.typography.bodySmall) },
+                    label = {
+                        FittedLabel(
+                            text = stringResource(id = bottomNavItem.title),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    },
                     alwaysShowLabel = true,
                     colors =
                         NavigationBarItemDefaults.colors(

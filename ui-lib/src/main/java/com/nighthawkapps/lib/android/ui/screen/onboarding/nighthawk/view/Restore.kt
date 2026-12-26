@@ -57,7 +57,12 @@ private val TOKEN_SPLIT_REGEX = "\\s+".toRegex()
 fun RestorePreview() {
     WalletTheme(darkTheme = false) {
         Surface {
-            Restore(validation = SeedPhraseValidation.BadWord("zebar"), onSeedValueChanged = {}, onContinue = { _, _ -> }) {}
+            Restore(
+                validation = SeedPhraseValidation.BadWord("zebar"),
+                onSeedValueChanged = {},
+                onContinue = { _, _ -> },
+                onBack = {},
+            )
         }
     }
 }
