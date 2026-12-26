@@ -22,7 +22,8 @@ Privacy
 - The seed, restore, and backup screens block screenshots
 
 License
-MIT. Use is covered only by that license. There are no additional terms of service.
+MIT. Terms: https://nighthawkwallet.com/termsconditions/
+Privacy policy: https://nighthawkwallet.com/privacypolicy/
 
 This is package com.nighthawkwallet.android.testnet, flavor darkfitestnet. It is a DarkFi testnet build and not a mainnet release. The app is provided "as is", without warranty.
 
