@@ -138,7 +138,8 @@ private fun NighthawkSendFlow(
         sendViewModel.selectTokenIfUnset(defaultToken?.tokenId ?: return@LaunchedEffect)
     }
 
-    val amountOk = DarkfiAmountParser.parseDisplayAmountToDrkString(amountText) != null
+    val normalizedAmount = amountText.typedDecimal()
+    val amountOk = DarkfiAmountParser.parseDisplayAmountToDrkString(normalizedAmount) != null
     val balanceAtomic = walletSnapshot?.confirmedBalanceAtomic ?: 0L
     val nativeAvailable = synchronizer?.supportsNativeTransfer == true
     val isUnifOmrActive =
@@ -146,12 +147,12 @@ private fun NighthawkSendFlow(
             remember(stage) { DarkfiChatPreferences(activity).strictOmrOnly }
     val fieldsReady = nativeAvailable && recipient.isNotBlank() && amountOk
 
-    LaunchedEffect(recipient, amountText, memoText, selectedTokenId, fieldsReady, stage) {
+    LaunchedEffect(recipient, normalizedAmount, memoText, selectedTokenId, fieldsReady, stage) {
         if (!fieldsReady || stage != SendStage.Review) return@LaunchedEffect
         delay(400)
         sendViewModel.estimateFee(
             recipient,
-            amountText,
+            normalizedAmount,
             tokenId = selectedTokenId,
             paymentMemo = memoText.ifBlank { null },
         )
@@ -217,7 +218,7 @@ private fun NighthawkSendFlow(
                             confirmedDrkBalanceAtomic = balanceAtomic,
                             tokenBalances = tokenBalances,
                             selectedTokenId = selectedTokenId,
-                            amountDisplay = amountText,
+                            amountDisplay = normalizedAmount,
                         )
                     } else {
                         null
@@ -241,7 +242,7 @@ private fun NighthawkSendFlow(
                             else -> errorMessage
                         },
                     onBack = { goBackStage() },
-                    onAmountChanged = { sendViewModel.setAmountText(it.typedDecimal()) },
+                    onAmountChanged = { sendViewModel.setAmountText(it) },
                     onTokenSelected = { sendViewModel.setSelectedTokenId(it) },
                     onMaxAmount = {
                         scope.launch {
@@ -255,6 +256,7 @@ private fun NighthawkSendFlow(
                                 } else {
                                     0L
                                 }
+                            val sep = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
                             sendViewModel.setAmountText(
                                 DarkfiAmountFormatter.formatAtomic(
                                     maxSpendableAtomic(
@@ -262,7 +264,7 @@ private fun NighthawkSendFlow(
                                         feeAtomic = reservedFee,
                                         feePaidFromThisAsset = selectedAsset.isNativeDrk,
                                     ),
-                                ),
+                                ).replace('.', sep),
                             )
                         }
                     },
@@ -307,7 +309,7 @@ private fun NighthawkSendFlow(
                                 sendViewModel.setStage(SendStage.Sending)
                                 sendViewModel.submitTransfer(
                                     recipientAddress = recipient,
-                                    amountDisplay = amountText,
+                                    amountDisplay = normalizedAmount,
                                     confirmedBalanceAtomic = balanceAtomic,
                                     tokenId = selectedTokenId,
                                     paymentMemo = memoText.ifBlank { null },
@@ -328,7 +330,7 @@ private fun NighthawkSendFlow(
                                 sendViewModel.setStage(SendStage.Sending)
                                 sendViewModel.submitTransfer(
                                     recipientAddress = recipient,
-                                    amountDisplay = amountText,
+                                    amountDisplay = normalizedAmount,
                                     confirmedBalanceAtomic = balanceAtomic,
                                     tokenId = selectedTokenId,
                                     paymentMemo = memoText.ifBlank { null },
@@ -344,7 +346,7 @@ private fun NighthawkSendFlow(
                                 confirmedDrkBalanceAtomic = balanceAtomic,
                                 tokenBalances = tokenBalances,
                                 selectedTokenId = selectedTokenId,
-                                amountDisplay = amountText,
+                                amountDisplay = normalizedAmount,
                             )
                         } else {
                             null
@@ -401,7 +403,7 @@ private fun NighthawkSendFlow(
                                     sendViewModel.setStage(SendStage.Sending)
                                     sendViewModel.submitTransfer(
                                         recipientAddress = recipient,
-                                        amountDisplay = amountText,
+                                        amountDisplay = normalizedAmount,
                                         confirmedBalanceAtomic = balanceAtomic,
                                         tokenId = selectedTokenId,
                                         paymentMemo = memoText.ifBlank { null },
@@ -451,7 +453,7 @@ private fun NighthawkSendFlow(
                             payment
                                 .receipt(
                                     recipient = recipient,
-                                    amount = amountText,
+                                    amount = normalizedAmount,
                                     memo = memoText.ifBlank { null },
                                     isDrk = selectedTokenId == null || isNativeDrkToken(selectedTokenId, tokenBalances),
                                     txId = lastTxId.orEmpty(),

@@ -12,15 +12,18 @@ class TypedDecimalTest {
     ) = DarkfiAmountParser.parseDisplayAmountToAtomic(typed.typedDecimal(separator))
 
     @Test
-    fun theSeparatorOfThePhoneAndADotBothWork() {
+    fun theSeparatorOfThePhoneWorks() {
         assertEquals(725_000_000L, atomic("7,25", ','))
-        assertEquals(725_000_000L, atomic("7.25", ','))
+        assertEquals(150_000_000L, atomic("1,5", ','))
+        assertEquals(100_050_000L, atomic("1,0005", ','))
         assertEquals(725_000_000L, atomic("7.25", '.'))
     }
 
     @Test
-    fun aThousandsSeparatorIsRefused() {
+    fun aThousandsSeparatorOrWrongDecimalSeparatorIsRefused() {
         assertNull(atomic("1,000", '.'))
+        assertNull(atomic("1.000", ','))
+        assertNull(atomic("7.25", ','))
         assertNull(atomic("1.000,5", ','))
     }
 }

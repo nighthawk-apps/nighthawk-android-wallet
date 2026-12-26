@@ -3,12 +3,11 @@ package com.nighthawkapps.lib.android.global
 import android.net.Uri
 import android.util.Base64
 import androidx.core.net.toUri
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentMemo
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.AMOUNT_QUERY
 import com.nighthawkapps.lib.android.ui.common.MEMO_QUERY
-import java.math.BigDecimal
-import java.math.RoundingMode
 
 object DeepLinkUtil {
     private const val SCHEME = "drk"
@@ -141,11 +140,5 @@ object DeepLinkUtil {
         val memo: String?,
     )
 
-    private fun parseAtomicDrk(display: String): Long? {
-        return runCatching {
-            val bd = BigDecimal(display.trim())
-            if (bd <= BigDecimal.ZERO) return null
-            bd.movePointRight(8).setScale(0, RoundingMode.DOWN).longValueExact()
-        }.getOrNull()
-    }
+    private fun parseAtomicDrk(display: String): Long? = DarkfiAmountParser.parseDisplayAmountToAtomic(display)
 }

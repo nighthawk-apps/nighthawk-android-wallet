@@ -38,6 +38,8 @@ class DeepLinkUtilTest {
     @Test
     fun rejectsInvalidAmount() {
         assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=-1")))
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=1.123456789")))
+        assertNull(DeepLinkUtil.buildPaymentRequestUri("drk_u1abc", "1.123456789"))
     }
 
     @Test

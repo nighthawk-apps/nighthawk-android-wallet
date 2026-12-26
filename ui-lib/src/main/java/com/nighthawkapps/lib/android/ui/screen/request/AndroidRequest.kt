@@ -80,7 +80,7 @@ internal fun RequestMoneyScreen(
         remember(receiveAddress, amountText, memoText) {
             DeepLinkUtil.buildPaymentRequestUri(
                 address = receiveAddress,
-                amountDisplay = amountText.ifBlank { null },
+                amountDisplay = amountText.ifBlank { null }?.typedDecimal(),
                 memo = memoText.ifBlank { null },
             )
         }
@@ -113,7 +113,7 @@ internal fun RequestMoneyScreen(
         Spacer(modifier = Modifier.height(16.dp))
         OutlinedTextField(
             value = amountText,
-            onValueChange = { amountText = it.typedDecimal() },
+            onValueChange = { amountText = it },
             modifier = Modifier.fillMaxWidth(),
             label = { BodyMedium(text = stringResource(R.string.ns_request_amount_hint)) },
             singleLine = true,

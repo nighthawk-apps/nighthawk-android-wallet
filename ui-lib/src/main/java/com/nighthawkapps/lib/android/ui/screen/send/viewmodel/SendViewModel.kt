@@ -161,9 +161,10 @@ class SendViewModel(
     }
 
     fun applyDeepLink(data: DeepLinkUtil.SendDeepLinkData) {
+        val sep = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
         applyIncoming(
             recipientAddress = data.address,
-            amountDisplay = data.amount?.let { DarkfiAmountFormatter.formatAtomic(it) },
+            amountDisplay = data.amount?.let { DarkfiAmountFormatter.formatAtomic(it).replace('.', sep) },
             memo = data.memo,
         )
     }

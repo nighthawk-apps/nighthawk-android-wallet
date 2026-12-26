@@ -42,7 +42,7 @@ internal fun DrkComposerDialog(
     fun link(
         to: String,
         text: String?
-    ) = if (isMemoTooLong) null else DeepLinkUtil.buildPaymentRequestUri(to, amount, text)
+    ) = if (isMemoTooLong) null else DeepLinkUtil.buildPaymentRequestUri(to, amount.typedDecimal(), text)
 
     @Composable
     fun SendButton(
@@ -63,7 +63,7 @@ internal fun DrkComposerDialog(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = amount,
-                    onValueChange = { amount = it.typedDecimal() },
+                    onValueChange = { amount = it },
                     label = { Text(stringResource(R.string.ns_request_amount_hint)) },
                     isError = amount.isNotBlank() && link(receiveAddress, null) == null,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
