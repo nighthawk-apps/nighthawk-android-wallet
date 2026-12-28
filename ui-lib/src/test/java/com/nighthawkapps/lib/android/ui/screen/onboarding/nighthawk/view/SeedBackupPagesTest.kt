@@ -1,5 +1,10 @@
 package com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view
 
+import android.text.InputType
+import android.view.inputmethod.EditorInfo
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.InterceptPlatformTextInput
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
@@ -67,5 +72,35 @@ class SeedBackupPagesTest {
         assertEquals(0, done)
         compose.onNodeWithText(next).assertIsEnabled().performClick()
         assertEquals(1, done)
+    }
+
+    /** The keyboard is told that this is a password, so it neither suggests nor learns the words. */
+    @OptIn(ExperimentalComposeUiApi::class)
+    @Test
+    fun the_keyboard_does_not_learn_the_words() {
+        var asked: EditorInfo? = null
+        compose.setContent {
+            WalletTheme(darkTheme = true) {
+                InterceptPlatformTextInput(
+                    interceptor = { request, nextHandler ->
+                        asked = EditorInfo().also { request.createInputConnection(it) }
+                        nextHandler.startInputMethod(request)
+                    },
+                ) {
+                    SeedConfirmationPage(
+                        seedWords = words,
+                        challengeIndices = listOf(0),
+                        answers = mutableStateMapOf(),
+                        onContinue = {},
+                        onBack = {},
+                    )
+                }
+            }
+        }
+        compose.onNode(hasSetTextAction()).performClick()
+        compose.waitForIdle()
+        val type = checkNotNull(asked) { "no keyboard was asked for" }.inputType
+        assertEquals(InputType.TYPE_TEXT_VARIATION_PASSWORD, type and InputType.TYPE_MASK_VARIATION)
+        assertEquals(0, type and InputType.TYPE_TEXT_FLAG_AUTO_CORRECT)
     }
 }
