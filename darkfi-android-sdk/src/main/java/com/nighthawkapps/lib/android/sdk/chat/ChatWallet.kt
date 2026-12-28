@@ -63,6 +63,7 @@ data class NighthawkContact(
 )
 
 object ChatInvoices {
+    private const val DRK = "DRK"
     private val TOKEN =
         Regex("""(?i)(?:drk|darkfi):[^\s<>"']+""")
 
@@ -72,6 +73,10 @@ object ChatInvoices {
         return parse(raw)
     }
 
+    /**
+     * Null when Pay would send something else than the card says: Pay reads only the first of two
+     * equal fields, and it always pays in DRK. Such a link stays plain text.
+     */
     fun parse(raw: String): ChatInvoice? {
         val input = raw.trim()
         val lower = input.lowercase(Locale.ROOT)
@@ -90,12 +95,14 @@ object ChatInvoices {
         var amount: String? = null
         var memo: String? = null
         var token: String? = null
+        val seen = mutableSetOf<String>()
         if (q >= 0) {
             for (pair in rest.substring(q + 1).split('&')) {
                 if (pair.isEmpty()) continue
                 val eq = pair.indexOf('=')
                 val key = (if (eq >= 0) pair.substring(0, eq) else pair).lowercase(Locale.ROOT)
                 val value = urlDecode(if (eq >= 0) pair.substring(eq + 1) else "")
+                if (!seen.add(key)) return null
                 when (key) {
                     "amount" -> if (value.isNotBlank()) amount = value
                     "token" -> if (value.isNotBlank()) token = value
@@ -103,6 +110,7 @@ object ChatInvoices {
                 }
             }
         }
+        if (token?.equals(DRK, ignoreCase = true) == false) return null
         return ChatInvoice(
             uri = input,
             address = address,

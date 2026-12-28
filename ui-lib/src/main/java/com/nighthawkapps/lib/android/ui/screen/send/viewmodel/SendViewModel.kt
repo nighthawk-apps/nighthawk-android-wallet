@@ -29,6 +29,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.text.DecimalFormatSymbols
 
 class SendViewModel(
     application: Application,
@@ -113,7 +114,8 @@ class SendViewModel(
     /**
      * Merge a scan or navigation argument into the draft. Null fields are left
      * alone so a QR scan does not wipe an amount or memo the user already typed.
-     * Stage advances to Review only when this payload itself includes an amount.
+     * Stage advances to Review only when this payload itself includes an amount and a DarkFi
+     * address. [amountDisplay] has a dot, the draft has the decimal separator of the phone.
      */
     fun applyIncoming(
         recipientAddress: String? = null,
@@ -129,7 +131,7 @@ class SendViewModel(
             applied = true
         }
         if (amountValue != null) {
-            savedStateHandle[KEY_AMOUNT] = amountValue
+            savedStateHandle[KEY_AMOUNT] = amountValue.replace('.', DecimalFormatSymbols.getInstance().decimalSeparator)
             applied = true
         }
         if (memo != null) {
@@ -145,7 +147,7 @@ class SendViewModel(
         }
         val next =
             when {
-                recipientValue != null && amountValue != null -> {
+                recipientValue != null && amountValue != null && isDarkfiAddress(recipientValue) -> {
                     SendStage.Review.name
                 }
 
@@ -161,10 +163,9 @@ class SendViewModel(
     }
 
     fun applyDeepLink(data: DeepLinkUtil.SendDeepLinkData) {
-        val sep = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
         applyIncoming(
             recipientAddress = data.address,
-            amountDisplay = data.amount?.let { DarkfiAmountFormatter.formatAtomic(it).replace('.', sep) },
+            amountDisplay = data.amount?.let { DarkfiAmountFormatter.formatAtomic(it) },
             memo = data.memo,
         )
     }

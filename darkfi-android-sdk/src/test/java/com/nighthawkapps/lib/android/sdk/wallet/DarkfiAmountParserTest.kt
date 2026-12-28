@@ -31,4 +31,26 @@ class DarkfiAmountParserTest {
         assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString("0"))
         assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString("-1"))
     }
+
+    /** `1e999999999` is a few characters long and asks for a number with a billion digits. */
+    @Test
+    fun rejects_an_exponent_or_a_sign_before_any_arithmetic() {
+        listOf("1e2", "1E+2", "+1", "1e999999999", "1e-999999999", "1".repeat(1_000_000)).forEach { text ->
+            assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString(text), text.take(20))
+            assertNull(DarkfiAmountParser.parseDisplayAmountToAtomic(text), text.take(20))
+        }
+    }
+
+    @Test
+    fun accepts_what_a_keypad_types() {
+        assertEquals("7", DarkfiAmountParser.parseDisplayAmountToDrkString("7."))
+        assertEquals("0.5", DarkfiAmountParser.parseDisplayAmountToDrkString(".5"))
+        assertEquals("100", DarkfiAmountParser.parseDisplayAmountToDrkString("100.00"))
+        assertEquals("7.25", DarkfiAmountParser.parseDisplayAmountToDrkString("\u0667.\u0662\u0665"))
+    }
+
+    @Test
+    fun rejects_an_amount_that_no_balance_can_hold() {
+        assertNull(DarkfiAmountParser.parseDisplayAmountToDrkString("99999999999999999"))
+    }
 }

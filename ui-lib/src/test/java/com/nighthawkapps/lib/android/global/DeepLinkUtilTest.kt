@@ -2,6 +2,8 @@ package com.nighthawkapps.lib.android.global
 
 import android.net.Uri
 import android.util.Base64
+import com.nighthawkapps.lib.android.sdk.chat.ChatInvoices
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentMemo
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -40,6 +42,26 @@ class DeepLinkUtilTest {
         assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=-1")))
         assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=1.123456789")))
         assertNull(DeepLinkUtil.buildPaymentRequestUri("drk_u1abc", "1.123456789"))
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=1e2")))
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=1e999999999")))
+    }
+
+    /** The chat card is all the user sees of a link, so it must name what Pay fills in, or not appear. */
+    @Test
+    fun aChatCardNeverNamesAnotherAmountThanPayFillsIn() {
+        assertEquals("2", ChatInvoices.parse("drk:drk_u1abc?amount=2&token=DRK")?.amount)
+        val misleading =
+            listOf(
+                "drk:drk_u1abc?amount=1000&amount=1",
+                "drk:drk_u1abc?amount=1000&AMOUNT=1",
+                "drk:drk_u1abc?amount=1000#&amount=1",
+                "drk:drk_u1abc?amount=5&token=JUNK",
+            )
+        misleading.forEach { link ->
+            val card = ChatInvoices.parse(link) ?: return@forEach
+            val shown = "${card.amount?.let(DarkfiAmountParser::parseDisplayAmountToAtomic)} ${card.token ?: "DRK"}"
+            assertEquals(link, "${DeepLinkUtil.getSendDeepLinkData(Uri.parse(link))?.amount} DRK", shown)
+        }
     }
 
     @Test

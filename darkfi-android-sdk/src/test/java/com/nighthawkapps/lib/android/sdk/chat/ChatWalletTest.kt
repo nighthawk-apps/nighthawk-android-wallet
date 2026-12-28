@@ -19,6 +19,15 @@ class ChatWalletTest {
         assertEquals("DRK", invoice.token)
     }
 
+    /** Pay reads the first amount and always pays in DRK, so a card would name another payment. */
+    @Test
+    fun aLinkThatPayReadsDifferently_getsNoCard() {
+        val queries = listOf("amount=1000&amount=1", "amount=1000&AMOUNT=1", "amount=5&token=JUNK")
+        val links = queries.map { "drk:drk1abc?$it" }
+        assertEquals(listOf(null, null, null), links.map(ChatInvoices::parse))
+        assertEquals(listOf(false, false, false), links.map(::isOnlyChatPayment))
+    }
+
     @Test
     fun receipt_roundTripsPhase() {
         val encoded =

@@ -238,7 +238,7 @@ fun positiveDaoAmount(raw: String): BigDecimal? {
         raw
             .trim()
             .typedDecimal()
-            .takeIf { it.isNotEmpty() && it.count { c -> c == '.' } <= 1 }
+            .takeIf { it.length <= MAX_AMOUNT_LENGTH && it.all { c -> c.isDigit() || c == '.' } }
             ?.let { runCatching { BigDecimal(it) }.getOrNull() }
             ?.stripTrailingZeros()
     return normalized?.takeIf { it.signum() > 0 && it.scale() <= DAO_AMOUNT_DECIMALS }
@@ -247,3 +247,6 @@ fun positiveDaoAmount(raw: String): BigDecimal? {
 fun BigDecimal.plainAmount(): String = stripTrailingZeros().toPlainString()
 
 const val DAO_AMOUNT_DECIMALS = 8
+
+/** More digits than any amount has. An exponent such as `1e999999999` is refused with every other letter. */
+private const val MAX_AMOUNT_LENGTH = 64

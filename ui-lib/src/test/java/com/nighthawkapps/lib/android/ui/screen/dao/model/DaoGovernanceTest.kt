@@ -107,6 +107,12 @@ class DaoGovernanceTest {
         assertNull(positiveDaoAmount("1.123456789"))
         assertNull(positiveDaoAmount("1.2.3"))
     }
+
+    /** `1e999999999` passed the scale check and was then written out with a billion zeros. */
+    @Test
+    fun amounts_rejectAnExponentOrASign() {
+        listOf("1e2", "1E+2", "+1", "1e999999999").forEach { assertNull(it, positiveDaoAmount(it)) }
+    }
 }
 
 class DaoVotingClockTest {

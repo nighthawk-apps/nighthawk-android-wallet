@@ -3,11 +3,11 @@
 package com.nighthawkapps.lib.android.sdk.wallet
 
 import java.math.BigDecimal
-import java.math.RoundingMode
 
 /** Parses UI DRK amounts into the decimal strings consumed by upstream `drk.transfer`. */
 object DarkfiAmountParser {
     const val DRK_DECIMALS = 8
+    private const val MAX_AMOUNT_LENGTH = 64
 
     /**
      * Converts a user-entered amount (e.g. `1.5`) into a `drk`-compatible decimal string.
@@ -15,24 +15,20 @@ object DarkfiAmountParser {
      * smallest unit: a payment must be the amount that was typed, not a shortened one.
      */
     fun parseDisplayAmountToDrkString(display: String): String? {
-        val trimmed = display.trim()
-        if (trimmed.isEmpty()) return null
-        return runCatching {
-            val bd = BigDecimal(trimmed)
-            if (bd <= BigDecimal.ZERO) return null
-            bd.setScale(DRK_DECIMALS, RoundingMode.UNNECESSARY).stripTrailingZeros().toPlainString()
-        }.getOrNull()
+        val atomic = parseDisplayAmountToAtomic(display) ?: return null
+        return BigDecimal(atomic).movePointLeft(DRK_DECIMALS).stripTrailingZeros().toPlainString()
     }
 
-    /** Smallest-unit DRK for balance checks (matches upstream `decode_base10` rounding). */
+    /**
+     * Smallest-unit DRK. Only digits and a dot get as far as [BigDecimal]: `1e999999999` in a payment
+     * link would otherwise be written out with all its zeros.
+     */
     fun parseDisplayAmountToAtomic(display: String): Long? {
-        val drkAmount = parseDisplayAmountToDrkString(display) ?: return null
-        return runCatching {
-            BigDecimal(drkAmount)
-                .movePointRight(DRK_DECIMALS)
-                .setScale(0, RoundingMode.DOWN)
-                .longValueExact()
-        }.getOrNull()
+        val trimmed = display.trim()
+        if (trimmed.length > MAX_AMOUNT_LENGTH || !trimmed.all { it.isDigit() || it == '.' }) return null
+        return runCatching { BigDecimal(trimmed).movePointRight(DRK_DECIMALS).longValueExact() }
+            .getOrNull()
+            ?.takeIf { it > 0 }
     }
 }
 

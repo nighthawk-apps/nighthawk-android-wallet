@@ -49,6 +49,7 @@ import com.nighthawkapps.lib.android.ui.screen.send.nighthawk.view.SendConfirmat
 import com.nighthawkapps.lib.android.ui.screen.send.viewmodel.SendViewModel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.text.DecimalFormatSymbols
 
 /**
  * Full Nighthawk send wizard.
@@ -256,15 +257,16 @@ private fun NighthawkSendFlow(
                                 } else {
                                     0L
                                 }
-                            val sep = java.text.DecimalFormatSymbols.getInstance().decimalSeparator
+                            val sep = DecimalFormatSymbols.getInstance().decimalSeparator
                             sendViewModel.setAmountText(
-                                DarkfiAmountFormatter.formatAtomic(
-                                    maxSpendableAtomic(
-                                        availableAtomic = selectedAsset.availableAtomic,
-                                        feeAtomic = reservedFee,
-                                        feePaidFromThisAsset = selectedAsset.isNativeDrk,
-                                    ),
-                                ).replace('.', sep),
+                                DarkfiAmountFormatter
+                                    .formatAtomic(
+                                        maxSpendableAtomic(
+                                            availableAtomic = selectedAsset.availableAtomic,
+                                            feeAtomic = reservedFee,
+                                            feePaidFromThisAsset = selectedAsset.isNativeDrk,
+                                        ),
+                                    ).replace('.', sep),
                             )
                         }
                     },
