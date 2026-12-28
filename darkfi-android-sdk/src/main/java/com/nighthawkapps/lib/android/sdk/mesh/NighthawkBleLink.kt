@@ -1032,7 +1032,7 @@ internal object BleConnect {
             link.peers.admitWithRssi(
                 id = id,
                 rssi = rssi,
-                nowMs = System.currentTimeMillis(),
+                nowMs = monotonicMs(),
                 canConnectImmediately = true,
                 pending = true,
             )
