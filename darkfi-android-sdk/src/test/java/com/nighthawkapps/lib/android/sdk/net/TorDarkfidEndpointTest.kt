@@ -86,6 +86,7 @@ class TorDarkfidEndpointTest {
     fun custom_socks_host_in_uri() {
         val prefs = DarkfiChatPreferences(application)
         prefs.privacyNetwork = PrivacyNetwork.Tor
+        prefs.useEmbeddedTor = false
         prefs.socksHost = "10.0.0.5"
         prefs.socksPort = 9150
         val endpoint = DarkfiEndpoint("node.dark.fi", DarkfiEndpoint.LIGHTWALLET_GRPC_PORT, false)

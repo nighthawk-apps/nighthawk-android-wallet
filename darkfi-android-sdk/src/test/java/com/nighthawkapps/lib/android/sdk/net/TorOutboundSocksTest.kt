@@ -2,6 +2,8 @@ package com.nighthawkapps.lib.android.sdk.net
 
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.chat.TorIntegrationHelper
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircP2pTransport
+import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -56,6 +58,7 @@ class TorOutboundSocksTest {
     fun proxyForClearnetHttp_whenTor_usesSocksInetAddressFromPrefs() {
         val prefs = DarkfiChatPreferences(application)
         prefs.privacyNetwork = PrivacyNetwork.Tor
+        prefs.useEmbeddedTor = false
         prefs.socksHost = ""
         prefs.socksPort = 9150
 
@@ -66,6 +69,21 @@ class TorOutboundSocksTest {
         prefs.socksHost = "127.10.33.77"
         val proxyCustom = TorOutboundSocks.proxyForClearnetHttp(application)!!
         assertEquals(InetSocketAddress("127.10.33.77", 9150), proxyCustom.address())
+    }
+
+    @Test
+    fun builtInTor_isOnThisDevice_evenAfterAProxyElsewhere() {
+        val prefs = DarkfiChatPreferences(application)
+        prefs.privacyNetwork = PrivacyNetwork.Tor
+        prefs.socksHost = "10.0.0.5"
+        prefs.useEmbeddedTor = true
+
+        val wallet = TorOutboundSocks.proxyForClearnetHttp(application)!!.address()
+        assertEquals(InetSocketAddress(TorIntegrationHelper.DEFAULT_SOCKS_HOST, prefs.socksPort), wallet)
+        assertEquals(
+            DarkircP2pTransport.TorViaSocks5(TorIntegrationHelper.DEFAULT_SOCKS_HOST, prefs.socksPort),
+            AppTorCoordinator.resolveDarkircP2pTransport(application),
+        )
     }
 
     @Test

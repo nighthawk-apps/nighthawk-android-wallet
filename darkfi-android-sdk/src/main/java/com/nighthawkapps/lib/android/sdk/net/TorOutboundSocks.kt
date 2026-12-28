@@ -51,7 +51,7 @@ object TorOutboundSocks {
 
             PrivacyNetwork.Tor -> {
                 InetSocketAddress(
-                    prefs.socksHost.trim().ifBlank { TorIntegrationHelper.DEFAULT_SOCKS_HOST },
+                    prefs.torProxyHost,
                     prefs.socksPort,
                 )
             }

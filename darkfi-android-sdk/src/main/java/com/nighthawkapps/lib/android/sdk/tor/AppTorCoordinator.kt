@@ -233,8 +233,7 @@ object AppTorCoordinator {
 
             PrivacyNetwork.Tor -> {
                 DarkircP2pTransport.TorViaSocks5(
-                    socksHost =
-                        prefs.socksHost.trim().ifBlank { TorIntegrationHelper.DEFAULT_SOCKS_HOST },
+                    socksHost = prefs.torProxyHost,
                     socksPort = prefs.socksPort,
                 )
             }
@@ -257,8 +256,7 @@ object AppTorCoordinator {
 
             PrivacyNetwork.Tor -> {
                 DarkfidP2pTransport.TorViaSocks5(
-                    socksHost =
-                        prefs.socksHost.trim().ifBlank { TorIntegrationHelper.DEFAULT_SOCKS_HOST },
+                    socksHost = prefs.torProxyHost,
                     socksPort = prefs.socksPort,
                 )
             }

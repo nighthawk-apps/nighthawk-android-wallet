@@ -160,6 +160,10 @@ class DarkfiChatPreferences(
             sp.edit().putBoolean(KEY_EMBEDDED_TOR, value).apply()
         }
 
+    /** Where Tor listens. The built-in one is always on this device, also after the user had a proxy elsewhere. */
+    val torProxyHost: String
+        get() = if (useEmbeddedTor) TorIntegrationHelper.DEFAULT_SOCKS_HOST else socksHost
+
     /**
      * When true (default), start packaged **darkirc** so the IRC client can reach `127.0.0.1:6667`
      * without a desktop (foreground service).

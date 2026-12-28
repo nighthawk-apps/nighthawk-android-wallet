@@ -152,7 +152,7 @@ internal fun TorNetworkSettingsScreen(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 TorSocksHostField(
-                    enabled = true,
+                    enabled = !useEmbeddedTor,
                     socksHost = socksHost,
                     onSocksHostChange = { socksHost = it },
                 )
