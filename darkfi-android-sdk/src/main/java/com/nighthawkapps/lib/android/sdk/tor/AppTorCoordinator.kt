@@ -11,7 +11,6 @@ import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
 import com.nighthawkapps.lib.android.sdk.net.TransportNative
-import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPaths
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidEmbeddedRunner
@@ -84,8 +83,9 @@ object AppTorCoordinator {
     }
 
     /** Arti keeps its directory here. Rust must know before it starts Arti. */
-    internal fun useAppStorage(app: Context) =
+    internal fun useAppStorage(app: Context) {
         setNetworkStorageDir(DrkWalletPaths.cacheDir(app).apply { mkdirs() }.absolutePath)
+    }
 
     /** Stop the in-process Arti proxy when Tor is no longer the app network. */
     fun stopEmbeddedTor() {
@@ -221,40 +221,6 @@ object AppTorCoordinator {
         return if (stillWantsTor) port else null
     }
 
-    /**
-     * Settings toggle or profile change: start/stop embedded Tor and restart embedded darkirc so P2P
-     * profile matches upstream `use_tor.txt` semantics.
-     */
-    suspend fun applyTorRoutingEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        val app = context.applicationContext
-        val prefs = DarkfiChatPreferences(app)
-        prefs.routeOutboundThroughTor = enabled
-        if (enabled) {
-            ensureSocksReady(app)
-        } else {
-            stopArtiProxy()
-            _bootstrapState.value = TorBootstrapUiState.Disabled
-        }
-        restartEmbeddedDarkircForTransport(app)
-        restartEmbeddedDarkfidForTransport(app)
-    }
-
-    /**
-     * Full stack refresh after Tor routing change: darkirc P2P profile + wallet native reconnect.
-     */
-    suspend fun applyTorRoutingEnabledWithWalletReload(
-        context: Context,
-        enabled: Boolean,
-        walletCoordinator: DarkfiWalletCoordinator,
-    ) {
-        applyTorRoutingEnabled(context, enabled)
-        walletCoordinator.reloadSynchronizer()
-        walletCoordinator.rescanBlockchain()
-    }
-
     fun resolveDarkircP2pTransport(context: Context): DarkircP2pTransport {
         val prefs = DarkfiChatPreferences(context.applicationContext)
         return when (SessionTransport.effective(prefs)) {
@@ -323,22 +289,6 @@ object AppTorCoordinator {
         }
         Twig.info { "AppTor: restarting embedded darkfid for P2P ${resolveDarkfidP2pTransport(app)}" }
         DarkfidDaemonBootstrap.restartEmbedded(app)
-    }
-
-    /**
-     * After SOCKS host/port or built-in Tor toggle changes (Settings → Tor network), refresh Tor SOCKS
-     * and restart embedded darkirc so P2P/event-graph transport matches prefs, then nudge IRC reconnect.
-     */
-    suspend fun applyNetworkProfileChange(context: Context) {
-        val app = context.applicationContext
-        val prefs = DarkfiChatPreferences(app)
-        if (prefs.routeOutboundThroughTor && prefs.useEmbeddedTor) {
-            ensureSocksReady(app)
-        } else if (!prefs.useEmbeddedTor) {
-            stopArtiProxy()
-        }
-        restartEmbeddedDarkircForTransport(app)
-        DarkfiChatConnectionBridge.requestReconnect()
     }
 
     private const val EXTERNAL_SOCKS_DEADLINE_MS = 30_000L

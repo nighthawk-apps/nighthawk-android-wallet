@@ -157,9 +157,8 @@ object AppNymCoordinator {
     }
 
     /**
-     * Settings change that must outlive the screen. Choosing Nym shows the splash, which
-     * disposes the settings composition and would cancel a [rememberCoroutineScope] job
-     * before the tunnel is marked ready.
+     * Settings change that must outlive the screen: another [network], or other options for the
+     * same one. A later change ends this one.
      */
     fun applyPrivacyNetworkAsync(
         context: Context,
@@ -196,11 +195,9 @@ object AppNymCoordinator {
             runCatching { stopNymProxy() }
             _bootstrapState.value = TorBootstrapUiState.Disabled
         }
-        if (targetNetwork == PrivacyNetwork.Tor) {
-            runCatching { AppTorCoordinator.useAppStorage(app) }
-        } else {
-            AppTorCoordinator.stopEmbeddedTor()
-        }
+        // Also before Tor itself: a proxy that runs already would stay on its old port.
+        AppTorCoordinator.stopEmbeddedTor()
+        if (targetNetwork == PrivacyNetwork.Tor) runCatching { AppTorCoordinator.useAppStorage(app) }
         val kind =
             when (targetNetwork) {
                 PrivacyNetwork.Tor -> 1
@@ -209,6 +206,8 @@ object AppNymCoordinator {
             }
         // Before chat connects: this changes the password of the proxy, and chat reads it only once.
         TransportNative.apply(kind, prefs.nymSocksPort, prefs.socksPort)
+        // Rust starts its own Tor every time. It would take the port of the user's Tor.
+        if (targetNetwork == PrivacyNetwork.Tor && !prefs.useEmbeddedTor) AppTorCoordinator.stopEmbeddedTor()
         if (targetNetwork == PrivacyNetwork.Nym) connect(app, anew = true)
         AppTorCoordinator.restartEmbeddedDarkircForTransport(app)
         when (targetNetwork) {

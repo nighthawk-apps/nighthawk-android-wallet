@@ -25,6 +25,8 @@ import com.nighthawkapps.lib.android.sdk.chat.hud.OutboundPeerSlots
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiChatStatusRegistry
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
+import com.nighthawkapps.lib.android.sdk.net.SocksAuthCredentials
+import com.nighthawkapps.lib.android.sdk.net.TransportNative
 import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
 import com.nighthawkapps.lib.android.sdk.time.nowUnixSeconds
 import com.nighthawkapps.lib.android.spackle.Twig
@@ -389,12 +391,7 @@ class DarkfiChatController internal constructor(
             val wanted = chatTransportFor(SessionTransport.effective(preferences))
             // A session the user made DIRECT instead of this wanted transport is expected to differ;
             // restartForNetworkChange() would call straight back here and recurse forever.
-            if (
-                allowTransportRestart &&
-                activeRoute?.transport.let { it != null && it != wanted } &&
-                !directFallbackMatches(wanted) &&
-                restartJob?.isActive != true
-            ) {
+            if (allowTransportRestart && shouldMoveTo(wanted) && restartJob?.isActive != true) {
                 Twig.info { "DarkIRC transport ${activeRoute?.transport} != $wanted; restarting" }
                 restartForNetworkChange()
                 return
@@ -504,6 +501,7 @@ class DarkfiChatController internal constructor(
     /** What the settings ask for now. */
     private fun wantedRoute(): ChatRoute {
         val wanted = chatTransportFor(SessionTransport.effective(preferences))
+        val embeddedTor = wanted == DarkircTransport.TOR && preferences.useEmbeddedTor
         return ChatRoute(
             transport = wanted,
             wanted = wanted,
@@ -513,7 +511,8 @@ class DarkfiChatController internal constructor(
                     DarkircTransport.TOR -> preferences.socksPort
                     DarkircTransport.DIRECT -> 0
                 },
-            embeddedTor = wanted == DarkircTransport.TOR && preferences.useEmbeddedTor,
+            embeddedTor = embeddedTor,
+            proxyLogin = if (embeddedTor || wanted == DarkircTransport.NYM) nativeGateway.proxyLogin() else null,
         )
     }
 
@@ -830,11 +829,12 @@ class DarkfiChatController internal constructor(
         val route = activeRoute
         // A connect that still waits for its proxy would otherwise start on the old network.
         val inUse = connectJob?.isActive == true || nativeGateway.status() in setOf("running", "starting")
-        if (!inUse || route == null || route == wanted || directFallbackMatches(wanted.transport)) {
+        val stays = route == null || route == wanted || directFallbackMatches(wanted.transport)
+        if (!inUse || stays) {
             connectOrRetry(allowTransportRestart = false)
             return
         }
-        Twig.info { "DarkIRC: app network changed (${route.transport} -> ${wanted.transport}), restarting daemon" }
+        Twig.info { "DarkIRC: app network changed (${route?.transport} -> ${wanted.transport}), restarting daemon" }
         synchronized(connectLaunchLock) {
             if (restartJob?.isActive == true) return
             restartJob =
@@ -862,6 +862,9 @@ class DarkfiChatController internal constructor(
                 }
         }
     }
+
+    private fun shouldMoveTo(wanted: DarkircTransport): Boolean =
+        activeRoute.let { it != null && it.transport != wanted } && !directFallbackMatches(wanted)
 
     /** True when the running session is the direct connection the user chose instead of [wanted]. */
     private fun directFallbackMatches(wanted: DarkircTransport): Boolean =
@@ -1850,6 +1853,9 @@ private const val OPTIMISTIC_LOCAL_FORWARD_WINDOW_MS = 300_000L
 internal interface DarkircNativeGateway {
     suspend fun nymSocksPort(context: Context): Int? = AppNymCoordinator.ensureReady(context)
 
+    /** What the app's own Nym or Tor proxy asks for. The daemon reads it only when it starts. */
+    fun proxyLogin(): SocksAuthCredentials? = TransportNative.socksAuth()
+
     fun configure(
         dagsCount: UInt,
         fastMode: Boolean,
@@ -1907,6 +1913,7 @@ private data class ChatRoute(
     val wanted: DarkircTransport,
     val configuredPort: Int,
     val embeddedTor: Boolean,
+    val proxyLogin: SocksAuthCredentials?,
 )
 
 internal fun chatTransportFor(network: PrivacyNetwork): DarkircTransport =

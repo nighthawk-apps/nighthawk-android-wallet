@@ -2,10 +2,7 @@
 <SmellBaseline>
   <ManuallySuppressedIssues/>
   <CurrentIssues>
-    <ID>ComplexCondition:DarkfiChatController.kt$DarkfiChatController$!running || activeTransport == null || directFallbackMatches(wanted) || (activeTransport == wanted &amp;&amp; activeConfiguredSocksPort == wantedPort &amp;&amp; torSubmodeMatch)</ID>
-    <ID>ComplexCondition:DarkfiChatController.kt$DarkfiChatController$allowTransportRestart &amp;&amp; activeTransport != null &amp;&amp; activeTransport != wanted &amp;&amp; !directFallbackMatches(wanted) &amp;&amp; restartJob?.isActive != true</ID>
     <ID>ComplexCondition:DarkfiChatController.kt$DarkfiChatController$phase == "connected" || phase == "static_sync" || phase == "syncing_dag" || phase == "loading_history"</ID>
-    <ID>ComplexCondition:DarkfiChatController.kt$DarkfiChatController$transport == DarkircTransport.NYM &amp;&amp; !useDirectFallback &amp;&amp; !preferences.disableDirectConnection &amp;&amp; nymPeersNeverArrived()</ID>
     <ID>ComplexCondition:DarkfiExplorer.kt$DarkfiExplorer$trimmed.any { it == '/' || it == '?' || it == '#' || it == '\\' }</ID>
     <ID>ComplexCondition:DarkircPhaseLabels.kt$DarkircPhaseLabels$phase == "connected" || phase == "failed" || phase == "stopped" || phase == "stopping"</ID>
     <ID>ComplexCondition:FudTransfer.kt$FudUri.Companion$name.isEmpty() || name == "." || name == ".." || name.length &gt; 255</ID>

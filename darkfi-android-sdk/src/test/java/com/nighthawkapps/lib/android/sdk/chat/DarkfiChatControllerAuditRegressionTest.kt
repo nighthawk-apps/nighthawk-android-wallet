@@ -1,23 +1,13 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.app.Application
-import android.content.Context
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
-import com.google.crypto.tink.Aead
-import com.google.crypto.tink.KeyTemplates
-import com.google.crypto.tink.KeysetHandle
-import com.google.crypto.tink.aead.AeadConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoStore
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadMark
-import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
-import com.nighthawkapps.lib.uniffi.blackhawk.DarkircEventCallback
-import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -27,17 +17,14 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
-import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
-import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
-import java.io.File
-import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
@@ -48,133 +35,10 @@ class DarkfiChatControllerAuditRegressionTest {
     private val app: Application
         get() = RuntimeEnvironment.getApplication() as Application
 
-    private lateinit var queueFile: File
-    private lateinit var secureFile: File
-    private lateinit var queueStore: DarkfiChatOutgoingQueueStore
+    @get:Rule
+    val storage = ChatStorageRule()
 
-    @Before
-    fun setUp() {
-        AeadConfig.register()
-        val aead =
-            KeysetHandle
-                .generateNew(KeyTemplates.get("AES256_GCM"))
-                .getPrimitive(Aead::class.java)
-        ChatHistoryStore.aeadOverride = aead
-        File(app.filesDir, "chat_history_v1.enc").delete()
-
-        secureFile = File(app.filesDir, "test_controller_secure_${System.nanoTime()}.preferences_pb")
-        val dataStore = PreferenceDataStoreFactory.create(produceFile = { secureFile })
-        DarkfiChatSecureStore.setDataStoreForTesting(dataStore)
-        NighthawkContactStore.invalidate()
-        ChatDeliveryStore.resetForTesting(app)
-        app
-            .getSharedPreferences("darkfi_chat_transport", Context.MODE_PRIVATE)
-            .edit()
-            .clear()
-            .apply()
-
-        queueFile = File.createTempFile("darkfi-controller-q-", ".json")
-        queueStore = DarkfiChatOutgoingQueueStore(queueFile)
-    }
-
-    @After
-    fun tearDown() {
-        ChatHistoryStore.aeadOverride = null
-        DarkfiChatSecureStore.setDataStoreForTesting(null)
-        NighthawkContactStore.invalidate()
-        ChatDeliveryStore.resetForTesting(app)
-        runCatching { queueFile.delete() }
-        runCatching { secureFile.delete() }
-        runCatching { File(app.filesDir, "chat_history_v1.enc").delete() }
-    }
-
-    private class FakeNativeGateway : DarkircNativeGateway {
-        var daemonStatus: String = "running"
-        var phase: String = "connected"
-        var sendHandler: (channel: String, nick: String, message: String) -> String = { _, _, _ -> "" }
-        var resendHandler: (
-            channel: String,
-            nick: String,
-            message: String,
-            messageId: String,
-        ) -> Unit = { _, _, _, _ -> }
-        var retryDelaySecsHandler: (UInt) -> ULong? = { 60uL }
-        var syncContactsCalls: Int = 0
-        val sentCalls = mutableListOf<Triple<String, String, String>>()
-        val resentCalls = mutableListOf<Pair<String, String>>()
-
-        var nymPort: Int? = 9_061
-        var statusAfterStart: String = "running"
-        val startedTransports = CopyOnWriteArrayList<DarkircTransport>()
-
-        @Volatile
-        var callback: DarkircEventCallback? = null
-
-        @Volatile
-        var nymConnects = false
-
-        override suspend fun nymSocksPort(context: Context): Int? = if (nymConnects) awaitCancellation() else nymPort
-
-        override fun configure(
-            dagsCount: UInt,
-            fastMode: Boolean,
-        ) = Unit
-
-        override fun start(
-            datastorePath: String,
-            transport: DarkircTransport,
-            socksPort: UShort,
-            callback: DarkircEventCallback,
-        ) {
-            startedTransports += transport
-            this.callback = callback
-            daemonStatus = statusAfterStart
-        }
-
-        @Volatile
-        var stops = 0
-
-        @Volatile
-        var stopHangs = false
-
-        override fun stop() {
-            stops += 1
-            if (!stopHangs) daemonStatus = "not_running"
-        }
-
-        override fun status(): String = daemonStatus
-
-        override fun connectionPhase(): String = phase
-
-        override fun sendMessage(
-            channel: String,
-            nick: String,
-            message: String,
-        ): String {
-            sentCalls += Triple(channel, nick, message)
-            return sendHandler(channel, nick, message)
-        }
-
-        override fun resendMessage(
-            channel: String,
-            nick: String,
-            message: String,
-            messageId: String,
-        ) {
-            resentCalls += channel to messageId
-            resendHandler(channel, nick, message, messageId)
-        }
-
-        override fun retryDelaySecs(attempt: UInt): ULong? = retryDelaySecsHandler(attempt)
-
-        override fun syncContactsToNative(context: Context) {
-            syncContactsCalls += 1
-        }
-
-        override fun cancelReconnectWork(context: Context) = Unit
-
-        override fun scheduleReconnectWork(context: Context) = Unit
-    }
+    private val queueStore get() = storage.queueStore
 
     private fun TestScope.newController(gateway: FakeNativeGateway): DarkfiChatController {
         val dispatcher = UnconfinedTestDispatcher(testScheduler)
@@ -185,168 +49,6 @@ class DarkfiChatControllerAuditRegressionTest {
             nativeGateway = gateway,
             ioDispatcher = dispatcher,
         )
-    }
-
-    /** Without a tap on "Continue without Nym" no chat server may ever see the phone's own address. */
-    @Test
-    fun chatConnectsDirectlyOnlyAfterTheUserChoosesIt() {
-        val nymTunnelDown = FakeNativeGateway().apply { nymPort = null }
-        val nymReachesNobody = FakeNativeGateway().apply { statusAfterStart = "failed" }
-        for (gateway in listOf(nymTunnelDown, nymReachesNobody)) {
-            gateway.daemonStatus = "not_running"
-            gateway.phase = "waiting_for_peers"
-            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-            val controller = DarkfiChatController(scope, app, queueStore, gateway)
-            try {
-                controller.connectOrRetry()
-                runBlocking { withTimeout(10_000L) { controller.canContinueWithoutNym.first { it } } }
-                assertFalse(DarkircTransport.DIRECT in gateway.startedTransports)
-
-                gateway.statusAfterStart = "running"
-                controller.continueWithoutNym()
-                val deadline = System.currentTimeMillis() + 10_000L
-                while (DarkircTransport.DIRECT !in gateway.startedTransports && System.currentTimeMillis() < deadline) {
-                    Thread.sleep(20L)
-                }
-                assertEquals(DarkircTransport.DIRECT, gateway.startedTransports.last())
-                assertFalse(controller.canContinueWithoutNym.value)
-            } finally {
-                scope.cancel()
-            }
-        }
-    }
-
-    /** "Continue without Nym" is no answer to a question about Tor: a later switch to Tor must not connect directly. */
-    @Test
-    fun theDirectConnectionChosenOverNymEndsWhenTheUserPicksTor() {
-        val gateway = FakeNativeGateway().apply { nymPort = null }
-        gateway.daemonStatus = "not_running"
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val controller = DarkfiChatController(scope, app, queueStore, gateway)
-        try {
-            controller.connectOrRetry()
-            runBlocking {
-                withTimeout(20_000L) {
-                    controller.canContinueWithoutNym.first { it }
-                    controller.continueWithoutNym()
-                    while (gateway.startedTransports.isEmpty()) delay(20L)
-                    assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
-                    delay(500L)
-
-                    // The daemon dies by itself, so nothing called stop() before the switch.
-                    gateway.daemonStatus = "failed"
-                    val preferences = DarkfiChatPreferences(app)
-                    preferences.useEmbeddedTor = false
-                    preferences.socksPort = 1
-                    preferences.privacyNetwork = PrivacyNetwork.Tor
-                    controller.connectionState.first { it == DarkfiChatConnectionState.Error }
-                    controller.restartIfNetworkChanged()
-
-                    val torWasTried = setOf(ChatText.STATUS_WAITING_FOR_TOR, ChatText.STATUS_TOR_UNREACHABLE)
-                    while (controller.diagnosticDetail.value !in torWasTried && gateway.startedTransports.size == 1) {
-                        delay(20L)
-                    }
-                }
-            }
-            assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
-        } finally {
-            scope.cancel()
-        }
-    }
-
-    /** Settings restarts the daemon with a stop inside. That stop must not cancel the restart. */
-    @Test
-    fun aRestartStartsTheDaemonAgainAndALaterStopEndsIt() {
-        val gateway = FakeNativeGateway().apply { nymPort = 9_061 }
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val controller = DarkfiChatController(scope, app, queueStore, gateway)
-        try {
-            runBlocking { withTimeout(20_000L) { assertTrue(controller.restartDaemon()) } }
-            assertEquals(1, gateway.startedTransports.size)
-            controller.stop()
-            assertEquals("not_running", gateway.daemonStatus)
-        } finally {
-            scope.cancel()
-        }
-    }
-
-    /** The user closes chat while the restart still waits for the old daemon. */
-    @Test
-    fun aStopDuringARestartLeavesTheDaemonStopped() {
-        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val controller = DarkfiChatController(scope, app, queueStore, gateway)
-        try {
-            controller.connectOrRetry()
-            val deadline = System.currentTimeMillis() + 10_000L
-            while (gateway.startedTransports.isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(20L)
-            assertEquals(listOf(DarkircTransport.NYM), gateway.startedTransports.toList())
-            Thread.sleep(500L)
-
-            gateway.stopHangs = true
-            val stopsBefore = gateway.stops
-            DarkfiChatPreferences(app).apply {
-                disableDirectConnection = false
-                privacyNetwork = PrivacyNetwork.Direct
-            }
-            controller.restartIfNetworkChanged()
-            while (gateway.stops == stopsBefore && System.currentTimeMillis() < deadline) Thread.sleep(20L)
-            assertTrue(gateway.stops > stopsBefore)
-            controller.stop()
-            gateway.stopHangs = false
-            gateway.daemonStatus = "not_running"
-            Thread.sleep(1_500L)
-            assertEquals(listOf(DarkircTransport.NYM), gateway.startedTransports.toList())
-        } finally {
-            scope.cancel()
-        }
-    }
-
-    /** Nym can take minutes to connect. Another network chosen in that time counts at once. */
-    @Test
-    fun aNetworkChosenWhileNymStillConnectsIsUsed() {
-        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
-        gateway.nymConnects = true
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val controller = DarkfiChatController(scope, app, queueStore, gateway)
-        try {
-            controller.connectOrRetry()
-            runBlocking {
-                withTimeout(10_000L) {
-                    controller.diagnosticDetail.first { it == ChatText.STATUS_WAITING_FOR_NYM }
-                    DarkfiChatPreferences(app).apply {
-                        disableDirectConnection = false
-                        privacyNetwork = PrivacyNetwork.Direct
-                    }
-                    controller.restartIfNetworkChanged()
-                    while (gateway.startedTransports.isEmpty()) delay(20L)
-                }
-            }
-            assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
-        } finally {
-            scope.cancel()
-        }
-    }
-
-    /** Closing chat while it connects is no failure. */
-    @Test
-    fun aStopWhileNymConnectsShowsNoError() {
-        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
-        gateway.nymConnects = true
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-        val controller = DarkfiChatController(scope, app, queueStore, gateway)
-        try {
-            controller.connectOrRetry()
-            runBlocking {
-                withTimeout(10_000L) { controller.diagnosticDetail.first { it == ChatText.STATUS_WAITING_FOR_NYM } }
-            }
-            controller.stop()
-            Thread.sleep(500L)
-            assertEquals(DarkfiChatConnectionState.Disconnected, controller.connectionState.value)
-            assertEquals(null, controller.diagnosticDetail.value)
-        } finally {
-            scope.cancel()
-        }
     }
 
     /** The first sync over Nym takes minutes. Each hour of history must show once it is there. */

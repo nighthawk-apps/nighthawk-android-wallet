@@ -23,7 +23,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,7 +36,6 @@ import com.nighthawkapps.lib.android.global.AppWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
-import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.HorizontalDivider
@@ -48,7 +46,6 @@ import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.component.RadioButton
 import com.nighthawkapps.lib.android.ui.design.component.Switch
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
-import kotlinx.coroutines.launch
 
 /**
  * Settings → Network: the sync server, the call relay (TURN), then the privacy network (Nym by
@@ -61,7 +58,6 @@ internal fun TorNetworkSettingsScreen(
 ) {
     val context = LocalContext.current.applicationContext
     val prefs = remember { DarkfiChatPreferences(context) }
-    val scope = rememberCoroutineScope()
 
     val directDisabled by
         prefs.observeDisableDirectConnection().collectAsState(initial = prefs.disableDirectConnection)
@@ -71,11 +67,8 @@ internal fun TorNetworkSettingsScreen(
     var socksPortText by remember { mutableStateOf(prefs.socksPort.toString()) }
     var callRelayViaNetwork by remember { mutableStateOf(prefs.rtcRelayOverPrivacyNetwork) }
 
-    fun applyProfileChange() {
-        scope.launch {
-            AppTorCoordinator.applyNetworkProfileChange(context)
-        }
-    }
+    fun applyNetwork(network: PrivacyNetwork) =
+        AppNymCoordinator.applyPrivacyNetworkAsync(context, network, AppWalletCoordinator.get(context))
 
     Column(
         modifier =
@@ -104,11 +97,7 @@ internal fun TorNetworkSettingsScreen(
                 onSelect = { network ->
                     if (network != privacyNetwork) {
                         privacyNetwork = network
-                        AppNymCoordinator.applyPrivacyNetworkAsync(
-                            context,
-                            network,
-                            AppWalletCoordinator.get(context),
-                        )
+                        applyNetwork(network)
                     }
                 },
             )
@@ -145,7 +134,7 @@ internal fun TorNetworkSettingsScreen(
                     onCheckedChange = { enabled ->
                         useEmbeddedTor = enabled
                         prefs.useEmbeddedTor = enabled
-                        applyProfileChange()
+                        applyNetwork(PrivacyNetwork.Tor)
                     },
                 )
                 TorSectionDivider()
@@ -178,7 +167,7 @@ internal fun TorNetworkSettingsScreen(
                     socksHost = host
                     prefs.socksHost = host
                     prefs.socksPort = port
-                    applyProfileChange()
+                    applyNetwork(PrivacyNetwork.Tor)
                     Toast.makeText(context, R.string.ns_tor_network_applied, Toast.LENGTH_SHORT).show()
                 }
                 TorSocksPortField(
