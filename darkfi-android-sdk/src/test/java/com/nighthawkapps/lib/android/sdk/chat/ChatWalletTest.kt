@@ -28,6 +28,26 @@ class ChatWalletTest {
         assertEquals(listOf(false, false, false), links.map(::isOnlyChatPayment))
     }
 
+    /** Pay refuses these amounts, so a card would have a button that does nothing. */
+    @Test
+    fun anAmountThatPayRefuses_getsNoCard() {
+        listOf("abc", "-1", "0", "1e3", "21000001", "1.123456789").forEach {
+            assertNull(ChatInvoices.parse("drk:drk1abc?amount=$it"), it)
+        }
+        assertEquals("7", ChatInvoices.parse("drk:drk1abc?amount=7.")?.amount)
+    }
+
+    @Test
+    fun aMemo_isShownAsPayFillsItIn() {
+        listOf("YT5+Yj8+", "YT5-Yj8-", "YT5%2BYj8%2B").forEach {
+            assertEquals("a>~b?>", ChatInvoices.parse("drk:drk1abc?memo=$it")?.memo, it)
+        }
+        // Pay leaves out text that is not base64.
+        val plain = ChatInvoices.parse("drk:drk1abc?memo=coffee")
+        assertNotNull(plain)
+        assertNull(plain.memo)
+    }
+
     @Test
     fun receipt_roundTripsPhase() {
         val encoded =

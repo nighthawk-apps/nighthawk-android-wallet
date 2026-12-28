@@ -1294,14 +1294,6 @@ private fun ChatScreen(
                                             NhidBridge.extractCardUri(target.text) ?: target.text.trim()
                                         }
 
-                                        !detectedCard.nick.isNullOrBlank() -> {
-                                            DarkircDmPubkeyParser.formatContactCard(
-                                                publicKeyBase58 = detectedCard.publicKeyBase58,
-                                                nick = detectedCard.nick,
-                                                ratchetCapable = false,
-                                            )
-                                        }
-
                                         else -> {
                                             detectedCard.publicKeyBase58
                                         }

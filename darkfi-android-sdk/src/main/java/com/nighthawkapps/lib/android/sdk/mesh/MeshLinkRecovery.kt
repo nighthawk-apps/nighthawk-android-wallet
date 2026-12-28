@@ -54,8 +54,8 @@ internal fun monotonicMs(): Long = android.os.SystemClock.elapsedRealtime()
  * neighbor that asks a second time, at least one handshake timeout later and without a sealed
  * frame in between, has no session with us, and ours can go.
  *
- * Each link counts for itself, so that a phone on another link cannot end the session by asking in
- * the neighbor's name.
+ * Asks count per link, but a sealed frame counts for all links of the neighbor: a phone on another
+ * link cannot end a session in use by asking in the neighbor's name.
  * Radio thread only.
  */
 internal class MeshSessionWatch {
@@ -91,14 +91,16 @@ internal class MeshSessionWatch {
         nowMs: Long = monotonicMs(),
     ): Boolean {
         val k = key(attPeerId, peer)
+        val suffix = ":$peer"
         if (frame.type == MeshWireCodec.NH_NOISE_ENC || frame.type == MeshWireCodec.NH_FRAGMENT) {
-            askedAtMs.remove(k)
+            askedAtMs.keys.removeAll { it.endsWith(suffix) }
             sealedAtMs[k] = nowMs
         }
         if (!isHandshakeStart(frame)) return false
         val before = askedAtMs[k]
         val tooSoon = before != null && nowMs - before < HANDSHAKE_TIMEOUT_MS
-        if (tooSoon || recentlyActive(attPeerId, peer, nowMs)) return false
+        val inUse = sealedAtMs.any { (link, at) -> link.endsWith(suffix) && nowMs - at in 0 until HANDSHAKE_TIMEOUT_MS }
+        if (tooSoon || inUse) return false
         askedAtMs[k] = nowMs
         return before != null
     }

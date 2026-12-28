@@ -15,7 +15,7 @@ class NhidContactCardTest {
     private val sampleNhidBob = "nhid1bob0z9y8x7w6v5u4t3s2r1q0ponmlkjihgfedcba"
 
     @Test
-    fun formatContactCard_withoutRoot_sharesAnUnsignedLegacyContact() {
+    fun formatContactCard_withoutRoot_sharesTheBareKey() {
         val card =
             NhidBridge.formatContactCard(
                 dmPublicKeyBase58 = sampleDmPubkey,
@@ -23,17 +23,13 @@ class NhidContactCardTest {
                 dmEpoch = 2,
             )
 
-        // Nothing to sign without an NHID root: never an unsigned nighthawk://card.
-        assertTrue(card.startsWith("nighthawk://contact?"))
-        assertFalse(card.contains("drk:", ignoreCase = true))
-        // No ML-KEM key, so no ratchet advertised.
-        assertFalse(card.contains("dr=1"))
+        // Nothing to sign without an NHID root: never an unsigned link, which desktop refuses.
+        assertEquals(sampleDmPubkey, card)
 
         val parsed = NhidBridge.parseContactCard(card)
         assertNotNull(parsed)
-        assertEquals("legacy_contact_uri", parsed.sourceKind)
+        assertEquals("raw_dm_key", parsed.sourceKind)
         assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
-        assertEquals("Alice", parsed.nick)
         assertFalse(parsed.signatureVerified)
         assertNull(parsed.pqPublicB64)
     }
@@ -45,7 +41,7 @@ class NhidContactCardTest {
         val parsed = NhidBridge.parseContactCard(forged)
         assertNotNull(parsed)
         assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
-        assertEquals("Bob", parsed.nick)
+        assertNull(parsed.nick)
         assertNull(parsed.nhId)
         assertNull(parsed.dmEpoch)
         assertEquals(listOf("dm"), parsed.capabilities)
@@ -72,12 +68,12 @@ class NhidContactCardTest {
     @Test
     fun parseContactCard_parsesLegacyFormatsAndInvoices() {
         val legacyContact =
-            DarkircDmPubkeyParser.formatContactCard(sampleDmPubkey, nick = "Carol", ratchetCapable = true)
+            "nighthawk://contact?k=$sampleDmPubkey&name=Carol&dr=1"
         val parsedContact = NhidBridge.parseContactCard(legacyContact)
         assertNotNull(parsedContact)
         assertEquals("legacy_contact_uri", parsedContact.sourceKind)
         assertEquals(sampleDmPubkey, parsedContact.dmPublicKeyBase58)
-        assertEquals("Carol", parsedContact.nick)
+        assertNull(parsedContact.nick)
         // Unsigned imports carry no ML-KEM key, so they are plain saltbox contacts.
         assertNull(parsedContact.pqPublicB64)
 
@@ -159,8 +155,8 @@ class NhidContactCardTest {
 
     /**
      * On a phone blackhawk parses unsigned links too, and its legacy parser still reports `dr=1`
-     * as a capability. Whatever the native parse of an unsigned input carries, only the DM key,
-     * nickname and wallet address survive.
+     * as a capability. Whatever the native parse of an unsigned input carries, only the DM key, or
+     * the address of a payment link, survives.
      */
     @Test
     fun nativeUnsignedParseKeepsOnlyTheDmKey() {
@@ -173,17 +169,19 @@ class NhidContactCardTest {
                 dmEpoch = 9,
                 nick = "Bob",
                 capabilities = listOf("dm", "dr"),
-                walletAddress = null,
-                timestampUnix = null,
+                walletAddress = "drk-address",
+                timestampUnix = 5L,
                 signatureVerified = false,
                 pqPublicB64 = "q-key",
             )
         val parsed = NhidBridge.parseContactCard(forged, FakeProvider(parsed = native))
         assertNotNull(parsed)
         assertEquals(sampleDmPubkey, parsed.dmPublicKeyBase58)
-        assertEquals("Bob", parsed.nick)
+        assertNull(parsed.nick)
         assertNull(parsed.nhId)
         assertNull(parsed.dmEpoch)
+        assertNull(parsed.walletAddress)
+        assertNull(parsed.timestampUnix)
         assertNull(parsed.pqPublicB64)
         assertEquals(listOf("dm"), parsed.capabilities)
         assertFalse(parsed.signatureVerified)

@@ -54,10 +54,9 @@ data class NhidParsedCard(
 )
 
 /**
- * An unsigned parse keeps only its DM key, nickname, wallet address and timestamp: no NHID, DM
- * epoch, ML-KEM key, or capability beyond plain DMs, whatever the input claimed. Blackhawk's
- * legacy `nighthawk://contact?` parser still reports `dr=1` as a capability; iOS drops it the
- * same way.
+ * An unsigned parse is a bare DM key, or the address of a payment link, whatever else the input
+ * claimed. Blackhawk's legacy `nighthawk://contact?` parser still reports the name and `dr=1`; iOS
+ * drops them the same way.
  */
 internal fun NhidParsedCard.withoutUnverifiedClaims(): NhidParsedCard =
     if (signatureVerified) {
@@ -66,6 +65,9 @@ internal fun NhidParsedCard.withoutUnverifiedClaims(): NhidParsedCard =
         copy(
             nhId = null,
             dmEpoch = null,
+            nick = null,
+            walletAddress = walletAddress.takeIf { dmPublicKeyBase58.isBlank() },
+            timestampUnix = null,
             pqPublicB64 = null,
             capabilities = if (dmPublicKeyBase58.isNotBlank()) listOf("dm") else emptyList(),
         )
@@ -182,14 +184,9 @@ object NhidBridge {
                 ?.takeIf { it.isNotBlank() }
                 ?.let { return it }
         }
-        // Without an NHID root there is nothing to sign: share the legacy unsigned contact URI,
-        // which blackhawk parses as a plain (stock DarkIRC style) contact.
-        val dm = dmPublicKeyBase58?.trim().orEmpty()
-        return DarkircDmPubkeyParser.formatContactCard(
-            dm,
-            nick = nick?.trim()?.takeIf { it.isNotEmpty() },
-            ratchetCapable = false,
-        )
+        // Without an NHID root there is nothing to sign: share the bare DM key, as iOS does. Desktop
+        // refuses an unsigned contact URI.
+        return dmPublicKeyBase58?.trim().orEmpty()
     }
 
     /** The first `nighthawk://card?` URI in [text], as posted, for the new-DM sheet to verify again. */
@@ -319,7 +316,7 @@ object NhidBridge {
     }
 
     /**
-     * An unsigned `nighthawk://contact?` link: a DM key and a suggested nick, nothing else. Its
+     * An unsigned `nighthawk://contact?` link: a DM key, nothing else. Its
      * `id`/`nhid`, epoch and capability claims are ignored, since anyone can write them; an NHID
      * on a contact must come from a card blackhawk verified, or a forged link could borrow
      * someone else's safety number.
@@ -328,7 +325,6 @@ object NhidBridge {
         runCatching {
             val query = extractQuery(rawUri) ?: return null
             var dmKey: String? = null
-            var nick: String? = null
 
             for (pair in query.split('&')) {
                 val idx = pair.indexOf('=')
@@ -340,10 +336,6 @@ object NhidBridge {
                     "k", "pubkey", "key", "dm" -> {
                         if (DarkircBs58.isValidSecret32(value)) dmKey = value
                     }
-
-                    "n", "name", "nick", "nickname", "label" -> {
-                        nick = value
-                    }
                 }
             }
 
@@ -353,7 +345,7 @@ object NhidBridge {
                 nhId = null,
                 dmPublicKeyBase58 = validKey,
                 dmEpoch = null,
-                nick = nick,
+                nick = null,
                 capabilities = listOf("dm"),
                 walletAddress = null,
                 timestampUnix = null,

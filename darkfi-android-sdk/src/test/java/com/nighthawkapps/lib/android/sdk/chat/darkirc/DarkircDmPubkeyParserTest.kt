@@ -30,10 +30,10 @@ class DarkircDmPubkeyParserTest {
     @Test
     fun `parseCard parses a legacy contact uri as a plain contact`() {
         val key = "11111111111111111111111111111111"
-        val cardUri = DarkircDmPubkeyParser.formatContactCard(key, nick = "alice", ratchetCapable = true)
+        val cardUri = "nighthawk://contact?k=$key&name=alice&dr=1"
         val parsed = DarkircDmPubkeyParser.parseCard(cardUri)
         assertEquals(key, parsed?.publicKeyBase58)
-        assertEquals("alice", parsed?.nick)
+        assertEquals(null, parsed?.nick)
         // Only a signed card's ML-KEM key enables the ratchet; `dr=1` alone does not.
         assertEquals(false, parsed?.ratchetCapable)
         assertEquals(null, parsed?.pqPublicB64)

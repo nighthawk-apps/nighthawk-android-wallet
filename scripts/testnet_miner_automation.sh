@@ -1,21 +1,10 @@
 #!/bin/bash
 # testnet_miner_automation.sh
-# Automates synchronization checking, xmrig mining, and test execution for DarkFi testnet.
+# Runs the Android and iOS transfer tests against a synced darkfid. It does not mine.
 
 set -e
 
-# Configuration Paths
-DARKFID_LOG="/tmp/darkfid.log"
-XMRIG_BIN="xmrig"
-if [ -f "/opt/homebrew/bin/xmrig" ]; then
-    XMRIG_BIN="/opt/homebrew/bin/xmrig"
-fi
-
-STRATUM_URL="127.0.0.1:18347"
-# Example Stratum mining configuration address (from drk wallet mining-config)
-MINING_ADDRESS="OGZUMTFkZjZKOE11ZTE5TWgxUXdkaFJhQU1HdWNVNlgzRjcxV2RKWnNXRk1kMkhmdkxOdE1uaHVkAAA="
 TARGET_BLOCKS=17755
-DRK_BIN="$HOME/GitHub/darkfi/target/release/drk"
 TEST_CMD="./gradlew :darkfi-android-sdk:connectedAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferInstrumentedTest"
 
 echo "Checking if darkfid is running..."

@@ -11,8 +11,10 @@ import com.nighthawkapps.lib.android.ui.common.MEMO_QUERY
 
 object DeepLinkUtil {
     private const val SCHEME = "drk"
+
+    /** Read, never written. iOS and desktop read both too. */
+    private val READABLE_SCHEMES = setOf(SCHEME, "darkfi")
     private const val MAX_ADDRESS_LENGTH = 256
-    private const val MAX_AMOUNT_ATOMIC = 21_000_000L * 100_000_000L
 
     fun isNighthawkCard(uri: Uri): Boolean {
         val scheme = uri.scheme?.lowercase() ?: return false
@@ -24,7 +26,7 @@ object DeepLinkUtil {
     fun getSendDeepLinkData(uri: Uri): SendDeepLinkData? {
         // sample deep link: drk:<address>?amount=0.001&memo=c2RrZmp3cw
         return try {
-            if (uri.scheme?.equals(SCHEME, ignoreCase = true) != true) return null
+            if (uri.scheme?.lowercase() !in READABLE_SCHEMES) return null
 
             val withoutScheme = uri.toString().removePrefix("${uri.scheme}:")
             val queryStart = withoutScheme.indexOf('?')
@@ -56,7 +58,7 @@ object DeepLinkUtil {
                     null
                 } else {
                     val atomic = parseAtomicDrk(amountParam) ?: return null
-                    if (atomic <= 0L || atomic > MAX_AMOUNT_ATOMIC) return null
+                    if (atomic <= 0L || atomic > DarkfiAmountParser.MAX_SUPPLY_ATOMIC) return null
                     atomic
                 }
 
@@ -107,14 +109,14 @@ object DeepLinkUtil {
         val addr = address.trim()
         if (addr.isEmpty() || addr.length > MAX_ADDRESS_LENGTH) return null
         if (addr.any { it.isISOControl() || it.isWhitespace() }) return null
-        val amountTrimmed =
-            amountDisplay
-                ?.trim()
-                ?.takeIf { it.isNotEmpty() }
+        val amount = amountDisplay?.trim()?.takeIf { it.isNotEmpty() }
         // The wallet that opens the link refuses any other amount.
-        if (amountTrimmed != null && parseAtomicDrk(amountTrimmed)?.takeIf { it in 1..MAX_AMOUNT_ATOMIC } == null) {
+        val payable = 1..DarkfiAmountParser.MAX_SUPPLY_ATOMIC
+        if (amount != null && parseAtomicDrk(amount)?.takeIf { it in payable } == null) {
             return null
         }
+        // The keypad also types "7." and ".5", which not every wallet reads.
+        val amountPlain = amount?.let(DarkfiAmountParser::parseDisplayAmountToDrkString)
         val memoNormalized =
             memo
                 ?.trim()
@@ -125,8 +127,8 @@ object DeepLinkUtil {
                 }
         val queryBuilder = Uri.Builder()
         var hasQuery = false
-        if (amountTrimmed != null) {
-            queryBuilder.appendQueryParameter(AMOUNT_QUERY, amountTrimmed)
+        if (amountPlain != null) {
+            queryBuilder.appendQueryParameter(AMOUNT_QUERY, amountPlain)
             hasQuery = true
         }
         if (memoNormalized != null) {

@@ -49,6 +49,16 @@ class MeshLinkPolicyTest {
         assertFalse(watch.lostByPeer("att1", "a", shortHs, 50_000L))
     }
 
+    /** A phone on another link keeps asking in the name of a neighbor whose own link is in use. */
+    @Test
+    fun askingInAnotherNameDoesNotEndASessionInUse() {
+        val watch = MeshSessionWatch()
+        for (second in 0L..60L step 5L) {
+            assertFalse(watch.lostByPeer("real", "a", sealed, second * 1_000))
+            assertFalse(watch.lostByPeer("spoof", "a", start, second * 1_000 + 1))
+        }
+    }
+
     @Test
     fun theSecondHandshakeMessageIsNotAnotherAttempt() {
         val watch = MeshSessionWatch()

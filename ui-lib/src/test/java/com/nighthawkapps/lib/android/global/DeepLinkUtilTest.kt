@@ -64,6 +64,23 @@ class DeepLinkUtilTest {
         }
     }
 
+    /** Every field, for links that other wallets write in other ways. */
+    @Test
+    fun aChatCardSaysWhatPayFillsIn() {
+        val queries =
+            listOf("", "?amount=7.", "?amount=.5", "?amount=abc", "?amount=21000001", "?amount=%37", "?%61mount=3") +
+                listOf("coffee", "YT5+Yj8+", "YT5-Yj8-", "YT5%2BYj8%2B", "YWFh", "/w==", "Cg==").map { "?memo=$it" }
+        for (link in listOf("drk", "DRK", "darkfi").flatMap { scheme -> queries.map { "$scheme:drk_u1abc$it" } }) {
+            val card = ChatInvoices.parse(link)
+            val shown =
+                card?.let {
+                    val amount = it.amount?.let(DarkfiAmountParser::parseDisplayAmountToAtomic)
+                    DeepLinkUtil.SendDeepLinkData(it.address, amount, it.memo)
+                }
+            assertEquals(link, DeepLinkUtil.getSendDeepLinkData(Uri.parse(link)), shown)
+        }
+    }
+
     @Test
     fun acceptsMaxUtf8Memo() {
         val memo = "x".repeat(DarkfiPaymentMemo.MAX_BYTES)
@@ -136,6 +153,8 @@ class DeepLinkUtilTest {
     fun aRequestIsMadeOnlyForAnAmountThatTheOtherWalletAccepts() {
         assertNull(DeepLinkUtil.buildPaymentRequestUri("addr", "0"))
         assertNull(DeepLinkUtil.buildPaymentRequestUri("addr", "21000001"))
+        assertEquals("drk:addr?amount=7", DeepLinkUtil.buildPaymentRequestUri("addr", "7."))
+        assertEquals("drk:addr?amount=0.5", DeepLinkUtil.buildPaymentRequestUri("addr", ".5"))
         val link = checkNotNull(DeepLinkUtil.buildPaymentRequestUri("addr", "21000000"))
         assertEquals(21_000_000L * 100_000_000L, DeepLinkUtil.getSendDeepLinkData(Uri.parse(link))?.amount)
     }

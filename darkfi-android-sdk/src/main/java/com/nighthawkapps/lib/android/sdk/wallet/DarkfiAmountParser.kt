@@ -7,6 +7,9 @@ import java.math.BigDecimal
 /** Parses UI DRK amounts into the decimal strings consumed by upstream `drk.transfer`. */
 object DarkfiAmountParser {
     const val DRK_DECIMALS = 8
+
+    /** 21 million DRK. */
+    const val MAX_SUPPLY_ATOMIC = 21_000_000L * 100_000_000L
     private const val MAX_AMOUNT_LENGTH = 64
 
     /**

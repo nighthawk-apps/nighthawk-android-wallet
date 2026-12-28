@@ -1,7 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.chat.darkirc
 
 import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
-import java.net.URLEncoder
 
 data class ParsedDmCard(
     val publicKeyBase58: String,
@@ -18,30 +17,13 @@ data class ParsedDmCard(
 
 /**
  * Parses DarkIRC DM ChaCha public keys (32-byte bs58) from `nighthawk://card?...` URIs, JSON
- * contact cards, unsigned `nighthawk://contact?...` links (DM key and nick only; `dr=1` and any
- * NHID they claim are ignored), or the canonical share prefix used in public channels.
+ * contact cards, unsigned `nighthawk://contact?...` links (DM key only; the name, `dr=1` and
+ * any NHID they claim are ignored), or the canonical share prefix used in public channels.
  */
 object DarkircDmPubkeyParser {
     const val SHARE_PREFIX = "!darkfi-dm-pubkey:"
-    private const val CONTACT_URI_PREFIX = "nighthawk://contact?"
 
     fun formatShareLine(publicKeyBase58: String): String = SHARE_PREFIX + publicKeyBase58.trim()
-
-    fun formatContactCard(
-        publicKeyBase58: String,
-        nick: String? = null,
-        ratchetCapable: Boolean = true,
-    ): String {
-        val params = mutableListOf("k=${URLEncoder.encode(publicKeyBase58.trim(), "UTF-8")}")
-        val cleanNick = nick?.trim()?.takeIf { it.isNotEmpty() }
-        if (cleanNick != null) {
-            params += "name=${URLEncoder.encode(cleanNick, "UTF-8")}"
-        }
-        if (ratchetCapable) {
-            params += "dr=1"
-        }
-        return "$CONTACT_URI_PREFIX${params.joinToString("&")}"
-    }
 
     /**
      * Parse a pasted `nighthawk://card?...`, JSON card, legacy `nighthawk://contact?...`, share

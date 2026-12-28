@@ -1,5 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentMemo
 import java.security.MessageDigest
 import java.util.Base64
 import java.util.Locale
@@ -74,8 +76,8 @@ object ChatInvoices {
     }
 
     /**
-     * Null when Pay would send something else than the card says: Pay reads only the first of two
-     * equal fields, and it always pays in DRK. Such a link stays plain text.
+     * Null when Pay would refuse the link or send something else than the card says: it always pays
+     * in DRK. Such a link stays plain text. Reads every field like `DeepLinkUtil` in ui-lib.
      */
     fun parse(raw: String): ChatInvoice? {
         val input = raw.trim()
@@ -100,11 +102,11 @@ object ChatInvoices {
             for (pair in rest.substring(q + 1).split('&')) {
                 if (pair.isEmpty()) continue
                 val eq = pair.indexOf('=')
-                val key = (if (eq >= 0) pair.substring(0, eq) else pair).lowercase(Locale.ROOT)
-                val value = urlDecode(if (eq >= 0) pair.substring(eq + 1) else "")
+                val key = percentDecode(if (eq >= 0) pair.substring(0, eq) else pair).lowercase(Locale.ROOT)
+                val value = percentDecode(if (eq >= 0) pair.substring(eq + 1) else "")
                 if (!seen.add(key)) return null
                 when (key) {
-                    "amount" -> if (value.isNotBlank()) amount = value
+                    "amount" -> if (value.isNotBlank()) amount = payableAmount(value) ?: return null
                     "token" -> if (value.isNotBlank()) token = value
                     "memo" -> memo = decodeMemo(value)
                 }
@@ -120,19 +122,25 @@ object ChatInvoices {
         )
     }
 
+    /** The amount as Pay fills it in. */
+    private fun payableAmount(value: String): String? =
+        DarkfiAmountParser
+            .parseDisplayAmountToAtomic(value)
+            ?.takeIf { it <= DarkfiAmountParser.MAX_SUPPLY_ATOMIC }
+            ?.let { DarkfiAmountParser.parseDisplayAmountToDrkString(value) }
+
     private fun decodeMemo(value: String): String? {
-        if (value.isBlank()) return null
-        val b64 =
-            runCatching {
-                String(Base64.getDecoder().decode(value), Charsets.UTF_8)
-            }.getOrNull()
-        val text = b64?.takeIf { it.isNotBlank() } ?: value
-        if (text.any(Char::isISOControl)) return null
-        return text
+        // Some wallets use the alphabet for URLs.
+        val standard = value.filterNot(Char::isWhitespace).replace('-', '+').replace('_', '/')
+        return runCatching { Base64.getDecoder().decode(standard).decodeToString(throwOnInvalidSequence = true) }
+            .getOrNull()
+            ?.takeIf { it.isNotBlank() && DarkfiPaymentMemo.utf8Size(it) <= DarkfiPaymentMemo.MAX_BYTES }
+            ?.takeIf { it.none(Char::isISOControl) }
     }
 
-    private fun urlDecode(value: String): String =
-        runCatching { java.net.URLDecoder.decode(value, Charsets.UTF_8.name()) }.getOrDefault(value)
+    /** A `+` stays a `+`: it is part of the base64 of a memo. */
+    private fun percentDecode(value: String): String =
+        runCatching { java.net.URLDecoder.decode(value.replace("+", "%2B"), Charsets.UTF_8.name()) }.getOrDefault(value)
 }
 
 /** True when a payment card says all of [text], so the raw link or receipt line need not be shown. */
