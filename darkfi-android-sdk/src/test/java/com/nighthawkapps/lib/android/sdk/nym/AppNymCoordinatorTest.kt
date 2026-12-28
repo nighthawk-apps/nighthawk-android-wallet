@@ -2,10 +2,13 @@ package com.nighthawkapps.lib.android.sdk.nym
 
 import android.app.Application
 import android.content.Context
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
 import com.nighthawkapps.lib.android.sdk.tor.TorBootstrapUiState
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletCoordinator
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -61,6 +64,31 @@ class AppNymCoordinatorTest {
             assertEquals(TorBootstrapUiState.Failed, AppNymCoordinator.bootstrapState.value)
             assertEquals(PrivacyNetwork.Nym, DarkfiChatPreferences(app).privacyNetwork)
         }
+
+    /**
+     * Chat must not stay on a direct connection while the network chosen instead of it comes up: it
+     * hears of the choice at once, and again when the wait is over.
+     */
+    @Test
+    fun chatLeavesTheOldNetworkBeforeTheNewOneIsUp() {
+        val seen = mutableListOf<PrivacyNetwork>()
+        val prefs = DarkfiChatPreferences(app)
+        prefs.privacyNetwork = PrivacyNetwork.Direct
+        AppNymCoordinator.warmStartIfEnabled(app)
+        DarkfiChatConnectionBridge.attach { seen += prefs.privacyNetwork }
+        try {
+            runBlocking {
+                AppNymCoordinator.applyPrivacyNetwork(
+                    app,
+                    PrivacyNetwork.Nym,
+                    DarkfiWalletCoordinator(app, flowOf(null), useNativeSynchronizer = false),
+                )
+            }
+        } finally {
+            DarkfiChatConnectionBridge.detach()
+        }
+        assertEquals(listOf(PrivacyNetwork.Nym, PrivacyNetwork.Nym), seen)
+    }
 
     @Test
     fun disableFromSplash_isSessionOnly() {

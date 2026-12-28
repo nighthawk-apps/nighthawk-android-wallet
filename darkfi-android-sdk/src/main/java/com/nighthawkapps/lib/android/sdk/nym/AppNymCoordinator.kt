@@ -40,6 +40,7 @@ object AppNymCoordinator {
     private val _bootstrapStartedAtMs = MutableStateFlow(0L)
     val bootstrapStartedAtMs: StateFlow<Long> = _bootstrapStartedAtMs.asStateFlow()
 
+    private val networkChange = NewestJob(scope)
     private val connectLock = Any()
     private var connecting: Job? = null
 
@@ -165,14 +166,13 @@ object AppNymCoordinator {
         network: PrivacyNetwork,
         walletCoordinator: DarkfiWalletCoordinator,
     ) {
-        scope.launch {
-            applyPrivacyNetwork(context, network, walletCoordinator)
-        }
+        networkChange.launch { applyPrivacyNetwork(context, network, walletCoordinator) }
     }
 
     /**
-     * Settings change: persist the app network, bring up the matching proxy (stopping the others),
-     * move DarkIRC / darkfid P2P onto it, and reopen the wallet.
+     * Settings change: persist the app network, take everything off the old one, and reopen the
+     * wallet once the matching proxy is up. Chat leaves the old network at once: the user may have
+     * just decided not to connect directly any more.
      */
     suspend fun applyPrivacyNetwork(
         context: Context,
@@ -191,14 +191,13 @@ object AppNymCoordinator {
         prefs.privacyNetwork = targetNetwork
         TransportNative.setDirectDisabled(prefs.disableDirectConnection)
         if (targetNetwork == PrivacyNetwork.Nym) {
-            connect(app, anew = true)
-            ensureReady(app)
+            PlatformTls.ensureInitialized(app)
         } else {
             runCatching { stopNymProxy() }
             _bootstrapState.value = TorBootstrapUiState.Disabled
         }
         if (targetNetwork == PrivacyNetwork.Tor) {
-            AppTorCoordinator.ensureSocksReady(app)
+            runCatching { AppTorCoordinator.useAppStorage(app) }
         } else {
             AppTorCoordinator.stopEmbeddedTor()
         }
@@ -208,7 +207,17 @@ object AppNymCoordinator {
                 PrivacyNetwork.Direct -> 2
                 PrivacyNetwork.Nym -> 0
             }
+        // Before chat connects: this changes the password of the proxy, and chat reads it only once.
         TransportNative.apply(kind, prefs.nymSocksPort, prefs.socksPort)
+        if (targetNetwork == PrivacyNetwork.Nym) connect(app, anew = true)
+        AppTorCoordinator.restartEmbeddedDarkircForTransport(app)
+        when (targetNetwork) {
+            PrivacyNetwork.Nym -> ensureReady(app)
+            PrivacyNetwork.Tor -> AppTorCoordinator.ensureSocksReady(app)
+            PrivacyNetwork.Direct -> Unit
+        }
+        // "Continue without" ended the wait, and has moved the app to a direct connection itself.
+        if (SessionTransport.effective(prefs) != targetNetwork) return
         AppTorCoordinator.restartEmbeddedDarkircForTransport(app)
         AppTorCoordinator.restartEmbeddedDarkfidForTransport(app)
         walletCoordinator.reloadSynchronizer()

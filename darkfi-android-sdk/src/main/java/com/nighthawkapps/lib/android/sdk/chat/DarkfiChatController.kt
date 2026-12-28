@@ -40,17 +40,21 @@ import com.nighthawkapps.lib.uniffi.blackhawk.resendChatMessage
 import com.nighthawkapps.lib.uniffi.blackhawk.sendChatMessage
 import com.nighthawkapps.lib.uniffi.blackhawk.startDarkirc
 import com.nighthawkapps.lib.uniffi.blackhawk.stopDarkirc
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -192,18 +196,9 @@ class DarkfiChatController internal constructor(
     /** One at a time, so that frames leave in the order the call engine wrote them. */
     private val callSignalDispatcher = ioDispatcher.limitedParallelism(1)
 
-    /** Transport the running daemon was started with, so the connected state reports it honestly. */
+    /** The route that the daemon runs on, or that a connect under way is going to use. */
     @Volatile
-    private var activeTransport: DarkircTransport? = null
-
-    @Volatile
-    private var activeWantedTransport: DarkircTransport? = null
-
-    @Volatile
-    private var activeConfiguredSocksPort: Int = -1
-
-    @Volatile
-    private var activeUseEmbeddedTor: Boolean = true
+    private var activeRoute: ChatRoute? = null
 
     val defaultChannels: List<String> get() = DarkfiChatDefaults.DEFAULT_PUBLIC_CHANNELS
 
@@ -396,16 +391,15 @@ class DarkfiChatController internal constructor(
             // restartForNetworkChange() would call straight back here and recurse forever.
             if (
                 allowTransportRestart &&
-                activeTransport != null &&
-                activeTransport != wanted &&
+                activeRoute?.transport.let { it != null && it != wanted } &&
                 !directFallbackMatches(wanted) &&
                 restartJob?.isActive != true
             ) {
-                Twig.info { "DarkIRC transport $activeTransport != $wanted; restarting" }
+                Twig.info { "DarkIRC transport ${activeRoute?.transport} != $wanted; restarting" }
                 restartForNetworkChange()
                 return
             }
-            val transport = activeTransport ?: wanted
+            val transport = activeRoute?.transport ?: wanted
             val connectedState = connectedStateFor(transport)
             if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
                 DarkircDaemonService.start(app)
@@ -451,7 +445,9 @@ class DarkfiChatController internal constructor(
         _canContinueWithoutNym.value = false
         setConnectionState(DarkfiChatConnectionState.Connecting)
         try {
-            val transport = chooseTransport()
+            val route = chooseRoute()
+            val transport = route.transport
+            activeRoute = route
             // If a previous daemon is still winding down, wait for it to fully
             // stop before starting a new one, otherwise the native start is
             // rejected while the status is still "stopping".
@@ -459,13 +455,6 @@ class DarkfiChatController internal constructor(
 
             // Nym and Tor need their SOCKS proxy carrying traffic before the daemon starts;
             // otherwise fail loudly rather than silently leaking over clearnet.
-            val configuredPort =
-                when (transport) {
-                    DarkircTransport.NYM -> preferences.nymSocksPort
-                    DarkircTransport.TOR -> preferences.socksPort
-                    DarkircTransport.DIRECT -> 0
-                }
-            val configuredEmbeddedTor = preferences.useEmbeddedTor
             val socksPort: Int? =
                 when (transport) {
                     DarkircTransport.NYM -> resolveNymSocksPortOrNull()
@@ -477,16 +466,7 @@ class DarkfiChatController internal constructor(
                 return
             }
 
-            startDaemon(transport, socksPort)
-            activeWantedTransport = chatTransportFor(SessionTransport.effective(preferences))
-            activeTransport = transport
-            activeConfiguredSocksPort = configuredPort
-            activeUseEmbeddedTor = configuredEmbeddedTor
-            // Raise FGS while chat is active in foreground so Android does not suspend P2P sockets.
-            if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
-                DarkircDaemonService.start(app)
-            }
-            _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Starting
+            startDaemon(currentCoroutineContext().job, transport, socksPort)
 
             // Nym's SOCKS proxy can be up while mixnet DNS never reaches the
             // lilith seeds, so the phase stays waiting_for_peers. A direct
@@ -500,6 +480,9 @@ class DarkfiChatController internal constructor(
             // The connected posture must reflect the transport actually in use
             // so the UI's network indicator is honest.
             ensureReadJob(connectedStateFor(transport))
+        } catch (e: CancellationException) {
+            // Whoever ended this connect has set the state already.
+            throw e
         } catch (e: Exception) {
             Twig.error(e) { "DarkIRC connect failed via FFI" }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Failed
@@ -509,13 +492,29 @@ class DarkfiChatController internal constructor(
     }
 
     /** Chat P2P follows the app network, unless the user chose a direct connection for this session. */
-    private fun chooseTransport(): DarkircTransport {
-        val wanted = chatTransportFor(SessionTransport.effective(preferences))
+    private fun chooseRoute(): ChatRoute {
+        val wanted = wantedRoute()
         // The user agreed to go on without Nym. That is no consent for a session that should use Tor.
-        if (wanted != DarkircTransport.NYM) chatSessionDirectFallback = false
+        if (wanted.transport != DarkircTransport.NYM) chatSessionDirectFallback = false
         val direct = !preferences.disableDirectConnection && chatSessionDirectFallback
         _diagnosticDetail.value = if (direct) ChatText.STATUS_NYM_FALLBACK else ChatText.STATUS_CONNECTING
-        return if (direct) DarkircTransport.DIRECT else wanted
+        return if (direct) wanted.copy(transport = DarkircTransport.DIRECT) else wanted
+    }
+
+    /** What the settings ask for now. */
+    private fun wantedRoute(): ChatRoute {
+        val wanted = chatTransportFor(SessionTransport.effective(preferences))
+        return ChatRoute(
+            transport = wanted,
+            wanted = wanted,
+            configuredPort =
+                when (wanted) {
+                    DarkircTransport.NYM -> preferences.nymSocksPort
+                    DarkircTransport.TOR -> preferences.socksPort
+                    DarkircTransport.DIRECT -> 0
+                },
+            embeddedTor = wanted == DarkircTransport.TOR && preferences.useEmbeddedTor,
+        )
     }
 
     private fun reportNoProxy(transport: DarkircTransport) {
@@ -530,7 +529,9 @@ class DarkfiChatController internal constructor(
             }
     }
 
+    /** Starts the daemon for [connect], unless a stop has cancelled that during the wait for the proxy. */
     private fun startDaemon(
+        connect: Job,
         transport: DarkircTransport,
         socksPort: Int,
     ) {
@@ -545,12 +546,20 @@ class DarkfiChatController internal constructor(
                 preferences.darkircFastMode,
             )
         }.onFailure { Twig.warn(it) { "configureDarkirc before start failed" } }
-        nativeGateway.start(
-            datastorePath = datastore.absolutePath,
-            transport = transport,
-            socksPort = socksPort.toUShort(),
-            callback = daemonEvents(),
-        )
+        synchronized(connectLaunchLock) {
+            connect.ensureActive()
+            nativeGateway.start(
+                datastorePath = datastore.absolutePath,
+                transport = transport,
+                socksPort = socksPort.toUShort(),
+                callback = daemonEvents(),
+            )
+            // Raise FGS while chat is active in foreground so Android does not suspend P2P sockets.
+            if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
+                DarkircDaemonService.start(app)
+            }
+            _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Starting
+        }
     }
 
     private fun daemonEvents(): DarkircEventCallback =
@@ -817,34 +826,23 @@ class DarkfiChatController internal constructor(
     /** [restartIfNetworkChanged] without claiming the daemon, for the connect path itself. */
     private fun restartForNetworkChange() {
         _useTorForChat.value = preferences.useTorForChat
-        val wanted = chatTransportFor(SessionTransport.effective(preferences))
-        val wantedPort =
-            when (wanted) {
-                DarkircTransport.NYM -> preferences.nymSocksPort
-                DarkircTransport.TOR -> preferences.socksPort
-                DarkircTransport.DIRECT -> 0
-            }
-        val wantedEmbeddedTor = preferences.useEmbeddedTor
-        val running = nativeGateway.status() in setOf("running", "starting")
-        val torSubmodeMatch = wanted != DarkircTransport.TOR || activeUseEmbeddedTor == wantedEmbeddedTor
-        if (
-            !running ||
-            activeTransport == null ||
-            directFallbackMatches(wanted) ||
-            (activeTransport == wanted && activeConfiguredSocksPort == wantedPort && torSubmodeMatch)
-        ) {
+        val wanted = wantedRoute()
+        val route = activeRoute
+        // A connect that still waits for its proxy would otherwise start on the old network.
+        val inUse = connectJob?.isActive == true || nativeGateway.status() in setOf("running", "starting")
+        if (!inUse || route == null || route == wanted || directFallbackMatches(wanted.transport)) {
             connectOrRetry(allowTransportRestart = false)
             return
         }
-        Twig.info { "DarkIRC: app network changed ($activeTransport -> $wanted), restarting daemon" }
-        if (restartJob?.isActive == true) {
-            return
+        Twig.info { "DarkIRC: app network changed (${route.transport} -> ${wanted.transport}), restarting daemon" }
+        synchronized(connectLaunchLock) {
+            if (restartJob?.isActive == true) return
+            restartJob =
+                scope.launch(Dispatchers.IO) {
+                    stopAndAwait()
+                    connectOrRetry(allowTransportRestart = true)
+                }
         }
-        restartJob =
-            scope.launch(Dispatchers.IO) {
-                stopAndAwait()
-                connectOrRetry(allowTransportRestart = true)
-            }
     }
 
     private fun offerDirectConnection(failed: DarkircTransport) {
@@ -869,8 +867,7 @@ class DarkfiChatController internal constructor(
     private fun directFallbackMatches(wanted: DarkircTransport): Boolean =
         chatSessionDirectFallback &&
             !preferences.disableDirectConnection &&
-            activeTransport == DarkircTransport.DIRECT &&
-            activeWantedTransport == wanted
+            activeRoute.let { it?.transport == DarkircTransport.DIRECT && it.wanted == wanted }
 
     /**
      * True when Nym stays on `waiting_for_peers` (or dies) for [limitMs].
@@ -1903,6 +1900,14 @@ internal interface DarkircNativeGateway {
 }
 
 private object DefaultDarkircNativeGateway : DarkircNativeGateway
+
+/** [transport] differs from [wanted] only while the user goes on without Nym. */
+private data class ChatRoute(
+    val transport: DarkircTransport,
+    val wanted: DarkircTransport,
+    val configuredPort: Int,
+    val embeddedTor: Boolean,
+)
 
 internal fun chatTransportFor(network: PrivacyNetwork): DarkircTransport =
     when (network) {

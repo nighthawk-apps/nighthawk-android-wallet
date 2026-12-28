@@ -83,6 +83,10 @@ object AppTorCoordinator {
         Twig.info { "AppTor: session-only direct from splash on ${context.applicationContext.packageName}" }
     }
 
+    /** Arti keeps its directory here. Rust must know before it starts Arti. */
+    internal fun useAppStorage(app: Context) =
+        setNetworkStorageDir(DrkWalletPaths.cacheDir(app).apply { mkdirs() }.absolutePath)
+
     /** Stop the in-process Arti proxy when Tor is no longer the app network. */
     fun stopEmbeddedTor() {
         runCatching { stopArtiProxy() }
@@ -128,7 +132,7 @@ object AppTorCoordinator {
                         _bootstrapState.value = TorBootstrapUiState.Bootstrapping
                     }
                     Twig.info { "AppTor: starting in-process Arti proxy on port ${prefs.socksPort}..." }
-                    setNetworkStorageDir(DrkWalletPaths.cacheDir(app).apply { mkdirs() }.absolutePath)
+                    useAppStorage(app)
                     val started = startArtiProxy(prefs.socksPort.toString())
                     if (started) {
                         // Arti boots asynchronously via UniFFI thread; wait briefly before nudging SOCKS

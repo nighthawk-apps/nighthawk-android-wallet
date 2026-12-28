@@ -17,6 +17,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -109,7 +110,10 @@ class DarkfiChatControllerAuditRegressionTest {
         @Volatile
         var callback: DarkircEventCallback? = null
 
-        override suspend fun nymSocksPort(context: Context): Int? = nymPort
+        @Volatile
+        var nymConnects = false
+
+        override suspend fun nymSocksPort(context: Context): Int? = if (nymConnects) awaitCancellation() else nymPort
 
         override fun configure(
             dagsCount: UInt,
@@ -293,6 +297,53 @@ class DarkfiChatControllerAuditRegressionTest {
             gateway.daemonStatus = "not_running"
             Thread.sleep(1_500L)
             assertEquals(listOf(DarkircTransport.NYM), gateway.startedTransports.toList())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    /** Nym can take minutes to connect. Another network chosen in that time counts at once. */
+    @Test
+    fun aNetworkChosenWhileNymStillConnectsIsUsed() {
+        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
+        gateway.nymConnects = true
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            controller.connectOrRetry()
+            runBlocking {
+                withTimeout(10_000L) {
+                    controller.diagnosticDetail.first { it == ChatText.STATUS_WAITING_FOR_NYM }
+                    DarkfiChatPreferences(app).apply {
+                        disableDirectConnection = false
+                        privacyNetwork = PrivacyNetwork.Direct
+                    }
+                    controller.restartIfNetworkChanged()
+                    while (gateway.startedTransports.isEmpty()) delay(20L)
+                }
+            }
+            assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    /** Closing chat while it connects is no failure. */
+    @Test
+    fun aStopWhileNymConnectsShowsNoError() {
+        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
+        gateway.nymConnects = true
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            controller.connectOrRetry()
+            runBlocking {
+                withTimeout(10_000L) { controller.diagnosticDetail.first { it == ChatText.STATUS_WAITING_FOR_NYM } }
+            }
+            controller.stop()
+            Thread.sleep(500L)
+            assertEquals(DarkfiChatConnectionState.Disconnected, controller.connectionState.value)
+            assertEquals(null, controller.diagnosticDetail.value)
         } finally {
             scope.cancel()
         }
