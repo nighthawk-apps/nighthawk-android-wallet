@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.ui.sketch
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -88,27 +89,63 @@ fun SketchStreet(
     }
 }
 
+/** The street, scaled until it covers the window. */
 @Composable
-private fun Street(sketch: Sketch) {
-    val street = if (sketch.chalk) R.drawable.sketch_street_chalk else R.drawable.sketch_street_pencil
-    Image(
-        painter = painterResource(street),
-        contentDescription = null,
-        contentScale = ContentScale.Crop,
-        alignment = streetPlace,
-        modifier = Modifier.fillMaxSize(),
-    )
+private fun Street(
+    sketch: Sketch,
+    modifier: Modifier = Modifier,
+) {
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val shape = maxWidth / maxHeight
+        val wideDrawing = shape >= WIDE_DRAWING_FROM
+        val street =
+            when {
+                wideDrawing && sketch.chalk -> R.drawable.sketch_street_wide_chalk
+                wideDrawing -> R.drawable.sketch_street_wide_pencil
+                sketch.chalk -> R.drawable.sketch_street_chalk
+                else -> R.drawable.sketch_street_pencil
+            }
+        Image(
+            painter = painterResource(street),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            alignment =
+                when {
+                    wideDrawing -> wideStreetPlace
+                    shape >= WIDE_WINDOW_FROM -> tabletStreetPlace
+                    else -> Alignment.TopCenter
+                },
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 }
 
-/** Phones show it from the top. A wide window skips the empty sky, so that the sun is in it. */
-private val streetPlace =
+/** The sun, the wing and most signs are on the right of the wide drawing, so the left side is cut. */
+private val wideStreetPlace =
     Alignment { size, space, _ ->
-        val sky = if (space.width > space.height) (size.height * SKY).toInt() else 0
-        IntOffset((space.width - size.width) / 2, -sky)
+        IntOffset(space.width - size.width, ((space.height - size.height) * SKY).toInt())
     }
 
+/** The sky of the tall drawing is empty, so a part of the cut comes off the top. */
+private val tabletStreetPlace =
+    Alignment { size, space, _ ->
+        IntOffset((space.width - size.width) / 2, ((space.height - size.height) * SKY).toInt())
+    }
+
+/** Phones have the top of the street in a corner. A wider window has all of it. */
 @Composable
 private fun FaintStreet(sketch: Sketch) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        if (maxWidth / maxHeight >= WIDE_WINDOW_FROM) {
+            Street(sketch, Modifier.graphicsLayer { alpha = FAINT })
+        } else {
+            FaintStreetTop(sketch)
+        }
+    }
+}
+
+@Composable
+private fun FaintStreetTop(sketch: Sketch) {
     Image(
         painter =
             painterResource(
@@ -135,5 +172,13 @@ private fun FaintStreet(sketch: Sketch) {
 private const val STREET_BEHIND_WALLET = true
 private const val FAINT = 0.15f
 private const val FAINT_HEIGHT = 0.46f
-private const val SKY = 0.1f
+
+/** The part of the cut that comes off the top. */
+private const val SKY = 0.15f
+
+/** Width by height. Phones are narrower than this, tablets and unfolded phones are wider. */
+private const val WIDE_WINDOW_FROM = 0.6f
+
+/** From here on the wide drawing loses less than the tall one. */
+private const val WIDE_DRAWING_FROM = 0.8f
 private const val FADE_FROM = 0.55f
