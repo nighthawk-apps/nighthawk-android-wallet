@@ -172,6 +172,8 @@ fun GetStarted(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                // With large text the buttons were outside the window.
+                                .verticalScroll(rememberScrollState())
                                 .padding(16.dp),
                         verticalArrangement = Arrangement.Center,
                         horizontalAlignment = Alignment.CenterHorizontally
