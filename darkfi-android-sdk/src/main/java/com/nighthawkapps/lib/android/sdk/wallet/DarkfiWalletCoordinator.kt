@@ -26,6 +26,8 @@ class DarkfiWalletCoordinator internal constructor(
     walletFlow: Flow<PersistableDarkfiWallet?>,
     private val useNativeSynchronizer: Boolean? = null,
     synchronizerAllowed: Flow<Boolean> = flowOf(true),
+    private val createSynchronizer: (PersistableDarkfiWallet, Context, Boolean) -> DarkfiSynchronizer =
+        DarkfiSynchronizerFactory::create,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val appContext = context.applicationContext
@@ -69,7 +71,7 @@ class DarkfiWalletCoordinator internal constructor(
             // to look dead because persist immediately opened the handle.
             _synchronizer.value =
                 if (wallet != null && allowed) {
-                    DarkfiSynchronizerFactory.create(wallet, appContext, resolvedUseNative)
+                    createSynchronizer(wallet, appContext, resolvedUseNative)
                 } else {
                     null
                 }
@@ -83,7 +85,10 @@ class DarkfiWalletCoordinator internal constructor(
         }
     }
 
-    /** Scans the chain again from the wallet birthday. */
+    /**
+     * Forgets the balance and scans the chain again from the wallet birthday. Only for a user who asks
+     * for it: a caller that repeats it never lets the scan end. [refresh] is enough after a reconnect.
+     */
     fun rescanBlockchain() {
         scope.launch {
             synchronizer.value?.rescan()
@@ -93,7 +98,7 @@ class DarkfiWalletCoordinator internal constructor(
     /**
      * Recreates the synchronizer (e.g. after Tor toggle rewrites the darkfid connect URL).
      * Completes only after the previous handle is closed and the replacement is installed,
-     * so callers can rescan without racing close-while-refresh.
+     * so callers can refresh without racing close-while-refresh.
      */
     suspend fun reloadSynchronizer() {
         withContext(Dispatchers.IO) {

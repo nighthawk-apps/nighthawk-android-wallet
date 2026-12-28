@@ -9,10 +9,11 @@ class FakeDarkfiSynchronizer(
     override val supportsNativeTransfer: Boolean = true,
     var estimateResult: DarkfiTransferResult<Long> = DarkfiTransferResult.Success(42L),
     var submitResult: DarkfiTransferResult<String> = DarkfiTransferResult.Success("tx-test"),
+    syncStatus: DarkfiSyncStatus = DarkfiSyncStatus.SYNCED,
 ) : DarkfiSynchronizer {
     private val _balance = MutableStateFlow(0L)
 
-    override val status: Flow<DarkfiSyncStatus> = MutableStateFlow(DarkfiSyncStatus.SYNCED).asStateFlow()
+    override val status: Flow<DarkfiSyncStatus> = MutableStateFlow(syncStatus).asStateFlow()
     override val processorInfo: Flow<DarkfiProcessorInfo> =
         MutableStateFlow(DarkfiProcessorInfo(0L, 0L)).asStateFlow()
     override val progress: Flow<DarkfiPercent> = MutableStateFlow(DarkfiPercent.HUNDRED_PERCENT).asStateFlow()
@@ -27,6 +28,12 @@ class FakeDarkfiSynchronizer(
     var daoImportCalls = 0
     var closeCount = 0
 
+    @Volatile
+    var refreshCalls = 0
+
+    @Volatile
+    var rescanCalls = 0
+
     override fun close() {
         closeCount++
     }
@@ -40,9 +47,13 @@ class FakeDarkfiSynchronizer(
 
     override fun generateNewAddress(): String = "drk_new_fake_address"
 
-    override suspend fun refreshNow() = Unit
+    override suspend fun refreshNow() {
+        refreshCalls++
+    }
 
-    override suspend fun rescan() = Unit
+    override suspend fun rescan() {
+        rescanCalls++
+    }
 
     override suspend fun estimateTransferFee(
         recipientAddress: String,

@@ -220,7 +220,7 @@ object AppNymCoordinator {
         AppTorCoordinator.restartEmbeddedDarkircForTransport(app)
         AppTorCoordinator.restartEmbeddedDarkfidForTransport(app)
         walletCoordinator.reloadSynchronizer()
-        walletCoordinator.rescanBlockchain()
+        walletCoordinator.refresh()
     }
 
     const val NYM_STATUS_STOPPED = "stopped"

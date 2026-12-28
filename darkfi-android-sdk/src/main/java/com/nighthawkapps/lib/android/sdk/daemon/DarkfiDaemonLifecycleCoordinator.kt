@@ -47,11 +47,12 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Wallet business logic stays in Rust (`drk` / UniFFI); chat P2P runs in Blackhawk, in this process.
  * This class only orchestrates process lifecycle and exposes one status stream to the UI.
  */
-class DarkfiDaemonLifecycleCoordinator private constructor(
+class DarkfiDaemonLifecycleCoordinator internal constructor(
     private val appContext: Context,
+    private val reconnectIntervalMs: Long = RECONNECT_INTERVAL_MS,
+    private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
     private val walletCoordinatorProvider: () -> DarkfiWalletCoordinator,
 ) {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val chatPrefs by lazy { DarkfiChatPreferences(appContext) }
     private val daemonPrefs by lazy { DarkfiDaemonPreferences(appContext) }
 
@@ -223,13 +224,13 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                     .stop(appContext)
             }
             walletCoordinatorProvider().reloadSynchronizer()
-            walletCoordinatorProvider().rescanBlockchain()
+            walletCoordinatorProvider().refresh()
             DarkfiChatConnectionBridge.requestReconnect()
         }
     }
 
     /**
-     * Triggers an immediate reconnect + rescan when entering the Wallet screen while disconnected.
+     * Triggers an immediate reconnect when entering the Wallet screen while disconnected.
      * Throttled so rapid screen re-entries or ON_RESUME cycles do not thrash sockets or Nym/Tor.
      */
     fun retryWalletConnectionIfDisconnected(force: Boolean = false): Boolean {
@@ -251,7 +252,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                 }
                 ensureActiveRouteReady()
                 walletCoordinatorProvider().reloadSynchronizer()
-                walletCoordinatorProvider().rescanBlockchain()
+                walletCoordinatorProvider().refresh()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -343,7 +344,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
         reconnectJob =
             scope.launch {
                 while (isActive && (inForeground || hasActiveOrRingingCall())) {
-                    delay(if (hasActiveOrRingingCall()) CALL_RECONNECT_INTERVAL_MS else RECONNECT_INTERVAL_MS)
+                    delay(if (hasActiveOrRingingCall()) CALL_RECONNECT_INTERVAL_MS else reconnectIntervalMs)
                     if (!inForeground && !hasActiveOrRingingCall()) break
                     ensureActiveRouteReady()
                     if (daemonPrefs.runEmbeddedDarkfid) {
@@ -353,7 +354,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
                     // host leaked every 20s and bypassed Nym/Tor. Sync state comes from FFI.
                     if (_status.value != DarkfiDaemonStatus.Connected) {
                         Twig.debug { "DarkFi daemon: not connected — refresh" }
-                        walletCoordinatorProvider().rescanBlockchain()
+                        walletCoordinatorProvider().refresh()
                     }
                     // Keep-alive FGS: start() is a no-op when already active, and
                     // swallows background-start denials until the next foreground resume.
@@ -404,7 +405,7 @@ class DarkfiDaemonLifecycleCoordinator private constructor(
             instance ?: synchronized(this) {
                 instance ?: DarkfiDaemonLifecycleCoordinator(
                     context.applicationContext,
-                    walletCoordinatorProvider,
+                    walletCoordinatorProvider = walletCoordinatorProvider,
                 ).also {
                     instance = it
                     if (autoStart) {
