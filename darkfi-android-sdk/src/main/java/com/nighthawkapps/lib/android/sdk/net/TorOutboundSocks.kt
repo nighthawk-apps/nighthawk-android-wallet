@@ -43,7 +43,10 @@ object TorOutboundSocks {
     fun walletSocksEndpoint(prefs: DarkfiChatPreferences): InetSocketAddress? =
         when (SessionTransport.effective(prefs)) {
             PrivacyNetwork.Nym -> {
-                InetSocketAddress(PrivacyNetwork.NYM_SOCKS_HOST, prefs.nymSocksPort)
+                InetSocketAddress(
+                    PrivacyNetwork.NYM_SOCKS_HOST,
+                    TransportNative.nymDialPort(prefs.nymSocksPort),
+                )
             }
 
             PrivacyNetwork.Tor -> {

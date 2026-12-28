@@ -328,7 +328,9 @@ class DarkfiChatPreferences(
                     host = socksHost,
                     port = socksPort,
                 ),
-            nymSocksPort = nymSocksPort,
+            nymSocksPort =
+                com.nighthawkapps.lib.android.sdk.net.TransportNative
+                    .nymDialPort(nymSocksPort),
         )
 
     fun buildCallIceConfig(): com.nighthawkapps.lib.android.sdk.chat.call.NhCallIceConfig {

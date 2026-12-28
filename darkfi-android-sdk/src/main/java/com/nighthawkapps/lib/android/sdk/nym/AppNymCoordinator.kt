@@ -1,6 +1,9 @@
 package com.nighthawkapps.lib.android.sdk.nym
 
 import android.content.Context
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.ProcessLifecycleOwner
+import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionBridge
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
@@ -9,16 +12,16 @@ import com.nighthawkapps.lib.android.sdk.tor.AppTorCoordinator
 import com.nighthawkapps.lib.android.sdk.tor.TorBootstrapUiState
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletCoordinator
 import com.nighthawkapps.lib.android.spackle.Twig
-import com.nighthawkapps.lib.uniffi.blackhawk.nymStatus
-import com.nighthawkapps.lib.uniffi.blackhawk.startNymProxy
 import com.nighthawkapps.lib.uniffi.blackhawk.stopNymProxy
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 
 /**
@@ -37,7 +40,13 @@ object AppNymCoordinator {
     private val _bootstrapStartedAtMs = MutableStateFlow(0L)
     val bootstrapStartedAtMs: StateFlow<Long> = _bootstrapStartedAtMs.asStateFlow()
 
-    /** Non-blocking: start the Nym proxy when Nym is the wallet network. */
+    private val connectLock = Any()
+    private var connecting: Job? = null
+
+    /**
+     * Non-blocking: start the Nym proxy when Nym is the wallet network. Also the answer to a tap on
+     * Retry, so a wait that failed begins again.
+     */
     fun warmStartIfEnabled(context: Context) {
         val prefs = DarkfiChatPreferences(context.applicationContext)
         TransportNative.setDirectDisabled(prefs.disableDirectConnection)
@@ -45,13 +54,13 @@ object AppNymCoordinator {
             _bootstrapState.value = TorBootstrapUiState.Disabled
             return
         }
-        markBootstrapping()
-        scope.launch { ensureReady(context) }
+        connect(context, anew = true)
     }
 
     /**
-     * Starts the proxy and waits for the mixnet tunnel. Returns the SOCKS port, or null when Nym is
-     * not the wallet network or bootstrap failed.
+     * Starts the proxy and waits for the mixnet tunnel. Returns the SOCKS port to dial, or null when
+     * Nym is not the wallet network or bootstrap failed. After a failure [bootstrapState] still turns
+     * to [TorBootstrapUiState.Ready] when the tunnel comes up later.
      */
     suspend fun ensureReady(context: Context): Int? {
         val prefs = DarkfiChatPreferences(context.applicationContext)
@@ -59,46 +68,67 @@ object AppNymCoordinator {
             _bootstrapState.value = TorBootstrapUiState.Disabled
             return null
         }
-        val port = prefs.nymSocksPort
-        if (_bootstrapState.value != TorBootstrapUiState.Ready) {
-            markBootstrapping()
+        if (RustNymProxy(context.applicationContext, prefs.nymSocksPort).isUp()) {
+            _bootstrapState.value = TorBootstrapUiState.Ready
+        } else {
+            connect(context, anew = false)
         }
-        val started =
-            PlatformTls.ensureInitialized(context) &&
-                runCatching { startNymProxy(port.toString()) }
-                    .onFailure { Twig.warn { "AppNym: start failed: $it" } }
-                    .isSuccess
-        val deadline = System.currentTimeMillis() + NYM_BOOTSTRAP_DEADLINE_MS
-        var ready = false
-        while (started && System.currentTimeMillis() < deadline) {
-            if (SessionTransport.effective(prefs) != PrivacyNetwork.Nym) {
-                break
-            }
-            when (runCatching { nymStatus() }.getOrDefault(NYM_STATUS_STOPPED)) {
-                NYM_STATUS_CONNECTED, NYM_STATUS_RECONNECTING -> {
-                    ready = true
-                    break
-                }
+        val outcome =
+            bootstrapState.first { it != TorBootstrapUiState.Bootstrapping && it != TorBootstrapUiState.Idle }
+        return TransportNative.nymDialPort(prefs.nymSocksPort).takeIf { outcome == TorBootstrapUiState.Ready }
+    }
 
-                // The native bootstrap gave up; surface Retry now instead of at the deadline.
-                NYM_STATUS_FAILED -> {
-                    break
+    /** Follow the proxy until the tunnel is up. [anew] starts over when that is already going on. */
+    private fun connect(
+        context: Context,
+        anew: Boolean,
+    ) {
+        val app = context.applicationContext
+        val prefs = DarkfiChatPreferences(app)
+        synchronized(connectLock) {
+            if (connecting?.isActive == true && !anew) return
+            connecting?.cancel()
+            // On a return to the app the tunnel is most likely still up. The connector finds out.
+            if (!anew || _bootstrapState.value != TorBootstrapUiState.Ready) markBootstrapping()
+            connecting =
+                scope.launch {
+                    val job = coroutineContext.job
+                    NymConnector(
+                        proxy = RustNymProxy(app, prefs.nymSocksPort),
+                        isWanted = { SessionTransport.effective(prefs) == PrivacyNetwork.Nym },
+                        isInForeground = ::isInForeground,
+                        // A connector that was replaced must not report over the new one.
+                        report = { state -> synchronized(connectLock) { if (job.isActive) report(state) } },
+                    ).run()
                 }
-            }
-            delay(500)
         }
-        _bootstrapState.value =
-            when {
-                SessionTransport.effective(prefs) != PrivacyNetwork.Nym -> TorBootstrapUiState.Disabled
-                ready -> TorBootstrapUiState.Ready
-                else -> TorBootstrapUiState.Failed
+    }
+
+    private fun isInForeground(): Boolean =
+        ProcessLifecycleOwner
+            .get()
+            .lifecycle.currentState
+            .isAtLeast(Lifecycle.State.STARTED)
+
+    private fun report(state: TorBootstrapUiState) {
+        val before = _bootstrapState.value
+        if (state == before) return
+        if (state == TorBootstrapUiState.Bootstrapping) markBootstrapping() else _bootstrapState.value = state
+        when (state) {
+            TorBootstrapUiState.Ready -> {
+                Twig.info { "AppNym: mixnet tunnel ready" }
+                // Chat gave up on the failure. In the background nothing else would tell it.
+                if (before == TorBootstrapUiState.Failed) DarkfiChatConnectionBridge.requestReconnect()
             }
-        if (ready) {
-            Twig.info { "AppNym: mixnet tunnel ready on port $port" }
-        } else if (_bootstrapState.value == TorBootstrapUiState.Failed) {
-            Twig.warn { "AppNym: mixnet bootstrap failed or timed out" }
+
+            TorBootstrapUiState.Failed -> {
+                Twig.warn { "AppNym: mixnet bootstrap failed or is slow; still trying" }
+            }
+
+            else -> {
+                Unit
+            }
         }
-        return port.takeIf { ready }
     }
 
     private fun markBootstrapping() {
@@ -161,6 +191,7 @@ object AppNymCoordinator {
         prefs.privacyNetwork = targetNetwork
         TransportNative.setDirectDisabled(prefs.disableDirectConnection)
         if (targetNetwork == PrivacyNetwork.Nym) {
+            connect(app, anew = true)
             ensureReady(app)
         } else {
             runCatching { stopNymProxy() }
@@ -188,7 +219,4 @@ object AppNymCoordinator {
     const val NYM_STATUS_CONNECTED = "connected"
     const val NYM_STATUS_RECONNECTING = "reconnecting"
     const val NYM_STATUS_FAILED = "failed"
-
-    /** Topology fetch, gateway handshake, and IPR connect can exceed a minute on mobile data. */
-    private const val NYM_BOOTSTRAP_DEADLINE_MS = 120_000L
 }

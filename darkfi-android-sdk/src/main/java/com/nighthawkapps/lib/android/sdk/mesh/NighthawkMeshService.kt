@@ -69,14 +69,10 @@ class NighthawkMeshService : Service() {
                 networkCapabilities: NetworkCapabilities,
             ) {
                 applyPower()
-                com.nighthawkapps.lib.android.sdk.net.TransportNative
-                    .onNetworkChanged()
             }
 
             override fun onLost(network: Network) {
                 applyPower()
-                com.nighthawkapps.lib.android.sdk.net.TransportNative
-                    .onNetworkChanged()
             }
         }
 

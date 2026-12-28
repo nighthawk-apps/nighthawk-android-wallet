@@ -10,6 +10,7 @@ import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircP2pTransport
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonPreferences
 import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
+import com.nighthawkapps.lib.android.sdk.net.TransportNative
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletCoordinator
 import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletPaths
 import com.nighthawkapps.lib.android.sdk.wallet.darkfid.DarkfidDaemonBootstrap
@@ -254,7 +255,10 @@ object AppTorCoordinator {
         val prefs = DarkfiChatPreferences(context.applicationContext)
         return when (SessionTransport.effective(prefs)) {
             PrivacyNetwork.Nym -> {
-                DarkircP2pTransport.NymViaSocks5(PrivacyNetwork.NYM_SOCKS_HOST, prefs.nymSocksPort)
+                DarkircP2pTransport.NymViaSocks5(
+                    PrivacyNetwork.NYM_SOCKS_HOST,
+                    TransportNative.nymDialPort(prefs.nymSocksPort),
+                )
             }
 
             PrivacyNetwork.Tor -> {
@@ -275,7 +279,10 @@ object AppTorCoordinator {
         val prefs = DarkfiChatPreferences(context.applicationContext)
         return when (SessionTransport.effective(prefs)) {
             PrivacyNetwork.Nym -> {
-                DarkfidP2pTransport.NymViaSocks5(PrivacyNetwork.NYM_SOCKS_HOST, prefs.nymSocksPort)
+                DarkfidP2pTransport.NymViaSocks5(
+                    PrivacyNetwork.NYM_SOCKS_HOST,
+                    TransportNative.nymDialPort(prefs.nymSocksPort),
+                )
             }
 
             PrivacyNetwork.Tor -> {

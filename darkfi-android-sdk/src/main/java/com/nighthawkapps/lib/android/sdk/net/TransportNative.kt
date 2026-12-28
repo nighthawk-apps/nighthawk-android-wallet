@@ -1,6 +1,5 @@
 package com.nighthawkapps.lib.android.sdk.net
 
-import android.os.SystemClock
 import com.nighthawkapps.lib.uniffi.blackhawk.transportClearSessionOverride
 import com.nighthawkapps.lib.uniffi.blackhawk.transportContinueWithoutNym
 import com.nighthawkapps.lib.uniffi.blackhawk.transportIsDirectDisabled
@@ -44,9 +43,6 @@ object TransportNative {
     @Volatile
     private var libHandle: NhTransportLib? = null
 
-    @Volatile
-    private var lastNetworkChangeMs: Long = 0L
-
     private fun lib(): NhTransportLib? {
         synchronized(lock) {
             if (tried) return libHandle
@@ -61,10 +57,8 @@ object TransportNative {
         }
     }
 
+    /** Drops the Nym tunnel. Only for a move to another network, see [NetworkMoves]. */
     fun onNetworkChanged() {
-        val now = SystemClock.elapsedRealtime()
-        if (now - lastNetworkChangeMs < 2_000L) return
-        lastNetworkChangeMs = now
         runCatching { transportOnNetworkChanged() }
     }
 
@@ -95,6 +89,25 @@ object TransportNative {
     fun isDirectDisabled(): Boolean = runCatching { transportIsDirectDisabled() }.getOrDefault(false)
 
     fun snapshotJson(): String? = runCatching { transportSnapshotJson() }.getOrNull()
+
+    /**
+     * The port to dial for a Nym proxy that was asked to listen on [configured]. Rust takes a free
+     * port when another app holds that one, and the other app must not get our traffic.
+     *
+     * The wallet and DarkIRC do not need this. Rust looks the port up for them.
+     */
+    fun nymDialPort(configured: Int): Int = nymDialPort(configured, snapshotJson())
+
+    internal fun nymDialPort(
+        configured: Int,
+        snapshotJson: String?,
+    ): Int =
+        runCatching { JSONObject(snapshotJson.orEmpty()) }
+            .getOrNull()
+            ?.takeIf { it.optString("kind") == "nym" }
+            ?.optInt("socksPort")
+            ?.takeIf { it > 0 }
+            ?: configured
 
     fun socksAuth(): SocksAuthCredentials? =
         runCatching {
