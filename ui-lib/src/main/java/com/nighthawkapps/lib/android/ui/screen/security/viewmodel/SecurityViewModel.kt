@@ -21,9 +21,7 @@ class SecurityViewModel(
     val context: Application,
 ) : AndroidViewModel(application = context) {
     val isPinEnabled =
-        flow {
-            emit(WalletPinSecureStore.isConfigured(context))
-        }.stateIn(
+        WalletPinSecureStore.isConfiguredFlow(context).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
             null,

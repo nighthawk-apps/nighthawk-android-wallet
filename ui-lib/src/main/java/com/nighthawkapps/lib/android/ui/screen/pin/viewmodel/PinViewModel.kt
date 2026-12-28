@@ -11,6 +11,7 @@ import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.WhileSubscribed
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -32,10 +33,9 @@ class PinViewModel(
 
     fun lockoutRemainingSeconds(): Long = WalletPinSecureStore.lockoutRemainingSeconds(context)
 
+    /** Follows the store: a PIN set a moment ago already guards the next payment. */
     val isPinConfigured =
-        flow {
-            emit(WalletPinSecureStore.isConfigured(context))
-        }.stateIn(
+        WalletPinSecureStore.isConfiguredFlow(context).stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
             null,
@@ -44,7 +44,7 @@ class PinViewModel(
     val isTouchIdOrFaceIdEnabled =
         flow {
             val preferenceProvider = StandardPreferenceSingleton.getInstance(context)
-            emit(StandardPreferenceKeys.IS_TOUCH_ID_OR_FACE_ID_ENABLED.getValue(preferenceProvider))
+            emitAll(StandardPreferenceKeys.IS_TOUCH_ID_OR_FACE_ID_ENABLED.observe(preferenceProvider))
         }.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
