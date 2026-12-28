@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">تونۇلمىغان ئالاقىداش. nighthawk://card ئۇلانمىسى ياكى DM ئاممىۋى ئاچقۇچىنى چاپلاڭ.</string>
     <string name="chat_card_signature_invalid">بۇ ئالاقىداش كارتىسىنىڭ ئىمزاسى ئىناۋەتسىز. ئالاقىداشىڭىزدىن يېڭى كارتا سوراڭ.</string>
     <string name="ns_chat_nym_unreachable">پاراڭ Nym ئارقىلىق ئۇلىنالمايۋاتىدۇ. بىۋاسىتە ئۇلانسا، پاراڭ مۇلازىمېتىرلىرى IP ئادرېسىڭىزنى كۆرىدۇ.</string>
+    <string name="ns_restore_unknown_word">«%1$s» ئەسلىگە كەلتۈرۈش سۆزى ئەمەس. ئىملاسىنى تەكشۈرۈڭ.</string>
+    <string name="ns_restore_bad_checksum">بۇ سۆزلەر ئىناۋەتلىك ئەسلىگە كەلتۈرۈش ئىبارىسى ئەمەس. ھەر بىر سۆزنى ۋە تەرتىپىنى تەكشۈرۈڭ.</string>
+    <string name="ns_network_server_invalid">ماشىنا نامى ياكى IP ئادرېس ۋە 1 دىن 65535 كىچە ئېغىز نومۇرىنى كىرگۈزۈڭ.</string>
+    <string name="ns_chat_route_none">ئۇلانمىدى</string>
 </resources>

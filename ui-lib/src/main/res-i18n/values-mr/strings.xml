@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">अनोळखी संपर्क. nighthawk://card लिंक किंवा DM सार्वजनिक की पेस्ट करा.</string>
     <string name="chat_card_signature_invalid">या संपर्क कार्डची स्वाक्षरी वैध नाही. तुमच्या संपर्काकडे नवीन कार्ड मागा.</string>
     <string name="ns_chat_nym_unreachable">चॅट Nym मार्गे कनेक्ट होऊ शकत नाही. थेट कनेक्शनमध्ये चॅट सर्व्हरना तुमचा IP पत्ता दिसतो.</string>
+    <string name="ns_restore_unknown_word">“%1$s” हा रिकव्हरी शब्द नाही. स्पेलिंग तपासा.</string>
+    <string name="ns_restore_bad_checksum">या शब्दांपासून वैध रिकव्हरी वाक्यांश बनत नाही. प्रत्येक शब्द आणि क्रम तपासा.</string>
+    <string name="ns_network_server_invalid">होस्ट नाव किंवा IP पत्ता आणि 1 ते 65535 मधील पोर्ट टाका.</string>
+    <string name="ns_chat_route_none">कनेक्ट केलेले नाही</string>
 </resources>

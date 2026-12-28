@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">Неразпознат контакт. Поставете връзка nighthawk://card или публичен ключ за лични съобщения.</string>
     <string name="chat_card_signature_invalid">Подписът на тази карта за контакт е невалиден. Поискайте нова карта от контакта си.</string>
     <string name="ns_chat_nym_unreachable">Чатът не може да се свърже през Nym. При директна връзка чат сървърите виждат IP адреса ви.</string>
+    <string name="ns_restore_unknown_word">„%1$s“ не е дума за възстановяване. Проверете правописа.</string>
+    <string name="ns_restore_bad_checksum">Тези думи не образуват валидна фраза за възстановяване. Проверете всяка дума и реда им.</string>
+    <string name="ns_network_server_invalid">Въведете име на хост или IP адрес и порт от 1 до 65535.</string>
+    <string name="ns_chat_route_none">Няма връзка</string>
 </resources>

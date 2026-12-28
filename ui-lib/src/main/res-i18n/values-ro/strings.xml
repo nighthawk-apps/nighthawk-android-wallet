@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">Contact nerecunoscut. Lipește un link nighthawk://card sau o cheie publică DM.</string>
     <string name="chat_card_signature_invalid">Semnătura acestui card de contact nu este validă. Cere contactului un card nou.</string>
     <string name="ns_chat_nym_unreachable">Chatul nu se poate conecta prin Nym. O conexiune directă arată adresa ta IP serverelor de chat.</string>
+    <string name="ns_restore_unknown_word">„%1$s” nu este un cuvânt de recuperare. Verifică ortografia.</string>
+    <string name="ns_restore_bad_checksum">Aceste cuvinte nu formează o frază de recuperare validă. Verifică fiecare cuvânt și ordinea.</string>
+    <string name="ns_network_server_invalid">Introdu un nume de gazdă sau o adresă IP și un port de la 1 la 65535.</string>
+    <string name="ns_chat_route_none">Neconectat</string>
 </resources>

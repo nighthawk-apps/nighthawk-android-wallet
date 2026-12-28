@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">איש קשר לא מזוהה. הדביקו קישור nighthawk://card או מפתח DM ציבורי.</string>
     <string name="chat_card_signature_invalid">החתימה של כרטיס איש הקשר הזה אינה תקפה. בקשו מאיש הקשר כרטיס חדש.</string>
     <string name="ns_chat_nym_unreachable">הצ׳אט לא מצליח להתחבר דרך Nym. חיבור ישיר חושף את כתובת ה-IP שלך לשרתי הצ׳אט.</string>
+    <string name="ns_restore_unknown_word">המילה ״%1$s״ אינה מילת שחזור. בדוק את האיות.</string>
+    <string name="ns_restore_bad_checksum">המילים האלה אינן יוצרות ביטוי שחזור תקין. בדוק כל מילה ואת הסדר.</string>
+    <string name="ns_network_server_invalid">הזן שם מארח או כתובת IP, ויציאה בין 1 ל-65535.</string>
+    <string name="ns_chat_route_none">לא מחובר</string>
 </resources>

@@ -988,4 +988,8 @@
     <string name="chat_card_not_a_contact">Nerozpoznaný kontakt. Vložte odkaz nighthawk://card nebo veřejný klíč DM.</string>
     <string name="chat_card_signature_invalid">Podpis této vizitky není platný. Požádejte kontakt o novou vizitku.</string>
     <string name="ns_chat_nym_unreachable">Chat se nemůže připojit přes Nym. Při přímém připojení uvidí servery chatu vaši IP adresu.</string>
+    <string name="ns_restore_unknown_word">„%1$s“ není slovo pro obnovení. Zkontrolujte pravopis.</string>
+    <string name="ns_restore_bad_checksum">Tato slova netvoří platnou frázi pro obnovení. Zkontrolujte každé slovo a jejich pořadí.</string>
+    <string name="ns_network_server_invalid">Zadejte název hostitele nebo IP adresu a port od 1 do 65535.</string>
+    <string name="ns_chat_route_none">Nepřipojeno</string>
 </resources>

@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">अपरिचितः सम्पर्कः। nighthawk://card सम्पर्कसूत्रं DM सार्वजनिककुञ्चिकां वा योजयतु।</string>
     <string name="chat_card_signature_invalid">अस्य सम्पर्कपत्रस्य हस्ताक्षरं वैधं नास्ति। सम्पर्कात् नूतनं पत्रं याचताम्।</string>
     <string name="ns_chat_nym_unreachable">संवादः Nym द्वारा संयोक्तुं न शक्नोति। साक्षात्संयोगे संवादसेवकाः भवतः IP सङ्केतं पश्यन्ति।</string>
+    <string name="ns_restore_unknown_word">“%1$s” इति पुनर्प्राप्तिशब्दः नास्ति। वर्णविन्यासं परीक्षताम्।</string>
+    <string name="ns_restore_bad_checksum">एतैः शब्दैः मान्यं पुनर्प्राप्तिवाक्यं न भवति। प्रत्येकं शब्दं क्रमं च परीक्षताम्।</string>
+    <string name="ns_network_server_invalid">होस्ट्-नाम IP-सङ्केतं वा 1 तः 65535 पर्यन्तं पोर्ट् च लिखतु।</string>
+    <string name="ns_chat_route_none">असंयुक्तम्</string>
 </resources>

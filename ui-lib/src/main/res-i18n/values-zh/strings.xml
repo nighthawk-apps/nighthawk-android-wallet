@@ -1001,4 +1001,8 @@
     <string name="chat_card_not_a_contact">无法识别的联系人。请粘贴 nighthawk://card 链接或 DM 公钥。</string>
     <string name="chat_card_signature_invalid">此联系人名片的签名无效。请向对方索取新的名片。</string>
     <string name="ns_chat_nym_unreachable">聊天无法通过 Nym 连接。直接连接会让聊天服务器看到你的 IP 地址。</string>
+    <string name="ns_restore_unknown_word">“%1$s”不是恢复单词，请检查拼写。</string>
+    <string name="ns_restore_bad_checksum">这些单词无法组成有效的恢复短语。请检查每个单词及其顺序。</string>
+    <string name="ns_network_server_invalid">请输入主机名或 IP 地址，以及 1 到 65535 之间的端口。</string>
+    <string name="ns_chat_route_none">未连接</string>
 </resources>

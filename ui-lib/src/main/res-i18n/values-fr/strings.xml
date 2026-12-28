@@ -982,4 +982,8 @@
     <string name="chat_card_not_a_contact">Contact non reconnu. Collez un lien nighthawk://card ou une clé publique de DM.</string>
     <string name="chat_card_signature_invalid">La signature de cette carte de contact n’est pas valide. Demandez une nouvelle carte à votre contact.</string>
     <string name="ns_chat_nym_unreachable">Le chat ne peut pas se connecter par Nym. Une connexion directe montre votre adresse IP aux serveurs de chat.</string>
+    <string name="ns_restore_unknown_word">« %1$s » n’est pas un mot de récupération. Vérifiez l’orthographe.</string>
+    <string name="ns_restore_bad_checksum">Ces mots ne forment pas une phrase de récupération valide. Vérifiez chaque mot et leur ordre.</string>
+    <string name="ns_network_server_invalid">Saisissez un nom d’hôte ou une adresse IP, et un port entre 1 et 65535.</string>
+    <string name="ns_chat_route_none">Non connecté</string>
 </resources>

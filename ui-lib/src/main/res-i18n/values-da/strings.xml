@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">Ukendt kontakt. Indsæt et nighthawk://card-link eller en offentlig DM-nøgle.</string>
     <string name="chat_card_signature_invalid">Signaturen på dette kontaktkort er ikke gyldig. Bed din kontakt om et nyt kort.</string>
     <string name="ns_chat_nym_unreachable">Chatten kan ikke oprette forbindelse via Nym. En direkte forbindelse viser din IP-adresse til chatserverne.</string>
+    <string name="ns_restore_unknown_word">“%1$s” er ikke et gendannelsesord. Kontrollér stavningen.</string>
+    <string name="ns_restore_bad_checksum">Ordene udgør ikke en gyldig gendannelsessætning. Kontrollér hvert ord og rækkefølgen.</string>
+    <string name="ns_network_server_invalid">Indtast et værtsnavn eller en IP-adresse og en port fra 1 til 65535.</string>
+    <string name="ns_chat_route_none">Ikke forbundet</string>
 </resources>

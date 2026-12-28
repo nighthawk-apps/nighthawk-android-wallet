@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">ಗುರುತಿಸಲಾಗದ ಸಂಪರ್ಕ. nighthawk://card ಲಿಂಕ್ ಅಥವಾ DM ಸಾರ್ವಜನಿಕ ಕೀ ಅಂಟಿಸಿ.</string>
     <string name="chat_card_signature_invalid">ಈ ಸಂಪರ್ಕ ಕಾರ್ಡ್‌ನ ಸಹಿ ಮಾನ್ಯವಾಗಿಲ್ಲ. ನಿಮ್ಮ ಸಂಪರ್ಕದಿಂದ ಹೊಸ ಕಾರ್ಡ್ ಕೇಳಿ.</string>
     <string name="ns_chat_nym_unreachable">ಚಾಟ್ Nym ಮೂಲಕ ಸಂಪರ್ಕಿಸಲು ಆಗುತ್ತಿಲ್ಲ. ನೇರ ಸಂಪರ್ಕದಲ್ಲಿ ಚಾಟ್ ಸರ್ವರ್‌ಗಳಿಗೆ ನಿಮ್ಮ IP ವಿಳಾಸ ಕಾಣುತ್ತದೆ.</string>
+    <string name="ns_restore_unknown_word">“%1$s” ರಿಕವರಿ ಪದವಲ್ಲ. ಕಾಗುಣಿತವನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="ns_restore_bad_checksum">ಈ ಪದಗಳಿಂದ ಮಾನ್ಯ ರಿಕವರಿ ವಾಕ್ಯ ಆಗುವುದಿಲ್ಲ. ಪ್ರತಿ ಪದ ಮತ್ತು ಕ್ರಮವನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
+    <string name="ns_network_server_invalid">ಹೋಸ್ಟ್ ಹೆಸರು ಅಥವಾ IP ವಿಳಾಸ ಮತ್ತು 1 ರಿಂದ 65535 ರ ನಡುವಿನ ಪೋರ್ಟ್ ನಮೂದಿಸಿ.</string>
+    <string name="ns_chat_route_none">ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ</string>
 </resources>

@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">ไม่รู้จักผู้ติดต่อนี้ วางลิงก์ nighthawk://card หรือกุญแจสาธารณะ DM</string>
     <string name="chat_card_signature_invalid">ลายเซ็นของบัตรผู้ติดต่อนี้ไม่ถูกต้อง ขอบัตรใหม่จากผู้ติดต่อของคุณ</string>
     <string name="ns_chat_nym_unreachable">แชทเชื่อมต่อผ่าน Nym ไม่ได้ การเชื่อมต่อโดยตรงจะทำให้เซิร์ฟเวอร์แชทเห็นที่อยู่ IP ของคุณ</string>
+    <string name="ns_restore_unknown_word">“%1$s” ไม่ใช่คำกู้คืน โปรดตรวจตัวสะกด</string>
+    <string name="ns_restore_bad_checksum">คำเหล่านี้ไม่ใช่วลีกู้คืนที่ถูกต้อง โปรดตรวจทุกคำและลำดับ</string>
+    <string name="ns_network_server_invalid">ป้อนชื่อโฮสต์หรือที่อยู่ IP และพอร์ตตั้งแต่ 1 ถึง 65535</string>
+    <string name="ns_chat_route_none">ไม่ได้เชื่อมต่อ</string>
 </resources>

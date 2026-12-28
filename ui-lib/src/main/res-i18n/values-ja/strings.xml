@@ -1001,4 +1001,8 @@
     <string name="chat_card_not_a_contact">認識できない連絡先です。nighthawk://card リンクか DM 公開鍵を貼り付けてください。</string>
     <string name="chat_card_signature_invalid">この連絡先カードの署名は無効です。相手に新しいカードを送ってもらってください。</string>
     <string name="ns_chat_nym_unreachable">チャットは Nym 経由で接続できません。直接接続すると、チャットサーバーに IP アドレスが見えます。</string>
+    <string name="ns_restore_unknown_word">「%1$s」はリカバリー用の単語ではありません。綴りを確認してください。</string>
+    <string name="ns_restore_bad_checksum">これらの単語は有効なリカバリーフレーズになっていません。各単語と順序を確認してください。</string>
+    <string name="ns_network_server_invalid">ホスト名またはIPアドレスと、1～65535のポートを入力してください。</string>
+    <string name="ns_chat_route_none">未接続</string>
 </resources>

@@ -1001,4 +1001,8 @@
     <string name="chat_card_not_a_contact">جهة اتصال غير معروفة. الصق رابط nighthawk://card أو مفتاحًا عامًا للمراسلة المباشرة.</string>
     <string name="chat_card_signature_invalid">توقيع بطاقة جهة الاتصال هذه غير صالح. اطلب بطاقة جديدة من جهة الاتصال.</string>
     <string name="ns_chat_nym_unreachable">يتعذّر على الدردشة الاتصال عبر Nym. الاتصال المباشر يُظهر عنوان IP الخاص بك لخوادم الدردشة.</string>
+    <string name="ns_restore_unknown_word">كلمة «%1$s» ليست من كلمات الاسترداد. تحقّق من كتابتها.</string>
+    <string name="ns_restore_bad_checksum">هذه الكلمات لا تكوّن عبارة استرداد صالحة. تحقّق من كل كلمة ومن ترتيبها.</string>
+    <string name="ns_network_server_invalid">أدخل اسم مضيف أو عنوان IP، ومنفذًا من 1 إلى 65535.</string>
+    <string name="ns_chat_route_none">غير متصل</string>
 </resources>

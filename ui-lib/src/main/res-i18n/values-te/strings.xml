@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">గుర్తించని పరిచయం. nighthawk://card లింక్ లేదా DM పబ్లిక్ కీ అతికించండి.</string>
     <string name="chat_card_signature_invalid">ఈ సంప్రదింపు కార్డ్ సంతకం చెల్లదు. మీ పరిచయస్తుని కొత్త కార్డ్ అడగండి.</string>
     <string name="ns_chat_nym_unreachable">చాట్ Nym ద్వారా కనెక్ట్ కాలేకపోతోంది. నేరుగా కనెక్ట్ అయితే చాట్ సర్వర్లకు మీ IP చిరునామా కనిపిస్తుంది.</string>
+    <string name="ns_restore_unknown_word">“%1$s” రికవరీ పదం కాదు. స్పెల్లింగ్ సరిచూడండి.</string>
+    <string name="ns_restore_bad_checksum">ఈ పదాలతో సరైన రికవరీ వాక్యం ఏర్పడదు. ప్రతి పదాన్ని, క్రమాన్ని సరిచూడండి.</string>
+    <string name="ns_network_server_invalid">హోస్ట్ పేరు లేదా IP చిరునామా, 1 నుండి 65535 మధ్య పోర్ట్ నమోదు చేయండి.</string>
+    <string name="ns_chat_route_none">కనెక్ట్ కాలేదు</string>
 </resources>

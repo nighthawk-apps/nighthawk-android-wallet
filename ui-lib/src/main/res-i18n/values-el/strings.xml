@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">Άγνωστη επαφή. Επικολλήστε έναν σύνδεσμο nighthawk://card ή ένα δημόσιο κλειδί DM.</string>
     <string name="chat_card_signature_invalid">Η υπογραφή αυτής της κάρτας επαφής δεν είναι έγκυρη. Ζητήστε νέα κάρτα από την επαφή σας.</string>
     <string name="ns_chat_nym_unreachable">Η συνομιλία δεν μπορεί να συνδεθεί μέσω Nym. Με απευθείας σύνδεση οι διακομιστές βλέπουν τη διεύθυνση IP σας.</string>
+    <string name="ns_restore_unknown_word">Το «%1$s» δεν είναι λέξη ανάκτησης. Ελέγξτε την ορθογραφία.</string>
+    <string name="ns_restore_bad_checksum">Αυτές οι λέξεις δεν σχηματίζουν έγκυρη φράση ανάκτησης. Ελέγξτε κάθε λέξη και τη σειρά τους.</string>
+    <string name="ns_network_server_invalid">Εισαγάγετε όνομα κεντρικού υπολογιστή ή διεύθυνση IP και θύρα από 1 έως 65535.</string>
+    <string name="ns_chat_route_none">Χωρίς σύνδεση</string>
 </resources>

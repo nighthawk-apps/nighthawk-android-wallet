@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">Tuntematon yhteystieto. Liitä nighthawk://card-linkki tai julkinen DM-avain.</string>
     <string name="chat_card_signature_invalid">Tämän yhteystietokortin allekirjoitus ei kelpaa. Pyydä yhteyshenkilöltäsi uusi kortti.</string>
     <string name="ns_chat_nym_unreachable">Keskustelu ei saa yhteyttä Nymin kautta. Suorassa yhteydessä keskustelupalvelimet näkevät IP-osoitteesi.</string>
+    <string name="ns_restore_unknown_word">”%1$s” ei ole palautussana. Tarkista kirjoitusasu.</string>
+    <string name="ns_restore_bad_checksum">Näistä sanoista ei muodostu kelvollista palautuslausetta. Tarkista jokainen sana ja järjestys.</string>
+    <string name="ns_network_server_invalid">Anna isäntänimi tai IP-osoite ja portti väliltä 1–65535.</string>
+    <string name="ns_chat_route_none">Ei yhteyttä</string>
 </resources>

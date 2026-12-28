@@ -1001,4 +1001,8 @@
     <string name="chat_card_not_a_contact">Kontak tidak dikenali. Tempel tautan nighthawk://card atau kunci publik DM.</string>
     <string name="chat_card_signature_invalid">Tanda tangan kartu kontak ini tidak valid. Minta kartu baru dari kontak Anda.</string>
     <string name="ns_chat_nym_unreachable">Chat tidak dapat terhubung lewat Nym. Koneksi langsung memperlihatkan alamat IP Anda ke server chat.</string>
+    <string name="ns_restore_unknown_word">“%1$s” bukan kata pemulihan. Periksa ejaannya.</string>
+    <string name="ns_restore_bad_checksum">Kata-kata ini tidak membentuk frasa pemulihan yang valid. Periksa setiap kata dan urutannya.</string>
+    <string name="ns_network_server_invalid">Masukkan nama host atau alamat IP, dan port dari 1 hingga 65535.</string>
+    <string name="ns_chat_route_none">Tidak terhubung</string>
 </resources>

@@ -982,4 +982,8 @@
     <string name="chat_card_not_a_contact">Contact niet herkend. Plak een nighthawk://card-link of een openbare DM-sleutel.</string>
     <string name="chat_card_signature_invalid">De handtekening van deze contactkaart is niet geldig. Vraag je contact om een nieuwe kaart.</string>
     <string name="ns_chat_nym_unreachable">De chat kan niet via Nym verbinden. Bij een directe verbinding zien de chatservers je IP-adres.</string>
+    <string name="ns_restore_unknown_word">‘%1$s’ is geen herstelwoord. Controleer de spelling.</string>
+    <string name="ns_restore_bad_checksum">Deze woorden vormen geen geldige herstelzin. Controleer elk woord en de volgorde.</string>
+    <string name="ns_network_server_invalid">Voer een hostnaam of IP-adres in en een poort van 1 tot 65535.</string>
+    <string name="ns_chat_route_none">Niet verbonden</string>
 </resources>

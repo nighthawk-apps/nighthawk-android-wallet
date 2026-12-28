@@ -994,4 +994,8 @@
     <string name="chat_card_not_a_contact">Óþekktur tengiliður. Límdu inn nighthawk://card tengil eða opinberan DM-lykil.</string>
     <string name="chat_card_signature_invalid">Undirskrift þessa tengiliðaspjalds er ekki gild. Biddu tengiliðinn um nýtt spjald.</string>
     <string name="ns_chat_nym_unreachable">Spjallið nær ekki sambandi um Nym. Með beinni tengingu sjá spjallþjónar IP-tölu þína.</string>
+    <string name="ns_restore_unknown_word">„%1$s“ er ekki endurheimtarorð. Athugaðu stafsetninguna.</string>
+    <string name="ns_restore_bad_checksum">Þessi orð mynda ekki gilda endurheimtarsetningu. Athugaðu hvert orð og röðina.</string>
+    <string name="ns_network_server_invalid">Sláðu inn hýsilheiti eða IP-tölu og gátt frá 1 til 65535.</string>
+    <string name="ns_chat_route_none">Ekki tengt</string>
 </resources>

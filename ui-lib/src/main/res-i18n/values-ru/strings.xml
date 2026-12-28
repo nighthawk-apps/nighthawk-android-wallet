@@ -988,4 +988,8 @@
     <string name="chat_card_not_a_contact">Контакт не распознан. Вставьте ссылку nighthawk://card или открытый ключ для личных сообщений.</string>
     <string name="chat_card_signature_invalid">Подпись этой карточки контакта недействительна. Попросите у контакта новую карточку.</string>
     <string name="ns_chat_nym_unreachable">Чат не может подключиться через Nym. При прямом подключении серверы чата видят ваш IP-адрес.</string>
+    <string name="ns_restore_unknown_word">Слова «%1$s» нет среди слов восстановления. Проверьте написание.</string>
+    <string name="ns_restore_bad_checksum">Эти слова не образуют верную фразу восстановления. Проверьте каждое слово и порядок.</string>
+    <string name="ns_network_server_invalid">Введите имя узла или IP-адрес и порт от 1 до 65535.</string>
+    <string name="ns_chat_route_none">Нет подключения</string>
 </resources>

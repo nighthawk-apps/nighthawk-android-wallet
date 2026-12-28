@@ -982,4 +982,8 @@
     <string name="chat_card_not_a_contact">अनजान संपर्क। nighthawk://card लिंक या DM सार्वजनिक कुंजी चिपकाएँ।</string>
     <string name="chat_card_signature_invalid">इस संपर्क कार्ड का हस्ताक्षर मान्य नहीं है। अपने संपर्क से नया कार्ड माँगें।</string>
     <string name="ns_chat_nym_unreachable">चैट Nym के ज़रिए कनेक्ट नहीं हो पा रही। सीधे कनेक्शन में चैट सर्वर आपका IP पता देख सकते हैं।</string>
+    <string name="ns_restore_unknown_word">“%1$s” रिकवरी शब्द नहीं है। वर्तनी जाँचें।</string>
+    <string name="ns_restore_bad_checksum">इन शब्दों से मान्य रिकवरी वाक्यांश नहीं बनता। हर शब्द और उनका क्रम जाँचें।</string>
+    <string name="ns_network_server_invalid">होस्ट नाम या IP पता और 1 से 65535 के बीच का पोर्ट डालें।</string>
+    <string name="ns_chat_route_none">कनेक्ट नहीं है</string>
 </resources>
