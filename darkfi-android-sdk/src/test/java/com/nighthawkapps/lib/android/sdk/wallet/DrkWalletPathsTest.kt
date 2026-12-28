@@ -2,7 +2,6 @@ package com.nighthawkapps.lib.android.sdk.wallet
 
 import android.app.Application
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -32,30 +31,6 @@ class DrkWalletPathsTest {
         DrkWalletPaths.ensureDirectories(context)
         assertTrue(DrkWalletPaths.root(context).isDirectory)
         assertTrue(DrkWalletPaths.cacheDir(context).isDirectory)
-    }
-
-    @Test
-    fun aWalletDbSetAsideKeepsItsFilesAndCanComeBack() {
-        DrkWalletPaths.ensureDirectories(context)
-        val db = DrkWalletPaths.walletDb(context)
-        val wal = File(db.path + "-wal")
-        db.writeText("keys")
-        wal.writeText("wal")
-
-        val aside = DrkWalletPaths.setWalletDbAside(context)!!
-
-        assertFalse(db.exists())
-        assertFalse(wal.exists())
-        assertEquals("keys", File(aside, db.name).readText())
-
-        db.writeText("new and empty")
-        DrkWalletPaths.restoreWalletDb(context, aside)
-
-        assertEquals("keys", db.readText())
-        assertEquals("wal", wal.readText())
-        assertFalse(aside.exists())
-        db.delete()
-        wal.delete()
     }
 
     @Test

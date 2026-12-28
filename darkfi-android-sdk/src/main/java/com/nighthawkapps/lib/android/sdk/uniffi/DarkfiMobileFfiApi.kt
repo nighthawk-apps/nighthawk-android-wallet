@@ -15,7 +15,6 @@ import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletHandle
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkfiWalletNativeException
 import com.nighthawkapps.lib.uniffi.blackhawk.DrkBootstrapConfig
-import java.io.File
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgePing as ffiBridgePing
 import com.nighthawkapps.lib.uniffi.blackhawk.bridgeVersion as ffiBridgeVersion
 import com.nighthawkapps.lib.uniffi.blackhawk.lightwalletChainTip as ffiLightwalletChainTip
@@ -140,8 +139,8 @@ object DarkfiMobileFfiApi {
     /**
      * Opens a native wallet session from persisted bootstrap fields (mirrors upstream **`Drk::new`**).
      *
-     * When the local files cannot be opened (passphrase rotation, schema upgrade, damage) it
-     * recovers as [openWithRecovery] describes.
+     * When the local files cannot be opened it retries as [openWithRecovery] describes, and
+     * never starts an empty wallet over an existing one.
      *
      * @throws DarkfiWalletNativeException when bootstrap validation fails or the library is broken.
      */
@@ -182,15 +181,14 @@ object DarkfiMobileFfiApi {
     }
 
     /**
-     * Runs [open], up to [WALLET_OPEN_ATTEMPTS] times. Only the last try starts without the old
-     * wallet DB, and if that fails too the old DB goes back where it was.
+     * Runs [open], up to [WALLET_OPEN_ATTEMPTS] times. The wallet DB stays where it is: a new one
+     * would open, show a zero balance and hide the DAO and token keys that no seed phrase restores.
      */
     internal fun <T> openWithRecovery(
         context: android.content.Context,
         open: () -> T,
     ): T {
         var last: DarkfiWalletNativeException.NativeDrkUnavailable? = null
-        var aside: File? = null
         for (attempt in 0 until WALLET_OPEN_ATTEMPTS) {
             try {
                 return open()
@@ -209,11 +207,6 @@ object DarkfiMobileFfiApi {
                 OpenRecovery.ClearCache -> {
                     DrkWalletPaths.clearCache(context)
                 }
-
-                OpenRecovery.SetWalletAside -> {
-                    aside = DrkWalletPaths.setWalletDbAside(context)
-                    DrkWalletPaths.clearCache(context)
-                }
             }
             // Fjall Drop / exclusive lock can lag behind UniFFI destroy().
             try {
@@ -222,7 +215,6 @@ object DarkfiMobileFfiApi {
                 Thread.currentThread().interrupt()
             }
         }
-        aside?.let { DrkWalletPaths.restoreWalletDb(context, it) }
         throw last ?: DarkfiWalletNativeException.NativeDrkUnavailable("native wallet open failed")
     }
 
@@ -250,13 +242,12 @@ object DarkfiMobileFfiApi {
         }
     }
 
-    internal enum class OpenRecovery { GiveUp, Retry, ClearCache, SetWalletAside }
+    internal enum class OpenRecovery { GiveUp, Retry, ClearCache }
 
     /**
      * What to do after open attempt [attempt] (from 0) failed with [message]. An unreachable
      * server or a lock says nothing about the files. A Fjall error is about the cache alone. For
-     * the rest the message does not tell a full disk from a damaged DB, so the wallet DB stays
-     * until just before the last try.
+     * the rest the message does not tell a full disk from a damaged DB, so nothing is touched.
      */
     internal fun openRecoveryFor(
         message: String?,
@@ -272,8 +263,7 @@ object DarkfiMobileFfiApi {
             filesAreFine -> OpenRecovery.Retry
             !isRecoverableWalletOpenFailure(message) -> OpenRecovery.GiveUp
             lower.contains("fjall") -> OpenRecovery.ClearCache
-            attempt < WALLET_OPEN_ATTEMPTS - 2 -> OpenRecovery.Retry
-            else -> OpenRecovery.SetWalletAside
+            else -> OpenRecovery.Retry
         }
     }
 

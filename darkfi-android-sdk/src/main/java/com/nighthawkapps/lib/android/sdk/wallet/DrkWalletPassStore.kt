@@ -37,7 +37,11 @@ internal object DrkWalletPassStore {
         }
     }
 
-    /** Random SQLCipher pass for `wallet.db`, created once and kept in the encrypted DataStore. */
+    /**
+     * Random pass for `wallet.db`, created once and kept in the encrypted DataStore. The store reads
+     * as empty when it cannot be decrypted, so a missing pass over an existing DB is an error: a new
+     * one would overwrite the old pass and open an empty wallet in place of the user's.
+     */
     fun getOrCreate(context: Context): String =
         runBlocking(Dispatchers.IO) {
             val ds = getDataStore(context)
@@ -46,6 +50,7 @@ internal object DrkWalletPassStore {
             if (!existing.isNullOrEmpty()) {
                 return@runBlocking existing
             }
+            check(!DrkWalletPaths.walletDb(context).exists()) { "The key of the wallet database cannot be read" }
             val generated =
                 Base64.encodeToString(
                     ByteArray(32).also { SecureRandom().nextBytes(it) },

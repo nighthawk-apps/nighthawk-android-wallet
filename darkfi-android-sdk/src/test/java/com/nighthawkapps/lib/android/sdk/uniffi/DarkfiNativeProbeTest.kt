@@ -199,17 +199,23 @@ class RecoverableWalletOpenFailureTest {
         db.delete()
     }
 
+    /**
+     * The open would work without the old database. It must still fail: a new, empty wallet shows a
+     * zero balance and none of the DAO and token keys. Only "Delete Wallet" may start over.
+     */
     @Test
-    fun aDamagedDatabaseIsReplacedButKept() {
+    fun aDatabaseThatCannotBeReadIsNeverReplacedByAnEmptyOne() {
         val db = walletDb()
 
-        DarkfiMobileFfiApi.openWithRecovery(context) {
-            if (db.exists()) throw DarkfiWalletNativeException.NativeDrkUnavailable(QUERY_FAILED)
+        listOf(QUERY_FAILED, "native drk unavailable: initialize_money: file is not a database").forEach { message ->
+            assertFailsWith<DarkfiWalletNativeException.NativeDrkUnavailable> {
+                DarkfiMobileFfiApi.openWithRecovery(context) {
+                    if (db.exists()) throw DarkfiWalletNativeException.NativeDrkUnavailable(message)
+                }
+            }
+            assertEquals("dao keys", db.readText())
         }
-
-        val kept = DrkWalletPaths.root(context).walk().single { it.isFile && it.readText() == "dao keys" }
-        assertTrue(kept.parentFile!!.name.startsWith("set-aside-"))
-        kept.parentFile!!.deleteRecursively()
+        db.delete()
     }
 
     @Test

@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.sdk.wallet
 
 import android.app.Application
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,5 +41,18 @@ class DrkWalletPassStoreTest {
         val second = DrkWalletPassStore.getOrCreate(context)
         assertEquals(first, second)
         assertTrue(first.isNotEmpty())
+    }
+
+    /** The stored pass reads as missing when it cannot be decrypted. A new one never opens the old wallet. */
+    @Test
+    fun aMissingPassOverAnExistingWalletIsNotReplaced() {
+        DrkWalletPaths.ensureDirectories(context)
+        val db = DrkWalletPaths.walletDb(context).apply { writeText("encrypted with the old pass") }
+
+        assertThrows(IllegalStateException::class.java) { DrkWalletPassStore.getOrCreate(context) }
+        assertThrows(IllegalStateException::class.java) { DrkWalletPassStore.getOrCreate(context) }
+
+        db.delete()
+        assertTrue(DrkWalletPassStore.getOrCreate(context).isNotEmpty())
     }
 }
