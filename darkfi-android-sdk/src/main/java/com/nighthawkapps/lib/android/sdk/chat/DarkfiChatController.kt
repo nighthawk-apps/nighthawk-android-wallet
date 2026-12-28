@@ -1020,7 +1020,7 @@ class DarkfiChatController internal constructor(
             if (alreadyShown) return@update cur
             val next = cur.toMutableMap()
             // Drop optimistic local/queued echo once the real EventGraph id arrives.
-            next[msg.channel] = pruneOptimisticMatch(existing, msg) + msg
+            next[msg.channel] = (pruneOptimisticMatch(existing, msg) + msg).takeLast(ChatHistoryStore.MAX_PER_THREAD)
             next
         }
         if (alreadyShown) return

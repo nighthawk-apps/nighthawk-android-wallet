@@ -417,7 +417,7 @@
     <string name="ns_seed_confirm_word_label">शब्द #%1$d</string>
     <string name="ns_send_again">फिर भेजें</string>
     <string name="ns_send_and_receive_drk">DRK भेजें और प्राप्त करें</string>
-    <string name="ns_send_drk">DRK भेजें</string>
+    <string name="ns_send_asset">%1$s भेजें</string>
     <string name="ns_send_ffi_unavailable">नेटिव वॉलेट लाइब्रेरी उपलब्ध नहीं। भेजना बंद है।</string>
     <string name="ns_send_in_flight_hint">प्रसारण जारी है — यह स्क्रीन बंद करने पर भी ट्रांसफ़र जारी रहेगा। लेनदेन इतिहास देखें।</string>
     <string name="ns_send_money">धन भेजें</string>

@@ -432,7 +432,7 @@
     <string name="ns_seed_confirm_word_label">%1$d번 단어</string>
     <string name="ns_send_again">다시 보내기</string>
     <string name="ns_send_and_receive_drk">DRK 보내기 및 받기</string>
-    <string name="ns_send_drk">DRK 보내기</string>
+    <string name="ns_send_asset">%1$s 보내기</string>
     <string name="ns_send_ffi_unavailable">네이티브 지갑 라이브러리를 사용할 수 없습니다. 보내기가 꺼져 있습니다.</string>
     <string name="ns_send_in_flight_hint">브로드캐스트 진행 중 — 이 화면을 닫아도 전송은 계속됩니다. 거래 내역을 확인하세요.</string>
     <string name="ns_send_money">돈 보내기</string>

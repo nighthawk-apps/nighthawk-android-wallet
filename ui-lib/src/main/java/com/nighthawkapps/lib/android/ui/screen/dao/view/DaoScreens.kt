@@ -55,6 +55,7 @@ import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTreasury
 import com.nighthawkapps.lib.android.ui.screen.dao.model.isUnimported
 import com.nighthawkapps.lib.android.ui.screen.dao.model.nextStepFor
 import com.nighthawkapps.lib.android.ui.screen.dao.viewmodel.DaoViewModel
+import com.nighthawkapps.lib.android.ui.screen.pin.view.spendCheck
 
 // ── Hub ─────────────────────────────────────────────────────────────────
 
@@ -75,14 +76,13 @@ fun DaoHubScreen(
     val authorities by viewModel.mintAuthorities.collectAsStateWithLifecycle()
     val names by viewModel.tokenNames.collectAsStateWithLifecycle()
     val flow by viewModel.flow.collectAsStateWithLifecycle()
+    val spendCheck = spendCheck()
     val tokenActions =
-        remember(viewModel) {
-            TokenActions(
-                create = viewModel::issueToken,
-                issueMore = viewModel::mintToken,
-                freeze = viewModel::freezeToken,
-            )
-        }
+        TokenActions(
+            create = { alias, amount, recipient -> spendCheck { viewModel.issueToken(alias, amount, recipient) } },
+            issueMore = { token, amount, recipient -> spendCheck { viewModel.mintToken(token, amount, recipient) } },
+            freeze = { token -> spendCheck { viewModel.freezeToken(token) } },
+        )
     var showImport by remember { mutableStateOf(false) }
 
     DaoScaffold(title = stringResource(R.string.ns_dao_hub_title), onBack = onBack) {

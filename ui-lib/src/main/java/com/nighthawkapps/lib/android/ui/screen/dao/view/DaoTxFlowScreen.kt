@@ -77,6 +77,7 @@ import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxFlowState
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxKind
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoTxStep
 import com.nighthawkapps.lib.android.ui.screen.dao.model.DaoVotingClock
+import com.nighthawkapps.lib.android.ui.screen.pin.view.spendCheck
 import com.nighthawkapps.lib.android.ui.sketch.PaymentArt
 import com.nighthawkapps.lib.android.ui.sketch.PaymentPhase
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
@@ -89,6 +90,8 @@ internal fun DaoTxFlowHost(
     actions: DaoTxFlowActions,
 ) {
     if (flow == null) return
+    val spendCheck = spendCheck()
+    val checked = actions.copy(confirm = { spendCheck(actions.confirm) })
     Dialog(
         onDismissRequest = actions.back,
         properties =
@@ -116,7 +119,7 @@ internal fun DaoTxFlowHost(
                 Box(modifier = Modifier.fillMaxSize().systemBarsPadding().imePadding()) {
                     when (flow.step) {
                         DaoTxStep.Sending, DaoTxStep.Success, DaoTxStep.Failed -> DaoTxResult(flow, actions)
-                        else -> DaoTxInputScreen(flow, actions)
+                        else -> DaoTxInputScreen(flow, checked)
                     }
                 }
             }
@@ -177,24 +180,28 @@ private fun DaoTxResult(
             )
         }
         Spacer(modifier = Modifier.weight(1f))
-        ResultButtons(flow.step, actions)
+        ResultButtons(flow, actions)
     }
 }
 
 @Composable
 private fun ResultButtons(
-    step: DaoTxStep,
+    flow: DaoTxFlowState,
     actions: DaoTxFlowActions,
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        when (step) {
+        when (flow.step) {
             DaoTxStep.Success -> {
                 FlowButton(stringResource(R.string.ns_dao_done), actions.close)
             }
 
             DaoTxStep.Failed -> {
-                FlowButton(stringResource(R.string.ns_dao_try_again), actions.retry)
-                DaoTextButton(stringResource(R.string.ns_dao_close).uppercase(), onClick = actions.close)
+                if (flow.mayHaveBeenSent) {
+                    FlowButton(stringResource(R.string.ns_dao_close), actions.close)
+                } else {
+                    FlowButton(stringResource(R.string.ns_dao_try_again), actions.retry)
+                    DaoTextButton(stringResource(R.string.ns_dao_close).uppercase(), onClick = actions.close)
+                }
             }
 
             else -> {}
@@ -243,7 +250,7 @@ private fun resultLines(flow: DaoTxFlowState): List<Pair<String, Boolean>> =
         else -> {
             listOfNotNull(
                 flow.errorMessage?.let { it to true },
-                stringResource(R.string.ns_dao_failed_hint) to false,
+                stringResource(R.string.ns_dao_failed_hint).takeUnless { flow.mayHaveBeenSent }?.let { it to false },
             )
         }
     }

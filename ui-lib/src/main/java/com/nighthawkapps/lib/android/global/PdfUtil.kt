@@ -177,6 +177,11 @@ object PdfUtil {
         }
     }
 
+    /** At the start of the app: the process may have ended before [scheduleCleanup] was done. */
+    fun deleteLeftover(context: Context) {
+        File(context.cacheDir, PDF_FILE_NAME).delete()
+    }
+
     private fun scheduleCleanup(pdfFile: File) {
         CoroutineScope(Dispatchers.IO).launch(coroutineExceptionHandler) {
             delay(PDF_CLEANUP_DELAY_MS)

@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">শব্দ #%1$d</string>
     <string name="ns_send_again">আবার পাঠান</string>
     <string name="ns_send_and_receive_drk">DRK পাঠান ও গ্রহণ করুন</string>
-    <string name="ns_send_drk">DRK পাঠান</string>
+    <string name="ns_send_asset">%1$s পাঠান</string>
     <string name="ns_send_fee_pending">ফি হিসাবের অপেক্ষায়। একটু পরে আবার চেষ্টা করুন।</string>
     <string name="ns_send_ffi_unavailable">এই ডিভাইসে ওয়ালেট লাইব্রেরি নেই, তাই পাঠানো বন্ধ।</string>
     <string name="ns_send_in_flight_hint">সম্প্রচার চলছে — এই স্ক্রিন বন্ধ করলে স্থানান্তর চলতে থাকবে। লেনদেনের ইতিহাস দেখুন।</string>

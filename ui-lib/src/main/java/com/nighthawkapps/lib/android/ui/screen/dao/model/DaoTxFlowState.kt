@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.ui.screen.dao.model
 
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoProposalSummary
 import com.nighthawkapps.lib.android.sdk.dao.DarkfiDaoSummary
+import com.nighthawkapps.lib.android.sdk.wallet.mayStillLand
 import java.math.BigDecimal
 
 /** Which DAO transaction a [DaoTxFlowState] builds. */
@@ -131,6 +132,11 @@ data class DaoTxFlowState(
         return if (index in 0 until order.lastIndex) copy(step = order[index + 1]) else this
     }
 
+    /** The transaction failed, but the network may have it. Sending it again could do it twice. */
+    val mayHaveBeenSent: Boolean get() = step == DaoTxStep.Failed && mayStillLand(errorMessage)
+
+    fun retry(): DaoTxFlowState = if (mayHaveBeenSent) this else copy(step = DaoTxStep.Review, errorMessage = null)
+
     /** The previous input step; null means close the flow. Ignored while sending or after success. */
     fun back(): DaoTxFlowState? =
         when (step) {
@@ -139,7 +145,7 @@ data class DaoTxFlowState(
             }
 
             DaoTxStep.Failed -> {
-                copy(step = DaoTxStep.Review)
+                if (mayHaveBeenSent) null else copy(step = DaoTxStep.Review)
             }
 
             else -> {

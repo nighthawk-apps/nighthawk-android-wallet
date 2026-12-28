@@ -432,7 +432,7 @@
     <string name="ns_seed_confirm_word_label">Palavra nº %1$d</string>
     <string name="ns_send_again">Enviar de novo</string>
     <string name="ns_send_and_receive_drk">Envie e receba DRK</string>
-    <string name="ns_send_drk">Enviar DRK</string>
+    <string name="ns_send_asset">Enviar %1$s</string>
     <string name="ns_send_ffi_unavailable">Biblioteca nativa da carteira indisponível. Enviar está desativado.</string>
     <string name="ns_send_in_flight_hint">Transmissão em curso — fechar este ecrã deixa a transferência a decorrer. Consulte o histórico de transações.</string>
     <string name="ns_send_money">Enviar dinheiro</string>

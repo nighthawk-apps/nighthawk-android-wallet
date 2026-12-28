@@ -8,6 +8,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentMemo
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.AMOUNT_QUERY
 import com.nighthawkapps.lib.android.ui.common.MEMO_QUERY
+import com.nighthawkapps.lib.android.ui.common.TOKEN_QUERY
 
 object DeepLinkUtil {
     private const val SCHEME = "drk"
@@ -51,6 +52,10 @@ object DeepLinkUtil {
                     else -> null
                 }
             val params = queryParameters(queryString.orEmpty()) ?: return null
+
+            // This wallet would pay the request in DRK.
+            val token = params[TOKEN_QUERY]
+            if (!token.isNullOrBlank() && !token.equals("DRK", ignoreCase = true)) return null
 
             val amountParam = params[AMOUNT_QUERY]
             val amountAtomic =

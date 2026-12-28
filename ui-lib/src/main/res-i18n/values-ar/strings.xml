@@ -432,7 +432,7 @@
     <string name="ns_seed_confirm_word_label">الكلمة رقم ‎%1$d</string>
     <string name="ns_send_again">إرسال مرة أخرى</string>
     <string name="ns_send_and_receive_drk">إرسال DRK واستلامه</string>
-    <string name="ns_send_drk">إرسال DRK</string>
+    <string name="ns_send_asset">إرسال %1$s</string>
     <string name="ns_send_ffi_unavailable">مكتبة المحفظة الأصلية غير متاحة. الإرسال معطّل.</string>
     <string name="ns_send_in_flight_hint">البث قيد التنفيذ — إغلاق هذه الشاشة يُبقي التحويل قيد الإرسال. راجع سجل المعاملات.</string>
     <string name="ns_send_money">إرسال أموال</string>

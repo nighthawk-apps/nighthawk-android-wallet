@@ -28,6 +28,7 @@ import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 @Composable
 fun ReviewSend(
     amountLabel: String,
+    assetUnit: String,
     recipient: String,
     memo: String?,
     feeLabel: String?,
@@ -109,7 +110,7 @@ fun ReviewSend(
         Spacer(modifier = Modifier.weight(1f))
         PrimaryButton(
             onClick = onSend,
-            text = stringResource(id = R.string.ns_send_drk).uppercase(),
+            text = stringResource(id = R.string.ns_send_asset, assetUnit).uppercase(),
             enabled = isSendEnabled,
             modifier =
                 Modifier

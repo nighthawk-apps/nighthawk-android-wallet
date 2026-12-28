@@ -805,7 +805,7 @@
     <string name="ns_seed_confirm_word_label">Ord #%1$d</string>
     <string name="ns_send_again">Send på nytt</string>
     <string name="ns_send_and_receive_drk">Send og motta DRK</string>
-    <string name="ns_send_drk">Send DRK</string>
+    <string name="ns_send_asset">Send %1$s</string>
     <string name="ns_send_fee_pending">Venter på gebyrestimatet. Prøv igjen om et øyeblikk.</string>
     <string name="ns_send_ffi_unavailable">Lommebokbiblioteket er ikke tilgjengelig på denne enheten, så sending er av.</string>
     <string name="ns_send_in_flight_hint">Kringkasting pågår — lukker du dette skjermbildet, fortsetter overføringen. Sjekk transaksjonsloggen.</string>

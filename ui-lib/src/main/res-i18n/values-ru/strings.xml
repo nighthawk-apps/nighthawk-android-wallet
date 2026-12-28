@@ -417,7 +417,7 @@
     <string name="ns_seed_confirm_word_label">Слово №%1$d</string>
     <string name="ns_send_again">Отправить снова</string>
     <string name="ns_send_and_receive_drk">Отправка и получение DRK</string>
-    <string name="ns_send_drk">Отправить DRK</string>
+    <string name="ns_send_asset">Отправить %1$s</string>
     <string name="ns_send_ffi_unavailable">Нативная библиотека кошелька недоступна. Отправка отключена.</string>
     <string name="ns_send_in_flight_hint">Отправка в сеть идёт — если закрыть этот экран, перевод продолжится. Проверьте историю транзакций.</string>
     <string name="ns_send_money">Отправить деньги</string>

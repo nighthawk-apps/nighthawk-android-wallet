@@ -432,7 +432,7 @@
     <string name="ns_seed_confirm_word_label">Kata #%1$d</string>
     <string name="ns_send_again">Kirim lagi</string>
     <string name="ns_send_and_receive_drk">Kirim dan terima DRK</string>
-    <string name="ns_send_drk">Kirim DRK</string>
+    <string name="ns_send_asset">Kirim %1$s</string>
     <string name="ns_send_ffi_unavailable">Pustaka dompet native tidak tersedia. Kirim dinonaktifkan.</string>
     <string name="ns_send_in_flight_hint">Siaran sedang berlangsung — menutup layar ini membiarkan transfer tetap berjalan. Periksa riwayat transaksi.</string>
     <string name="ns_send_money">Kirim uang</string>

@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">ಪದ #%1$d</string>
     <string name="ns_send_again">ಮತ್ತೆ ಕಳುಹಿಸಿ</string>
     <string name="ns_send_and_receive_drk">DRK ಕಳುಹಿಸಿ ಮತ್ತು ಸ್ವೀಕರಿಸಿ</string>
-    <string name="ns_send_drk">DRK ಕಳುಹಿಸಿ</string>
+    <string name="ns_send_asset">%1$s ಕಳುಹಿಸಿ</string>
     <string name="ns_send_fee_pending">ಶುಲ್ಕ ಅಂದಾಜಿಗಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ. ಸ್ವಲ್ಪ ಸಮಯದಲ್ಲಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="ns_send_ffi_unavailable">ಈ ಸಾಧನದಲ್ಲಿ ವಾಲೆಟ್ ಲೈಬ್ರರಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಕಳುಹಿಸುವಿಕೆ ಆಫ್.</string>
     <string name="ns_send_in_flight_hint">ಪ್ರಸಾರ ನಡೆಯುತ್ತಿದೆ — ಈ ಪರದೆ ಮುಚ್ಚಿದರೂ ವರ್ಗಾವಣೆ ಮುಂದುವರಿಯುತ್ತದೆ. ವಹಿವಾಟಿನ ಇತಿಹಾಸ ನೋಡಿ.</string>

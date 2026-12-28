@@ -6,6 +6,8 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiEndpoint
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.io.IOException
+import java.io.Reader
 import java.net.InetSocketAddress
 import java.net.Socket
 import java.nio.charset.StandardCharsets.UTF_8
@@ -59,7 +61,7 @@ class DarkfidLineJsonRpcCaller(
                 writer.flush()
                 val line =
                     socket.getInputStream().bufferedReader(UTF_8).use { reader ->
-                        reader.readLine()
+                        reader.readLineUpTo(MAX_RESPONSE_CHARS)
                     }
                         ?: throw DarkfidRpcException(
                             method = "invoke",
@@ -71,6 +73,19 @@ class DarkfidLineJsonRpcCaller(
 
     companion object {
         private const val CONNECT_AND_READ_TIMEOUT_MS: Int = 30_000
+        private const val MAX_RESPONSE_CHARS = 1 shl 20
         private const val CRLF = "\r\n"
+    }
+}
+
+/** `readLine()` for a peer that may never end the line. */
+internal fun Reader.readLineUpTo(maxChars: Int): String? {
+    val line = StringBuilder()
+    while (true) {
+        val next = read()
+        if (next == -1) return line.toString().ifEmpty { null }
+        if (next == '\n'.code) return line.toString()
+        if (line.length == maxChars) throw IOException("the answer is longer than $maxChars characters")
+        line.append(next.toChar())
     }
 }

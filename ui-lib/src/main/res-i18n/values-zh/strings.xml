@@ -432,7 +432,7 @@
     <string name="ns_seed_confirm_word_label">第 %1$d 个单词</string>
     <string name="ns_send_again">再次发送</string>
     <string name="ns_send_and_receive_drk">收发 DRK</string>
-    <string name="ns_send_drk">发送 DRK</string>
+    <string name="ns_send_asset">发送 %1$s</string>
     <string name="ns_send_ffi_unavailable">原生钱包库不可用。发送已禁用。</string>
     <string name="ns_send_in_flight_hint">正在广播 — 关闭此屏幕后转账仍会继续。请查看交易记录。</string>
     <string name="ns_send_money">发钱</string>

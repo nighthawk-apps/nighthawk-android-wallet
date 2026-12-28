@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">शब्दः #%1$d</string>
     <string name="ns_send_again">पुनः प्रेषयतु</string>
     <string name="ns_send_and_receive_drk">DRK प्रेषणं ग्रहणं च</string>
-    <string name="ns_send_drk">DRK प्रेषयतु</string>
+    <string name="ns_send_asset">%1$s प्रेषयतु</string>
     <string name="ns_send_fee_pending">शुल्क-अनुमानस्य प्रतीक्षा। क्षणान्तरे पुनः प्रयतताम्।</string>
     <string name="ns_send_ffi_unavailable">अस्मिन् उपकरणे कोषग्रन्थालयः न उपलब्धः, अतः प्रेषणं निष्क्रियम्।</string>
     <string name="ns_send_in_flight_hint">प्रसारणं प्रचलति — इदं पटलं पिधाने अपि हस्तान्तरणं मार्गे एव तिष्ठति। व्यवहार-इतिहासम् पश्यतु।</string>

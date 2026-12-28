@@ -19,6 +19,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
 import com.nighthawkapps.lib.android.sdk.wallet.evaluateAssetAndFeeBalance
 import com.nighthawkapps.lib.android.sdk.wallet.evaluateSendBalance
 import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
+import com.nighthawkapps.lib.android.sdk.wallet.mayStillLand
 import com.nighthawkapps.lib.android.sdk.wallet.resolveSelectedAsset
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.ANDROID_STATE_FLOW_TIMEOUT
@@ -31,14 +32,16 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.text.DecimalFormatSymbols
 
-class SendViewModel(
+class SendViewModel internal constructor(
     application: Application,
     private val savedStateHandle: SavedStateHandle,
+    synchronizers: StateFlow<DarkfiSynchronizer?>,
 ) : AndroidViewModel(application) {
-    private val walletCoordinator = AppWalletCoordinator.get(application)
+    constructor(application: Application, savedStateHandle: SavedStateHandle) :
+        this(application, savedStateHandle, AppWalletCoordinator.get(application).synchronizer)
 
     val synchronizer: StateFlow<DarkfiSynchronizer?> =
-        walletCoordinator.synchronizer.stateIn(
+        synchronizers.stateIn(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
             null,
@@ -59,6 +62,11 @@ class SendViewModel(
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage
 
+    private val _mayHaveBeenSent = MutableStateFlow(false)
+
+    /** The send failed, but the network may have the payment. Sending it again could pay twice. */
+    val mayHaveBeenSent: StateFlow<Boolean> = _mayHaveBeenSent
+
     private val _lastTxId = MutableStateFlow<String?>(null)
     val lastTxId: StateFlow<String?> = _lastTxId
 
@@ -69,9 +77,11 @@ class SendViewModel(
     val stage: StateFlow<String> = savedStateHandle.getStateFlow(KEY_STAGE, SendStage.Amount.name)
 
     init {
-        if (savedStateHandle.get<String>(KEY_STAGE) == SendStage.Sending.name) {
+        // The reason of a failure is not saved, so a failure is as unknown as an open send.
+        if (savedStateHandle.get<String>(KEY_STAGE) in setOf(SendStage.Sending.name, SendStage.Failed.name)) {
             savedStateHandle[KEY_STAGE] = SendStage.Failed.name
             _errorMessage.value = application.getString(R.string.ns_send_status_unknown)
+            _mayHaveBeenSent.value = true
         }
     }
 
@@ -186,6 +196,28 @@ class SendViewModel(
     fun clearTransientState() {
         _errorMessage.value = null
         _lastTxId.value = null
+        _mayHaveBeenSent.value = false
+    }
+
+    /**
+     * Leaves the Sending screen. A payment that is already under way keeps its screen, so the user
+     * finds the outcome there and not the filled in form.
+     */
+    fun closeSending() {
+        if (cancelPendingSubmit()) onFlowExit()
+    }
+
+    /** Leaves the Failed screen. The form stays only for a payment that certainly was not sent. */
+    fun closeFailed() {
+        if (_mayHaveBeenSent.value) clearDraft()
+        clearTransientState()
+        onFlowExit()
+    }
+
+    fun tryAgain() {
+        if (_mayHaveBeenSent.value) return
+        clearTransientState()
+        setStage(SendStage.Review)
     }
 
     fun estimateFee(
@@ -279,7 +311,7 @@ class SendViewModel(
         return DEFAULT_TRANSFER_FEE_ATOMIC
     }
 
-    fun cancelPendingSubmit(): Boolean {
+    private fun cancelPendingSubmit(): Boolean {
         if (_broadcastStarted.value) {
             return false
         }
@@ -323,10 +355,12 @@ class SendViewModel(
         tokenId: String? = null,
         paymentMemo: String? = null,
         tokenBalances: List<DarkfiTokenBalance> = emptyList(),
+        onSent: (txId: String) -> Unit = {},
     ) {
         if (_isSubmitting.value) return
         _isSubmitting.value = true
         _lastTxId.value = null
+        _mayHaveBeenSent.value = false
         _broadcastStarted.value = false
         val generation = submitGeneration
         val sync = synchronizer.value
@@ -414,15 +448,14 @@ class SendViewModel(
                             )
                     ) {
                         is DarkfiTransferResult.Success -> {
-                            if (generation != submitGeneration) return@launch
+                            onSent(result.value)
                             _lastTxId.value = result.value
-                            walletCoordinator.refresh()
+                            sync.refreshNow()
                         }
 
                         is DarkfiTransferResult.Failure -> {
-                            if (generation == submitGeneration) {
-                                _errorMessage.value = result.message
-                            }
+                            _mayHaveBeenSent.value = mayStillLand(result.message)
+                            _errorMessage.value = result.message
                         }
                     }
                 } finally {

@@ -417,7 +417,7 @@
     <string name="ns_seed_confirm_word_label">Слово №%1$d</string>
     <string name="ns_send_again">Надіслати знову</string>
     <string name="ns_send_and_receive_drk">Надсилати й отримувати DRK</string>
-    <string name="ns_send_drk">Надіслати DRK</string>
+    <string name="ns_send_asset">Надіслати %1$s</string>
     <string name="ns_send_ffi_unavailable">Нативна бібліотека гаманця недоступна. Надсилання вимкнено.</string>
     <string name="ns_send_in_flight_hint">Триває передавання — якщо закрити цей екран, переказ лишиться в дорозі. Перевірте історію транзакцій.</string>
     <string name="ns_send_money">Надіслати гроші</string>

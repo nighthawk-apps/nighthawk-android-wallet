@@ -432,7 +432,7 @@
     <string name="ns_seed_confirm_word_label">単語 #%1$d</string>
     <string name="ns_send_again">もう一度送る</string>
     <string name="ns_send_and_receive_drk">DRK の送金と受取</string>
-    <string name="ns_send_drk">DRK を送る</string>
+    <string name="ns_send_asset">%1$s を送る</string>
     <string name="ns_send_ffi_unavailable">ネイティブのウォレットライブラリがありません。送金は無効です。</string>
     <string name="ns_send_in_flight_hint">配信中 — この画面を閉じても送金は続行されます。取引履歴を確認してください。</string>
     <string name="ns_send_money">お金を送る</string>

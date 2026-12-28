@@ -138,6 +138,13 @@ class DeepLinkUtilTest {
         assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?amount=1&AMOUNT=1000")))
     }
 
+    /** The amount would leave the wallet in DRK. */
+    @Test
+    fun aRequestForAnotherTokenIsRefused() {
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?amount=1&token=GOLD")))
+        assertEquals("addr", DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?amount=1&token=drk"))?.address)
+    }
+
     /** Some wallets do not escape the `+` of base64. It must not become a space. */
     @Test
     fun aMemoWithAPlusIsReadUnescaped() {

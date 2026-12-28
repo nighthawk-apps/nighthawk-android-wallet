@@ -805,7 +805,7 @@
     <string name="ns_seed_confirm_word_label">Sana #%1$d</string>
     <string name="ns_send_again">Lähetä uudelleen</string>
     <string name="ns_send_and_receive_drk">Lähetä ja vastaanota DRK</string>
-    <string name="ns_send_drk">Lähetä DRK</string>
+    <string name="ns_send_asset">Lähetä %1$s</string>
     <string name="ns_send_fee_pending">Odotetaan palkkioarviota. Yritä hetken kuluttua uudelleen.</string>
     <string name="ns_send_ffi_unavailable">Lompakkokirjasto ei ole käytettävissä tällä laitteella, joten lähettäminen on pois käytöstä.</string>
     <string name="ns_send_in_flight_hint">Lähetys käynnissä — näytön sulkeminen jättää siirron käyntiin. Tarkista tapahtumahistoria.</string>

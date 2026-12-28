@@ -417,7 +417,7 @@
     <string name="ns_seed_confirm_word_label">Mot nº %1$d</string>
     <string name="ns_send_again">Envoyer à nouveau</string>
     <string name="ns_send_and_receive_drk">Envoyer et recevoir des DRK</string>
-    <string name="ns_send_drk">Envoyer des DRK</string>
+    <string name="ns_send_asset">Envoyer des %1$s</string>
     <string name="ns_send_ffi_unavailable">Bibliothèque native du portefeuille indisponible. L\'envoi est désactivé.</string>
     <string name="ns_send_in_flight_hint">Diffusion en cours — quitter cet écran laisse le transfert en cours. Consultez l\'historique des transactions.</string>
     <string name="ns_send_money">Envoyer de l\'argent</string>

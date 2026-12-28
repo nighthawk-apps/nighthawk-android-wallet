@@ -230,6 +230,15 @@ class DaoTxFlowStateTest {
     }
 
     @Test
+    fun aTransactionThatMayStillLandIsNotOfferedAgain() {
+        val failed = DaoTxFlowState(kind = DaoTxKind.Exec, step = DaoTxStep.Failed, errorMessage = "no route")
+        assertEquals(DaoTxStep.Review, failed.retry().step)
+        val unknown = failed.copy(errorMessage = "timed out. The payment may still go through. Check your history")
+        assertSame(unknown, unknown.retry())
+        assertNull(unknown.back())
+    }
+
+    @Test
     fun voteAndExec_openOnReview() {
         assertEquals(DaoTxStep.Review, DaoTxFlowState(kind = DaoTxKind.Vote(true)).step)
         assertEquals(DaoTxStep.Review, DaoTxFlowState(kind = DaoTxKind.Exec).step)

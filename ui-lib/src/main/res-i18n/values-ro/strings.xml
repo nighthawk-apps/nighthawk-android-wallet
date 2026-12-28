@@ -805,7 +805,7 @@
     <string name="ns_seed_confirm_word_label">Cuvântul #%1$d</string>
     <string name="ns_send_again">Trimite din nou</string>
     <string name="ns_send_and_receive_drk">Trimite și primește DRK</string>
-    <string name="ns_send_drk">Trimite DRK</string>
+    <string name="ns_send_asset">Trimite %1$s</string>
     <string name="ns_send_fee_pending">Se așteaptă estimarea comisionului. Încearcă din nou în câteva clipe.</string>
     <string name="ns_send_ffi_unavailable">Biblioteca portofelului nu este disponibilă pe acest dispozitiv, așa că trimiterea este oprită.</string>
     <string name="ns_send_in_flight_hint">Difuzare în curs — închiderea acestui ecran lasă transferul în desfășurare. Verifică istoricul tranzacțiilor.</string>

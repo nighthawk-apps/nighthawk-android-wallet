@@ -805,7 +805,7 @@
     <string name="ns_seed_confirm_word_label">מילה #%1$d</string>
     <string name="ns_send_again">שלח שוב</string>
     <string name="ns_send_and_receive_drk">שליחה וקבלה של DRK</string>
-    <string name="ns_send_drk">שלח DRK</string>
+    <string name="ns_send_asset">שלח %1$s</string>
     <string name="ns_send_fee_pending">ממתין להערכת העמלה. נסה שוב בעוד רגע.</string>
     <string name="ns_send_ffi_unavailable">ספריית הארנק לא זמינה במכשיר הזה, ולכן השליחה כבויה.</string>
     <string name="ns_send_in_flight_hint">השידור מתבצע — סגירת המסך משאירה את ההעברה בדרך. בדוק את היסטוריית העסקאות.</string>

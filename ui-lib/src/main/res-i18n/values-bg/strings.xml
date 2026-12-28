@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">Дума №%1$d</string>
     <string name="ns_send_again">Изпрати отново</string>
     <string name="ns_send_and_receive_drk">Изпращане и получаване на DRK</string>
-    <string name="ns_send_drk">Изпрати DRK</string>
+    <string name="ns_send_asset">Изпрати %1$s</string>
     <string name="ns_send_fee_pending">Изчаква се оценката на таксата. Опитай отново след малко.</string>
     <string name="ns_send_ffi_unavailable">Библиотеката на портфейла не е налична на това устройство, затова изпращането е изключено.</string>
     <string name="ns_send_in_flight_hint">Излъчването е в ход — затварянето на екрана оставя превода в процес. Провери историята на трансакциите.</string>

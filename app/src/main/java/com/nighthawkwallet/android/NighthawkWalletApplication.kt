@@ -5,6 +5,7 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.nighthawkapps.lib.android.global.AppDaemonCoordinator
 import com.nighthawkapps.lib.android.global.AppWalletCoordinator
+import com.nighthawkapps.lib.android.global.PdfUtil
 import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.net.TransportLifecycle
@@ -42,6 +43,7 @@ class NighthawkWalletApplication : CoroutineApplication() {
             runCatching { DarkfiChatPreferences(this@NighthawkWalletApplication).migratePlaintextRtcIceServers() }
                 .onFailure { Twig.warn { "TURN server migration failed: ${it.javaClass.simpleName}" } }
         }
+        applicationScope.launch(Dispatchers.IO) { PdfUtil.deleteLeftover(this@NighthawkWalletApplication) }
         // Register coordinator without booting daemons/FGS during background WorkManager
         // or BroadcastReceiver process wakeups; daemons start on foreground ON_START.
         AppDaemonCoordinator.install(this, autoStart = false)

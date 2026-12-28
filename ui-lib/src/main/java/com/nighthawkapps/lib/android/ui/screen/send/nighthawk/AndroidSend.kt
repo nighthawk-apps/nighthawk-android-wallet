@@ -92,6 +92,7 @@ private fun NighthawkSendFlow(
     val isSubmitting by sendViewModel.isSubmitting.collectAsStateWithLifecycle()
     val broadcastStarted by sendViewModel.broadcastStarted.collectAsStateWithLifecycle()
     val errorMessage by sendViewModel.errorMessage.collectAsStateWithLifecycle()
+    val mayHaveBeenSent by sendViewModel.mayHaveBeenSent.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     val chatController = LocalDarkfiChatController.current
     val leave = {
@@ -159,6 +160,26 @@ private fun NighthawkSendFlow(
         )
     }
 
+    fun submit() {
+        val memo = memoText.ifBlank { null }
+        val isDrk = selectedTokenId == null || isNativeDrkToken(selectedTokenId, tokenBalances)
+        // Taken now: the payment can end after the user has left this screen.
+        val chatPayment = homeViewModel.pendingChatPayment
+        sendViewModel.setStage(SendStage.Sending)
+        sendViewModel.submitTransfer(
+            recipientAddress = recipient,
+            amountDisplay = normalizedAmount,
+            confirmedBalanceAtomic = balanceAtomic,
+            tokenId = selectedTokenId,
+            paymentMemo = memo,
+            tokenBalances = tokenBalances,
+        ) { txId ->
+            chatPayment
+                ?.receipt(recipient = recipient, amount = normalizedAmount, memo = memo, isDrk = isDrk, txId = txId)
+                ?.let { chatController?.sendToChannel(chatPayment.contact, ChatReceiptCodec.encode(it)) }
+        }
+    }
+
     fun goBackStage() {
         when (stage) {
             SendStage.Amount -> {
@@ -183,7 +204,12 @@ private fun NighthawkSendFlow(
             }
 
             SendStage.Failed -> {
-                sendViewModel.setStage(SendStage.Review)
+                if (mayHaveBeenSent) {
+                    sendViewModel.closeFailed()
+                    leave()
+                } else {
+                    sendViewModel.tryAgain()
+                }
             }
 
             SendStage.Success -> {
@@ -308,15 +334,7 @@ private fun NighthawkSendFlow(
                         onAuthentication = { success ->
                             if (success) {
                                 isAuthenticatingToSend = false
-                                sendViewModel.setStage(SendStage.Sending)
-                                sendViewModel.submitTransfer(
-                                    recipientAddress = recipient,
-                                    amountDisplay = normalizedAmount,
-                                    confirmedBalanceAtomic = balanceAtomic,
-                                    tokenId = selectedTokenId,
-                                    paymentMemo = memoText.ifBlank { null },
-                                    tokenBalances = tokenBalances,
-                                )
+                                submit()
                             }
                         },
                         pinPromptResId = R.string.enter_six_digit_pin_code,
@@ -329,15 +347,7 @@ private fun NighthawkSendFlow(
                                 activity.getString(R.string.biometric_backup_phrase_title),
                             ) {
                                 isAuthenticatingToSend = false
-                                sendViewModel.setStage(SendStage.Sending)
-                                sendViewModel.submitTransfer(
-                                    recipientAddress = recipient,
-                                    amountDisplay = normalizedAmount,
-                                    confirmedBalanceAtomic = balanceAtomic,
-                                    tokenId = selectedTokenId,
-                                    paymentMemo = memoText.ifBlank { null },
-                                    tokenBalances = tokenBalances,
-                                )
+                                submit()
                             }
                         }
                     }
@@ -372,6 +382,7 @@ private fun NighthawkSendFlow(
                         }
                     ReviewSend(
                         amountLabel = "$amountText ${selectedAsset.unit}",
+                        assetUnit = selectedAsset.unit,
                         recipient = recipient,
                         memo = memoText.ifBlank { null },
                         feeLabel = sendViewModel.formatFeeAtomic(feeAtomic)?.let { "$it DRK" },
@@ -402,15 +413,7 @@ private fun NighthawkSendFlow(
                                 }
 
                                 false -> {
-                                    sendViewModel.setStage(SendStage.Sending)
-                                    sendViewModel.submitTransfer(
-                                        recipientAddress = recipient,
-                                        amountDisplay = normalizedAmount,
-                                        confirmedBalanceAtomic = balanceAtomic,
-                                        tokenId = selectedTokenId,
-                                        paymentMemo = memoText.ifBlank { null },
-                                        tokenBalances = tokenBalances,
-                                    )
+                                    submit()
                                 }
 
                                 null -> {
@@ -439,8 +442,7 @@ private fun NighthawkSendFlow(
                             null
                         },
                     onCancel = {
-                        sendViewModel.cancelPendingSubmit()
-                        sendViewModel.onFlowExit()
+                        sendViewModel.closeSending()
                         leave()
                     },
                     onTryAgain = {},
@@ -451,16 +453,6 @@ private fun NighthawkSendFlow(
                         return@LaunchedEffect
                     }
                     if (lastTxId != null) {
-                        homeViewModel.pendingChatPayment?.let { payment ->
-                            payment
-                                .receipt(
-                                    recipient = recipient,
-                                    amount = normalizedAmount,
-                                    memo = memoText.ifBlank { null },
-                                    isDrk = selectedTokenId == null || isNativeDrkToken(selectedTokenId, tokenBalances),
-                                    txId = lastTxId.orEmpty(),
-                                )?.let { chatController?.sendToChannel(payment.contact, ChatReceiptCodec.encode(it)) }
-                        }
                         homeViewModel.pendingChatPayment = null
                         sendViewModel.setStage(SendStage.Success)
                     } else if (errorMessage != null) {
@@ -474,14 +466,11 @@ private fun NighthawkSendFlow(
                     sendConfirmationState = SendConfirmationState.Failed,
                     errorMessage = errorMessage,
                     onCancel = {
-                        sendViewModel.clearTransientState()
-                        sendViewModel.onFlowExit()
+                        sendViewModel.closeFailed()
                         leave()
                     },
-                    onTryAgain = {
-                        sendViewModel.clearTransientState()
-                        sendViewModel.setStage(SendStage.Review)
-                    },
+                    onTryAgain = sendViewModel::tryAgain,
+                    canTryAgain = !mayHaveBeenSent,
                     onDone = {},
                 )
             }

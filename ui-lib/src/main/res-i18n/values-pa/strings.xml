@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">ਸ਼ਬਦ #%1$d</string>
     <string name="ns_send_again">ਦੁਬਾਰਾ ਭੇਜੋ</string>
     <string name="ns_send_and_receive_drk">DRK ਭੇਜੋ ਅਤੇ ਪ੍ਰਾਪਤ ਕਰੋ</string>
-    <string name="ns_send_drk">DRK ਭੇਜੋ</string>
+    <string name="ns_send_asset">%1$s ਭੇਜੋ</string>
     <string name="ns_send_fee_pending">ਫ਼ੀਸ ਦੇ ਅੰਦਾਜ਼ੇ ਦੀ ਉਡੀਕ ਹੈ। ਥੋੜ੍ਹੀ ਦੇਰ ਵਿੱਚ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="ns_send_ffi_unavailable">ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਵਾਲਿਟ ਲਾਇਬ੍ਰੇਰੀ ਉਪਲਬਧ ਨਹੀਂ, ਇਸ ਲਈ ਭੇਜਣਾ ਬੰਦ ਹੈ।</string>
     <string name="ns_send_in_flight_hint">ਪ੍ਰਸਾਰਣ ਜਾਰੀ ਹੈ — ਇਹ ਸਕਰੀਨ ਬੰਦ ਕਰੋਗੇ ਤਾਂ ਟ੍ਰਾਂਸਫਰ ਚੱਲਦੀ ਰਹੇਗੀ। ਲੈਣ-ਦੇਣ ਦਾ ਇਤਿਹਾਸ ਦੇਖੋ।</string>

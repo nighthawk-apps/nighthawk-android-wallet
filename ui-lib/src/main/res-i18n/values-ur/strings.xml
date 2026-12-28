@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">لفظ نمبر %1$d</string>
     <string name="ns_send_again">دوبارہ بھیجیں</string>
     <string name="ns_send_and_receive_drk">DRK بھیجیں اور وصول کریں</string>
-    <string name="ns_send_drk">DRK بھیجیں</string>
+    <string name="ns_send_asset">%1$s بھیجیں</string>
     <string name="ns_send_fee_pending">فیس کے تخمینے کا انتظار ہے۔ تھوڑی دیر بعد دوبارہ کوشش کریں۔</string>
     <string name="ns_send_ffi_unavailable">اس آلے پر والٹ لائبریری دستیاب نہیں، اس لیے بھیجنا بند ہے۔</string>
     <string name="ns_send_in_flight_hint">براڈکاسٹ جاری ہے — یہ اسکرین بند کرنے سے منتقلی جاری رہتی ہے۔ ٹرانزیکشن ہسٹری دیکھیں۔</string>

@@ -7,6 +7,7 @@ val ANDROID_STATE_FLOW_TIMEOUT = 5.seconds
 
 const val AMOUNT_QUERY = "amount"
 const val MEMO_QUERY = "memo"
+const val TOKEN_QUERY = "token"
 
 const val WALLET_PASSWORD_LENGTH = 6
 val SUCCESS_VIBRATION_PATTERN = arrayOf(0L, 200L, 100L, 100L, 800L).toLongArray()

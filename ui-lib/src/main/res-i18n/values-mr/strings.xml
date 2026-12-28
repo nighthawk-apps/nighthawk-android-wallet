@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">शब्द #%1$d</string>
     <string name="ns_send_again">पुन्हा पाठवा</string>
     <string name="ns_send_and_receive_drk">DRK पाठवा आणि मिळवा</string>
-    <string name="ns_send_drk">DRK पाठवा</string>
+    <string name="ns_send_asset">%1$s पाठवा</string>
     <string name="ns_send_fee_pending">फी अंदाजाची वाट पाहत आहे. थोड्या वेळाने पुन्हा प्रयत्न करा.</string>
     <string name="ns_send_ffi_unavailable">या डिव्हाइसवर वॉलेट लायब्ररी उपलब्ध नाही, म्हणून पाठवणे बंद आहे.</string>
     <string name="ns_send_in_flight_hint">प्रसारण सुरू आहे — ही स्क्रीन बंद केली तरी ट्रान्सफर सुरूच राहतो. व्यवहार इतिहास तपासा.</string>

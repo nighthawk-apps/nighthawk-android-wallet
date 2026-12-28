@@ -417,7 +417,7 @@
     <string name="ns_seed_confirm_word_label">Slovo č. %1$d</string>
     <string name="ns_send_again">Odeslat znovu</string>
     <string name="ns_send_and_receive_drk">Odesílat a přijímat DRK</string>
-    <string name="ns_send_drk">Odeslat DRK</string>
+    <string name="ns_send_asset">Odeslat %1$s</string>
     <string name="ns_send_ffi_unavailable">Nativní knihovna peněženky není k dispozici. Odesílání je vypnuté.</string>
     <string name="ns_send_in_flight_hint">Vysílání probíhá — když tuto obrazovku zavřete, převod dál běží. Zkontrolujte historii transakcí.</string>
     <string name="ns_send_money">Odeslat peníze</string>

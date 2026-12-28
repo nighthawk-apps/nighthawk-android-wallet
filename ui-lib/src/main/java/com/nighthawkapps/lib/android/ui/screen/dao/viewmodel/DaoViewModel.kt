@@ -382,7 +382,7 @@ class DaoViewModel(
     }
 
     fun retryFlow() {
-        _flow.update { it?.copy(step = DaoTxStep.Review, errorMessage = null) }
+        _flow.update { it?.retry() }
     }
 
     fun confirmFlow() {

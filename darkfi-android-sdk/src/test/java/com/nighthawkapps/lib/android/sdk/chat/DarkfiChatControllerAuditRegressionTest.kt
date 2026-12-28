@@ -491,7 +491,10 @@ class DarkfiChatControllerAuditRegressionTest {
             assertTrue(ChatHistoryStore.loadReadMarks(app).isEmpty())
         }
 
-    /** DarkIRC replays its history at every start, also what the thread no longer keeps. */
+    /**
+     * DarkIRC replays its history at every start, also what the thread no longer keeps. A new message
+     * pushes the oldest out, in memory as on disk: anyone can write to a public channel without end.
+     */
     @Test
     fun aReplayedMessageOlderThanAFullThreadIsNotShownAsNew() {
         val now = System.currentTimeMillis()
@@ -521,7 +524,7 @@ class DarkfiChatControllerAuditRegressionTest {
             daemon.onMessage("missed", "#dev", "x", "new", (now + 60_000L).toULong(), false)
 
             val shown = controller.messagesByChannel.value.getValue("#dev")
-            assertEquals(kept.map { it.eventId } + "missed", shown.map { it.eventId })
+            assertEquals(kept.drop(1).map { it.eventId } + "missed", shown.map { it.eventId })
         } finally {
             scope.cancel()
         }

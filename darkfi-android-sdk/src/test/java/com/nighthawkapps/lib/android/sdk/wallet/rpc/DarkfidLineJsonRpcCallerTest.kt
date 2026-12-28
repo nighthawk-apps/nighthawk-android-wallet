@@ -15,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.io.BufferedReader
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.ServerSocket
 import java.nio.charset.StandardCharsets.UTF_8
@@ -26,6 +27,14 @@ import kotlin.test.assertFailsWith
 @Config(sdk = [34])
 class DarkfidLineJsonRpcCallerTest {
     private val application = RuntimeEnvironment.getApplication()
+
+    @Test
+    fun aLineThatNeverEndsIsCutOff() {
+        assertEquals("ab", "ab\ncd".reader().readLineUpTo(2))
+        assertEquals("ab", "ab".reader().readLineUpTo(2))
+        assertEquals(null, "".reader().readLineUpTo(2))
+        assertFailsWith<IOException> { "abc\n".reader().readLineUpTo(2) }
+    }
 
     @Test
     fun invoke_writesCrlframedLine_readsOneJsonRpcResponseLine(): Unit =

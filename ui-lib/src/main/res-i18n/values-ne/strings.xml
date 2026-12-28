@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">शब्द #%1$d</string>
     <string name="ns_send_again">फेरि पठाउनुहोस्</string>
     <string name="ns_send_and_receive_drk">DRK पठाउने र प्राप्त गर्ने</string>
-    <string name="ns_send_drk">DRK पठाउनुहोस्</string>
+    <string name="ns_send_asset">%1$s पठाउनुहोस्</string>
     <string name="ns_send_fee_pending">शुल्क अनुमानको पर्खाइमा। एक छिनपछि फेरि प्रयास गर्नुहोस्।</string>
     <string name="ns_send_ffi_unavailable">यो यन्त्रमा वालेट लाइब्रेरी उपलब्ध छैन, त्यसैले पठाउने बन्द छ।</string>
     <string name="ns_send_in_flight_hint">प्रसारण जारी छ — यो स्क्रिन बन्द गरे पनि स्थानान्तरण जारी रहन्छ। कारोबार इतिहास हेर्नुहोस्।</string>

@@ -59,7 +59,7 @@ Only the wallet that proposed a payment knows its amount and recipient, so that 
 
 - Nym by default, or Tor (Arti) or a direct connection, for the wallet, chat and prices together. **Disable Direct Connection** blocks the last one for good. See [nym-and-tor.md](nym-and-tor.md).
 - Remote servers must match a pinned TLS certificate.
-- A 6-digit PIN with increasing lockouts, and optional biometrics.
+- A 6-digit PIN with increasing lockouts, and optional biometrics. Sending, every DAO transaction, issuing a token and showing the recovery phrase ask again.
 - Screens with secrets block screenshots. Copied secrets are cleared from the clipboard.
 - No analytics, crash reporting or Google services.
 

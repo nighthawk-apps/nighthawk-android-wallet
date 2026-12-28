@@ -58,6 +58,7 @@ fun SendConfirmation(
     errorMessage: String? = null,
     sendingSubtitle: String? = null,
     sendingCancelLabel: String? = null,
+    canTryAgain: Boolean = true,
 ) {
     val context = LocalContext.current
     val sent = sendConfirmationState is SendConfirmationState.Success
@@ -150,9 +151,10 @@ fun SendConfirmation(
 
         when (sendConfirmationState) {
             SendConfirmationState.Failed -> {
+                val label = if (canTryAgain) R.string.ns_try_again else R.string.ns_close
                 PrimaryButton(
-                    onClick = onTryAgain,
-                    text = stringResource(id = R.string.ns_try_again).uppercase(),
+                    onClick = if (canTryAgain) onTryAgain else onCancel,
+                    text = stringResource(id = label).uppercase(),
                     modifier =
                         Modifier
                             .align(Alignment.CenterHorizontally)
@@ -162,11 +164,16 @@ fun SendConfirmation(
                             ),
                 )
 
-                TextButton(
-                    onClick = onCancel,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                ) {
-                    BodyMedium(text = stringResource(id = R.string.ns_cancel).uppercase(), color = WalletTheme.colors.onBackgroundHeader)
+                if (canTryAgain) {
+                    TextButton(
+                        onClick = onCancel,
+                        modifier = Modifier.align(Alignment.CenterHorizontally)
+                    ) {
+                        BodyMedium(
+                            text = stringResource(id = R.string.ns_cancel).uppercase(),
+                            color = WalletTheme.colors.onBackgroundHeader,
+                        )
+                    }
                 }
             }
 

@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">Orð #%1$d</string>
     <string name="ns_send_again">Senda aftur</string>
     <string name="ns_send_and_receive_drk">Senda og taka við DRK</string>
-    <string name="ns_send_drk">Senda DRK</string>
+    <string name="ns_send_asset">Senda %1$s</string>
     <string name="ns_send_fee_pending">Beðið er eftir gjaldmati. Reyndu aftur eftir augnablik.</string>
     <string name="ns_send_ffi_unavailable">Veskjaforritasafnið er ekki tiltækt á þessu tæki, svo ekki er hægt að senda.</string>
     <string name="ns_send_in_flight_hint">Útsending í gangi — ef þú lokar þessum skjá heldur færslan áfram. Skoðaðu færslusöguna.</string>

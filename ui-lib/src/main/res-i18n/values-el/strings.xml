@@ -805,7 +805,7 @@
     <string name="ns_seed_confirm_word_label">Λέξη #%1$d</string>
     <string name="ns_send_again">Αποστολή ξανά</string>
     <string name="ns_send_and_receive_drk">Αποστολή και λήψη DRK</string>
-    <string name="ns_send_drk">Αποστολή DRK</string>
+    <string name="ns_send_asset">Αποστολή %1$s</string>
     <string name="ns_send_fee_pending">Αναμονή για την εκτίμηση προμήθειας. Δοκιμάστε ξανά σε λίγο.</string>
     <string name="ns_send_ffi_unavailable">Η βιβλιοθήκη πορτοφολιού δεν είναι διαθέσιμη σε αυτή τη συσκευή, οπότε η αποστολή είναι ανενεργή.</string>
     <string name="ns_send_in_flight_hint">Μετάδοση σε εξέλιξη — αν κλείσετε αυτή την οθόνη, η μεταφορά συνεχίζεται. Ελέγξτε το ιστορικό συναλλαγών.</string>

@@ -805,7 +805,7 @@
     <string name="ns_seed_confirm_word_label">คำที่ %1$d</string>
     <string name="ns_send_again">ส่งอีกครั้ง</string>
     <string name="ns_send_and_receive_drk">ส่งและรับ DRK</string>
-    <string name="ns_send_drk">ส่ง DRK</string>
+    <string name="ns_send_asset">ส่ง %1$s</string>
     <string name="ns_send_fee_pending">กำลังรอประมาณค่าธรรมเนียม ลองอีกครั้งในอีกสักครู่</string>
     <string name="ns_send_ffi_unavailable">ไลบรารีวอลเล็ตไม่พร้อมบนอุปกรณ์นี้ จึงส่งไม่ได้</string>
     <string name="ns_send_in_flight_hint">กำลังบรอดแคสต์ — ปิดหน้านี้แล้วการโอนยังดำเนินอยู่ ตรวจประวัติธุรกรรม</string>

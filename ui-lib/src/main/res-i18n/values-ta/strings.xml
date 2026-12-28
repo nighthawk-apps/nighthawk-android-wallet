@@ -807,7 +807,7 @@
     <string name="ns_seed_confirm_word_label">சொல் #%1$d</string>
     <string name="ns_send_again">மீண்டும் அனுப்பு</string>
     <string name="ns_send_and_receive_drk">DRK அனுப்பு மற்றும் பெறு</string>
-    <string name="ns_send_drk">DRK அனுப்பு</string>
+    <string name="ns_send_asset">%1$s அனுப்பு</string>
     <string name="ns_send_fee_pending">கட்டண மதிப்பீட்டுக்காகக் காத்திருக்கிறது. சற்று நேரத்தில் மீண்டும் முயலவும்.</string>
     <string name="ns_send_ffi_unavailable">இந்தச் சாதனத்தில் வாலட் நூலகம் இல்லை, அதனால் அனுப்புதல் முடக்கப்பட்டுள்ளது.</string>
     <string name="ns_send_in_flight_hint">ஒளிபரப்பு நடைபெறுகிறது — இந்தத் திரையை மூடினால் பரிமாற்றம் தொடர்ந்து நடைபெறும். பரிவர்த்தனை வரலாற்றைப் பார்க்கவும்.</string>

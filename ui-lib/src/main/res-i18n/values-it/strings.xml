@@ -449,7 +449,7 @@
     <string name="ns_review_and_send">Rivedi e invia</string>
     <string name="ns_network_fee">Commissione di rete</string>
     <string name="ns_sync_method">Metodo di sincronizzazione</string>
-    <string name="ns_send_drk">Invia DRK</string>
+    <string name="ns_send_asset">Invia %1$s</string>
     <string name="ns_sending">Invio</string>
     <string name="ns_cancel">Annulla</string>
     <string name="ns_broadcasted">Trasmesso</string>
