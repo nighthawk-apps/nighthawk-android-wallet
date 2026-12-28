@@ -10,6 +10,7 @@ import com.google.crypto.tink.aead.AeadConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoStore
 import com.nighthawkapps.lib.android.sdk.chat.hud.ChatReadMark
+import com.nighthawkapps.lib.android.sdk.net.PrivacyNetwork
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkircEventCallback
 import com.nighthawkapps.lib.uniffi.blackhawk.DarkircTransport
 import kotlinx.coroutines.CoroutineScope
@@ -201,6 +202,44 @@ class DarkfiChatControllerAuditRegressionTest {
             } finally {
                 scope.cancel()
             }
+        }
+    }
+
+    /** "Continue without Nym" is no answer to a question about Tor: a later switch to Tor must not connect directly. */
+    @Test
+    fun theDirectConnectionChosenOverNymEndsWhenTheUserPicksTor() {
+        val gateway = FakeNativeGateway().apply { nymPort = null }
+        gateway.daemonStatus = "not_running"
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            controller.connectOrRetry()
+            runBlocking {
+                withTimeout(20_000L) {
+                    controller.canContinueWithoutNym.first { it }
+                    controller.continueWithoutNym()
+                    while (gateway.startedTransports.isEmpty()) delay(20L)
+                    assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
+                    delay(500L)
+
+                    // The daemon dies by itself, so nothing called stop() before the switch.
+                    gateway.daemonStatus = "failed"
+                    val preferences = DarkfiChatPreferences(app)
+                    preferences.useEmbeddedTor = false
+                    preferences.socksPort = 1
+                    preferences.privacyNetwork = PrivacyNetwork.Tor
+                    controller.connectionState.first { it == DarkfiChatConnectionState.Error }
+                    controller.restartIfNetworkChanged()
+
+                    val torWasTried = setOf(ChatText.STATUS_WAITING_FOR_TOR, ChatText.STATUS_TOR_UNREACHABLE)
+                    while (controller.diagnosticDetail.value !in torWasTried && gateway.startedTransports.size == 1) {
+                        delay(20L)
+                    }
+                }
+            }
+            assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
+        } finally {
+            scope.cancel()
         }
     }
 

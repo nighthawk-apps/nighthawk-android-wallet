@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationMeta
 import com.nighthawkapps.lib.android.sdk.chat.dm.DmConversationStore
 
@@ -43,6 +44,51 @@ internal fun resolveDmContactIdentity(
         conversationNhId = resolvedNhId ?: sameKeyMeta?.nhId,
     )
 }
+
+/**
+ * Throws when [saving] must not take the place of what is stored. A signed card made the contact
+ * under this name verified: only a card of the same Nighthawk ID may change its key, never an
+ * unsigned link or a card of somebody else who uses the same nickname. [storedKeys] and
+ * [storedMeta] are what is saved under that name, [contacts] is the whole contact book.
+ */
+internal fun requireKeyMayBeSaved(
+    saving: NighthawkContact,
+    storedKeys: DarkircContactCryptoConfig?,
+    storedMeta: DmConversationMeta?,
+    contacts: List<NighthawkContact>,
+) {
+    val key = saving.dmPublicKey.trim()
+    if (storedKeys != null && storedKeys.dmChachaPublicBase58.trim() != key) {
+        requireSameOwner(saving, storedKeys, storedMeta, contacts)
+    }
+    contacts.filter { it.nhId != null && saving.nhId != null }.forEach { known ->
+        val samePerson = saving.isSamePersonAs(known.nhId)
+        val sameKey = known.dmPublicKey.trim() == key
+        require(samePerson || !sameKey) { "This key is already saved for another Nighthawk ID" }
+        require(!samePerson || sameKey || (saving.dmEpoch ?: 0) > (known.dmEpoch ?: 0)) {
+            "This contact card is older than the saved one"
+        }
+    }
+}
+
+/** [saving] brings a new key for the name of [storedKeys]. */
+private fun requireSameOwner(
+    saving: NighthawkContact,
+    storedKeys: DarkircContactCryptoConfig,
+    storedMeta: DmConversationMeta?,
+    contacts: List<NighthawkContact>,
+) {
+    val storedKey = storedKeys.dmChachaPublicBase58.trim()
+    val sameName = contacts.filter { it.nickname.equals(saving.nickname, ignoreCase = true) }
+    val storedNhId =
+        sameName.firstOrNull { it.dmPublicKey.trim() == storedKey }?.nhId
+            ?: storedMeta?.takeIf { it.peerPublicKeyBase58?.trim() == storedKey }?.nhId
+    val verified = storedNhId != null || !storedKeys.pqPublicB64.isNullOrBlank()
+    require(!verified || saving.nhId != null) { "Only a signed card can change the key of a verified contact" }
+    require(storedNhId == null || saving.isSamePersonAs(storedNhId)) { "This name belongs to another Nighthawk ID" }
+}
+
+private fun NighthawkContact.isSamePersonAs(other: String?): Boolean = nhId?.trim().equals(other?.trim(), true)
 
 /** This contact moved to [newKey]: the NHID, epoch and capabilities of its old key go. Null if unchanged. */
 internal fun NighthawkContact.rekeyedTo(newKey: String): NighthawkContact? {

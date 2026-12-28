@@ -372,7 +372,7 @@ object NhidBridge {
 
     private fun urlDecode(value: String): String = URLDecoder.decode(value, "UTF-8")
 
-    private class ReflectionProvider : Provider {
+    internal class ReflectionProvider : Provider {
         private val blackhawkClass: Class<*>? by lazy {
             runCatching { Class.forName(BLACKHAWK_KT_CLASS) }.getOrNull()
         }
@@ -495,6 +495,14 @@ object NhidBridge {
                 }
             }
 
+        /** A nullable `u32` or `u64` arrives as [UInt] or [ULong], which are no [Number]. */
+        private fun toLong(value: Any?): Long? =
+            when (value) {
+                is ULong -> value.toLong()
+                is UInt -> value.toLong()
+                else -> (value as? Number)?.toLong()
+            }
+
         private fun readProp(
             target: Any,
             vararg names: String,
@@ -531,18 +539,18 @@ object NhidBridge {
             )
         }
 
-        private fun mapParsedCard(raw: Any): NhidParsedCard? {
+        internal fun mapParsedCard(raw: Any): NhidParsedCard? {
             val sourceKind = readProp(raw, "sourceKind") as? String ?: "ffi"
             val nhId = readProp(raw, "nhId", "nhid") as? String
             val dmPub =
                 (readProp(raw, "dmPublicKeyBase58", "dmPublicB58") as? String)
                     .orEmpty()
-            val dmEpoch = (readProp(raw, "dmEpoch") as? Number)?.toInt()
+            val dmEpoch = toLong(readProp(raw, "dmEpoch"))?.takeIf { it in 0..Int.MAX_VALUE }?.toInt()
             val nick = readProp(raw, "nick") as? String
             val capsRaw = readProp(raw, "capabilities") as? List<*>
             val caps = capsRaw?.mapNotNull { it as? String }.orEmpty()
             val walletAddr = readProp(raw, "walletAddress") as? String
-            val ts = (readProp(raw, "timestampUnix") as? Number)?.toLong()
+            val ts = toLong(readProp(raw, "timestampUnix"))
             val verified = readProp(raw, "signatureVerified") as? Boolean ?: false
             val pqPublic = (readProp(raw, "pqPublicB64") as? String)?.takeIf { it.isNotBlank() }
             return NhidParsedCard(

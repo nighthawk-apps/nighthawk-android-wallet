@@ -511,6 +511,8 @@ class DarkfiChatController internal constructor(
     /** Chat P2P follows the app network, unless the user chose a direct connection for this session. */
     private fun chooseTransport(): DarkircTransport {
         val wanted = chatTransportFor(SessionTransport.effective(preferences))
+        // The user agreed to go on without Nym. That is no consent for a session that should use Tor.
+        if (wanted != DarkircTransport.NYM) chatSessionDirectFallback = false
         val direct = !preferences.disableDirectConnection && chatSessionDirectFallback
         _diagnosticDetail.value = if (direct) ChatText.STATUS_NYM_FALLBACK else ChatText.STATUS_CONNECTING
         return if (direct) DarkircTransport.DIRECT else wanted
@@ -1665,19 +1667,19 @@ class DarkfiChatController internal constructor(
                         myDmChachaSecretBase58 = mySecret,
                         pqPublicB64 = pqPublicB64,
                     )
-                DarkircCryptoManager.saveContact(app, config)
-                val existingContact = NighthawkContactStore.findByNick(app, label)
-                val existingMeta = DmConversationStore.find(app, label, theirPublic)
                 val saving =
                     NighthawkContact(
                         id = label.lowercase(java.util.Locale.ROOT),
                         nickname = label,
                         dmPublicKey = theirPublic,
-                        walletAddress = existingContact?.walletAddress,
-                        nhId = nhId,
+                        walletAddress = NighthawkContactStore.findByNick(app, label)?.walletAddress,
+                        nhId = nhId?.trim()?.takeIf { it.isNotEmpty() },
                         dmEpoch = dmEpoch,
                         capabilities = capabilities,
                     )
+                saveContactKeys(saving, config)
+                val existingContact = NighthawkContactStore.findByNick(app, label)
+                val existingMeta = DmConversationStore.find(app, label, theirPublic)
                 val identity = resolveDmContactIdentity(saving, existingContact, existingMeta)
                 NighthawkContactStore.upsert(
                     app,
@@ -1695,6 +1697,28 @@ class DarkfiChatController internal constructor(
                 refreshDmStateFromDisk()
             }
         }
+
+    /** Refuses a key that must not replace the stored one, before anything is changed. */
+    private fun saveContactKeys(
+        saving: NighthawkContact,
+        config: DarkircContactCryptoConfig,
+    ) {
+        val sameName = DarkircCryptoManager.loadContacts(app).filter { it.nick.equals(config.nick, ignoreCase = true) }
+        val stored = sameName.firstOrNull { it.nick == config.nick } ?: sameName.firstOrNull()
+        requireKeyMayBeSaved(
+            saving = saving,
+            storedKeys = stored,
+            storedMeta = stored?.let { DmConversationStore.find(app, it.nick, it.dmChachaPublicBase58) },
+            contacts = NighthawkContactStore.load(app),
+        )
+        // The lock keeps a drain from sending what waits for the old key with the new one.
+        synchronized(outboxDrainLock) {
+            nativeGateway.saveContact(app, config)
+            if (stored != null && stored.dmChachaPublicBase58.trim() != saving.dmPublicKey) {
+                outgoingQueue.removeByChannel(config.nick)
+            }
+        }
+    }
 
     /**
      * Saves a contact from what the user pasted: a contact card or a bare DM key. A signed card
@@ -1828,6 +1852,11 @@ internal interface DarkircNativeGateway {
     fun retryDelaySecs(attempt: UInt): ULong? = dmRetryDelaySecs(attempt)
 
     fun syncContactsToNative(context: Context) = DarkircCryptoManager.syncContactsToNative(context)
+
+    fun saveContact(
+        context: Context,
+        config: DarkircContactCryptoConfig,
+    ) = DarkircCryptoManager.saveContact(context, config)
 
     fun cancelReconnectWork(context: Context) {
         WorkManager.getInstance(context).cancelUniqueWork(OutgoingChatReconnectWorker.UNIQUE_WORK_NAME)
