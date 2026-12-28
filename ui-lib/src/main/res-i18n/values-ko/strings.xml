@@ -455,7 +455,7 @@
     <string name="ns_share_app_no_bluetooth">여기서는 Bluetooth 공유를 쓸 수 없습니다. 다른 앱을 고르세요.</string>
     <string name="ns_share_app_other">다른 방법으로 공유</string>
     <string name="ns_share_app_preparing">APK 준비 중…</string>
-    <string name="ns_share_app_receiver_hint">Android는 Bluetooth로 일부 파일 형식만 받으므로 .zip으로 보냅니다. 다른 휴대폰의 파일 앱에서 zip을 열고 안의 Nighthawk .apk를 누른 뒤, 그 앱에서의 설치를 허용하세요. 큰 APK는 Bluetooth로 몇 분이 걸릴 수 있습니다.</string>
+    <string name="ns_share_app_receiver_hint">Android는 Bluetooth로 일부 파일 형식만 받으므로 .zip으로 보냅니다. 다른 휴대폰의 파일 앱에서 zip을 열고 안의 Nighthawk .apk를 길게 누른 뒤, 메뉴에서 “다음 위치에 추출…”을 선택하세요. 그런 다음 zip에서 나와 선택한 폴더의 .apk를 누르고 그 앱에서의 설치를 허용하세요. 큰 APK는 Bluetooth로 몇 분이 걸릴 수 있습니다.</string>
     <string name="ns_share_app_row_desc">이 앱을 Bluetooth로 근처 Android 휴대폰에 보내기</string>
     <string name="ns_share_app_row_title">Nighthawk 공유</string>
     <string name="ns_share_app_split_warning">이 사본은 앱 스토어에서 여러 분할 APK로 설치되었습니다. 받는 쪽은 SAI 같은 분할 APK 설치 도구가 필요합니다.</string>

@@ -719,7 +719,7 @@
     <string name="ns_share_app_title">Share Nighthawk</string>
     <string name="ns_share_app_body">Send the copy of Nighthawk installed on this phone to another Android device, with no internet or app store needed.</string>
     <string name="ns_share_app_details">Version %1$s · %2$s · CPU: %3$s</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth sends a .zip because Android only accepts certain file types over Bluetooth. On the other phone, open the zip in Files, tap the Nighthawk .apk inside and allow installs from that app. Large APKs can take several minutes over Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth sends a .zip because Android only accepts certain file types over Bluetooth. On the other phone, open the zip in Files, hold the Nighthawk .apk inside and choose “Extract to…” in the menu. Then leave the zip, tap the .apk in the folder you chose and allow installs from that app. Large APKs can take several minutes over Bluetooth.</string>
     <string name="ns_share_app_split_warning">This copy was installed from an app store as several split APKs. The receiver needs a split-APK installer such as SAI to install them.</string>
     <string name="ns_share_app_preparing">Preparing the APK…</string>
     <string name="ns_share_app_bluetooth">Send via Bluetooth</string>

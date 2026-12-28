@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">Η κοινοποίηση μέσω Bluetooth δεν είναι διαθέσιμη εδώ. Επιλέξτε άλλη εφαρμογή.</string>
     <string name="ns_share_app_other">Κοινοποίηση με άλλον τρόπο</string>
     <string name="ns_share_app_preparing">Προετοιμασία του APK…</string>
-    <string name="ns_share_app_receiver_hint">Το Bluetooth στέλνει αρχείο .zip επειδή το Android δέχεται μόνο ορισμένους τύπους αρχείων μέσω Bluetooth. Στο άλλο τηλέφωνο, ανοίξτε το zip στα Αρχεία, πατήστε το .apk του Nighthawk και επιτρέψτε εγκαταστάσεις από αυτή την εφαρμογή. Τα μεγάλα APK μπορεί να χρειαστούν αρκετά λεπτά μέσω Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Το Bluetooth στέλνει αρχείο .zip επειδή το Android δέχεται μόνο ορισμένους τύπους αρχείων μέσω Bluetooth. Στο άλλο τηλέφωνο, ανοίξτε το zip στα Αρχεία, πατήστε παρατεταμένα το .apk του Nighthawk και επιλέξτε «Εξαγωγή σε…» από το μενού. Έπειτα βγείτε από το zip, πατήστε το .apk στον φάκελο που επιλέξατε και επιτρέψτε εγκαταστάσεις από αυτή την εφαρμογή. Τα μεγάλα APK μπορεί να χρειαστούν αρκετά λεπτά μέσω Bluetooth.</string>
     <string name="ns_share_app_row_desc">Στείλτε αυτή την εφαρμογή σε κοντινό τηλέφωνο Android μέσω Bluetooth</string>
     <string name="ns_share_app_row_title">Κοινοποίηση Nighthawk</string>
     <string name="ns_share_app_split_warning">Αυτό το αντίγραφο εγκαταστάθηκε από κατάστημα εφαρμογών ως πολλαπλά διαιρεμένα APK. Ο παραλήπτης χρειάζεται εγκαταστάτη διαιρεμένων APK, όπως το SAI, για την εγκατάσταση.</string>

@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">Bluetooth-jako ei ole täällä käytettävissä, joten valitse toinen sovellus.</string>
     <string name="ns_share_app_other">Jaa muulla tavalla</string>
     <string name="ns_share_app_preparing">Valmistellaan APK:ta…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth lähettää .zip-tiedoston, koska Android hyväksyy Bluetoothin kautta vain tiettyjä tiedostotyyppejä. Avaa toisessa puhelimessa zip Tiedostot-sovelluksessa, napauta sen sisällä olevaa Nighthawk-apk-tiedostoa ja salli asennukset kyseisestä sovelluksesta. Suuret APK:t voivat kestää Bluetoothin kautta useita minuutteja.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth lähettää .zip-tiedoston, koska Android hyväksyy Bluetoothin kautta vain tiettyjä tiedostotyyppejä. Avaa toisessa puhelimessa zip Tiedostot-sovelluksessa, paina pitkään sen sisällä olevaa Nighthawk-apk-tiedostoa ja valitse valikosta “Pura kohteeseen…”. Poistu sitten zipistä, napauta valitsemassasi kansiossa olevaa apk-tiedostoa ja salli asennukset kyseisestä sovelluksesta. Suuret APK:t voivat kestää Bluetoothin kautta useita minuutteja.</string>
     <string name="ns_share_app_row_desc">Lähetä tämä sovellus lähellä olevalle Android-puhelimelle Bluetoothilla</string>
     <string name="ns_share_app_row_title">Jaa Nighthawk</string>
     <string name="ns_share_app_split_warning">Tämä kopio asennettiin sovelluskaupasta useana jaettuna APK:na. Vastaanottaja tarvitsee jaettujen APK:iden asentajan, kuten SAI:n.</string>

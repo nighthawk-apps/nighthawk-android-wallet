@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">இங்கே Bluetooth பகிர்வு இல்லை, வேறு ஆப்பைத் தேர்ந்தெடுக்கவும்.</string>
     <string name="ns_share_app_other">வேறு வழியில் பகிர்</string>
     <string name="ns_share_app_preparing">APK தயாராகிறது…</string>
-    <string name="ns_share_app_receiver_hint">Android, Bluetooth வழியாக சில கோப்பு வகைகளையே ஏற்பதால் Bluetooth ஒரு .zip அனுப்புகிறது. மற்ற தொலைபேசியில் Files-இல் zip-ஐத் திறந்து, உள்ளே உள்ள Nighthawk .apk-ஐத் தட்டி, அந்த ஆப்பிலிருந்து நிறுவ அனுமதிக்கவும். பெரிய APK-கள் Bluetooth-இல் பல நிமிடங்கள் ஆகலாம்.</string>
+    <string name="ns_share_app_receiver_hint">Android, Bluetooth வழியாக சில கோப்பு வகைகளையே ஏற்பதால் Bluetooth ஒரு .zip அனுப்புகிறது. மற்ற தொலைபேசியில் Files-இல் zip-ஐத் திறந்து, உள்ளே உள்ள Nighthawk .apk-ஐ அழுத்திப் பிடித்து, மெனுவில் “இங்கு பிரி…” என்பதைத் தேர்ந்தெடுக்கவும். பிறகு zip-இலிருந்து வெளியேறி, நீங்கள் தேர்ந்தெடுத்த கோப்புறையில் உள்ள .apk-ஐத் தட்டி, அந்த ஆப்பிலிருந்து நிறுவ அனுமதிக்கவும். பெரிய APK-கள் Bluetooth-இல் பல நிமிடங்கள் ஆகலாம்.</string>
     <string name="ns_share_app_row_desc">இந்த ஆப்பை அருகிலுள்ள Android தொலைபேசிக்கு Bluetooth வழியாக அனுப்பு</string>
     <string name="ns_share_app_row_title">Nighthawk-ஐப் பகிர்</string>
     <string name="ns_share_app_split_warning">இந்த நகல் ஆப் ஸ்டோரிலிருந்து பல பிளவு APK-களாக நிறுவப்பட்டது. அவற்றை நிறுவ பெறுநருக்கு SAI போன்ற பிளவு-APK நிறுவி தேவை.</string>

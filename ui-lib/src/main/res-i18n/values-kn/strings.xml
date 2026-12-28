@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">ಇಲ್ಲಿ Bluetooth ಹಂಚಿಕೆ ಲಭ್ಯವಿಲ್ಲ, ಆದ್ದರಿಂದ ಬೇರೆ ಆ್ಯಪ್ ಆಯ್ಕೆಮಾಡಿ.</string>
     <string name="ns_share_app_other">ಬೇರೆ ರೀತಿಯಲ್ಲಿ ಹಂಚಿ</string>
     <string name="ns_share_app_preparing">APK ಸಿದ್ಧಪಡಿಸಲಾಗುತ್ತಿದೆ…</string>
-    <string name="ns_share_app_receiver_hint">Android Bluetooth ಮೂಲಕ ಕೆಲವು ಫೈಲ್ ಪ್ರಕಾರಗಳನ್ನು ಮಾತ್ರ ಸ್ವೀಕರಿಸುವುದರಿಂದ Bluetooth ಒಂದು .zip ಕಳುಹಿಸುತ್ತದೆ. ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿ Files ನಲ್ಲಿ zip ತೆರೆಯಿರಿ, ಒಳಗಿನ Nighthawk .apk ಟ್ಯಾಪ್ ಮಾಡಿ ಮತ್ತು ಆ ಆ್ಯಪ್‌ನಿಂದ ಸ್ಥಾಪನೆಯನ್ನು ಅನುಮತಿಸಿ. ದೊಡ್ಡ APK ಗಳು Bluetooth ಮೂಲಕ ಹಲವು ನಿಮಿಷ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.</string>
+    <string name="ns_share_app_receiver_hint">Android Bluetooth ಮೂಲಕ ಕೆಲವು ಫೈಲ್ ಪ್ರಕಾರಗಳನ್ನು ಮಾತ್ರ ಸ್ವೀಕರಿಸುವುದರಿಂದ Bluetooth ಒಂದು .zip ಕಳುಹಿಸುತ್ತದೆ. ಇನ್ನೊಂದು ಫೋನ್‌ನಲ್ಲಿ Files ನಲ್ಲಿ zip ತೆರೆಯಿರಿ, ಒಳಗಿನ Nighthawk .apk ಅನ್ನು ಒತ್ತಿ ಹಿಡಿದು, ಮೆನುವಿನಲ್ಲಿ “ಇದಕ್ಕೆ ಬೇರ್ಪಡಿಸಲಾಗಿದೆ…” ಆಯ್ಕೆಮಾಡಿ. ನಂತರ zip ನಿಂದ ಹೊರಬಂದು, ನೀವು ಆಯ್ಕೆಮಾಡಿದ ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ .apk ಟ್ಯಾಪ್ ಮಾಡಿ ಮತ್ತು ಆ ಆ್ಯಪ್‌ನಿಂದ ಸ್ಥಾಪನೆಯನ್ನು ಅನುಮತಿಸಿ. ದೊಡ್ಡ APK ಗಳು Bluetooth ಮೂಲಕ ಹಲವು ನಿಮಿಷ ತೆಗೆದುಕೊಳ್ಳಬಹುದು.</string>
     <string name="ns_share_app_row_desc">ಈ ಆ್ಯಪ್ ಅನ್ನು ಹತ್ತಿರದ Android ಫೋನ್‌ಗೆ Bluetooth ಮೂಲಕ ಕಳುಹಿಸಿ</string>
     <string name="ns_share_app_row_title">Nighthawk ಹಂಚಿ</string>
     <string name="ns_share_app_split_warning">ಈ ನಕಲನ್ನು ಆ್ಯಪ್ ಸ್ಟೋರ್‌ನಿಂದ ಹಲವು ಸ್ಪ್ಲಿಟ್ APK ಗಳಾಗಿ ಸ್ಥಾಪಿಸಲಾಗಿದೆ. ಸ್ವೀಕರಿಸುವವರಿಗೆ ಅವನ್ನು ಸ್ಥಾಪಿಸಲು SAI ನಂತಹ ಸ್ಪ್ಲಿಟ್-APK ಇನ್‌ಸ್ಟಾಲರ್ ಬೇಕು.</string>

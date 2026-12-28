@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">Bluetooth-deiling er ekki í boði hér, svo veldu annað forrit.</string>
     <string name="ns_share_app_other">Deila á annan hátt</string>
     <string name="ns_share_app_preparing">Undirbý APK…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth sendir .zip því Android tekur aðeins við tilteknum skráartegundum um Bluetooth. Í hinum símanum skaltu opna zip-skrána í Skrám, ýta á Nighthawk .apk þar inni og leyfa uppsetningar úr því forriti. Stórar APK-skrár geta tekið nokkrar mínútur um Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth sendir .zip því Android tekur aðeins við tilteknum skráartegundum um Bluetooth. Í hinum símanum skaltu opna zip-skrána í Skrám, halda fingri á Nighthawk .apk þar inni og velja „Flytja út í…“ í valmyndinni. Farðu síðan út úr zip-skránni, ýttu á .apk-skrána í möppunni sem þú valdir og leyfðu uppsetningar úr því forriti. Stórar APK-skrár geta tekið nokkrar mínútur um Bluetooth.</string>
     <string name="ns_share_app_row_desc">Senda þetta forrit í nálægan Android-síma um Bluetooth</string>
     <string name="ns_share_app_row_title">Deila Nighthawk</string>
     <string name="ns_share_app_split_warning">Þetta eintak var sett upp úr forritaverslun sem nokkrar skiptar APK-skrár. Viðtakandinn þarf forrit sem setur upp skiptar APK-skrár, eins og SAI, til að setja þær upp.</string>

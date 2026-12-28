@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">Споделянето чрез Bluetooth не е налично тук, затова избери друго приложение.</string>
     <string name="ns_share_app_other">Сподели по друг начин</string>
     <string name="ns_share_app_preparing">Подготвяне на APK…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth изпраща .zip, защото Android приема само определени типове файлове през Bluetooth. На другия телефон отвори zip файла във Файлове, докосни .apk файла на Nighthawk вътре и разреши инсталиране от това приложение. Големите APK файлове могат да отнемат няколко минути през Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth изпраща .zip, защото Android приема само определени типове файлове през Bluetooth. На другия телефон отвори zip файла във Файлове, задръж .apk файла на Nighthawk вътре и избери „Извличане в/ъв…“ от менюто. После излез от zip файла, докосни .apk файла в избраната папка и разреши инсталиране от това приложение. Големите APK файлове могат да отнемат няколко минути през Bluetooth.</string>
     <string name="ns_share_app_row_desc">Изпрати това приложение до близък Android телефон чрез Bluetooth</string>
     <string name="ns_share_app_row_title">Сподели Nighthawk</string>
     <string name="ns_share_app_split_warning">Това копие е инсталирано от магазин за приложения като няколко разделени APK. Получателят трябва да използва инсталатор за разделени APK, например SAI.</string>

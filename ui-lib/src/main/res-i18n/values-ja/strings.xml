@@ -455,7 +455,7 @@
     <string name="ns_share_app_no_bluetooth">ここでは Bluetooth 共有が使えないので、別のアプリを選んでください。</string>
     <string name="ns_share_app_other">別の方法で共有</string>
     <string name="ns_share_app_preparing">APK を準備中…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth では .zip を送ります。Android が Bluetooth で受け取れる種類が限られているためです。相手のスマホではファイルアプリで zip を開き、中の Nighthawk の .apk をタップして、そのアプリからのインストールを許可してください。大きな APK は、Bluetooth で数分かかることがあります。</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth では .zip を送ります。Android が Bluetooth で受け取れる種類が限られているためです。相手のスマホではファイルアプリで zip を開き、中の Nighthawk の .apk を長押しして、メニューの「次の場所に解凍…」を選んでください。次に zip を閉じ、選んだフォルダーにある .apk をタップして、そのアプリからのインストールを許可してください。大きな APK は、Bluetooth で数分かかることがあります。</string>
     <string name="ns_share_app_row_desc">近くの Android スマホへ、Bluetooth でこのアプリを送る</string>
     <string name="ns_share_app_row_title">Nighthawk を共有</string>
     <string name="ns_share_app_split_warning">このコピーは、アプリストアから複数の分割 APK として入っています。受け取る側には、SAI のような分割 APK のインストーラーが必要です。</string>

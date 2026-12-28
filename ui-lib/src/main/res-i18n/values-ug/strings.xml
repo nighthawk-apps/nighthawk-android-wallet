@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">بۇ يەردە Bluetooth ھەمبەھىرلەش يوق، باشقا ئەپ تاللاڭ.</string>
     <string name="ns_share_app_other">باشقا ئۇسۇلدا ھەمبەھىرلەش</string>
     <string name="ns_share_app_preparing">APK تەييارلىنىۋاتىدۇ…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth .zip ئەۋەتىدۇ، چۈنكى Android Bluetooth ئارقىلىق بەلگىلىك ھۆججەت تۈرلىرىنىلا قوبۇل قىلىدۇ. يەنە بىر تېلېفوندا Files دا zip نى ئېچىپ، ئىچىدىكى Nighthawk .apk نى چېكىڭ ۋە شۇ ئەپتىن ئورنىتىشقا رۇخسەت بېرىڭ. چوڭ APK لار Bluetooth دا بىر قانچە مىنۇت كېتىشى مۇمكىن.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth .zip ئەۋەتىدۇ، چۈنكى Android Bluetooth ئارقىلىق بەلگىلىك ھۆججەت تۈرلىرىنىلا قوبۇل قىلىدۇ. يەنە بىر تېلېفوندا Files دا zip نى ئېچىپ، ئىچىدىكى Nighthawk .apk نى بېسىپ تۇرۇڭ ۋە تىزىملىكتىن «Extract to…» نى تاللاڭ. ئاندىن zip تىن چىقىپ، سىز تاللىغان قىسقۇچتىكى .apk نى چېكىڭ ۋە شۇ ئەپتىن ئورنىتىشقا رۇخسەت بېرىڭ. چوڭ APK لار Bluetooth دا بىر قانچە مىنۇت كېتىشى مۇمكىن.</string>
     <string name="ns_share_app_row_desc">بۇ ئەپنى يېقىن Android تېلېفونغا Bluetooth ئارقىلىق ئەۋەتىش</string>
     <string name="ns_share_app_row_title">Nighthawk نى ھەمبەھىرلەش</string>
     <string name="ns_share_app_split_warning">بۇ نۇسخا ئەپ دۇكىنىدىن بىر قانچە پارچە APK بولۇپ ئورنىتىلغان. قوبۇل قىلغۇچى ئۇلارنى ئورنىتىش ئۈچۈن SAI غا ئوخشاش پارچە APK ئورناتقۇچقا موھتاج.</string>

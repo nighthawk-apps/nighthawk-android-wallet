@@ -455,7 +455,7 @@
     <string name="ns_share_app_no_bluetooth">这里无法使用蓝牙分享，请选择其他应用。</string>
     <string name="ns_share_app_other">换一种方式分享</string>
     <string name="ns_share_app_preparing">正在准备 APK…</string>
-    <string name="ns_share_app_receiver_hint">蓝牙发送的是 .zip，因为 Android 通过蓝牙只接受特定文件类型。在另一部手机上，用「文件」打开 zip，点按里面的 Nighthawk .apk，并允许从该应用安装。较大的 APK 通过蓝牙可能需要几分钟。</string>
+    <string name="ns_share_app_receiver_hint">蓝牙发送的是 .zip，因为 Android 通过蓝牙只接受特定文件类型。在另一部手机上，用「文件」打开 zip，长按里面的 Nighthawk .apk，在菜单中选择「解压到…」。然后退出 zip，点按所选文件夹中的 .apk，并允许从该应用安装。较大的 APK 通过蓝牙可能需要几分钟。</string>
     <string name="ns_share_app_row_desc">通过蓝牙把此应用发送到附近的 Android 手机</string>
     <string name="ns_share_app_row_title">分享 Nighthawk</string>
     <string name="ns_share_app_split_warning">此副本由应用商店以多个拆分 APK 安装。接收方需要 SAI 等拆分 APK 安装器才能安装。</string>

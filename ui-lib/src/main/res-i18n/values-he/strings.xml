@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">שיתוף ב-Bluetooth לא זמין כאן, אז בחר אפליקציה אחרת.</string>
     <string name="ns_share_app_other">שתף בדרך אחרת</string>
     <string name="ns_share_app_preparing">מכין את ה-APK…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth שולח קובץ .zip כי Android מקבל ב-Bluetooth רק סוגי קבצים מסוימים. בטלפון השני, פתח את ה-zip בקבצים, הקש על קובץ ה-.apk של Nighthawk שבפנים ואפשר התקנות מהאפליקציה הזו. קובצי APK גדולים יכולים לקחת כמה דקות ב-Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth שולח קובץ .zip כי Android מקבל ב-Bluetooth רק סוגי קבצים מסוימים. בטלפון השני, פתח את ה-zip בקבצים, לחץ לחיצה ארוכה על קובץ ה-.apk של Nighthawk שבפנים ובחר בתפריט “חילוץ לתיקייה…”. לאחר מכן צא מה-zip, הקש על קובץ ה-.apk בתיקייה שבחרת ואפשר התקנות מהאפליקציה הזו. קובצי APK גדולים יכולים לקחת כמה דקות ב-Bluetooth.</string>
     <string name="ns_share_app_row_desc">שלח את האפליקציה לטלפון Android קרוב ב-Bluetooth</string>
     <string name="ns_share_app_row_title">שתף את Nighthawk</string>
     <string name="ns_share_app_split_warning">העותק הזה הותקן מחנות אפליקציות ככמה קובצי APK מפוצלים. כדי להתקין אותם, המקבל צריך מתקין ל-APK מפוצל, למשל SAI.</string>

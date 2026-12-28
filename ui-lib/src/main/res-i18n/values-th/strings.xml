@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">แชร์ผ่านบลูทูธใช้ไม่ได้ที่นี่ ให้เลือกแอปอื่น</string>
     <string name="ns_share_app_other">แชร์ด้วยวิธีอื่น</string>
     <string name="ns_share_app_preparing">กำลังเตรียม APK…</string>
-    <string name="ns_share_app_receiver_hint">บลูทูธส่งเป็นไฟล์ .zip เพราะ Android รับได้เฉพาะบางประเภทผ่านบลูทูธ บนโทรศัพท์อีกเครื่อง ให้เปิดไฟล์ zip ใน Files แตะไฟล์ .apk ของ Nighthawk ด้านใน แล้วอนุญาตการติดตั้งจากแอปนั้น APK ขนาดใหญ่อาจใช้เวลาหลายนาทีผ่านบลูทูธ</string>
+    <string name="ns_share_app_receiver_hint">บลูทูธส่งเป็นไฟล์ .zip เพราะ Android รับได้เฉพาะบางประเภทผ่านบลูทูธ บนโทรศัพท์อีกเครื่อง ให้เปิดไฟล์ zip ใน Files แตะไฟล์ .apk ของ Nighthawk ด้านในค้างไว้ แล้วเลือก “แตกข้อมูลไปยัง…” ในเมนู จากนั้นออกจากไฟล์ zip แตะไฟล์ .apk ในโฟลเดอร์ที่เลือก แล้วอนุญาตการติดตั้งจากแอปนั้น APK ขนาดใหญ่อาจใช้เวลาหลายนาทีผ่านบลูทูธ</string>
     <string name="ns_share_app_row_desc">ส่งแอปนี้ไปยังโทรศัพท์ Android ใกล้เคียงผ่านบลูทูธ</string>
     <string name="ns_share_app_row_title">แชร์ Nighthawk</string>
     <string name="ns_share_app_split_warning">สำเนานี้ติดตั้งจากร้านแอปเป็น APK แยกหลายไฟล์ ผู้รับต้องใช้ตัวติดตั้ง split-APK เช่น SAI เพื่อติดตั้ง</string>

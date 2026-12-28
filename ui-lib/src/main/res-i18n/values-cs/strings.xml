@@ -437,7 +437,7 @@
     <string name="ns_share_app_no_bluetooth">Sdílení přes Bluetooth tady není k dispozici, vyberte jinou aplikaci.</string>
     <string name="ns_share_app_other">Sdílet jinak</string>
     <string name="ns_share_app_preparing">Příprava APK…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth posílá soubor .zip, protože Android přes Bluetooth přijímá jen některé typy souborů. Na druhém telefonu otevřete zip v aplikaci Soubory, klepněte na .apk Nighthawk uvnitř a povolte instalaci z této aplikace. Velké APK může přes Bluetooth trvat několik minut.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth posílá soubor .zip, protože Android přes Bluetooth přijímá jen některé typy souborů. Na druhém telefonu otevřete zip v aplikaci Soubory, podržte prst na .apk Nighthawk uvnitř a v nabídce zvolte „Rozbalit do…“. Potom zip zavřete, klepněte na .apk ve zvolené složce a povolte instalaci z této aplikace. Velké APK může přes Bluetooth trvat několik minut.</string>
     <string name="ns_share_app_row_desc">Odeslat tuto aplikaci do blízkého telefonu s Androidem přes Bluetooth</string>
     <string name="ns_share_app_row_title">Sdílet Nighthawk</string>
     <string name="ns_share_app_split_warning">Tato kopie byla nainstalována z obchodu s aplikacemi jako několik rozdělených APK. Příjemce k jejich instalaci potřebuje instalátor rozdělených APK, například SAI.</string>

@@ -515,7 +515,7 @@
     <string name="ns_share_app_title">Condividi Nighthawk</string>
     <string name="ns_share_app_body">Invia la copia di Nighthawk installata su questo telefono a un altro dispositivo Android, senza internet e senza store.</string>
     <string name="ns_share_app_details">Versione %1$s · %2$s · CPU: %3$s</string>
-    <string name="ns_share_app_receiver_hint">Il Bluetooth invia uno .zip perché Android accetta solo certi tipi di file via Bluetooth. Sull\'altro telefono apri lo zip in File, tocca il file .apk di Nighthawk e consenti le installazioni da quell\'app. Gli APK grandi possono impiegare diversi minuti via Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Il Bluetooth invia uno .zip perché Android accetta solo certi tipi di file via Bluetooth. Sull\'altro telefono apri lo zip in File, tieni premuto il file .apk di Nighthawk e scegli «Estrai in…» dal menu. Poi esci dallo zip, tocca il file .apk nella cartella scelta e consenti le installazioni da quell\'app. Gli APK grandi possono impiegare diversi minuti via Bluetooth.</string>
     <string name="ns_share_app_split_warning">Questa copia è stata installata da uno store come più APK suddivisi. Chi riceve ha bisogno di un installer di APK suddivisi, come SAI, per installarli.</string>
     <string name="ns_share_app_preparing">Preparazione dell\'APK…</string>
     <string name="ns_share_app_bluetooth">Invia via Bluetooth</string>

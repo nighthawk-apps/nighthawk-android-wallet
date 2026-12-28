@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">यहाँ ब्लुटुथ सेयर उपलब्ध छैन, त्यसैले अर्को एप छान्नुहोस्।</string>
     <string name="ns_share_app_other">अर्को तरिकाले सेयर गर्नुहोस्</string>
     <string name="ns_share_app_preparing">APK तयार हुँदै…</string>
-    <string name="ns_share_app_receiver_hint">ब्लुटुथले .zip पठाउँछ, किनभने Android ले ब्लुटुथबाट निश्चित फाइल प्रकार मात्र स्वीकार गर्छ। अर्को फोनमा Files मा zip खोल्नुहोस्, भित्रको Nighthawk .apk थिच्नुहोस् र त्यो एपबाट स्थापनाको अनुमति दिनुहोस्। ठूला APK ब्लुटुथबाट पठाउन केही मिनेट लाग्न सक्छ।</string>
+    <string name="ns_share_app_receiver_hint">ब्लुटुथले .zip पठाउँछ, किनभने Android ले ब्लुटुथबाट निश्चित फाइल प्रकार मात्र स्वीकार गर्छ। अर्को फोनमा Files मा zip खोल्नुहोस्, भित्रको Nighthawk .apk थिचिराख्नुहोस् र मेनुमा “यसमा एकस्ट्र्याक्ट गर्नुहोस्…” छान्नुहोस्। त्यसपछि zip बाट बाहिर निस्कनुहोस्, आफूले छानेको फोल्डरमा रहेको .apk थिच्नुहोस् र त्यो एपबाट स्थापनाको अनुमति दिनुहोस्। ठूला APK ब्लुटुथबाट पठाउन केही मिनेट लाग्न सक्छ।</string>
     <string name="ns_share_app_row_desc">नजिकैको Android फोनमा ब्लुटुथबाट यो एप पठाउनुहोस्</string>
     <string name="ns_share_app_row_title">Nighthawk सेयर गर्नुहोस्</string>
     <string name="ns_share_app_split_warning">यो प्रति एप स्टोरबाट धेरै स्प्लिट APK का रूपमा स्थापना भएको हो। प्राप्तकर्तालाई स्थापना गर्न SAI जस्तो स्प्लिट-APK इन्स्टलर चाहिन्छ।</string>

@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">Distribuirea prin Bluetooth nu este disponibilă aici, așa că alege altă aplicație.</string>
     <string name="ns_share_app_other">Distribuie altfel</string>
     <string name="ns_share_app_preparing">Se pregătește APK-ul…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth trimite un .zip, deoarece Android acceptă doar anumite tipuri de fișiere prin Bluetooth. Pe celălalt telefon, deschide arhiva în Fișiere, atinge fișierul .apk Nighthawk din interior și permite instalarea din acea aplicație. APK-urile mari pot dura câteva minute prin Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth trimite un .zip, deoarece Android acceptă doar anumite tipuri de fișiere prin Bluetooth. Pe celălalt telefon, deschide arhiva în Fișiere, ține apăsat pe fișierul .apk Nighthawk din interior și alege „Extrage în…” din meniu. Apoi ieși din arhivă, atinge fișierul .apk din dosarul ales și permite instalarea din acea aplicație. APK-urile mari pot dura câteva minute prin Bluetooth.</string>
     <string name="ns_share_app_row_desc">Trimite această aplicație unui telefon Android din apropiere prin Bluetooth</string>
     <string name="ns_share_app_row_title">Distribuie Nighthawk</string>
     <string name="ns_share_app_split_warning">Această copie a fost instalată dintr-un magazin de aplicații ca mai multe APK-uri divizate. Destinatarul are nevoie de un instalator de APK-uri divizate, cum ar fi SAI, ca să le instaleze.</string>

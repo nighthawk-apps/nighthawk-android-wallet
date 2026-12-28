@@ -455,7 +455,7 @@
     <string name="ns_share_app_no_bluetooth">Berbagi Bluetooth tidak tersedia di sini, jadi pilih aplikasi lain.</string>
     <string name="ns_share_app_other">Bagikan dengan cara lain</string>
     <string name="ns_share_app_preparing">Menyiapkan APK…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth mengirim .zip karena Android hanya menerima jenis berkas tertentu lewat Bluetooth. Di ponsel lain, buka zip di Files, ketuk .apk Nighthawk di dalamnya, lalu izinkan pemasangan dari aplikasi itu. APK besar bisa memakan beberapa menit lewat Bluetooth.</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth mengirim .zip karena Android hanya menerima jenis berkas tertentu lewat Bluetooth. Di ponsel lain, buka zip di Files, sentuh lama .apk Nighthawk di dalamnya, lalu pilih “Ekstrak ke…” di menu. Setelah itu keluar dari zip, ketuk .apk di folder yang dipilih, dan izinkan pemasangan dari aplikasi itu. APK besar bisa memakan beberapa menit lewat Bluetooth.</string>
     <string name="ns_share_app_row_desc">Kirim aplikasi ini ke ponsel Android di sekitar lewat Bluetooth</string>
     <string name="ns_share_app_row_title">Bagikan Nighthawk</string>
     <string name="ns_share_app_split_warning">Salinan ini dipasang dari toko aplikasi sebagai beberapa APK terpisah. Penerima perlu pemasang APK terpisah seperti SAI untuk memasangnya.</string>

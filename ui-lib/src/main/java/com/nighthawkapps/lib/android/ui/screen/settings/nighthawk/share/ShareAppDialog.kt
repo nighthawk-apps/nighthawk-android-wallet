@@ -8,6 +8,8 @@ import android.widget.Toast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -79,7 +81,7 @@ fun ShareAppDialog(onDismiss: () -> Unit) {
         title = { Body(text = stringResource(id = R.string.ns_share_app_title), color = MaterialTheme.colorScheme.onSurface) },
         text = {
             val contentColor = MaterialTheme.colorScheme.onSurface
-            Column {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
                 BodyMedium(text = stringResource(id = R.string.ns_share_app_body), color = contentColor)
                 Spacer(modifier = Modifier.height(12.dp))
                 val current = summary

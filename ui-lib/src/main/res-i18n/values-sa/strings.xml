@@ -840,7 +840,7 @@
     <string name="ns_share_app_no_bluetooth">अत्र Bluetooth-संविभागः नोपलभ्यते; अतः अन्यत् अनुप्रयोगं चिनोतु।</string>
     <string name="ns_share_app_other">अन्यमार्गेण संविभजतु</string>
     <string name="ns_share_app_preparing">APK सज्जीक्रियते…</string>
-    <string name="ns_share_app_receiver_hint">Bluetooth .zip प्रेषयति, यतः Android Bluetooth-मार्गेण केवलं कतिपयान् सञ्चिकाप्रकारान् स्वीकरोति। अन्यस्मिन् दूरभाषे Files मध्ये zip उद्घाट्य अन्तःस्थितं Nighthawk .apk स्पृशतु तथा तस्मात् अनुप्रयोगात् संस्थापनम् अनुमन्यताम्। बृहन्तः APK Bluetooth द्वारा कतिपयान् निमेषान् गृह्णन्ति।</string>
+    <string name="ns_share_app_receiver_hint">Bluetooth .zip प्रेषयति, यतः Android Bluetooth-मार्गेण केवलं कतिपयान् सञ्चिकाप्रकारान् स्वीकरोति। अन्यस्मिन् दूरभाषे Files मध्ये zip उद्घाट्य अन्तःस्थितं Nighthawk .apk दीर्घकालं स्पृष्ट्वा सूच्यां “Extract to…” इति चिनोतु। ततः zip-तः बहिः आगत्य चयनितायां सन्धारिकायां स्थितं .apk स्पृशतु तथा तस्मात् अनुप्रयोगात् संस्थापनम् अनुमन्यताम्। बृहन्तः APK Bluetooth द्वारा कतिपयान् निमेषान् गृह्णन्ति।</string>
     <string name="ns_share_app_row_desc">Bluetooth द्वारा समीपस्थम् Android-दूरभाषं प्रति इदम् अनुप्रयोगं प्रेषयतु</string>
     <string name="ns_share_app_row_title">Nighthawk संविभजतु</string>
     <string name="ns_share_app_split_warning">एषा प्रतिकृतिः अनुप्रयोगभाण्डारात् अनेकैः विभक्त-APK रूपेण संस्थापिता। ग्राही तान् संस्थापयितुं SAI-सदृशं विभक्त-APK-संस्थापकम् अपेक्षते।</string>
