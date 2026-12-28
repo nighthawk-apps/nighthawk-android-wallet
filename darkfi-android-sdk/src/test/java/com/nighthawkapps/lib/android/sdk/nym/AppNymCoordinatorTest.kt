@@ -34,6 +34,8 @@ class AppNymCoordinatorTest {
             .clear()
             .commit()
         SessionTransport.clear()
+        // A reconnect that another test asked for would be replayed to the handler of this one.
+        DarkfiChatConnectionBridge.detach()
     }
 
     @After
