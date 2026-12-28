@@ -76,18 +76,14 @@ object MeshWireCodec {
     fun decode(bytes: ByteArray): MeshWirePacket? = WireDecode.read(bytes)
 
     /**
-     * Returns the 8-byte fragment stream id when [frame] is a Nighthawk
+     * Returns the 8-byte fragment stream id when [pkt] is a Nighthawk
      * `NH_FRAGMENT` (`0xA4`) frame with a full fragment header (`mesh/fragment.rs`:
      * stream id, index, total, flags), or `null`.
      */
-    fun fragmentStreamId(frame: ByteArray): ByteArray? {
-        val pkt = decode(frame) ?: return null
+    fun fragmentStreamId(pkt: MeshWirePacket): ByteArray? {
         if (pkt.type != NH_FRAGMENT || pkt.payload.size < FRAGMENT_HEADER_BYTES) return null
         return pkt.payload.copyOfRange(0, FRAGMENT_STREAM_BYTES)
     }
-
-    /** True for a handshake frame. It must not wait behind a long sync reply, or it times out. */
-    fun isHandshake(frame: ByteArray): Boolean = decode(frame)?.type == NH_NOISE_HS
 
     private object WireEncode {
         fun accepted(pkt: MeshWirePacket): Boolean {

@@ -1,6 +1,8 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
+import com.nighthawkapps.lib.android.sdk.util.keepUnreadableCopy
+import com.nighthawkapps.lib.android.spackle.Twig
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -90,13 +92,15 @@ class DarkfiChatOutgoingQueueStore internal constructor(
     }
 
     private fun loadAllUnlocked(): List<PendingOutgoingChatRecord> {
-        val raw =
-            crypto?.readText()
-                ?: queueFile.takeIf { it.exists() }?.let { runCatching { it.readText() }.getOrNull() }
-                ?: return emptyList()
+        if (!queueFile.exists()) return emptyList()
         return runCatching {
-            json.decodeFromString<PendingOutgoingChatFile>(raw).items
-        }.getOrDefault(emptyList())
+            val raw = if (crypto != null) crypto.readText() else queueFile.readText()
+            if (raw.isNullOrBlank()) emptyList() else json.decodeFromString<PendingOutgoingChatFile>(raw).items
+        }.getOrElse { error ->
+            Twig.warn(error) { "The outgoing chat queue cannot be read; keeping a copy and starting over" }
+            queueFile.keepUnreadableCopy()
+            emptyList()
+        }
     }
 
     private fun writeAllUnlocked(items: List<PendingOutgoingChatRecord>) {

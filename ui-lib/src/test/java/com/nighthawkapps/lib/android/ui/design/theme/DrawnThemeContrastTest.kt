@@ -105,6 +105,10 @@ private fun textPairs(): List<Triple<String, Color, Color>> {
             Triple("delete button", colors.onDangerous, colors.dangerous),
             Triple("picked chip", scheme.onSecondaryContainer, scheme.secondaryContainer),
             Triple("own message", scheme.onPrimaryContainer, scheme.primaryContainer),
+            Triple("secondary", scheme.onSecondary, scheme.secondary),
+            Triple("tertiary", scheme.onTertiary, scheme.tertiary),
+            Triple("error fill", scheme.onError, scheme.error),
+            Triple("error box", scheme.onErrorContainer, scheme.errorContainer),
         )
     val onGround =
         grounds.flatMap { (ground, color) ->

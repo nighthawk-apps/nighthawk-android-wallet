@@ -113,4 +113,30 @@ class DeepLinkUtilTest {
         assertEquals(100_000L, data.amount)
         assertEquals(memo, data.memo)
     }
+
+    /** Two amounts in one link: one wallet would pay the first and another the second. */
+    @Test
+    fun aLinkThatNamesAnAmountTwiceIsRefused() {
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?amount=1&amount=1000")))
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?amount=1&AMOUNT=1000")))
+    }
+
+    /** Some wallets do not escape the `+` of base64. It must not become a space. */
+    @Test
+    fun aMemoWithAPlusIsReadUnescaped() {
+        val memo = "a>~b?>"
+        for (encoded in listOf("YT5+Yj8+", "YT5-Yj8-")) {
+            assertEquals(memo, DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?memo=$encoded"))?.memo)
+        }
+        // Plain text is not a memo. Decoded all the same, it would show as garbage.
+        assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:addr?memo=coffee"))?.memo)
+    }
+
+    @Test
+    fun aRequestIsMadeOnlyForAnAmountThatTheOtherWalletAccepts() {
+        assertNull(DeepLinkUtil.buildPaymentRequestUri("addr", "0"))
+        assertNull(DeepLinkUtil.buildPaymentRequestUri("addr", "21000001"))
+        val link = checkNotNull(DeepLinkUtil.buildPaymentRequestUri("addr", "21000000"))
+        assertEquals(21_000_000L * 100_000_000L, DeepLinkUtil.getSendDeepLinkData(Uri.parse(link))?.amount)
+    }
 }

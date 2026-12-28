@@ -90,11 +90,11 @@ private fun requireSameOwner(
 
 private fun NighthawkContact.isSamePersonAs(other: String?): Boolean = nhId?.trim().equals(other?.trim(), true)
 
-/** This contact moved to [newKey]: the NHID, epoch and capabilities of its old key go. Null if unchanged. */
+/** This contact moved to [newKey]: the identity and wallet address of its old key go. Null if unchanged. */
 internal fun NighthawkContact.rekeyedTo(newKey: String): NighthawkContact? {
     val key = newKey.trim()
     if (dmPublicKey.trim() == key) return null
-    return copy(dmPublicKey = key, nhId = null, dmEpoch = null, capabilities = emptyList())
+    return copy(dmPublicKey = key, walletAddress = null, nhId = null, dmEpoch = null, capabilities = emptyList())
 }
 
 /** This conversation moved to [newKey]: its safety number no longer comes from the old NHID. Null if unchanged. */

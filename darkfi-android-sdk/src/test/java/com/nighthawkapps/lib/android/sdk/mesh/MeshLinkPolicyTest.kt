@@ -11,7 +11,8 @@ class MeshLinkPolicyTest {
         vararg payload: Int,
     ) = MeshWirePacket(type, 0, 0, 0L, ByteArray(8), ByteArray(8), payload.map { it.toByte() }.toByteArray())
 
-    private val start = frame(MeshWireCodec.NH_NOISE_HS, 2, 0x11)
+    private val start =
+        frame(MeshWireCodec.NH_NOISE_HS, 2, 0x11, *IntArray(32) { 0xaa })
     private val sealed = frame(MeshWireCodec.NH_NOISE_ENC, 0)
 
     @Test
@@ -32,21 +33,28 @@ class MeshLinkPolicyTest {
     @Test
     fun aNeighborThatKeepsAskingHasLostItsSession() {
         val watch = MeshSessionWatch()
-        assertFalse(watch.lostByPeer("a", start, 0L))
+        assertFalse(watch.lostByPeer("att1", "a", start, 0L))
         // A repeat within the handshake timeout belongs to the same attempt.
-        assertFalse(watch.lostByPeer("a", start, 3_000L))
-        assertTrue(watch.lostByPeer("a", start, 10_000L))
-        // A sealed frame proves that the neighbor has a session.
-        assertFalse(watch.lostByPeer("a", sealed, 11_000L))
-        assertFalse(watch.lostByPeer("a", start, 30_000L))
+        assertFalse(watch.lostByPeer("att1", "a", start, 3_000L))
+        assertTrue(watch.lostByPeer("att1", "a", start, 10_000L))
+        // An unrelated ATT link cannot trigger teardown for att1's peer.
+        assertFalse(watch.lostByPeer("att2", "a", start, 11_000L))
+        // A sealed frame proves that the neighbor has a session and blocks hijacks for 8s.
+        assertFalse(watch.lostByPeer("att1", "a", sealed, 11_000L))
+        assertTrue(watch.recentlyActive("att1", "a", 15_000L))
+        assertFalse(watch.lostByPeer("att1", "a", start, 15_000L))
+        assertFalse(watch.lostByPeer("att1", "a", start, 30_000L))
+        // Short/malformed HS1 payloads are ignored.
+        val shortHs = frame(MeshWireCodec.NH_NOISE_HS, 2, 0x11)
+        assertFalse(watch.lostByPeer("att1", "a", shortHs, 50_000L))
     }
 
     @Test
     fun theSecondHandshakeMessageIsNotAnotherAttempt() {
         val watch = MeshSessionWatch()
         val reply = frame(MeshWireCodec.NH_NOISE_HS, 2, 0x12)
-        assertFalse(watch.lostByPeer("a", reply, 0L))
-        assertFalse(watch.lostByPeer("a", reply, 60_000L))
+        assertFalse(watch.lostByPeer("att1", "a", reply, 0L))
+        assertFalse(watch.lostByPeer("att1", "a", reply, 60_000L))
     }
 
     @Test

@@ -127,8 +127,15 @@ class DarkfiChatControllerAuditRegressionTest {
             daemonStatus = statusAfterStart
         }
 
+        @Volatile
+        var stops = 0
+
+        @Volatile
+        var stopHangs = false
+
         override fun stop() {
-            daemonStatus = "not_running"
+            stops += 1
+            if (!stopHangs) daemonStatus = "not_running"
         }
 
         override fun status(): String = daemonStatus
@@ -238,6 +245,54 @@ class DarkfiChatControllerAuditRegressionTest {
                 }
             }
             assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    /** Settings restarts the daemon with a stop inside. That stop must not cancel the restart. */
+    @Test
+    fun aRestartStartsTheDaemonAgainAndALaterStopEndsIt() {
+        val gateway = FakeNativeGateway().apply { nymPort = 9_061 }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            runBlocking { withTimeout(20_000L) { assertTrue(controller.restartDaemon()) } }
+            assertEquals(1, gateway.startedTransports.size)
+            controller.stop()
+            assertEquals("not_running", gateway.daemonStatus)
+        } finally {
+            scope.cancel()
+        }
+    }
+
+    /** The user closes chat while the restart still waits for the old daemon. */
+    @Test
+    fun aStopDuringARestartLeavesTheDaemonStopped() {
+        val gateway = FakeNativeGateway().apply { daemonStatus = "not_running" }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = DarkfiChatController(scope, app, queueStore, gateway)
+        try {
+            controller.connectOrRetry()
+            val deadline = System.currentTimeMillis() + 10_000L
+            while (gateway.startedTransports.isEmpty() && System.currentTimeMillis() < deadline) Thread.sleep(20L)
+            assertEquals(listOf(DarkircTransport.NYM), gateway.startedTransports.toList())
+            Thread.sleep(500L)
+
+            gateway.stopHangs = true
+            val stopsBefore = gateway.stops
+            DarkfiChatPreferences(app).apply {
+                disableDirectConnection = false
+                privacyNetwork = PrivacyNetwork.Direct
+            }
+            controller.restartIfNetworkChanged()
+            while (gateway.stops == stopsBefore && System.currentTimeMillis() < deadline) Thread.sleep(20L)
+            assertTrue(gateway.stops > stopsBefore)
+            controller.stop()
+            gateway.stopHangs = false
+            gateway.daemonStatus = "not_running"
+            Thread.sleep(1_500L)
+            assertEquals(listOf(DarkircTransport.NYM), gateway.startedTransports.toList())
         } finally {
             scope.cancel()
         }

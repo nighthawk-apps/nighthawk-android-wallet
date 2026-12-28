@@ -1,6 +1,7 @@
 package com.nighthawkapps.lib.android.sdk.util
 
 import android.content.Context
+import androidx.datastore.core.CorruptionException
 import androidx.datastore.core.Serializer
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.PreferencesSerializer
@@ -29,7 +30,7 @@ internal class SecureDataStoreSerializer(
             PreferencesSerializer.readFrom(decryptedBytes.inputStream().source().buffer())
         } catch (e: Exception) {
             Twig.error(e) { "Failed to decrypt DataStore" }
-            defaultValue
+            throw CorruptionException("The encrypted store cannot be read", e)
         }
     }
 

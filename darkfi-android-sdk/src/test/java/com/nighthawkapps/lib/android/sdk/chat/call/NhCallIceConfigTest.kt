@@ -26,6 +26,25 @@ class NhCallIceConfigTest {
         // A password may hold any character.
         val oddPassword = tlsOnly.copy(iceServers = listOf("turn:u:p?transport=tcp@turn.nighthawkapps.com:3478"))
         assertTrue(oddPassword.hasTurnServer)
+        val hashInPassword = "turn:u:p#w@turn.nighthawkapps.com:3478"
+        assertTrue(tlsOnly.copy(iceServers = listOf(hashInPassword)).hasTurnServer)
+        assertFalse(NhCallIceConfig.isSupportedServerUri("$hashInPassword?transport=tcp"))
+        assertFalse(NhCallIceConfig.isSupportedServerUri("turn:u:p@turn.nighthawkapps.com:3478?transport=tcp#x"))
+    }
+
+    /** The engine gets only what it can dial. A login never goes to a relay in the clear. */
+    @Test
+    fun theEngineGetsOnlyServersItMayDial() {
+        val tcp = "turn:u:p@relay.nighthawkapps.com:3478?transport=tcp"
+        val udp = "turn:u:p@relay.nighthawkapps.com:3478"
+        val tls = "turns:u:p@relay.nighthawkapps.com:443?transport=tcp"
+        val direct =
+            NhCallIceConfig(
+                icePolicy = NhCallIceConfig.IcePolicy.AllowDirectWithWarning,
+                iceServers = listOf(tcp, udp, tls),
+            )
+        assertEquals(listOf(tls, udp), direct.preferredIceServers())
+        assertEquals(listOf(tls), direct.copy(relaySocksPort = 1080).preferredIceServers())
     }
 
     @Test

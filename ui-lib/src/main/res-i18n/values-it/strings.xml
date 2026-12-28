@@ -7,7 +7,7 @@
     <string name="about_build_header">Compilazione</string>
     <string name="about_build_configuration">Configurazione</string>
     <string name="about_legal_header">Note legali</string>
-    <string name="about_legal_info">Nighthawk Wallet è software libero. Usalo a tuo rischio. L\'uso è coperto solo dalla licenza dell\'app, senza condizioni aggiuntive.</string>
+    <string name="about_legal_info">Nighthawk Wallet è software libero. Usalo a tuo rischio. Si applicano la licenza MIT e i termini su nighthawkwallet.com.</string>
     <string name="new_wallet_navigation_back_button_content_description">Indietro</string>
     <string name="new_wallet_toolbar_more_button_content_description">Altro</string>
     <string name="new_wallet_short_header">La mia frase segreta</string>
@@ -48,7 +48,6 @@
     <string name="history_item_received">Ricevuto</string>
     <string name="history_item_sending">Invio</string>
     <string name="history_item_receiving">Ricezione</string>
-    <string name="history_item_expired">Scaduto</string>
     <string name="home_menu_content_description">Apri il menu</string>
     <string name="home_button_receive">Ricevi</string>
     <string name="home_button_send">Invia</string>
@@ -198,7 +197,7 @@
     <string name="ns_dao_vote_yes">Sì</string>
     <string name="ns_dao_vote_no">No</string>
     <string name="ns_dao_issue_more">Emetti altri</string>
-    <string name="ns_dao_yes_share">Quota di Sì richiesta</string>
+    <string name="ns_dao_yes_share" formatted="false">Quota di Sì richiesta (%)</string>
     <string name="ns_dao_details">Dettagli</string>
     <string name="ns_dao_proposer_minimum">Minimo del proponente</string>
     <string name="ns_dao_early_quorum">Quorum anticipato</string>
@@ -291,7 +290,6 @@
     <string name="ns_chat_settings_row_title">Chat DarkFi e identità</string>
     <string name="ns_chat_settings_row_desc">Nighthawk ID e scheda contatto</string>
     <string name="ns_chat_settings_screen_title">Impostazioni chat</string>
-    <string name="ns_chat_identity_generate_failed">Impossibile generare la frase.</string>
     <string name="ns_chat_transport_section_title">Connessione</string>
     <string name="ns_chat_embedded_darkirc">Esegui il nodo DarkIRC integrato</string>
     <string name="ns_chat_embedded_darkirc_desc">DarkIRC funziona dentro l’app e mostra una notifica persistente finché la chat è connessa. Disattivalo per fermare la chat.</string>
@@ -453,7 +451,6 @@
     <string name="ns_sync_method">Metodo di sincronizzazione</string>
     <string name="ns_send_drk">Invia DRK</string>
     <string name="ns_sending">Invio</string>
-    <string name="ns_expired">Scaduto</string>
     <string name="ns_cancel">Annulla</string>
     <string name="ns_broadcasted">Trasmesso</string>
     <string name="ns_broadcasted_subtitle">Confermato nella mempool di lightwalletd. In attesa della conferma nel blocco.</string>
@@ -483,7 +480,7 @@
     <string name="keep_screen_on">Tieni lo schermo acceso</string>
     <string name="keep_screen_on_detail_msg">Se non apri il portafoglio da un po\', la sincronizzazione può richiedere tempo. Con lo schermo impostato su «Tieni acceso», il telefono non va in standby durante la sincronizzazione.</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Disattivato (predefinito) usa la decifrazione di prova su blocchi compatti padded così che ogni pagamento del portafoglio venga trovato. Attivalo per aderire a UnifOMR v3 + streaming Batch PIR: entrambi i portafogli devono registrarsi prima su questo stesso unifomr lightwalletd; carica una volta una chiave di rilevamento pooled da ~30 MiB tramite Nym/Tor.</string>
+    <string name="strict_omr_only_detail_msg">Disattivato (predefinito): la decifrazione di prova trova ogni pagamento dalla nota stessa, anche quelli inviati da drk o da un altro server. Attivato: UnifOMR v3. Il server trova i tuoi pagamenti senza sapere quali sono tuoi, ma così arrivano solo i pagamenti di mittenti che usano anch\'essi UnifOMR su questo server. Carica una sola volta una chiave di rilevamento da ~30 MiB tramite Nym o Tor.</string>
     <string name="advanced">Avanzate</string>
     <string name="advanced_msg">Impostazioni meno comuni</string>
     <string name="nuke_wallet_caution">ATTENZIONE: questo cancellerà del tutto il portafoglio e non potrai recuperare i fondi senza le parole seed. Assicurati di averle salvate in un posto sicuro prima di continuare</string>
@@ -565,7 +562,6 @@
     <string name="settings_rescan">Riscansiona la blockchain</string>
     <string name="settings_enable_background_sync">Sincronizzazione in background</string>
     <string name="settings_enable_keep_screen_on">Tieni lo schermo acceso durante la sincronizzazione</string>
-    <string name="settings_enable_analytics">Segnala gli arresti anomali</string>
     <string name="support_header">Contatta il supporto</string>
     <string name="support_back_content_description">Indietro</string>
     <string name="support_hint">Come possiamo aiutarti?</string>
@@ -986,4 +982,20 @@
     <string name="ns_restore_bad_checksum">Queste parole non formano una frase di recupero valida. Controlla ogni parola e l’ordine.</string>
     <string name="ns_network_server_invalid">Inserisci un nome host o un indirizzo IP e una porta da 1 a 65535.</string>
     <string name="ns_chat_route_none">Non connesso</string>
+    <string name="ns_fiat_balance_desc">Saldo in valuta fiat</string>
+    <string name="ns_next">Avanti</string>
+    <string name="ns_send_money_desc">Invia DRK a un altro portafoglio</string>
+    <string name="daemon_status_connected">Connessione DarkFi: connessa</string>
+    <string name="daemon_status_connecting">Connessione DarkFi: in corso</string>
+    <string name="daemon_status_starting">Connessione DarkFi: avvio</string>
+    <string name="daemon_status_reconnecting">Connessione DarkFi: riconnessione</string>
+    <string name="daemon_status_stopped">Connessione DarkFi: interrotta</string>
+    <string name="daemon_status_error">Connessione DarkFi: errore</string>
+    <string name="daemon_status_unknown">Connessione DarkFi: sconosciuta</string>
+    <string name="daemon_status_disabled">Connessione DarkFi: disattivata</string>
+    <string name="daemon_status_reorg_recovery">⚠️ Riorganizzazione della catena rilevata — aggiornamento delle transazioni</string>
+    <string name="daemon_restart_dialog_title">Riavviare la connessione?</string>
+    <string name="daemon_restart_dialog_body">Il portafoglio e la chat si disconnettono per un momento e si riconnettono. Le tue chiavi restano su questo telefono.</string>
+    <string name="daemon_restart_dialog_confirm">Riavvia</string>
+    <string name="daemon_restart_dialog_cancel">Annulla</string>
 </resources>

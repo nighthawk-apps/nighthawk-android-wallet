@@ -4,7 +4,7 @@
     <string name="about_build_configuration">Configuración</string>
     <string name="about_build_header">Compilación</string>
     <string name="about_legal_header">Legal</string>
-    <string name="about_legal_info">Nighthawk Wallet es software libre. Úsalo bajo tu propia responsabilidad. El uso solo queda cubierto por la licencia de la aplicación, sin condiciones adicionales.</string>
+    <string name="about_legal_info">Nighthawk Wallet es software libre. Úsalo bajo tu propia responsabilidad. Se aplican la licencia MIT y los términos de nighthawkwallet.com.</string>
     <string name="about_title">Acerca de</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">Versión</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">No disponible</string>
     <string name="history_back_content_description">Volver</string>
     <string name="history_empty">Aún no hay transacciones</string>
-    <string name="history_item_expired">Caducado</string>
     <string name="history_item_received">Recibido</string>
     <string name="history_item_receiving">Recibiendo</string>
     <string name="history_item_sending">Enviando</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">Pares</string>
     <string name="ns_chat_hud_peers_empty">No hay pares conectados</string>
     <string name="ns_chat_hud_title">Red</string>
-    <string name="ns_chat_identity_generate_failed">No se ha podido generar la frase.</string>
     <string name="ns_chat_irc_nick">Apodo</string>
     <string name="ns_chat_local_display_name">Nombre visible local</string>
     <string name="ns_chat_local_display_name_hint">Solo en este móvil</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">Copiar</string>
     <string name="ns_copy_private_address_text">La dirección de tu cartera se copiará al portapapeles.</string>
     <string name="ns_copy_transaction_id">Copiar el ID de la transacción</string>
-    <string name="ns_create_new_address">Crear dirección nueva</string>
     <string name="ns_create_wallet">Crear cartera</string>
     <string name="ns_create_wallet_confirm_text">Confirmo que he anotado mi frase semilla.</string>
     <string name="ns_create_wallet_text">Si pierdes el acceso a tu móvil o a Nighthawk Wallet, la única forma de volver a entrar en tu cartera es tener esta frase de 22 palabras y el código de cumpleaños de la cartera.\n\nAnótala en papel y guárdala en un lugar seguro.</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">No</string>
     <string name="ns_dao_vote_yes">Sí</string>
     <string name="ns_dao_wallet_loading">La cartera aún se está cargando. Inténtalo dentro de un momento.</string>
-    <string name="ns_dao_yes_share">Cuota de síes exigida</string>
+    <string name="ns_dao_yes_share" formatted="false">Cuota de síes exigida (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">Próximamente</string>
     <string name="ns_dex_coming_soon_body">El DEX de DarkFi estará aquí. Enviar, recibir y solicitar siguen en Cartera.</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">Mejorando</string>
     <string name="ns_enter_pin_to_disable">Introduce tu PIN para desactivar la protección con PIN</string>
     <string name="ns_expecting_balance_snack_bar_msg">Se esperan %s DRK</string>
-    <string name="ns_expired">Caducado</string>
     <string name="ns_export_as_pdf">Exportar como PDF</string>
     <string name="ns_export_pdf">Exportar PDF</string>
     <string name="ns_failed">Fallido</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Esta aplicación es software libre. Las licencias están en Ajustes &gt; Acerca de &gt; Licencias.</string>
     <string name="ns_landing_text">Si es la primera vez que usas Nighthawk, tendrás que crear una cartera. Si vuelves a Nighthawk, puedes intentar restaurar tu cartera anterior.</string>
-    <string name="ns_logo_desc">Logotipo de Nighthawk</string>
     <string name="ns_memo">Nota</string>
     <string name="ns_mesh_on_badge">MALLA</string>
     <string name="ns_more_details">Más detalles</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">Código QR de la dirección</string>
     <string name="receive_see_address_details">Ver detalles de la dirección</string>
     <string name="receive_title">Recibir</string>
-    <string name="reorg_banner_message">Reorganización de la cadena detectada en la altura %1$d. Rebobinado hasta %2$d: %3$d bloques y %4$d transacciones afectadas.</string>
     <string name="restore_back_content_description">Volver</string>
     <string name="restore_birthday_body">Así la sincronización irá más rápido. Si no conoces el cumpleaños de la cartera, no te preocupes.</string>
     <string name="restore_birthday_button_restore">Restaurar con este cumpleaños</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">Definir o cambiar el PIN de Nighthawk</string>
     <string name="set_pin_code_request">Configura primero el código PIN</string>
     <string name="settings_back_content_description">Volver</string>
-    <string name="settings_enable_analytics">Informar de fallos</string>
     <string name="settings_enable_background_sync">Sincronización en segundo plano</string>
     <string name="settings_enable_keep_screen_on">Mantener la pantalla encendida durante la sincronización</string>
     <string name="settings_header">Ajustes</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">Hacen falta ~%1$s MB para continuar </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Desactivado (predeterminado) usa descifrado de prueba de bloques compactos rellenados para que se encuentre cada pago de la cartera. Actívelo para optar por UnifOMR v3 + streaming Batch PIR: ambas carteras deben registrarse primero en este mismo unifomr lightwalletd; sube una vez una clave de detección agrupada de ~30 MiB por Nym/Tor.</string>
+    <string name="strict_omr_only_detail_msg">Desactivado (predeterminado): el descifrado de prueba encuentra cada pago a partir de la propia nota, también los enviados desde drk u otro servidor. Activado: UnifOMR v3. El servidor encuentra tus pagos sin saber cuáles son tuyos, pero así solo llegan los pagos de remitentes que también usan UnifOMR en este servidor. Sube una sola vez una clave de detección de ~30 MiB por Nym o Tor.</string>
     <string name="support_back_content_description">Volver</string>
     <string name="support_confirmation_dialog_cancel">Cancelar</string>
     <string name="support_confirmation_dialog_ok">OK</string>

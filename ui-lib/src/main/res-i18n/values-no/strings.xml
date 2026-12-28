@@ -7,7 +7,6 @@
     <string name="about_build_header">Build</string>
     <string name="about_build_configuration">Configuration</string>
     <string name="about_legal_header">Legal</string>
-    <string name="about_legal_info">Nighthawk Wallet is free software. Use at your own risk. Use is covered only by the app license, with no additional terms.</string>
     <string name="new_wallet_navigation_back_button_content_description">Back</string>
     <string name="new_wallet_toolbar_more_button_content_description">More</string>
     <string name="new_wallet_short_header">My secret phrase</string>
@@ -48,7 +47,6 @@
     <string name="history_item_received">Received</string>
     <string name="history_item_sending">Sending</string>
     <string name="history_item_receiving">Receiving</string>
-    <string name="history_item_expired">Expired</string>
     <string name="home_menu_content_description">Open menu</string>
     <string name="home_button_receive">Receive</string>
     <string name="home_button_send">Send</string>
@@ -64,9 +62,7 @@
     <string name="home_status_error_unknown">Unknown cause</string>
     <string name="home_status_stopped">Synchronizer stopped</string>
     <string name="app_name">Nighthawk</string>
-    <string name="onboarding_1_body">DarkFi gjør opp overføringer privat som standard. Denne lommeboken viser én DRK-saldo fra synk-endepunktet ditt — ikke separate transparente og skjulte totalsummer.\n\nVelg servere du stoler på og sikkerhetskopier gjenfrasen din.</string>
     <string name="onboarding_2_body">Du kan dele ulike mottakskodingsformer (innskuddsstreng, QR, valgfrie «offentlige» koder). De krediterer samme DarkFi-lommebok når synk er tilkoblet.\n\nBruk formatet betaleren forventer.</string>
-    <string name="onboarding_3_body">Vi jobber videre med raskere synk og tydeligere DarkFi-/DRK-verktøy.\n\nForvent jevnlige forbedringer.</string>
     <string name="receive_title">Receive</string>
     <string name="receive_back_content_description">Back</string>
     <string name="receive_qr_code_content_description">QR code for address</string>
@@ -179,7 +175,6 @@
     <string name="ns_review_and_send">Review and send</string>
     <string name="ns_network_fee">Network Fee</string>
     <string name="ns_sending">Sending</string>
-    <string name="ns_expired">Expired</string>
     <string name="ns_cancel">Cancel</string>
     <string name="ns_done">Done</string>
     <string name="ns_more_details">More Details</string>
@@ -228,25 +223,12 @@
     <string name="seed_back_content_description">Back</string>
     <string name="seed_body">These words represent your funds and the security used to protect them.</string>
     <string name="seed_copy">Copy to buffer</string>
-    <string name="send_back_content_description">Back</string>
-    <string name="send_scan_content_description">Scan</string>
-    <string name="send_balance_subtitle">Additional funds may be in transit.</string>
-    <string name="send_amount">How much?</string>
-    <string name="send_create">Send</string>
-    <string name="send_confirmation_abbreviated_address_format" formatted="true"><xliff:g id="first_five" example="zs1g7">%1$s</xliff:g>…<xliff:g id="last_five" example="mvyzg">%2$s</xliff:g></string>
-    <string name="send_in_progress_memo_format" formatted="true">with a memo: <xliff:g id="memo" example="for Veronika">%1$s</xliff:g></string>
-    <string name="send_in_progress_wait">Please wait</string>
-    <string name="send_failure_title">Sending failure</string>
-    <string name="send_failure_button">Back</string>
-    <string name="send_successful_title">Sending successful</string>
-    <string name="send_successful_button">Close</string>
     <string name="settings_header">Settings</string>
     <string name="settings_back_content_description">Back</string>
     <string name="settings_overflow_content_description">Additional settings</string>
     <string name="settings_rescan">Rescan blockchain</string>
     <string name="settings_enable_background_sync">Background sync</string>
     <string name="settings_enable_keep_screen_on">Keep screen on during sync</string>
-    <string name="settings_enable_analytics">Report crashes</string>
     <string name="support_header">Contact support</string>
     <string name="support_back_content_description">Back</string>
     <string name="support_hint">How can we help?</string>
@@ -468,7 +450,6 @@
     <string name="ns_chat_hud_peers">Likemenn</string>
     <string name="ns_chat_hud_peers_empty">Ingen tilkoblede noder</string>
     <string name="ns_chat_hud_title">Network</string>
-    <string name="ns_chat_identity_generate_failed">Kunne ikke generere frasen.</string>
     <string name="ns_chat_irc_nick">Kallenavn</string>
     <string name="ns_chat_local_display_name">Lokalt visningsnavn</string>
     <string name="ns_chat_local_display_name_hint">Bare på denne telefonen</string>
@@ -897,7 +878,6 @@
     <string name="sounds_title">Lyder</string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Av (standard) bruker padded compact-block trial decryption slik at hver lommebokbetaling blir funnet. Slå på for å melde deg inn i UnifOMR v3 + streaming Batch PIR: begge lommebøkene må først registreres på denne samme unifomr lightwalletd, og den laster opp én gang en ~30 MiB pooled detection key via Nym/Tor.</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> åpner snart e-postappen din med en forhåndsutfylt melding.\n\nHusk å trykke send i e-postappen.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Startfane</string>

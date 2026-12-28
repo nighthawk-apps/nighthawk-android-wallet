@@ -162,6 +162,8 @@ class NighthawkMeshService : Service() {
         startId: Int,
     ): Int {
         if (ForegroundServiceSwitch.isStop(intent)) {
+            if (!foregroundPromoted) promoteToForegroundOrStop()
+            switch.onServiceChanged(running = false)
             stopSelf(startId)
             return START_NOT_STICKY
         }
@@ -197,6 +199,7 @@ class NighthawkMeshService : Service() {
         if (runningContext === this) {
             runningContext = null
         }
+        switch.onServiceChanged(running = false)
         super.onDestroy()
     }
 

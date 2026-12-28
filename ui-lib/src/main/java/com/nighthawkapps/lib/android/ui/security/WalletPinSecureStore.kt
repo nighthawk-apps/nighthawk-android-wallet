@@ -3,6 +3,7 @@ package com.nighthawkapps.lib.android.ui.security
 import android.content.Context
 import android.os.SystemClock
 import android.util.Base64
+import androidx.annotation.VisibleForTesting
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.preferences.core.Preferences
@@ -10,13 +11,16 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.nighthawkapps.lib.android.spackle.Twig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 import java.security.SecureRandom
 import javax.crypto.SecretKeyFactory
@@ -46,6 +50,11 @@ object WalletPinSecureStore {
 
     @Volatile private var dataStoreInstance: DataStore<Preferences>? = null
 
+    @VisibleForTesting
+    internal fun setDataStoreForTesting(dataStore: DataStore<Preferences>?) {
+        dataStoreInstance = dataStore
+    }
+
     private fun getDataStore(context: Context): DataStore<Preferences> {
         val app = context.applicationContext
         return dataStoreInstance ?: synchronized(this) {
@@ -71,15 +80,22 @@ object WalletPinSecureStore {
         getDataStore(context)
             .data
             .map { prefs -> !prefs[KEY_HASH].isNullOrBlank() }
+            .catch { error -> if (error is IOException) emit(true) else throw error }
             .distinctUntilChanged()
 
     fun isConfigured(context: Context): Boolean =
         runBlocking(Dispatchers.IO) {
-            getDataStore(context)
-                .data
-                .first()[KEY_HASH]
-                .isNullOrBlank()
-                .not()
+            val prefs = readOrNull(context) ?: return@runBlocking true
+            !prefs[KEY_HASH].isNullOrBlank()
+        }
+
+    /** Null when the file cannot be read. There was a PIN then, so the wallet stays locked. */
+    private suspend fun readOrNull(context: Context): Preferences? =
+        try {
+            getDataStore(context).data.first()
+        } catch (e: IOException) {
+            Twig.error(e) { "The PIN store cannot be read" }
+            null
         }
 
     fun setPin(
@@ -107,7 +123,7 @@ object WalletPinSecureStore {
     ): PinVerifyResult =
         runBlocking(Dispatchers.IO) {
             val ds = getDataStore(context)
-            val prefs = ds.data.first()
+            val prefs = readOrNull(context) ?: return@runBlocking PinVerifyResult.WrongPin
 
             val now = SystemClock.elapsedRealtime()
             val lockoutUntil = prefs[KEY_LOCKOUT_UNTIL_ELAPSED_MS] ?: 0L
@@ -161,7 +177,7 @@ object WalletPinSecureStore {
 
     fun lockoutRemainingSeconds(context: Context): Long =
         runBlocking(Dispatchers.IO) {
-            val prefs = getDataStore(context).data.first()
+            val prefs = readOrNull(context) ?: return@runBlocking 0L
             val lockoutUntil = prefs[KEY_LOCKOUT_UNTIL_ELAPSED_MS] ?: 0L
             val lockoutDuration = prefs[KEY_LOCKOUT_DURATION_MS] ?: 0L
             val now = SystemClock.elapsedRealtime()

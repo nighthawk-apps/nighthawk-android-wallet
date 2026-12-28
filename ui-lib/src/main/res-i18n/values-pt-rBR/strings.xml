@@ -4,7 +4,7 @@
     <string name="about_build_configuration">Configuração</string>
     <string name="about_build_header">Compilação</string>
     <string name="about_legal_header">Informações legais</string>
-    <string name="about_legal_info">A Nighthawk Wallet é software livre. Use por sua conta e risco. O uso é coberto apenas pela licença do app, sem termos adicionais.</string>
+    <string name="about_legal_info">A Nighthawk Wallet é software livre. Use por sua conta e risco. Aplicam-se a licença MIT e os termos em nighthawkwallet.com.</string>
     <string name="about_title">Sobre</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">Versão</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">Indisponível</string>
     <string name="history_back_content_description">Voltar</string>
     <string name="history_empty">Nenhuma transação ainda</string>
-    <string name="history_item_expired">Expirada</string>
     <string name="history_item_received">Recebido</string>
     <string name="history_item_receiving">Recebendo</string>
     <string name="history_item_sending">Enviando</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">Pares</string>
     <string name="ns_chat_hud_peers_empty">Nenhum par conectado</string>
     <string name="ns_chat_hud_title">Rede</string>
-    <string name="ns_chat_identity_generate_failed">Não foi possível gerar a frase.</string>
     <string name="ns_chat_irc_nick">Apelido</string>
     <string name="ns_chat_local_display_name">Nome que aparece neste aparelho</string>
     <string name="ns_chat_local_display_name_hint">Só neste celular</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">Copiar</string>
     <string name="ns_copy_private_address_text">O endereço da carteira vai para a área de transferência.</string>
     <string name="ns_copy_transaction_id">Copiar ID da transação</string>
-    <string name="ns_create_new_address">Criar novo endereço</string>
     <string name="ns_create_wallet">Criar carteira</string>
     <string name="ns_create_wallet_confirm_text">Confirmo que anotei minha frase semente.</string>
     <string name="ns_create_wallet_text">Se você perder o acesso ao celular ou à Nighthawk Wallet, a única forma de recuperar a carteira é com esta frase de 22 palavras e o código de aniversário.\n\nAnote no papel e guarde num lugar seguro.</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">Não</string>
     <string name="ns_dao_vote_yes">Sim</string>
     <string name="ns_dao_wallet_loading">A carteira ainda está carregando. Tente de novo daqui a pouco.</string>
-    <string name="ns_dao_yes_share">Cota de sim exigida</string>
+    <string name="ns_dao_yes_share" formatted="false">Cota de sim exigida (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">Em breve</string>
     <string name="ns_dex_coming_soon_body">A DEX da DarkFi fica aqui. Enviar, receber e solicitar continuam em Carteira.</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">Aprimorando</string>
     <string name="ns_enter_pin_to_disable">Digite o PIN para desativar a proteção por PIN</string>
     <string name="ns_expecting_balance_snack_bar_msg">Esperando %s DRK</string>
-    <string name="ns_expired">Expirada</string>
     <string name="ns_export_as_pdf">Exportar como PDF</string>
     <string name="ns_export_pdf">Exportar PDF</string>
     <string name="ns_failed">Falhou</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Este app é software livre. As licenças estão em Configurações &gt; Sobre &gt; Licenças.</string>
     <string name="ns_landing_text">Se esta é a primeira vez que você usa a Nighthawk, será preciso criar uma carteira. Se você está voltando, pode tentar restaurar a carteira anterior.</string>
-    <string name="ns_logo_desc">Logotipo da Nighthawk</string>
     <string name="ns_memo">Memo</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_more_details">Mais detalhes</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">QR code do endereço</string>
     <string name="receive_see_address_details">Ver detalhes do endereço</string>
     <string name="receive_title">Receber</string>
-    <string name="reorg_banner_message">Reorganização da cadeia detectada na altura %1$d. Rebobinou até %2$d — %3$d blocos e %4$d transações afetados.</string>
     <string name="restore_back_content_description">Voltar</string>
     <string name="restore_birthday_body">Isso deixa a sincronização mais rápida. Se você não souber o aniversário da carteira, tudo bem.</string>
     <string name="restore_birthday_button_restore">Restaurar com este aniversário</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">Definir ou alterar o PIN da Nighthawk</string>
     <string name="set_pin_code_request">Defina o PIN primeiro</string>
     <string name="settings_back_content_description">Voltar</string>
-    <string name="settings_enable_analytics">Enviar relatórios de falha</string>
     <string name="settings_enable_background_sync">Sincronização em segundo plano</string>
     <string name="settings_enable_keep_screen_on">Manter a tela ligada durante a sincronização</string>
     <string name="settings_header">Configurações</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">~%1$s MB necessários para continuar </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Desligado (padrão) usa descriptografia de teste de compact-block com padding para que cada pagamento da carteira seja encontrado. Ative para aderir ao UnifOMR v3 + streaming Batch PIR: ambas as carteiras devem se registrar primeiro neste mesmo unifomr lightwalletd; envia uma vez uma chave de detecção pooled de ~30 MiB via Nym/Tor.</string>
+    <string name="strict_omr_only_detail_msg">Desligado (padrão): a descriptografia de teste encontra cada pagamento a partir da própria nota, inclusive os enviados pelo drk ou por outro servidor. Ligado: UnifOMR v3. O servidor encontra seus pagamentos sem saber quais são seus, mas só chegam assim os pagamentos de remetentes que também usam UnifOMR neste servidor. Envia uma única vez uma chave de detecção de ~30 MiB por Nym ou Tor.</string>
     <string name="support_back_content_description">Voltar</string>
     <string name="support_confirmation_dialog_cancel">Cancelar</string>
     <string name="support_confirmation_dialog_ok">OK</string>

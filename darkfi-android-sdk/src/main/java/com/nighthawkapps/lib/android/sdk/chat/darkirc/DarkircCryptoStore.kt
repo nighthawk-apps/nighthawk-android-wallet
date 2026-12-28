@@ -2,6 +2,7 @@ package com.nighthawkapps.lib.android.sdk.chat.darkirc
 
 import android.content.Context
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatSecureStore
+import com.nighthawkapps.lib.android.sdk.chat.read
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -18,14 +19,10 @@ internal object DarkircCryptoStore {
             encodeDefaults = true
         }
 
-    fun load(context: Context): DarkircCryptoBundle {
-        val raw =
-            DarkfiChatSecureStore
-                .getString(context.applicationContext, KEY_CRYPTO_BUNDLE)
-                ?: return DarkircCryptoBundle()
-        return runCatching { json.decodeFromString<DarkircCryptoBundle>(raw) }
-            .getOrDefault(DarkircCryptoBundle())
-    }
+    fun load(context: Context): DarkircCryptoBundle =
+        DarkfiChatSecureStore.read(context.applicationContext, KEY_CRYPTO_BUNDLE) {
+            json.decodeFromString<DarkircCryptoBundle>(it)
+        } ?: DarkircCryptoBundle()
 
     fun save(
         context: Context,

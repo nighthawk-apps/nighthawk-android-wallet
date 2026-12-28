@@ -111,20 +111,15 @@ class MeshWireCodecTest {
         fun frame(
             type: Int,
             payload: ByteArray,
-        ): ByteArray =
-            requireNotNull(
-                MeshWireCodec.encode(
-                    MeshWirePacket(
-                        type = type,
-                        ttl = 7,
-                        flags = 0,
-                        timestampMs = 1L,
-                        sender = ByteArray(8),
-                        recipient = null,
-                        payload = payload,
-                    ),
-                ),
-            )
+        ) = MeshWirePacket(
+            type = type,
+            ttl = 7,
+            flags = 0,
+            timestampMs = 1L,
+            sender = ByteArray(8),
+            recipient = null,
+            payload = payload,
+        )
         val stream = ByteArray(8) { (it + 1).toByte() }
         // stream id (8) + index (2) + total (2) + flags (1), then the chunk (mesh/fragment.rs).
         val header = stream + byteArrayOf(0, 0, 0, 2, 0)
@@ -133,7 +128,6 @@ class MeshWireCodecTest {
         assertTrue(id.contentEquals(stream))
         assertNull(MeshWireCodec.fragmentStreamId(frame(MeshWireCodec.NH_FRAGMENT, header.copyOf(12))))
         assertNull(MeshWireCodec.fragmentStreamId(frame(MeshWireCodec.NH_PING, header)))
-        assertNull(MeshWireCodec.fragmentStreamId(byteArrayOf(1, 2, 3)))
     }
 }
 
@@ -177,6 +171,18 @@ class AttFrameCodecTest {
     fun oversizedLengthPrefixIsDropped() {
         val bad = byteArrayOf(0x7F, 0x00, 0x00, 0x00, 1)
         assertTrue(AttFrameAssembler().ingest(bad).isEmpty())
+    }
+
+    @Test
+    fun theLargestFrameOfTheEngineFits() {
+        val maxFrame = ByteArray(AttFrameAssembler.MAX_WIRE_FRAME_BYTES) { 0x5A }
+        val asm = AttFrameAssembler()
+        val out = ArrayList<ByteArray>()
+        for (c in AttFrameSplitter.split(maxFrame, MeshGattConstants.DEFAULT_FRAGMENT_BYTES)) {
+            out.addAll(asm.ingest(c))
+        }
+        assertEquals(1, out.size)
+        assertEquals(65_826, out[0].size)
     }
 }
 

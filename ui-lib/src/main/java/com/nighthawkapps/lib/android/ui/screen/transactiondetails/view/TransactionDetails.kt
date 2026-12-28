@@ -535,13 +535,14 @@ fun TransactionDetails(
     }
 }
 
+@Composable
 private fun getCountText(transactionDetailsUIModel: TransactionDetailsUIModel): String {
     val latestBlockHeight = transactionDetailsUIModel.networkHeight
     val minedHeight = transactionDetailsUIModel.transactionOverview?.minedHeight
     return when {
         latestBlockHeight != null && minedHeight != null -> "${latestBlockHeight - minedHeight}"
-        minedHeight != null -> "Confirmed"
-        transactionDetailsUIModel.transactionOverview?.isFailed == true -> "Failed"
-        else -> "Pending"
+        minedHeight != null -> stringResource(R.string.ns_confirmed)
+        transactionDetailsUIModel.transactionOverview?.isFailed == true -> stringResource(R.string.ns_failed)
+        else -> stringResource(R.string.ns_pending)
     }
 }

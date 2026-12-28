@@ -4,7 +4,7 @@
     <string name="about_build_configuration">कॉन्फ़िगरेशन</string>
     <string name="about_build_header">बिल्ड</string>
     <string name="about_legal_header">कानूनी</string>
-    <string name="about_legal_info">Nighthawk Wallet मुफ़्त सॉफ़्टवेयर है। इस्तेमाल अपने जोखिम पर करें। उपयोग केवल ऐप लाइसेंस के अंतर्गत है, कोई अतिरिक्त शर्त नहीं।</string>
+    <string name="about_legal_info">Nighthawk Wallet मुक्त सॉफ़्टवेयर है। इस्तेमाल अपने जोखिम पर करें। MIT लाइसेंस और nighthawkwallet.com की शर्तें लागू होती हैं।</string>
     <string name="about_title">परिचय</string>
     <string name="about_version_format" formatted="true"><xliff:g example="1.0" id="version_name">%1$s</xliff:g> (<xliff:g example="1.0" id="version_code">%2$d</xliff:g>)</string>
     <string name="about_version_header">संस्करण</string>
@@ -41,7 +41,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">उपलब्ध नहीं</string>
     <string name="history_back_content_description">वापस</string>
     <string name="history_empty">अभी कोई लेनदेन नहीं</string>
-    <string name="history_item_expired">समय समाप्त</string>
     <string name="history_item_received">प्राप्त</string>
     <string name="history_item_receiving">प्राप्त हो रहा है</string>
     <string name="history_item_sending">भेजा जा रहा है</string>
@@ -222,7 +221,6 @@
     <string name="ns_chat_hud_peers">पीयर</string>
     <string name="ns_chat_hud_peers_empty">कोई जुड़ा पीयर नहीं</string>
     <string name="ns_chat_hud_title">नेटवर्क</string>
-    <string name="ns_chat_identity_generate_failed">वाक्यांश नहीं बन सका।</string>
     <string name="ns_chat_irc_nick">निकनेम</string>
     <string name="ns_chat_local_display_name">स्थानीय दिखने वाला नाम</string>
     <string name="ns_chat_local_display_name_hint">केवल इस फ़ोन पर</string>
@@ -345,7 +343,7 @@
     <string name="ns_dao_vote_no">नहीं</string>
     <string name="ns_dao_vote_yes">हाँ</string>
     <string name="ns_dao_wallet_loading">वॉलेट अभी लोड हो रहा है। थोड़ी देर में फिर कोशिश करें।</string>
-    <string name="ns_dao_yes_share">आवश्यक हाँ-हिस्सा</string>
+    <string name="ns_dao_yes_share" formatted="false">आवश्यक हाँ-हिस्सा (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">जल्द आ रहा है</string>
     <string name="ns_dex_coming_soon_body">DarkFi DEX यहीं होगा। भेजना, प्राप्त करना और अनुरोध वॉलेट पर रहेंगे।</string>
@@ -354,7 +352,6 @@
     <string name="ns_enhancing">बेहतर हो रहा है</string>
     <string name="ns_enter_pin_to_disable">PIN सुरक्षा बंद करने के लिए अपना PIN डालें</string>
     <string name="ns_expecting_balance_snack_bar_msg">%s DRK अपेक्षित</string>
-    <string name="ns_expired">समय समाप्त</string>
     <string name="ns_export_as_pdf">PDF के रूप में निर्यात करें</string>
     <string name="ns_export_pdf">PDF निर्यात करें</string>
     <string name="ns_failed">विफल</string>
@@ -557,7 +554,6 @@
     <string name="set_change_pin_code">Nighthawk PIN कोड सेट/बदलें</string>
     <string name="set_pin_code_request">कृपया पहले PIN कोड सेट करें</string>
     <string name="settings_back_content_description">वापस</string>
-    <string name="settings_enable_analytics">क्रैश की रिपोर्ट करें</string>
     <string name="settings_enable_background_sync">बैकग्राउंड सिंक</string>
     <string name="settings_enable_keep_screen_on">सिंक के दौरान स्क्रीन चालू रखें</string>
     <string name="settings_header">सेटिंग्स</string>
@@ -566,7 +562,7 @@
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> एमबी जारी रखने के लिए चाहिए </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (ऑप्ट-इन)</string>
-    <string name="strict_omr_only_detail_msg">बंद (डिफ़ॉल्ट) padded compact-block ट्रायल डिक्रिप्शन उपयोग करता है ताकि हर वॉलेट भुगतान मिले। चालू करने पर UnifOMR v3 + streaming Batch PIR चुनें: दोनों वॉलेट को पहले इसी unifomr lightwalletd पर पंजीकरण करना होगा, और Nym/Tor से एक बार ~30 MiB pooled detection key अपलोड होती है।</string>
+    <string name="strict_omr_only_detail_msg">बंद (डिफ़ॉल्ट): ट्रायल डिक्रिप्शन हर भुगतान को उसके नोट से ही ढूँढता है, drk या किसी दूसरे सर्वर से भेजे गए भुगतान भी। चालू: UnifOMR v3. सर्वर यह जाने बिना आपके भुगतान ढूँढता है कि कौन-से आपके हैं, लेकिन इस तरह केवल उन भेजने वालों के भुगतान आते हैं जो इसी सर्वर पर UnifOMR इस्तेमाल करते हैं। Nym या Tor से एक बार ~30 MiB की डिटेक्शन कुंजी अपलोड होती है।</string>
     <string name="support_back_content_description">वापस</string>
     <string name="support_confirmation_dialog_cancel">रद्द करें</string>
     <string name="support_confirmation_dialog_ok">ठीक</string>
@@ -986,4 +982,20 @@
     <string name="ns_restore_bad_checksum">इन शब्दों से मान्य रिकवरी वाक्यांश नहीं बनता। हर शब्द और उनका क्रम जाँचें।</string>
     <string name="ns_network_server_invalid">होस्ट नाम या IP पता और 1 से 65535 के बीच का पोर्ट डालें।</string>
     <string name="ns_chat_route_none">कनेक्ट नहीं है</string>
+    <string name="ns_fiat_balance_desc">फ़िएट शेष राशि</string>
+    <string name="ns_next">आगे</string>
+    <string name="ns_send_money_desc">किसी दूसरे वॉलेट को DRK भेजें</string>
+    <string name="daemon_status_connected">DarkFi कनेक्शन: जुड़ा हुआ</string>
+    <string name="daemon_status_connecting">DarkFi कनेक्शन: जुड़ रहा है</string>
+    <string name="daemon_status_starting">DarkFi कनेक्शन: शुरू हो रहा है</string>
+    <string name="daemon_status_reconnecting">DarkFi कनेक्शन: फिर से जुड़ रहा है</string>
+    <string name="daemon_status_stopped">DarkFi कनेक्शन: रुका हुआ</string>
+    <string name="daemon_status_error">DarkFi कनेक्शन: त्रुटि</string>
+    <string name="daemon_status_unknown">DarkFi कनेक्शन: अज्ञात</string>
+    <string name="daemon_status_disabled">DarkFi कनेक्शन: बंद</string>
+    <string name="daemon_status_reorg_recovery">⚠️ चेन का पुनर्गठन मिला — लेन-देन अपडेट हो रहे हैं</string>
+    <string name="daemon_restart_dialog_title">कनेक्शन फिर से शुरू करें?</string>
+    <string name="daemon_restart_dialog_body">आपका वॉलेट और चैट थोड़ी देर के लिए डिस्कनेक्ट होकर फिर जुड़ेंगे। आपकी कुंजियाँ इसी फ़ोन पर रहती हैं।</string>
+    <string name="daemon_restart_dialog_confirm">फिर से शुरू करें</string>
+    <string name="daemon_restart_dialog_cancel">रद्द करें</string>
 </resources>

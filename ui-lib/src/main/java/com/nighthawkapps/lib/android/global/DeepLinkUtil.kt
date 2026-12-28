@@ -48,14 +48,9 @@ object DeepLinkUtil {
                     queryStart >= 0 -> withoutScheme.substring(queryStart + 1)
                     else -> null
                 }
-            val queryUri =
-                if (queryString.isNullOrBlank()) {
-                    null
-                } else {
-                    "https://local/?$queryString".toUri()
-                }
+            val params = queryParameters(queryString.orEmpty()) ?: return null
 
-            val amountParam = queryUri?.getQueryParameter(AMOUNT_QUERY)
+            val amountParam = params[AMOUNT_QUERY]
             val amountAtomic =
                 if (amountParam.isNullOrBlank()) {
                     null
@@ -65,13 +60,15 @@ object DeepLinkUtil {
                     atomic
                 }
 
-            val memoParam = queryUri?.getQueryParameter(MEMO_QUERY)
+            val memoParam = params[MEMO_QUERY]
             val memo =
                 if (memoParam.isNullOrBlank()) {
                     null
                 } else {
                     runCatching {
-                        String(Base64.decode(memoParam, Base64.DEFAULT), Charsets.UTF_8)
+                        // Some wallets use the alphabet for URLs.
+                        val standard = memoParam.replace('-', '+').replace('_', '/')
+                        Base64.decode(standard, Base64.DEFAULT).decodeToString(throwOnInvalidSequence = true)
                     }.getOrNull()
                         ?.takeIf {
                             DarkfiPaymentMemo.utf8Size(it) <= DarkfiPaymentMemo.MAX_BYTES &&
@@ -84,6 +81,18 @@ object DeepLinkUtil {
             Twig.debug { "DeepLinkUtil: rejected deep link (${e.javaClass.simpleName})" }
             null
         }
+    }
+
+    /**
+     * The query by lowercase name. Null when a name comes twice, because then two wallets could read
+     * two different amounts. A `+` stays a `+`: it is part of the base64 of a memo.
+     */
+    private fun queryParameters(query: String): Map<String, String>? {
+        val pairs =
+            query.split('&').filter { it.isNotEmpty() }.map { pair ->
+                Uri.decode(pair.substringBefore('=')).lowercase() to Uri.decode(pair.substringAfter('=', ""))
+            }
+        return pairs.toMap().takeIf { it.size == pairs.size }
     }
 
     /**
@@ -102,7 +111,8 @@ object DeepLinkUtil {
             amountDisplay
                 ?.trim()
                 ?.takeIf { it.isNotEmpty() }
-        if (amountTrimmed != null && parseAtomicDrk(amountTrimmed) == null) {
+        // The wallet that opens the link refuses any other amount.
+        if (amountTrimmed != null && parseAtomicDrk(amountTrimmed)?.takeIf { it in 1..MAX_AMOUNT_ATOMIC } == null) {
             return null
         }
         val memoNormalized =

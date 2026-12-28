@@ -333,7 +333,7 @@ private fun ColumnScope.AmountStep(
                     DropdownMenuItem(
                         text = { Text(token.available?.let { "${token.label} · $it" } ?: token.label) },
                         onClick = {
-                            actions.edit { it.copy(selectedTokenLabel = token.label) }
+                            actions.edit { it.copy(selectedTokenArg = token.tokenArg) }
                             menuOpen = false
                         },
                     )

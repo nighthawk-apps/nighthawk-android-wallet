@@ -4,7 +4,7 @@
     <string name="about_build_configuration">الإعداد</string>
     <string name="about_build_header">البناء</string>
     <string name="about_legal_header">قانوني</string>
-    <string name="about_legal_info">Nighthawk Wallet برنامج حر. استخدمه على مسؤوليتك. يخضع الاستخدام لترخيص التطبيق فقط، دون شروط إضافية.</string>
+    <string name="about_legal_info">Nighthawk Wallet برنامج حر. استخدمه على مسؤوليتك. تسري رخصة MIT والشروط المنشورة على nighthawkwallet.com.</string>
     <string name="about_title">حول</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">الإصدار</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">غير متاح</string>
     <string name="history_back_content_description">رجوع</string>
     <string name="history_empty">لا معاملات بعد</string>
-    <string name="history_item_expired">منتهية</string>
     <string name="history_item_received">مُستلَم</string>
     <string name="history_item_receiving">جارٍ الاستلام</string>
     <string name="history_item_sending">جارٍ الإرسال</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">الأقران</string>
     <string name="ns_chat_hud_peers_empty">لا أقران متصلين</string>
     <string name="ns_chat_hud_title">الشبكة</string>
-    <string name="ns_chat_identity_generate_failed">تعذّر إنشاء العبارة.</string>
     <string name="ns_chat_irc_nick">الاسم المستعار</string>
     <string name="ns_chat_local_display_name">اسم العرض المحلي</string>
     <string name="ns_chat_local_display_name_hint">على هذا الهاتف فقط</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">نسخ</string>
     <string name="ns_copy_private_address_text">سيُنسخ عنوان محفظتك إلى الحافظة.</string>
     <string name="ns_copy_transaction_id">نسخ معرّف المعاملة</string>
-    <string name="ns_create_new_address">إنشاء عنوان جديد</string>
     <string name="ns_create_wallet">إنشاء محفظة</string>
     <string name="ns_create_wallet_confirm_text">أؤكد أنني دوّنت عبارة البذور.</string>
     <string name="ns_create_wallet_text">إذا فقدت الوصول إلى هاتفك أو إلى Nighthawk Wallet، فلن تستعيد محفظتك إلا بهذه العبارة المكوّنة من 22 كلمة ورمز تاريخ إنشاء المحفظة.\n\nدوّنها على ورق واحفظها في مكان آمن.</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">لا</string>
     <string name="ns_dao_vote_yes">نعم</string>
     <string name="ns_dao_wallet_loading">المحفظة ما زالت تُحمَّل. حاول مرة أخرى بعد لحظة.</string>
-    <string name="ns_dao_yes_share">حصة «نعم» المطلوبة</string>
+    <string name="ns_dao_yes_share" formatted="false">حصة «نعم» المطلوبة (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">قريبًا</string>
     <string name="ns_dex_coming_soon_body">سيظهر DEX الخاص بـ DarkFi هنا. يبقى الإرسال والاستلام والطلب ضمن المحفظة.</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">جارٍ التحسين</string>
     <string name="ns_enter_pin_to_disable">أدخل رمز PIN لإيقاف الحماية به</string>
     <string name="ns_expecting_balance_snack_bar_msg">المتوقع ‎%s DRK</string>
-    <string name="ns_expired">منتهية</string>
     <string name="ns_export_as_pdf">تصدير كملف PDF</string>
     <string name="ns_export_pdf">تصدير PDF</string>
     <string name="ns_failed">فشل</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">المضيف</string>
     <string name="ns_landing_footer">هذا التطبيق برنامج حر. التراخيص مذكورة ضمن الإعدادات &gt; حول &gt; التراخيص.</string>
     <string name="ns_landing_text">إذا كانت هذه أول مرة تستخدم فيها Nighthawk، فستحتاج إلى إنشاء محفظة. وإذا كنت عائدًا إلى Nighthawk، فيمكنك محاولة استعادة محفظتك السابقة.</string>
-    <string name="ns_logo_desc">شعار Nighthawk</string>
     <string name="ns_memo">ملاحظة</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_more_details">مزيد من التفاصيل</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">رمز QR للعنوان</string>
     <string name="receive_see_address_details">عرض تفاصيل العنوان</string>
     <string name="receive_title">استلام</string>
-    <string name="reorg_banner_message">تم اكتشاف إعادة تنظيم للسلسلة عند الارتفاع ‎%1$d. أُعيد اللف إلى ‎%2$d — تأثرت ‎%3$d كتلة و‎%4$d معاملة.</string>
     <string name="restore_back_content_description">رجوع</string>
     <string name="restore_birthday_body">يتيح ذلك مزامنة أسرع. إذا كنت لا تعرف تاريخ إنشاء المحفظة، فلا داعي للقلق.</string>
     <string name="restore_birthday_button_restore">الاستعادة بهذا التاريخ</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">ضبط أو تغيير رمز PIN لـ Nighthawk</string>
     <string name="set_pin_code_request">يُرجى ضبط رمز PIN أولًا</string>
     <string name="settings_back_content_description">رجوع</string>
-    <string name="settings_enable_analytics">الإبلاغ عن الأعطال</string>
     <string name="settings_enable_background_sync">مزامنة في الخلفية</string>
     <string name="settings_enable_keep_screen_on">إبقاء الشاشة مضاءة أثناء المزامنة</string>
     <string name="settings_header">الإعدادات</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">~‎%1$s ميغابايت مطلوبة للمتابعة </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (اختياري)</string>
-    <string name="strict_omr_only_detail_msg">الإيقاف (الافتراضي) يستخدم فك تشفير تجريبيًا لكتل compact-block مبطنة ليعثر على كل دفعة في المحفظة. فعّل للاشتراك في UnifOMR v3 + streaming Batch PIR: يجب أن تسجّل كلتا المحفظتين على نفس unifomr lightwalletd هذا أولًا، ويرفع مرة واحدة مفتاح كشف مجمّع بحجم ~30 MiB عبر Nym/Tor.</string>
+    <string name="strict_omr_only_detail_msg">الإيقاف (الافتراضي): فك التشفير التجريبي يعثر على كل دفعة من الملاحظة نفسها، بما في ذلك ما يُرسل من drk أو من خادم آخر. التشغيل: UnifOMR v3. يعثر الخادم على دفعاتك دون أن يعرف أيّها لك، لكن لا تصل بهذه الطريقة إلا الدفعات من مرسلين يستخدمون UnifOMR أيضًا على هذا الخادم. يُرفع مرة واحدة مفتاح كشف بحجم ~30 MiB عبر Nym أو Tor.</string>
     <string name="support_back_content_description">رجوع</string>
     <string name="support_confirmation_dialog_cancel">إلغاء</string>
     <string name="support_confirmation_dialog_ok">حسنًا</string>

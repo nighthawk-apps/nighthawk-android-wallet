@@ -41,9 +41,25 @@ internal fun NighthawkBleLink.limitSetupTimeLocked(gatt: BluetoothGatt) {
 
 /** The link failed before it was usable: also wait before dialling this phone again. */
 @RequiresApi(Build.VERSION_CODES.S)
+@SuppressLint("MissingPermission")
 internal fun NighthawkBleLink.clientFailedLocked(id: String) {
-    dialBackoff.failed(id, System.currentTimeMillis())
-    dropPeerLocked(id)
+    dialBackoff.failed(id, monotonicMs())
+    if (!serverDevices.containsKey(id)) {
+        dropPeerLocked(id)
+        return
+    }
+    discoveryStarted.remove(id)
+    readyClients.remove(id)
+    inboxAssemblers.remove(id)
+    clientWrites.forget(id)
+    clientGatts.remove(id)?.let { gatt ->
+        try {
+            gatt.disconnect()
+            gatt.close()
+        } catch (_: Exception) {
+        }
+    }
+    linksChangedLocked()
 }
 
 /** Asks for notifications, waiting for our turn: the stack takes one operation at a time. */
@@ -117,11 +133,12 @@ internal fun NighthawkBleLink.forgetStreamsLocked(id: String) {
     clientWrites.forget(id)
     serverWrites.forget(id)
     notifying.remove(id)
+    sessionWatch.forgetAtt(id)
 }
 
 @RequiresApi(Build.VERSION_CODES.S)
 internal fun NighthawkBleLink.endSessionLocked(mesh: ByteArray) {
-    sessionWatch.forget(meshHex(mesh))
+    sessionWatch.forgetPeer(meshHex(mesh))
     MeshNative.neighborDown(mesh)
 }
 
@@ -186,7 +203,16 @@ internal fun NighthawkBleLink.checkSessionsLocked() {
 @RequiresApi(Build.VERSION_CODES.S)
 internal fun NighthawkBleLink.retryBootLocked() {
     bootRetries += 1
-    val retry = Runnable { if (started) startRadioLocked() }
+    val retry =
+        Runnable {
+            if (!started) return@Runnable
+            if (gattServer != null && scanner != null) {
+                // Only advertising was missing: do not churn the scanner.
+                adapter?.let { if (!advertising && !advertiseStartPending) restartAdvertisingLocked(it) }
+            } else {
+                startRadioLocked()
+            }
+        }
     bootRetry = retry
     Twig.warn { "mesh: radio not ready, trying again" }
     radio?.postDelayed(retry, MeshScanRecovery.delayMs(MeshScanRecovery.INTERNAL_ERROR, bootRetries))
@@ -196,8 +222,13 @@ internal fun NighthawkBleLink.retryBootLocked() {
 internal fun NighthawkBleLink.retryAdvertisingLocked(errorCode: Int) {
     if (!MeshScanRecovery.shouldRetryAdvertising(errorCode)) return
     advertiseRetries += 1
-    radio?.postDelayed({
-        val idle = started && !advertising && !advertiseStartPending
-        if (idle) adapter?.let { restartAdvertisingLocked(it) }
-    }, MeshScanRecovery.delayMs(MeshScanRecovery.INTERNAL_ERROR, advertiseRetries))
+    advertiseRetry?.let { radio?.removeCallbacks(it) }
+    val retry =
+        Runnable {
+            advertiseRetry = null
+            val idle = started && !advertising && !advertiseStartPending
+            if (idle) adapter?.let { restartAdvertisingLocked(it) }
+        }
+    advertiseRetry = retry
+    radio?.postDelayed(retry, MeshScanRecovery.delayMs(MeshScanRecovery.INTERNAL_ERROR, advertiseRetries))
 }

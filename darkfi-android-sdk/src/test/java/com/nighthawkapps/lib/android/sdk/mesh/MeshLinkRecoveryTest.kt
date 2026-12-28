@@ -157,7 +157,7 @@ class MeshLinkRecoveryTest {
         discovered(dial(ONE, withService = false))
         assertNull(link.clientGatts[ONE])
         assertFalse(link.peers.contains(ONE))
-        assertFalse(link.dialBackoff.allows(ONE, System.currentTimeMillis()))
+        assertFalse(link.dialBackoff.allows(ONE))
     }
 
     @Test
@@ -230,15 +230,87 @@ class MeshLinkRecoveryTest {
     }
 
     @Test
-    fun aNewAddressInTheSameDirectionReplacesTheOldOneAndDisconnectsIt() {
+    fun aNewAddressInTheSameDirectionReplacesAQuietOldOneAndDisconnectsIt() {
         val server = openServer()
         connectToUs(ONE)
         writeToUs(ONE, frame(MESH_A))
+        main.idleFor(Duration.ofMillis(MeshSessionWatch.HANDSHAKE_TIMEOUT_MS))
         connectToUs(TWO)
         writeToUs(TWO, frame(MESH_A))
         assertFalse(link.serverDevices.containsKey(ONE))
         verify(server).cancelConnection(device(ONE))
         assertEquals(TWO, link.meshToAtt[meshHex(MESH_A)])
+    }
+
+    @Test
+    fun aFrameInTheNameOfALinkedPhoneDoesNotEndItsLink() {
+        val server = openServer()
+        connectToUs(ONE)
+        writeToUs(ONE, frame(MESH_A))
+        connectToUs(TWO)
+        writeToUs(TWO, frame(MESH_A))
+        assertTrue(link.serverDevices.containsKey(ONE))
+        verify(server, never()).cancelConnection(device(ONE))
+        assertEquals(ONE, link.meshToAtt[meshHex(MESH_A)])
+    }
+
+    @Test
+    fun aSubscriptionCountsOnlyForOurDescriptorAndAConnectedPhone() {
+        openServer()
+        connectToUs(ONE)
+        val bogusDesc =
+            BluetoothGattDescriptor(MeshGattConstants.SERVICE_UUID, BluetoothGattDescriptor.PERMISSION_WRITE)
+        link.serverCallback.onDescriptorWriteRequest(
+            device(ONE),
+            1,
+            bogusDesc,
+            false,
+            false,
+            0,
+            BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE,
+        )
+        link.serverCallback.onDescriptorWriteRequest(
+            device(TWO),
+            2,
+            BluetoothGattDescriptor(MeshGattConstants.CCCD_UUID, BluetoothGattDescriptor.PERMISSION_WRITE),
+            false,
+            false,
+            0,
+            BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE,
+        )
+        main.idle()
+        assertFalse(link.serverSubscribers.contains(ONE))
+        assertFalse(link.serverSubscribers.contains(TWO))
+    }
+
+    @Test
+    fun aFailedDialLeavesTheLinkInTheOtherDirection() {
+        val server = openServer()
+        connectToUs(ONE)
+        val gatt = dial(ONE, MESH_A)
+        assertTrue(link.clientGatts.containsKey(ONE))
+        assertTrue(link.serverDevices.containsKey(ONE))
+        link.clientFailedLocked(ONE)
+        assertNull(link.clientGatts[ONE])
+        assertTrue(link.serverDevices.containsKey(ONE))
+        verify(server, never()).cancelConnection(device(ONE))
+        verify(gatt).close()
+    }
+
+    @Test
+    fun aNotificationThatIsNeverReportedAsSentEndsTheLink() {
+        val server = openServer()
+        connectToUs(ONE)
+        writeToUs(ONE, frame(MESH_A))
+        // Single-chunk frame leaves `ONE` in `notifying` if onNotificationSent never arrives.
+        link.send(frame(MESH_B, recipient = MESH_A, payload = ByteArray(2)))
+        main.idle()
+        assertTrue(link.notifying.contains(ONE))
+        // Second frame hits BUSY until giveUp fires and must drop the wedged link.
+        link.send(frame(MESH_B, recipient = MESH_A, payload = ByteArray(2)))
+        main.idleFor(Duration.ofSeconds(10))
+        assertFalse(link.serverDevices.containsKey(ONE))
+        verify(server).cancelConnection(device(ONE))
     }
 
     @Test

@@ -63,6 +63,7 @@ class DarkfidDaemonService : Service() {
 
     override fun onDestroy() {
         DarkfidEmbeddedRunner.stop()
+        DarkfidDaemonBootstrap.switch.onServiceChanged(running = false)
         super.onDestroy()
     }
 

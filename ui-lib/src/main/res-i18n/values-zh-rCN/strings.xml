@@ -4,7 +4,7 @@
     <string name="about_build_configuration">配置</string>
     <string name="about_build_header">构建</string>
     <string name="about_legal_header">法律信息</string>
-    <string name="about_legal_info">Nighthawk Wallet 是自由软件。使用风险自负。使用仅受本应用许可约束，并无其他条款。</string>
+    <string name="about_legal_info">Nighthawk Wallet 是自由软件。使用风险自负。适用 MIT 许可证和 nighthawkwallet.com 上的条款。</string>
     <string name="about_title">关于</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">版本</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">不可用</string>
     <string name="history_back_content_description">返回</string>
     <string name="history_empty">还没有交易</string>
-    <string name="history_item_expired">已过期</string>
     <string name="history_item_received">已接收</string>
     <string name="history_item_receiving">接收中</string>
     <string name="history_item_sending">发送中</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">节点</string>
     <string name="ns_chat_hud_peers_empty">没有已连接的节点</string>
     <string name="ns_chat_hud_title">网络</string>
-    <string name="ns_chat_identity_generate_failed">无法生成短语。</string>
     <string name="ns_chat_irc_nick">昵称</string>
     <string name="ns_chat_local_display_name">本地显示名</string>
     <string name="ns_chat_local_display_name_hint">仅在这部手机上</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">复制</string>
     <string name="ns_copy_private_address_text">钱包地址将复制到剪贴板。</string>
     <string name="ns_copy_transaction_id">复制交易 ID</string>
-    <string name="ns_create_new_address">创建新地址</string>
     <string name="ns_create_wallet">创建钱包</string>
     <string name="ns_create_wallet_confirm_text">我确认已经抄下助记词。</string>
     <string name="ns_create_wallet_text">如果无法再使用手机或 Nighthawk Wallet，只有持有这 22 个单词的短语和钱包生日代码，才能重新进入钱包。\n\n请抄在纸上，并存放在安全的地方。</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">否</string>
     <string name="ns_dao_vote_yes">是</string>
     <string name="ns_dao_wallet_loading">钱包仍在加载。请稍后再试。</string>
-    <string name="ns_dao_yes_share">所需赞成份额</string>
+    <string name="ns_dao_yes_share" formatted="false">所需赞成份额 (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">即将推出</string>
     <string name="ns_dex_coming_soon_body">DarkFi DEX 将放在这里。发送、接收和请求仍留在钱包中。</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">正在增强</string>
     <string name="ns_enter_pin_to_disable">输入 PIN 以关闭 PIN 保护</string>
     <string name="ns_expecting_balance_snack_bar_msg">预计 %s DRK</string>
-    <string name="ns_expired">已过期</string>
     <string name="ns_export_as_pdf">导出为 PDF</string>
     <string name="ns_export_pdf">导出 PDF</string>
     <string name="ns_failed">失败</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">主机</string>
     <string name="ns_landing_footer">本应用是自由软件。许可列在「设置 &gt; 关于 &gt; 许可」中。</string>
     <string name="ns_landing_text">如果这是你第一次使用 Nighthawk，需要创建一个钱包。如果是再次使用，可以尝试恢复之前的钱包。</string>
-    <string name="ns_logo_desc">Nighthawk 标志</string>
     <string name="ns_memo">备注</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_more_details">更多详情</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">地址二维码</string>
     <string name="receive_see_address_details">查看地址详情</string>
     <string name="receive_title">接收</string>
-    <string name="reorg_banner_message">在高度 %1$d 检测到链重组。已回退到 %2$d — 影响了 %3$d 个区块和 %4$d 笔交易。</string>
     <string name="restore_back_content_description">返回</string>
     <string name="restore_birthday_body">填写后可以更快同步。如果不知道钱包生日，也不必担心。</string>
     <string name="restore_birthday_button_restore">使用这个生日恢复</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">设置/更改 Nighthawk PIN 码</string>
     <string name="set_pin_code_request">请先设置 PIN 码</string>
     <string name="settings_back_content_description">返回</string>
-    <string name="settings_enable_analytics">报告崩溃</string>
     <string name="settings_enable_background_sync">后台同步</string>
     <string name="settings_enable_keep_screen_on">同步时保持屏幕常亮</string>
     <string name="settings_header">设置</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">继续大约还需要 %1$s MB </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3（可选）</string>
-    <string name="strict_omr_only_detail_msg">关闭（默认）使用 padded compact-block 试解密，以找到钱包的每一笔付款。开启即选择 UnifOMR v3 + streaming Batch PIR：两个钱包须先在同一 unifomr lightwalletd 上注册，并会通过 Nym/Tor 一次性上传约 ~30 MiB 的 pooled detection key。</string>
+    <string name="strict_omr_only_detail_msg">关闭（默认）：试解密从票据本身找到每一笔付款，包括从 drk 或其他服务器发来的付款。开启：UnifOMR v3。服务器在不知道哪些属于你的情况下找到你的付款，但只有同样在此服务器上使用 UnifOMR 的发送方的付款才能以这种方式到达。会通过 Nym 或 Tor 一次性上传约 30 MiB 的检测密钥。</string>
     <string name="support_back_content_description">返回</string>
     <string name="support_confirmation_dialog_cancel">取消</string>
     <string name="support_confirmation_dialog_ok">确定</string>

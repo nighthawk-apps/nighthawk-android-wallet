@@ -456,7 +456,6 @@
     <string name="ns_chat_nhid_copy">Copy Nighthawk ID</string>
     <string name="ns_chat_nhid_share_card">Share Contact Card</string>
     <string name="ns_chat_nhid_card_unavailable">Contact card unavailable until an identity or DM key is ready.</string>
-    <string name="ns_chat_identity_generate_failed">Could not generate phrase.</string>
     <string name="ns_chat_transport_section_title">Connection</string>
     <string name="ns_chat_embedded_darkirc">Run embedded DarkIRC node</string>
     <string name="ns_chat_embedded_darkirc_desc">DarkIRC runs inside the app and shows an ongoing notification while chat is connected. Turn it off to stop chat.</string>
@@ -651,7 +650,6 @@
     <string name="ns_sync_method">Sync method</string>
     <string name="ns_send_drk">Send DRK</string>
     <string name="ns_sending">Sending</string>
-    <string name="ns_expired">Expired</string>
     <string name="ns_cancel">Cancel</string>
     <string name="ns_broadcasted">Broadcasted</string>
     <string name="ns_broadcasted_subtitle">Confirmed in lightwalletd mempool. Awaiting block confirmation.</string>

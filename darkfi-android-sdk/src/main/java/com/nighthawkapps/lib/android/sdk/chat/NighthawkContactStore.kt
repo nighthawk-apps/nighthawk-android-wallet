@@ -85,13 +85,15 @@ object NighthawkContactStore {
                 existingContact = previous?.toContact(),
                 existingMeta = null,
             )
+        // The same holds for the wallet address: a payment must not go to the previous person.
+        val previousWallet = previous?.takeIf { it.dmPublicKey.trim() == contact.dmPublicKey.trim() }?.walletAddress
         val record =
             Record(
                 id = id,
                 nickname = contact.nickname.trim(),
                 dmPublicKey = contact.dmPublicKey.trim(),
                 myDmSecret = myDmSecret ?: previous?.myDmSecret,
-                walletAddress = contact.walletAddress?.trim()?.takeIf { it.isNotEmpty() } ?: previous?.walletAddress,
+                walletAddress = contact.walletAddress?.trim()?.takeIf { it.isNotEmpty() } ?: previousWallet,
                 nhId = identity.nhId,
                 dmEpoch = identity.dmEpoch,
                 capabilities = identity.capabilities,
@@ -113,8 +115,8 @@ object NighthawkContactStore {
     }
 
     private fun decode(context: Context): File {
-        val raw = DarkfiChatSecureStore.getString(context, KEY) ?: return File()
-        return runCatching { json.decodeFromString<File>(raw) }.getOrDefault(File())
+        val saved = DarkfiChatSecureStore.read(context, KEY) { json.decodeFromString<File>(it) }
+        return saved ?: File()
     }
 
     private fun write(

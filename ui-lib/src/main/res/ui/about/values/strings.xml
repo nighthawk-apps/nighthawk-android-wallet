@@ -6,5 +6,5 @@
     <string name="about_build_header">Build</string>
     <string name="about_build_configuration">Configuration</string>
     <string name="about_legal_header">Legal</string>
-    <string name="about_legal_info">Nighthawk Wallet is free software. Use at your own risk. Use is covered only by the app license, with no additional terms.</string>
+    <string name="about_legal_info">Nighthawk Wallet is free software. Use at your own risk. The MIT license and the terms on nighthawkwallet.com apply.</string>
 </resources>

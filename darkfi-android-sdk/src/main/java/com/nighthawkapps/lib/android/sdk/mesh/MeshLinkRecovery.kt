@@ -15,12 +15,12 @@ internal class MeshDialBackoff {
 
     fun allows(
         id: String,
-        nowMs: Long,
+        nowMs: Long = monotonicMs(),
     ): Boolean = nowMs >= (entries[id]?.untilMs ?: 0L)
 
     fun failed(
         id: String,
-        nowMs: Long,
+        nowMs: Long = monotonicMs(),
     ) {
         entries.values.removeAll { nowMs - it.untilMs >= MAX_MS }
         val failures = (entries[id]?.failures ?: 0) + 1
@@ -43,6 +43,9 @@ internal class MeshDialBackoff {
     }
 }
 
+/** For waits: the wall clock jumps when the phone corrects its time. */
+internal fun monotonicMs(): Long = android.os.SystemClock.elapsedRealtime()
+
 /**
  * Notices a neighbor that lost its session while ours is still up.
  *
@@ -50,46 +53,88 @@ internal class MeshDialBackoff {
  * So after a one-sided loss the neighbor asks again and again, and is refused each time. A
  * neighbor that asks a second time, at least one handshake timeout later and without a sealed
  * frame in between, has no session with us, and ours can go.
+ *
+ * Each link counts for itself, so that a phone on another link cannot end the session by asking in
+ * the neighbor's name.
  * Radio thread only.
  */
 internal class MeshSessionWatch {
-    private val askedAtMs = HashMap<String, Long>()
+    private val askedAtMs =
+        object : LinkedHashMap<String, Long>(MAX_TRACKED, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_TRACKED
+        }
+    private val sealedAtMs =
+        object : LinkedHashMap<String, Long>(MAX_TRACKED, 0.75f, true) {
+            override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?): Boolean = size > MAX_TRACKED
+        }
 
-    /** True when our session with [peer] has to be dropped before [frame] reaches the engine. */
+    private fun key(
+        attPeerId: String,
+        peer: String,
+    ): String = "$attPeerId:$peer"
+
+    /** True when a sealed frame came over this link within the last [HANDSHAKE_TIMEOUT_MS]. */
+    fun recentlyActive(
+        attPeerId: String,
+        peer: String,
+        nowMs: Long = monotonicMs(),
+    ): Boolean {
+        val last = sealedAtMs[key(attPeerId, peer)] ?: return false
+        return nowMs - last in 0 until HANDSHAKE_TIMEOUT_MS
+    }
+
+    /** True when our session with [peer] on [attPeerId] has to be dropped before [frame] reaches the engine. */
     fun lostByPeer(
+        attPeerId: String,
         peer: String,
         frame: MeshWirePacket,
-        nowMs: Long,
+        nowMs: Long = monotonicMs(),
     ): Boolean {
+        val k = key(attPeerId, peer)
         if (frame.type == MeshWireCodec.NH_NOISE_ENC || frame.type == MeshWireCodec.NH_FRAGMENT) {
-            askedAtMs.remove(peer)
+            askedAtMs.remove(k)
+            sealedAtMs[k] = nowMs
         }
         if (!isHandshakeStart(frame)) return false
-        val before = askedAtMs[peer]
-        if (before != null && nowMs - before < HANDSHAKE_TIMEOUT_MS) return false
-        if (askedAtMs.size >= MAX_TRACKED) askedAtMs.clear()
-        askedAtMs[peer] = nowMs
+        val before = askedAtMs[k]
+        val tooSoon = before != null && nowMs - before < HANDSHAKE_TIMEOUT_MS
+        if (tooSoon || recentlyActive(attPeerId, peer, nowMs)) return false
+        askedAtMs[k] = nowMs
         return before != null
     }
 
-    fun forget(peer: String) {
-        askedAtMs.remove(peer)
+    fun forgetAtt(attPeerId: String) {
+        val prefix = "$attPeerId:"
+        askedAtMs.keys.removeAll { it.startsWith(prefix) }
+        sealedAtMs.keys.removeAll { it.startsWith(prefix) }
+    }
+
+    fun forgetPeer(peer: String) {
+        val suffix = ":$peer"
+        askedAtMs.keys.removeAll { it.endsWith(suffix) }
+        sealedAtMs.keys.removeAll { it.endsWith(suffix) }
     }
 
     fun clear() {
         askedAtMs.clear()
+        sealedAtMs.clear()
     }
 
     private fun isHandshakeStart(frame: MeshWirePacket): Boolean =
-        frame.type == MeshWireCodec.NH_NOISE_HS && frame.payload.getOrNull(HS_STEP_INDEX) == HS1
+        frame.type == MeshWireCodec.NH_NOISE_HS &&
+            frame.payload.size == HS1_PAYLOAD_LEN &&
+            frame.payload[0] == HS_VERSION &&
+            frame.payload[HS_STEP_INDEX] == HS1
 
     companion object {
         /** `HANDSHAKE_TIMEOUT_MS` in `mesh/types.rs`. */
         const val HANDSHAKE_TIMEOUT_MS: Long = 8_000L
         private const val MAX_TRACKED: Int = 64
 
-        /** `[version, step, ...]`, see `mesh/session.rs`. */
+        /** `[version=0x02, step=0x11, ephemeral_pk(32)]`, see `mesh/session.rs`. */
+        private const val HS_VERSION: Byte = 0x02
         private const val HS_STEP_INDEX: Int = 1
         private const val HS1: Byte = 0x11
+        private const val HS1_PAYLOAD_LEN: Int = 34
     }
 }

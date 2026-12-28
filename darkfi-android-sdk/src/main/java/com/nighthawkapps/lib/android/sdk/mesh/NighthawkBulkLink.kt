@@ -75,7 +75,7 @@ class NighthawkBulkLink(
 
     private fun armHost(): Boolean {
         if (!running.compareAndSet(false, true)) return true
-        startedAtMs = System.currentTimeMillis()
+        startedAtMs = monotonicMs()
         bytes.set(0)
         return try {
             startListenerLocked()
@@ -352,7 +352,7 @@ private object BulkQuota {
     }
 
     private fun withinTime(link: NighthawkBulkLink): Boolean {
-        val elapsed = (System.currentTimeMillis() - link.startedAtMs) / MILLIS_PER_SECOND
+        val elapsed = (monotonicMs() - link.startedAtMs) / MILLIS_PER_SECOND
         if (elapsed <= NighthawkBulkPolicy.MAX_SECS) return true
         link.stop()
         return false

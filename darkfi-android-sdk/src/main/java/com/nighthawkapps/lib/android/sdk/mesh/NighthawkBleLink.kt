@@ -111,8 +111,9 @@ class NighthawkBleLink(
 
     override var onPeerCountChanged: ((Int) -> Unit)? = null
 
-    internal var thread: HandlerThread? = null
-    internal var radio: Handler? = null
+    @Volatile internal var thread: HandlerThread? = null
+
+    @Volatile internal var radio: Handler? = null
     internal var adapter: BluetoothAdapter? = null
     internal var scanner: BluetoothLeScanner? = null
     internal var advertiser: BluetoothLeAdvertiser? = null
@@ -124,6 +125,7 @@ class NighthawkBleLink(
     internal var scanRetries = 0
 
     private var scanRestart: Runnable? = null
+    internal var advertiseRetry: Runnable? = null
     private var lastScanDuty: MeshScanDuty? = null
     private var lastScanForeground: Boolean? = null
 
@@ -134,11 +136,16 @@ class NighthawkBleLink(
 
     /** Advertise mode last requested. Scan duty must not tear this down. */
     @Volatile internal var advertisedForeground: Boolean? = null
-    internal var started = false
-    internal var foreground = true
-    internal var charging = false
-    internal var gatewayArmed = false
-    internal var alwaysOn = true
+
+    @Volatile internal var started = false
+
+    @Volatile internal var foreground = true
+
+    @Volatile internal var charging = false
+
+    @Volatile internal var gatewayArmed = false
+
+    @Volatile internal var alwaysOn = true
 
     private val sessionCheck =
         object : Runnable {
@@ -248,6 +255,9 @@ class NighthawkBleLink(
         cancelDutyTimersLocked()
         bootRetry?.let { radio?.removeCallbacks(it) }
         bootRetry = null
+        advertiseRetry?.let { radio?.removeCallbacks(it) }
+        advertiseRetry = null
+        advertiseRetries = 0
         dutyHadLinks = null
         stopScanLocked()
         try {
@@ -589,10 +599,11 @@ class NighthawkBleLink(
                 val id = device.address
                 radio?.post {
                     if (newState == BluetoothProfile.STATE_CONNECTED) {
+                        if (status != BluetoothGatt.GATT_SUCCESS) return@post
                         serverDevices[id] = device
                         serverAssemblers.remove(id)
                         serverSubscribers.remove(id)
-                        val evicted = peers.admit(id, System.currentTimeMillis())
+                        val evicted = peers.admit(id, monotonicMs())
                         if (evicted != null) dropPeerLocked(evicted)
                         linksChangedLocked()
                     } else {
@@ -645,7 +656,7 @@ class NighthawkBleLink(
                 offset: Int,
                 value: ByteArray?,
             ) {
-                if (characteristic.uuid != MeshGattConstants.CHARACTERISTIC_UUID) {
+                if (characteristic.uuid != MeshGattConstants.CHARACTERISTIC_UUID || preparedWrite || offset != 0) {
                     rejectWrite(device, requestId, responseNeeded, offset)
                     return
                 }
@@ -680,8 +691,13 @@ class NighthawkBleLink(
                 offset: Int,
                 value: ByteArray?,
             ) {
+                if (descriptor.uuid != MeshGattConstants.CCCD_UUID || preparedWrite || offset != 0) {
+                    rejectWrite(device, requestId, responseNeeded, offset)
+                    return
+                }
                 val subscribes = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE.contentEquals(value)
                 radio?.post {
+                    if (!serverDevices.containsKey(device.address)) return@post
                     if (subscribes) serverSubscribedLocked(device.address) else serverSubscribers.remove(device.address)
                 }
                 if (responseNeeded) {
@@ -790,7 +806,7 @@ private fun NighthawkBleLink.considerConnectLocked(
     if (device.address == adapter?.address || meshId == null) return
     val id = BleConnect.connectableId(this, device)
     if (id != null) {
-        val mayDial = !isLinkedLocked(meshId) && dialBackoff.allows(id, System.currentTimeMillis())
+        val mayDial = !isLinkedLocked(meshId) && dialBackoff.allows(id, monotonicMs())
         if (mayDial) BleConnect.open(this, device, id, meshId, rssi)
     } else {
         val existing = device.address
@@ -852,9 +868,12 @@ private fun NighthawkBleLink.ingestAttLocked(
 ) {
     val asm = assemblers.getOrPut(peerId) { AttFrameAssembler() }
     for (frame in asm.ingest(chunk)) {
+        val nowMs = monotonicMs()
         MeshWireCodec.decode(frame)?.let { packet ->
-            rememberMeshLocked(peerId, packet.sender)
-            if (sessionWatch.lostByPeer(meshHex(packet.sender), packet, System.currentTimeMillis())) {
+            val hex = meshHex(packet.sender)
+            val fromAnnounce = packet.type == MeshWireCodec.NH_ANNOUNCE
+            rememberMeshLocked(peerId, packet.sender, fromAnnounce = fromAnnounce, nowMs = nowMs)
+            if (sessionWatch.lostByPeer(peerId, hex, packet, nowMs)) {
                 Twig.info { "mesh: neighbor lost its session" }
                 MeshNative.neighborDown(packet.sender)
             }
@@ -882,22 +901,27 @@ private fun NighthawkBleLink.chunkDoneLocked(
 internal fun NighthawkBleLink.rememberMeshLocked(
     attKey: String,
     meshId: ByteArray,
+    fromAnnounce: Boolean = true,
+    nowMs: Long = monotonicMs(),
 ) {
     if (meshId.size != MeshWireCodec.SENDER_LEN) return
     val known = attToMesh[attKey]
     if (known != null && known.contentEquals(meshId)) return
+    val hex = meshHex(meshId)
+    val bound = meshToAtt[hex]?.takeIf { isUsableLocked(it) }
+    val sameDirection = bound != null && clientGatts.containsKey(bound) == clientGatts.containsKey(attKey)
+    val stale = MeshRedundantLink.radioToRetire(bound, attKey, sameDirection)
+    // Anyone nearby can send a frame in another phone's name. It must not end a link in use.
+    if (stale != null && sessionWatch.recentlyActive(stale, hex, nowMs)) return
     // The phone at this address has a new identity.
     if (known != null) unbindLocked(attKey)
     attToMesh[attKey] = meshId
-    val bound = meshToAtt[meshHex(meshId)]?.takeIf { isUsableLocked(it) }
-    val sameDirection = bound != null && clientGatts.containsKey(bound) == clientGatts.containsKey(attKey)
-    val stale = MeshRedundantLink.radioToRetire(bound, attKey, sameDirection)
     if (stale != null) {
         attToMesh.remove(stale)
         closeRadioLocked(stale)
-        meshToAtt[meshHex(meshId)] = attKey
+        meshToAtt[hex] = attKey
         endSessionLocked(meshId)
-        MeshNative.neighborUp(meshId)
+        if (fromAnnounce) MeshNative.neighborUp(meshId)
     } else {
         routeLocked(attKey, meshId)
     }
@@ -1071,7 +1095,7 @@ internal object BleConnect {
         val id = gatt.device.address ?: return
         if (!link.discoveryStarted.add(id)) return
         try {
-            gatt.discoverServices()
+            if (!gatt.discoverServices()) link.discoveryStarted.remove(id)
         } catch (_: Exception) {
             link.discoveryStarted.remove(id)
         }
@@ -1140,7 +1164,8 @@ private object BleChunks {
         link: NighthawkBleLink,
         frame: ByteArray,
     ) {
-        val dest = MeshWireCodec.decode(frame)?.recipient
+        val pkt = MeshWireCodec.decode(frame) ?: return
+        val dest = pkt.recipient
         if (dest == null || dest.size != MeshWireCodec.SENDER_LEN) return
         val att = link.meshToAtt[meshHex(dest)] ?: return
         // Each link has its own MTU. A chunk that is too long for its link arrives cut off.
@@ -1148,8 +1173,9 @@ private object BleChunks {
         val out =
             OutFrame(
                 chunks = AttFrameSplitter.split(frame, MeshAttPolicy.writePayloadCap(mtu)),
-                streamId = MeshWireCodec.fragmentStreamId(frame),
-                urgent = MeshWireCodec.isHandshake(frame),
+                streamId = MeshWireCodec.fragmentStreamId(pkt),
+                // A handshake that waits behind a long sync reply times out.
+                urgent = pkt.type == MeshWireCodec.NH_NOISE_HS,
             )
         writeClient(link, att, MeshGattConstants.CHARACTERISTIC_UUID, out)
     }
@@ -1228,8 +1254,8 @@ private object BleChunks {
             streamId = out.streamId,
             urgent = out.urgent,
         ) { sentAny ->
-            if (sentAny) {
-                Twig.warn { "mesh: notification stalled mid-frame, dropping link" }
+            if (sentAny || link.notifying.contains(att)) {
+                Twig.warn { "mesh: notification stalled or missing ack, dropping link" }
                 link.dropPeerLocked(att)
             }
         }

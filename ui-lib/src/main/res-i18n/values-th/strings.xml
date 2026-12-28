@@ -7,7 +7,6 @@
     <string name="about_build_header">Build</string>
     <string name="about_build_configuration">Configuration</string>
     <string name="about_legal_header">Legal</string>
-    <string name="about_legal_info">Nighthawk Wallet is free software. Use at your own risk. Use is covered only by the app license, with no additional terms.</string>
     <string name="new_wallet_navigation_back_button_content_description">Back</string>
     <string name="new_wallet_toolbar_more_button_content_description">More</string>
     <string name="new_wallet_short_header">My secret phrase</string>
@@ -48,7 +47,6 @@
     <string name="history_item_received">Received</string>
     <string name="history_item_sending">Sending</string>
     <string name="history_item_receiving">Receiving</string>
-    <string name="history_item_expired">Expired</string>
     <string name="home_menu_content_description">Open menu</string>
     <string name="home_button_receive">Receive</string>
     <string name="home_button_send">Send</string>
@@ -64,9 +62,7 @@
     <string name="home_status_error_unknown">Unknown cause</string>
     <string name="home_status_stopped">Synchronizer stopped</string>
     <string name="app_name">Nighthawk</string>
-    <string name="onboarding_1_body">DarkFi ชำระโอนเป็นค่าเริ่มต้นแบบส่วนตัว กระเป๋านี้แสดงยอด DRK เดียวจากปลายทางซิงก์ของคุณ — ไม่ใช่ยอดรวมแยกแบบโปร่งใสและแบบปิด\n\nเลือกเซิร์ฟเวอร์ที่คุณไว้ใจและสำรองวลีกู้คืนของคุณ</string>
     <string name="onboarding_2_body">คุณแชร์การเข้ารหัสการรับที่ต่างกันได้ (สตริงฝาก, QR, รหัสแบบสาธารณะเสริม) เมื่อเชื่อมซิงก์แล้วจะเข้ายอดเดียวกันที่กระเป๋า DarkFi\n\nใช้รูปแบบที่ผู้จ่ายคาดหวัง</string>
-    <string name="onboarding_3_body">เราพัฒนาซิงก์ให้เร็วขึ้นและเครื่องมือ DarkFi / DRK ให้ชัดเจนขึ้นอย่างต่อเนื่อง\n\nคาดหวังการปรับปรุงเป็นประจำ</string>
     <string name="receive_title">Receive</string>
     <string name="receive_back_content_description">Back</string>
     <string name="receive_qr_code_content_description">QR code for address</string>
@@ -179,7 +175,6 @@
     <string name="ns_review_and_send">Review and send</string>
     <string name="ns_network_fee">Network Fee</string>
     <string name="ns_sending">Sending</string>
-    <string name="ns_expired">Expired</string>
     <string name="ns_cancel">Cancel</string>
     <string name="ns_done">Done</string>
     <string name="ns_more_details">More Details</string>
@@ -228,25 +223,12 @@
     <string name="seed_back_content_description">Back</string>
     <string name="seed_body">These words represent your funds and the security used to protect them.</string>
     <string name="seed_copy">Copy to buffer</string>
-    <string name="send_back_content_description">Back</string>
-    <string name="send_scan_content_description">Scan</string>
-    <string name="send_balance_subtitle">Additional funds may be in transit.</string>
-    <string name="send_amount">How much?</string>
-    <string name="send_create">Send</string>
-    <string name="send_confirmation_abbreviated_address_format" formatted="true"><xliff:g id="first_five" example="zs1g7">%1$s</xliff:g>…<xliff:g id="last_five" example="mvyzg">%2$s</xliff:g></string>
-    <string name="send_in_progress_memo_format" formatted="true">with a memo: <xliff:g id="memo" example="for Veronika">%1$s</xliff:g></string>
-    <string name="send_in_progress_wait">Please wait</string>
-    <string name="send_failure_title">Sending failure</string>
-    <string name="send_failure_button">Back</string>
-    <string name="send_successful_title">Sending successful</string>
-    <string name="send_successful_button">Close</string>
     <string name="settings_header">Settings</string>
     <string name="settings_back_content_description">Back</string>
     <string name="settings_overflow_content_description">Additional settings</string>
     <string name="settings_rescan">Rescan blockchain</string>
     <string name="settings_enable_background_sync">Background sync</string>
     <string name="settings_enable_keep_screen_on">Keep screen on during sync</string>
-    <string name="settings_enable_analytics">Report crashes</string>
     <string name="support_header">Contact support</string>
     <string name="support_back_content_description">Back</string>
     <string name="support_hint">How can we help?</string>
@@ -468,7 +450,6 @@
     <string name="ns_chat_hud_peers">เพียร์</string>
     <string name="ns_chat_hud_peers_empty">ไม่มีเพียร์ที่เชื่อมต่อ</string>
     <string name="ns_chat_hud_title">Network</string>
-    <string name="ns_chat_identity_generate_failed">สร้างวลีไม่ได้</string>
     <string name="ns_chat_irc_nick">ชื่อเล่น</string>
     <string name="ns_chat_local_display_name">ชื่อที่แสดงในเครื่อง</string>
     <string name="ns_chat_local_display_name_hint">เฉพาะโทรศัพท์นี้</string>
@@ -897,7 +878,6 @@
     <string name="sounds_title">เสียง</string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (เลือกใช้)</string>
-    <string name="strict_omr_only_detail_msg">ปิด (ค่าเริ่มต้น) ใช้การถอดรหัสทดลองแบบ padded compact-block เพื่อให้พบการชำระเงินทุกรายการในกระเป๋าเงิน เปิดเพื่อ opt-in เข้า UnifOMR v3 + streaming Batch PIR: กระเป๋าเงินทั้งสองต้องลงทะเบียนบน unifomr lightwalletd เดียวกันนี้ก่อน และจะอัปโหลด pooled detection key ~30 MiB หนึ่งครั้งผ่าน Nym/Tor</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> กำลังจะเปิดแอปอีเมลพร้อมข้อความที่กรอกไว้แล้ว\n\nอย่าลืมกดส่งในแอปอีเมล</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">แท็บเริ่มต้น</string>

@@ -4,7 +4,7 @@
     <string name="about_build_configuration">구성</string>
     <string name="about_build_header">빌드</string>
     <string name="about_legal_header">법적 고지</string>
-    <string name="about_legal_info">Nighthawk Wallet은 자유 소프트웨어입니다. 이용에 따른 책임은 사용자 본인에게 있습니다. 사용에는 앱 라이선스만 적용되며 추가 약관은 없습니다.</string>
+    <string name="about_legal_info">Nighthawk Wallet은 자유 소프트웨어입니다. 이용에 따른 책임은 사용자 본인에게 있습니다. MIT 라이선스와 nighthawkwallet.com의 약관이 적용됩니다.</string>
     <string name="about_title">정보</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">버전</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">사용 불가</string>
     <string name="history_back_content_description">뒤로</string>
     <string name="history_empty">아직 거래가 없습니다</string>
-    <string name="history_item_expired">만료됨</string>
     <string name="history_item_received">받음</string>
     <string name="history_item_receiving">받는 중</string>
     <string name="history_item_sending">보내는 중</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">피어</string>
     <string name="ns_chat_hud_peers_empty">연결된 피어 없음</string>
     <string name="ns_chat_hud_title">네트워크</string>
-    <string name="ns_chat_identity_generate_failed">문구를 만들지 못했습니다.</string>
     <string name="ns_chat_irc_nick">닉네임</string>
     <string name="ns_chat_local_display_name">이 기기의 표시 이름</string>
     <string name="ns_chat_local_display_name_hint">이 휴대폰에만 있습니다</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">복사</string>
     <string name="ns_copy_private_address_text">지갑 주소가 클립보드에 복사됩니다.</string>
     <string name="ns_copy_transaction_id">거래 ID 복사</string>
-    <string name="ns_create_new_address">새 주소 만들기</string>
     <string name="ns_create_wallet">지갑 만들기</string>
     <string name="ns_create_wallet_confirm_text">시드 문구를 적어 두었음을 확인합니다.</string>
     <string name="ns_create_wallet_text">휴대폰이나 Nighthawk Wallet을 쓸 수 없게 되면, 이 22단어 문구와 지갑 생일 코드가 있어야만 지갑을 다시 열 수 있습니다.\n\n종이에 적어 안전한 곳에 보관하세요.</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">아니요</string>
     <string name="ns_dao_vote_yes">예</string>
     <string name="ns_dao_wallet_loading">지갑을 아직 불러오는 중입니다. 잠시 후 다시 시도하세요.</string>
-    <string name="ns_dao_yes_share">필요한 찬성 지분</string>
+    <string name="ns_dao_yes_share" formatted="false">필요한 찬성 지분 (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">곧 제공</string>
     <string name="ns_dex_coming_soon_body">DarkFi DEX가 여기에 생깁니다. 보내기, 받기, 요청은 지갑에 그대로 있습니다.</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">보강 중</string>
     <string name="ns_enter_pin_to_disable">PIN 보호를 끄려면 PIN을 입력하세요</string>
     <string name="ns_expecting_balance_snack_bar_msg">%s DRK 예정</string>
-    <string name="ns_expired">만료됨</string>
     <string name="ns_export_as_pdf">PDF로 내보내기</string>
     <string name="ns_export_pdf">PDF 내보내기</string>
     <string name="ns_failed">실패</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">호스트</string>
     <string name="ns_landing_footer">이 앱은 자유 소프트웨어입니다. 라이선스는 설정 &gt; 정보 &gt; 라이선스에 있습니다.</string>
     <string name="ns_landing_text">Nighthawk를 처음 쓰신다면 지갑을 만들어야 합니다. 다시 오셨다면 이전 지갑 복원을 시도해 보세요.</string>
-    <string name="ns_logo_desc">Nighthawk 로고</string>
     <string name="ns_memo">메모</string>
     <string name="ns_mesh_on_badge">메시</string>
     <string name="ns_more_details">자세한 내용</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">주소 QR 코드</string>
     <string name="receive_see_address_details">주소 세부 정보</string>
     <string name="receive_title">받기</string>
-    <string name="reorg_banner_message">높이 %1$d에서 체인 재구성이 감지되었습니다. %2$d까지 되감았습니다. 블록 %3$d개, 거래 %4$d건이 영향을 받았습니다.</string>
     <string name="restore_back_content_description">뒤로</string>
     <string name="restore_birthday_body">알면 동기화가 더 빨라집니다. 생일 높이를 몰라도 괜찮습니다.</string>
     <string name="restore_birthday_button_restore">이 생일 높이로 복원</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">Nighthawk PIN 설정/변경</string>
     <string name="set_pin_code_request">먼저 PIN을 설정하세요</string>
     <string name="settings_back_content_description">뒤로</string>
-    <string name="settings_enable_analytics">비정상 종료 신고</string>
     <string name="settings_enable_background_sync">백그라운드 동기화</string>
     <string name="settings_enable_keep_screen_on">동기화 중 화면 켜 두기</string>
     <string name="settings_header">설정</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">계속하려면 ~%1$sMB 필요 </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3(옵트인)</string>
-    <string name="strict_omr_only_detail_msg">끔(기본값)은 padded compact-block 시험 복호화를 사용해 모든 지갑 결제를 찾습니다. 켜면 UnifOMR v3 + streaming Batch PIR에 옵트인합니다. 두 지갑이 먼저 이와 같은 unifomr lightwalletd에 등록해야 하며, Nym/Tor로 ~30 MiB pooled detection key를 한 번 업로드합니다.</string>
+    <string name="strict_omr_only_detail_msg">끔(기본값): 시험 복호화가 노트 자체에서 모든 결제를 찾습니다. drk나 다른 서버에서 보낸 결제도 포함됩니다. 켬: UnifOMR v3. 서버는 어떤 것이 내 결제인지 모른 채 결제를 찾습니다. 다만 이 서버에서 UnifOMR을 함께 쓰는 발신자의 결제만 이 방식으로 도착합니다. ~30 MiB 탐지 키를 Nym 또는 Tor로 한 번 업로드합니다.</string>
     <string name="support_back_content_description">뒤로</string>
     <string name="support_confirmation_dialog_cancel">취소</string>
     <string name="support_confirmation_dialog_ok">확인</string>

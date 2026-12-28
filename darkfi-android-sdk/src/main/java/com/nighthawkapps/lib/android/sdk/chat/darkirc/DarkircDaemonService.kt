@@ -106,6 +106,7 @@ class DarkircDaemonService : Service() {
     override fun onDestroy() {
         foregroundPromoted = false
         isActive = false
+        switch.onServiceChanged(running = false)
         serviceScope.cancel()
         super.onDestroy()
     }

@@ -1,10 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="ns_logo_desc">Nighthawk logo</string>
     <string name="ns_fiat_balance_desc">Fiat balance</string>
     <string name="ns_next">Next</string>
     <string name="ns_send_money_desc">Send DRK to another wallet</string>
-    <string name="ns_create_new_address">Create new address</string>
     <string name="daemon_status_connected">DarkFi connection: connected</string>
     <string name="daemon_status_connecting">DarkFi connection: connecting</string>
     <string name="daemon_status_starting">DarkFi connection: starting</string>
@@ -14,7 +12,6 @@
     <string name="daemon_status_unknown">DarkFi connection: unknown</string>
     <string name="daemon_status_disabled">DarkFi connection: disabled</string>
     <string name="daemon_status_reorg_recovery">⚠️ Chain reorganization detected — updating transactions</string>
-    <string name="reorg_banner_message">Chain reorganization detected at height %1$d. Rewound to %2$d — %3$d blocks and %4$d transactions affected.</string>
     <string name="daemon_restart_dialog_title">Restart connection?</string>
     <string name="daemon_restart_dialog_body">Your wallet and chat disconnect for a moment and connect again. Your keys stay on this phone.</string>
     <string name="daemon_restart_dialog_confirm">Restart</string>

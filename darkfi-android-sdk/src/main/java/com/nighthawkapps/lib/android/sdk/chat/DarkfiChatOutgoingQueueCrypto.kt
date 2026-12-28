@@ -2,8 +2,8 @@ package com.nighthawkapps.lib.android.sdk.chat
 
 import android.content.Context
 import com.nighthawkapps.lib.android.sdk.util.SecureDataStoreSerializer
-import com.nighthawkapps.lib.android.spackle.Twig
 import java.io.File
+import java.io.IOException
 
 /**
  * AES-GCM file encryption for the offline chat outgoing queue.
@@ -16,17 +16,12 @@ internal class DarkfiChatOutgoingQueueCrypto(
         SecureDataStoreSerializer.createAead(context.applicationContext, "darkfi_chat_queue")
     }
 
+    /** Throws when the file cannot be decrypted. */
     fun readText(): String? {
         if (!queueFile.exists()) return null
-        return runCatching {
-            val encryptedBytes = queueFile.readBytes()
-            if (encryptedBytes.isEmpty()) return null
-            val decryptedBytes = aead.decrypt(encryptedBytes, null)
-            decryptedBytes.decodeToString()
-        }.getOrElse { error ->
-            Twig.warn(error) { "Failed to read encrypted chat queue; treating as empty" }
-            null
-        }
+        val encryptedBytes = queueFile.readBytes()
+        if (encryptedBytes.isEmpty()) return null
+        return aead.decrypt(encryptedBytes, null).decodeToString()
     }
 
     fun writeText(text: String) {
@@ -34,9 +29,13 @@ internal class DarkfiChatOutgoingQueueCrypto(
         if (parent != null && !parent.exists()) {
             parent.mkdirs()
         }
-        runCatching {
-            val encryptedBytes = aead.encrypt(text.encodeToByteArray(), null)
-            queueFile.writeBytes(encryptedBytes)
+        val encryptedBytes = aead.encrypt(text.encodeToByteArray(), null)
+        // Written aside and moved, so that a crash does not leave half a queue.
+        val tmp = File(parent, "${queueFile.name}.tmp")
+        tmp.writeBytes(encryptedBytes)
+        if (!tmp.renameTo(queueFile)) {
+            tmp.delete()
+            throw IOException("Could not replace the chat queue")
         }
     }
 

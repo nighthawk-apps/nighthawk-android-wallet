@@ -4,7 +4,7 @@
     <string name="about_build_configuration">Konfiguration</string>
     <string name="about_build_header">Build</string>
     <string name="about_legal_header">Rechtliches</string>
-    <string name="about_legal_info">Nighthawk Wallet ist freie Software. Nutzung auf eigenes Risiko. Es gilt nur die App-Lizenz, ohne zusätzliche Bedingungen.</string>
+    <string name="about_legal_info">Nighthawk Wallet ist freie Software. Nutzung auf eigenes Risiko. Es gelten die MIT-Lizenz und die Bedingungen auf nighthawkwallet.com.</string>
     <string name="about_title">Über</string>
     <string name="about_version_format" formatted="true"><xliff:g example="1.0" id="version_name">%1$s</xliff:g> (<xliff:g example="1.0" id="version_code">%2$d</xliff:g>)</string>
     <string name="about_version_header">Version</string>
@@ -41,7 +41,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">Nicht verfügbar</string>
     <string name="history_back_content_description">Zurück</string>
     <string name="history_empty">Noch keine Transaktionen</string>
-    <string name="history_item_expired">Abgelaufen</string>
     <string name="history_item_received">Empfangen</string>
     <string name="history_item_receiving">Wird empfangen</string>
     <string name="history_item_sending">Wird gesendet</string>
@@ -222,7 +221,6 @@
     <string name="ns_chat_hud_peers">Peers</string>
     <string name="ns_chat_hud_peers_empty">Keine verbundenen Peers</string>
     <string name="ns_chat_hud_title">Netzwerk</string>
-    <string name="ns_chat_identity_generate_failed">Phrase konnte nicht erzeugt werden.</string>
     <string name="ns_chat_irc_nick">Nickname</string>
     <string name="ns_chat_local_display_name">Lokaler Anzeigename</string>
     <string name="ns_chat_local_display_name_hint">Nur auf diesem Telefon</string>
@@ -345,7 +343,7 @@
     <string name="ns_dao_vote_no">Nein</string>
     <string name="ns_dao_vote_yes">Ja</string>
     <string name="ns_dao_wallet_loading">Das Wallet wird noch geladen. Versuche es gleich noch einmal.</string>
-    <string name="ns_dao_yes_share">Erforderlicher Ja-Anteil</string>
+    <string name="ns_dao_yes_share" formatted="false">Erforderlicher Ja-Anteil (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">Demnächst</string>
     <string name="ns_dex_coming_soon_body">Der DarkFi-DEX erscheint hier. Senden, Empfangen und Anfordern bleiben unter Wallet.</string>
@@ -354,7 +352,6 @@
     <string name="ns_enhancing">Wird nachbearbeitet</string>
     <string name="ns_enter_pin_to_disable">Gib deine PIN ein, um den PIN-Schutz zu deaktivieren</string>
     <string name="ns_expecting_balance_snack_bar_msg">Erwarte %s DRK</string>
-    <string name="ns_expired">Abgelaufen</string>
     <string name="ns_export_as_pdf">Als PDF exportieren</string>
     <string name="ns_export_pdf">PDF exportieren</string>
     <string name="ns_failed">Fehlgeschlagen</string>
@@ -557,7 +554,6 @@
     <string name="set_change_pin_code">Nighthawk-PIN-Code festlegen/ändern</string>
     <string name="set_pin_code_request">Bitte lege zuerst den PIN-Code fest</string>
     <string name="settings_back_content_description">Zurück</string>
-    <string name="settings_enable_analytics">Abstürze melden</string>
     <string name="settings_enable_background_sync">Hintergrundsynchronisierung</string>
     <string name="settings_enable_keep_screen_on">Bildschirm während der Synchronisierung eingeschaltet lassen</string>
     <string name="settings_header">Einstellungen</string>
@@ -566,7 +562,7 @@
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB nötig, um fortzufahren </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Aus (Standard) nutzt gepolsterte Compact-Block-Trial-Entschlüsselung, damit jede Wallet-Zahlung gefunden wird. Einschalten, um UnifOMR v3 + Streaming Batch PIR zu nutzen: Beide Wallets müssen sich zuerst bei genau diesem unifomr lightwalletd registrieren; einmal wird ein ~30 MiB pooled detection key über Nym/Tor hochgeladen.</string>
+    <string name="strict_omr_only_detail_msg">Aus (Standard): Die Probeentschlüsselung findet jede Zahlung an der Notiz selbst, auch Zahlungen von drk oder einem anderen Server. Ein: UnifOMR v3. Der Server findet deine Zahlungen, ohne zu erfahren, welche dir gehören. So kommen aber nur Zahlungen von Absendern an, die auf diesem Server ebenfalls UnifOMR nutzen. Einmal wird ein Erkennungsschlüssel von ~30 MiB über Nym oder Tor hochgeladen.</string>
     <string name="support_back_content_description">Zurück</string>
     <string name="support_confirmation_dialog_cancel">Abbrechen</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -986,4 +982,20 @@
     <string name="ns_restore_bad_checksum">Diese Wörter ergeben keine gültige Wiederherstellungsphrase. Prüfe jedes Wort und die Reihenfolge.</string>
     <string name="ns_network_server_invalid">Gib einen Hostnamen oder eine IP-Adresse und einen Port von 1 bis 65535 ein.</string>
     <string name="ns_chat_route_none">Nicht verbunden</string>
+    <string name="ns_fiat_balance_desc">Fiat-Guthaben</string>
+    <string name="ns_next">Weiter</string>
+    <string name="ns_send_money_desc">DRK an eine andere Wallet senden</string>
+    <string name="daemon_status_connected">DarkFi-Verbindung: verbunden</string>
+    <string name="daemon_status_connecting">DarkFi-Verbindung: wird verbunden</string>
+    <string name="daemon_status_starting">DarkFi-Verbindung: startet</string>
+    <string name="daemon_status_reconnecting">DarkFi-Verbindung: wird neu verbunden</string>
+    <string name="daemon_status_stopped">DarkFi-Verbindung: gestoppt</string>
+    <string name="daemon_status_error">DarkFi-Verbindung: Fehler</string>
+    <string name="daemon_status_unknown">DarkFi-Verbindung: unbekannt</string>
+    <string name="daemon_status_disabled">DarkFi-Verbindung: deaktiviert</string>
+    <string name="daemon_status_reorg_recovery">⚠️ Reorganisation der Chain erkannt — Transaktionen werden aktualisiert</string>
+    <string name="daemon_restart_dialog_title">Verbindung neu starten?</string>
+    <string name="daemon_restart_dialog_body">Wallet und Chat trennen sich kurz und verbinden sich wieder. Deine Schlüssel bleiben auf diesem Telefon.</string>
+    <string name="daemon_restart_dialog_confirm">Neu starten</string>
+    <string name="daemon_restart_dialog_cancel">Abbrechen</string>
 </resources>

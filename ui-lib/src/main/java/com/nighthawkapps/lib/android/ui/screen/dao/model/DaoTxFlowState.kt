@@ -51,7 +51,8 @@ data class DaoTxFlowState(
     val phase: DaoProposalPhase? = null,
     val tokenNames: DaoTokenNames = DaoTokenNames(),
     val tokens: List<DaoTokenChoice> = emptyList(),
-    val selectedTokenLabel: String = DaoTokenNames.NATIVE,
+    /** [DaoTokenChoice.tokenArg] of the chosen token; null is DRK. Labels can repeat: anyone can name a token. */
+    val selectedTokenArg: String? = null,
     val amountInput: String = "",
     val recipient: String = "",
     val recipientValid: Boolean = false,
@@ -68,7 +69,14 @@ data class DaoTxFlowState(
     val resultId: String? = null,
     val errorMessage: String? = null,
 ) {
-    val selectedToken: DaoTokenChoice? get() = tokens.firstOrNull { it.label == selectedTokenLabel }
+    val selectedToken: DaoTokenChoice?
+        get() =
+            when (selectedTokenArg) {
+                null -> tokens.firstOrNull { it.label == DaoTokenNames.NATIVE }
+                else -> tokens.firstOrNull { it.tokenArg == selectedTokenArg }
+            }
+
+    val selectedTokenLabel: String get() = selectedToken?.label ?: selectedTokenArg ?: DaoTokenNames.NATIVE
 
     val amount: String? get() = positiveDaoAmount(amountInput)?.plainAmount()
 

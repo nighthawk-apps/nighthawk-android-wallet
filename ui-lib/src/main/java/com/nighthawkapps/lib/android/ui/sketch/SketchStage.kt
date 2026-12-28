@@ -91,33 +91,39 @@ fun SketchStreet(
 
 /** The street, scaled until it covers the window. */
 @Composable
-private fun Street(
+private fun Street(sketch: Sketch) {
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        StreetFor(sketch, shape = maxWidth / maxHeight)
+    }
+}
+
+/** [shape] is the width of the window by its height. */
+@Composable
+private fun StreetFor(
     sketch: Sketch,
+    shape: Float,
     modifier: Modifier = Modifier,
 ) {
-    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-        val shape = maxWidth / maxHeight
-        val wideDrawing = shape >= WIDE_DRAWING_FROM
-        val street =
+    val wideDrawing = shape >= WIDE_DRAWING_FROM
+    val street =
+        when {
+            wideDrawing && sketch.chalk -> R.drawable.sketch_street_wide_chalk
+            wideDrawing -> R.drawable.sketch_street_wide_pencil
+            sketch.chalk -> R.drawable.sketch_street_chalk
+            else -> R.drawable.sketch_street_pencil
+        }
+    Image(
+        painter = painterResource(street),
+        contentDescription = null,
+        contentScale = ContentScale.Crop,
+        alignment =
             when {
-                wideDrawing && sketch.chalk -> R.drawable.sketch_street_wide_chalk
-                wideDrawing -> R.drawable.sketch_street_wide_pencil
-                sketch.chalk -> R.drawable.sketch_street_chalk
-                else -> R.drawable.sketch_street_pencil
-            }
-        Image(
-            painter = painterResource(street),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            alignment =
-                when {
-                    wideDrawing -> wideStreetPlace
-                    shape >= WIDE_WINDOW_FROM -> tabletStreetPlace
-                    else -> Alignment.TopCenter
-                },
-            modifier = Modifier.fillMaxSize(),
-        )
-    }
+                wideDrawing -> wideStreetPlace
+                shape >= WIDE_WINDOW_FROM -> tabletStreetPlace
+                else -> Alignment.TopCenter
+            },
+        modifier = modifier.fillMaxSize(),
+    )
 }
 
 /** The sun, the wing and most signs are on the right of the wide drawing, so the left side is cut. */
@@ -136,8 +142,9 @@ private val tabletStreetPlace =
 @Composable
 private fun FaintStreet(sketch: Sketch) {
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        if (maxWidth / maxHeight >= WIDE_WINDOW_FROM) {
-            Street(sketch, Modifier.graphicsLayer { alpha = FAINT })
+        val shape = maxWidth / maxHeight
+        if (shape >= WIDE_WINDOW_FROM) {
+            StreetFor(sketch, shape, Modifier.graphicsLayer { alpha = FAINT })
         } else {
             FaintStreetTop(sketch)
         }
@@ -180,5 +187,5 @@ private const val SKY = 0.15f
 private const val WIDE_WINDOW_FROM = 0.6f
 
 /** From here on the wide drawing loses less than the tall one. */
-private const val WIDE_DRAWING_FROM = 0.8f
+private const val WIDE_DRAWING_FROM = 0.82f
 private const val FADE_FROM = 0.55f

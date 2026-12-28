@@ -189,6 +189,26 @@ class DaoTxFlowStateTest {
     }
 
     @Test
+    fun twoTokensWithOneNameStayApart() {
+        val flow =
+            DaoTxFlowState(
+                kind = DaoTxKind.Fund,
+                tokens =
+                    listOf(
+                        DaoTokenChoice(null, "DRK", "1"),
+                        DaoTokenChoice("tokenA", "GOV", "5"),
+                        DaoTokenChoice("tokenB", "GOV", "9"),
+                    ),
+                selectedTokenArg = "tokenB",
+                amountInput = "7",
+            )
+        assertEquals("tokenB", flow.selectedToken?.tokenArg)
+        assertEquals("GOV", flow.selectedTokenLabel)
+        assertTrue(flow.canContinue)
+        assertEquals("DRK", flow.copy(selectedTokenArg = null).selectedTokenLabel)
+    }
+
+    @Test
     fun emptyTreasury_stillOffersDrk() {
         val choices = DaoTxFlowState.treasuryChoices(DaoTreasury.parse("0 DRK"), DaoTokenNames())
         assertEquals(listOf(DaoTokenChoice(null, "DRK", null)), choices)

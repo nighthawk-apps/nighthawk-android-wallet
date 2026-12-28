@@ -104,29 +104,19 @@ internal class MeshChunkWriteQueue(
      * entire non-in-flight frame or entire non-in-flight fragment train.
      */
     private fun evictOneAtomicUnit(q: LinkQueue): Boolean {
-        val protectedStream = if (q.waiting) q.frames.firstOrNull()?.streamKey else null
-        val startIdx = if (q.waiting && q.frames.size > 1) 1 else 0
-        var victimIdx = -1
-        for (i in startIdx until q.frames.size) {
-            val stream = q.frames[i].streamKey
-            if (!q.frames[i].urgent && (stream == null || stream != protectedStream)) {
-                victimIdx = i
-                break
+        val first = if (q.waiting && q.frames.size > 1) 1 else 0
+        val inFlight = if (q.waiting) q.frames.firstOrNull()?.streamKey else null
+        val free =
+            (first until q.frames.size).filter { i ->
+                val stream = q.frames[i].streamKey
+                stream == null || stream != inFlight
             }
-        }
-        if (victimIdx < 0) return false
-        val victimStream = q.frames[victimIdx].streamKey
-        if (victimStream == null) {
-            q.frames.removeAt(victimIdx)
-            return true
-        }
-        val kept = ArrayDeque<Pending>(q.frames.size)
-        for (i in q.frames.indices) {
-            val item = q.frames[i]
-            if (i < startIdx || item.streamKey != victimStream) {
-                kept.addLast(item)
+        val victim = free.firstOrNull { !q.frames[it].urgent } ?: free.firstOrNull() ?: return false
+        val stream = q.frames[victim].streamKey
+        val kept =
+            q.frames.filterIndexed { i, frame ->
+                i < first || if (stream == null) i != victim else frame.streamKey != stream
             }
-        }
         q.frames.clear()
         q.frames.addAll(kept)
         return true

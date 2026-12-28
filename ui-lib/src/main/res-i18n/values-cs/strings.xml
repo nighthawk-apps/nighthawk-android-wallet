@@ -4,7 +4,7 @@
     <string name="about_build_configuration">Konfigurace</string>
     <string name="about_build_header">Sestavení</string>
     <string name="about_legal_header">Právní informace</string>
-    <string name="about_legal_info">Nighthawk Wallet je svobodný software. Používejte ho na vlastní riziko. Použití se řídí jen licencí aplikace, bez dalších podmínek.</string>
+    <string name="about_legal_info">Nighthawk Wallet je svobodný software. Používejte ho na vlastní riziko. Platí licence MIT a podmínky na nighthawkwallet.com.</string>
     <string name="about_title">O aplikaci</string>
     <string name="about_version_format" formatted="true"><xliff:g example="1.0" id="version_name">%1$s</xliff:g> (<xliff:g example="1.0" id="version_code">%2$d</xliff:g>)</string>
     <string name="about_version_header">Verze</string>
@@ -41,7 +41,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">Nedostupné</string>
     <string name="history_back_content_description">Zpět</string>
     <string name="history_empty">Zatím žádné transakce</string>
-    <string name="history_item_expired">Vypršelo</string>
     <string name="history_item_received">Přijato</string>
     <string name="history_item_receiving">Přijímání</string>
     <string name="history_item_sending">Odesílání</string>
@@ -222,7 +221,6 @@
     <string name="ns_chat_hud_peers">Uzly</string>
     <string name="ns_chat_hud_peers_empty">Žádné připojené uzly</string>
     <string name="ns_chat_hud_title">Síť</string>
-    <string name="ns_chat_identity_generate_failed">Frázi se nepodařilo vygenerovat.</string>
     <string name="ns_chat_irc_nick">Přezdívka</string>
     <string name="ns_chat_local_display_name">Místní zobrazované jméno</string>
     <string name="ns_chat_local_display_name_hint">Jen na tomto telefonu</string>
@@ -345,7 +343,7 @@
     <string name="ns_dao_vote_no">Ne</string>
     <string name="ns_dao_vote_yes">Ano</string>
     <string name="ns_dao_wallet_loading">Peněženka se ještě načítá. Zkuste to za chvíli znovu.</string>
-    <string name="ns_dao_yes_share">Požadovaný podíl hlasů ano</string>
+    <string name="ns_dao_yes_share" formatted="false">Požadovaný podíl hlasů ano (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">Již brzy</string>
     <string name="ns_dex_coming_soon_body">DEX DarkFi bude tady. Odesílání, příjem a žádosti zůstávají v Peněžence.</string>
@@ -354,7 +352,6 @@
     <string name="ns_enhancing">Doplňování</string>
     <string name="ns_enter_pin_to_disable">Zadejte PIN, abyste vypnuli ochranu PIN</string>
     <string name="ns_expecting_balance_snack_bar_msg">Očekává se %s DRK</string>
-    <string name="ns_expired">Vypršelo</string>
     <string name="ns_export_as_pdf">Exportovat jako PDF</string>
     <string name="ns_export_pdf">Exportovat PDF</string>
     <string name="ns_failed">Selhalo</string>
@@ -557,7 +554,6 @@
     <string name="set_change_pin_code">Nastavit nebo změnit PIN Nighthawk</string>
     <string name="set_pin_code_request">Nejdřív prosím nastavte PIN</string>
     <string name="settings_back_content_description">Zpět</string>
-    <string name="settings_enable_analytics">Hlášení pádů</string>
     <string name="settings_enable_background_sync">Synchronizace na pozadí</string>
     <string name="settings_enable_keep_screen_on">Při synchronizaci nechat obrazovku zapnutou</string>
     <string name="settings_header">Nastavení</string>
@@ -992,4 +988,20 @@
     <string name="ns_restore_bad_checksum">Tato slova netvoří platnou frázi pro obnovení. Zkontrolujte každé slovo a jejich pořadí.</string>
     <string name="ns_network_server_invalid">Zadejte název hostitele nebo IP adresu a port od 1 do 65535.</string>
     <string name="ns_chat_route_none">Nepřipojeno</string>
+    <string name="ns_fiat_balance_desc">Zůstatek ve fiat měně</string>
+    <string name="ns_next">Další</string>
+    <string name="ns_send_money_desc">Poslat DRK do jiné peněženky</string>
+    <string name="daemon_status_connected">Připojení DarkFi: připojeno</string>
+    <string name="daemon_status_connecting">Připojení DarkFi: připojování</string>
+    <string name="daemon_status_starting">Připojení DarkFi: spouštění</string>
+    <string name="daemon_status_reconnecting">Připojení DarkFi: obnovování</string>
+    <string name="daemon_status_stopped">Připojení DarkFi: zastaveno</string>
+    <string name="daemon_status_error">Připojení DarkFi: chyba</string>
+    <string name="daemon_status_unknown">Připojení DarkFi: neznámé</string>
+    <string name="daemon_status_disabled">Připojení DarkFi: vypnuto</string>
+    <string name="daemon_status_reorg_recovery">⚠️ Zjištěna reorganizace řetězce — transakce se aktualizují</string>
+    <string name="daemon_restart_dialog_title">Restartovat připojení?</string>
+    <string name="daemon_restart_dialog_body">Peněženka a chat se na chvíli odpojí a znovu připojí. Klíče zůstávají v tomto telefonu.</string>
+    <string name="daemon_restart_dialog_confirm">Restartovat</string>
+    <string name="daemon_restart_dialog_cancel">Zrušit</string>
 </resources>

@@ -25,20 +25,53 @@ object MeshAttPolicy {
 /**
  * Length-prefixed ATT stream. Each logical mesh frame is `u32 BE len || bytes`,
  * then sliced to the current ATT payload cap.
+ * The largest frame is 65_826 bytes: `EVENT_INNER_MAX + NOISE_ENC_OVERHEAD` in `mesh/types.rs` and the header.
  */
 class AttFrameAssembler(
-    private val maxFrame: Int = 64 * 1024,
+    private val maxFrame: Int = MAX_WIRE_FRAME_BYTES,
 ) {
-    private val buf = ArrayList<Byte>(ASSEMBLER_INITIAL_BYTES)
+    private var buf = ByteArray(ASSEMBLER_INITIAL_BYTES)
+    private var head = 0
+    private var tail = 0
+
+    private val available: Int get() = tail - head
 
     fun reset() {
-        buf.clear()
+        head = 0
+        tail = 0
     }
 
     fun ingest(chunk: ByteArray): List<ByteArray> {
         if (chunk.isEmpty()) return emptyList()
-        for (b in chunk) buf.add(b)
+        val cap = FRAME_LEN_BYTES + maxFrame
+        if (chunk.size > cap || available + chunk.size > cap) {
+            reset()
+            return emptyList()
+        }
+        ensureCapacity(chunk.size)
+        System.arraycopy(chunk, 0, buf, tail, chunk.size)
+        tail += chunk.size
         return drainFrames()
+    }
+
+    private fun ensureCapacity(extra: Int) {
+        if (tail + extra <= buf.size) return
+        val avail = available
+        if (avail + extra <= buf.size && head > 0) {
+            System.arraycopy(buf, head, buf, 0, avail)
+            head = 0
+            tail = avail
+            return
+        }
+        val cap = FRAME_LEN_BYTES + maxFrame
+        val needed = avail + extra
+        var nextSize = buf.size
+        while (nextSize < needed) nextSize = (nextSize * 2).coerceAtMost(cap)
+        val grown = ByteArray(nextSize)
+        if (avail > 0) System.arraycopy(buf, head, grown, 0, avail)
+        buf = grown
+        head = 0
+        tail = avail
     }
 
     private fun drainFrames(): List<ByteArray> {
@@ -48,7 +81,7 @@ class AttFrameAssembler(
             out.add(take.bytes)
             take = nextFrame()
         }
-        if (take is FrameTake.Invalid) buf.clear()
+        if (take is FrameTake.Invalid) reset()
         return out
     }
 
@@ -58,7 +91,7 @@ class AttFrameAssembler(
     }
 
     private fun pendingLen(): Int? {
-        if (buf.size < FRAME_LEN_BYTES) return null
+        if (available < FRAME_LEN_BYTES) return null
         return readLen()
     }
 
@@ -68,30 +101,22 @@ class AttFrameAssembler(
     }
 
     private fun readyOrNeedMore(len: Int): FrameTake {
-        if (buf.size < FRAME_LEN_BYTES + len) return FrameTake.NeedMore
+        if (available < FRAME_LEN_BYTES + len) return FrameTake.NeedMore
         return FrameTake.Ready(copyFrame(len))
     }
 
-    private fun readLen(): Int {
-        val header = ByteArray(FRAME_LEN_BYTES)
-        for (i in header.indices) header[i] = buf[i]
-        return ByteBuffer.wrap(header).order(ByteOrder.BIG_ENDIAN).int
-    }
+    private fun readLen(): Int =
+        ByteBuffer
+            .wrap(buf, head, FRAME_LEN_BYTES)
+            .order(ByteOrder.BIG_ENDIAN)
+            .int
 
     private fun copyFrame(len: Int): ByteArray {
-        val frame = ByteArray(len)
-        val start = FRAME_LEN_BYTES
-        for (i in 0 until len) {
-            frame[i] = buf[start + i]
-        }
-        val drop = FRAME_LEN_BYTES + len
-        if (drop >= buf.size) {
-            buf.clear()
-        } else {
-            val rest = ArrayList<Byte>(buf.size - drop)
-            for (i in drop until buf.size) rest.add(buf[i])
-            buf.clear()
-            buf.addAll(rest)
+        val frame = buf.copyOfRange(head + FRAME_LEN_BYTES, head + FRAME_LEN_BYTES + len)
+        head += FRAME_LEN_BYTES + len
+        if (head == tail) {
+            head = 0
+            tail = 0
         }
         return frame
     }
@@ -104,6 +129,10 @@ class AttFrameAssembler(
         class Ready(
             val bytes: ByteArray,
         ) : FrameTake()
+    }
+
+    companion object {
+        const val MAX_WIRE_FRAME_BYTES: Int = 65_826
     }
 }
 

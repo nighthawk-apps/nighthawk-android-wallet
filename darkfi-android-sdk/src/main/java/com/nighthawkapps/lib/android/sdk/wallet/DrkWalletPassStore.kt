@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.nighthawkapps.lib.android.sdk.util.SecureDataStoreSerializer
+import com.nighthawkapps.lib.android.sdk.util.startOverKeeping
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -28,18 +29,20 @@ internal object DrkWalletPassStore {
 
     private fun getDataStore(context: Context): DataStore<Preferences> {
         val app = context.applicationContext
+        val file = File(app.filesDir, "datastore/$PREFS_FILE")
         return dataStoreInstance ?: synchronized(this) {
             dataStoreInstance ?: DataStoreFactory
                 .create(
                     serializer = SecureDataStoreSerializer(SecureDataStoreSerializer.createAead(app, "darkfi_wallet")),
-                    produceFile = { File(app.filesDir, "datastore/$PREFS_FILE") }
+                    corruptionHandler = startOverKeeping(file),
+                    produceFile = { file },
                 ).also { dataStoreInstance = it }
         }
     }
 
     /**
-     * Random pass for `wallet.db`, created once and kept in the encrypted DataStore. The store reads
-     * as empty when it cannot be decrypted, so a missing pass over an existing DB is an error: a new
+     * Random pass for `wallet.db`, created once and kept in the encrypted DataStore. The store starts
+     * over when it cannot be decrypted, so a missing pass over an existing DB is an error: a new
      * one would overwrite the old pass and open an empty wallet in place of the user's.
      */
     fun getOrCreate(context: Context): String =

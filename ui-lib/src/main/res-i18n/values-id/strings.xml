@@ -4,7 +4,7 @@
     <string name="about_build_configuration">Konfigurasi</string>
     <string name="about_build_header">Build</string>
     <string name="about_legal_header">Legal</string>
-    <string name="about_legal_info">Nighthawk Wallet adalah perangkat lunak bebas. Penggunaan atas risiko Anda sendiri. Penggunaan hanya diatur lisensi aplikasi, tanpa ketentuan tambahan.</string>
+    <string name="about_legal_info">Nighthawk Wallet adalah perangkat lunak bebas. Penggunaan atas risiko Anda sendiri. Lisensi MIT dan ketentuan di nighthawkwallet.com berlaku.</string>
     <string name="about_title">Tentang</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">Versi</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">Tidak tersedia</string>
     <string name="history_back_content_description">Kembali</string>
     <string name="history_empty">Belum ada transaksi</string>
-    <string name="history_item_expired">Kedaluwarsa</string>
     <string name="history_item_received">Diterima</string>
     <string name="history_item_receiving">Menerima</string>
     <string name="history_item_sending">Mengirim</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">Peer</string>
     <string name="ns_chat_hud_peers_empty">Tidak ada peer terhubung</string>
     <string name="ns_chat_hud_title">Jaringan</string>
-    <string name="ns_chat_identity_generate_failed">Tidak dapat membuat frasa.</string>
     <string name="ns_chat_irc_nick">Nama panggilan</string>
     <string name="ns_chat_local_display_name">Nama tampilan lokal</string>
     <string name="ns_chat_local_display_name_hint">Hanya di ponsel ini</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">Salin</string>
     <string name="ns_copy_private_address_text">Alamat dompet Anda akan disalin ke papan klip.</string>
     <string name="ns_copy_transaction_id">Salin ID transaksi</string>
-    <string name="ns_create_new_address">Buat alamat baru</string>
     <string name="ns_create_wallet">Buat Dompet</string>
     <string name="ns_create_wallet_confirm_text">Saya konfirmasi sudah mencatat frasa seed saya.</string>
     <string name="ns_create_wallet_text">Jika Anda kehilangan akses ke ponsel atau Nighthawk Wallet, satu-satunya cara mengakses kembali dompet adalah dengan frasa 22 kata ini dan kode blok awal dompet.\n\nCatat di kertas dan simpan di tempat aman.</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">Tidak</string>
     <string name="ns_dao_vote_yes">Ya</string>
     <string name="ns_dao_wallet_loading">Dompet masih dimuat. Coba lagi sebentar lagi.</string>
-    <string name="ns_dao_yes_share">Porsi Ya yang diperlukan</string>
+    <string name="ns_dao_yes_share" formatted="false">Porsi Ya yang diperlukan (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">Segera hadir</string>
     <string name="ns_dex_coming_soon_body">DEX DarkFi akan hadir di sini. Kirim, terima, dan minta tetap di Dompet.</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">Menyempurnakan</string>
     <string name="ns_enter_pin_to_disable">Masukkan PIN untuk menonaktifkan perlindungan PIN</string>
     <string name="ns_expecting_balance_snack_bar_msg">Mengharapkan %s DRK</string>
-    <string name="ns_expired">Kedaluwarsa</string>
     <string name="ns_export_as_pdf">Ekspor sebagai PDF</string>
     <string name="ns_export_pdf">Ekspor PDF</string>
     <string name="ns_failed">Gagal</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Aplikasi ini perangkat lunak bebas. Lisensi tercantum di Pengaturan &gt; Tentang &gt; Lisensi.</string>
     <string name="ns_landing_text">Jika baru pertama kali memakai Nighthawk, Anda perlu membuat dompet. Jika kembali ke Nighthawk, Anda dapat mencoba memulihkan dompet sebelumnya.</string>
-    <string name="ns_logo_desc">Logo Nighthawk</string>
     <string name="ns_memo">Memo</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_more_details">Detail Lainnya</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">Kode QR alamat</string>
     <string name="receive_see_address_details">Lihat Detail Alamat</string>
     <string name="receive_title">Terima</string>
-    <string name="reorg_banner_message">Reorganisasi rantai terdeteksi pada tinggi %1$d. Diputar balik ke %2$d — %3$d blok dan %4$d transaksi terpengaruh.</string>
     <string name="restore_back_content_description">Kembali</string>
     <string name="restore_birthday_body">Ini mempercepat sinkronisasi. Jika Anda tidak tahu blok awal dompet, tidak masalah.</string>
     <string name="restore_birthday_button_restore">Pulihkan dengan blok awal ini</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">Atur/Ubah Kode PIN Nighthawk</string>
     <string name="set_pin_code_request">Atur kode PIN terlebih dahulu</string>
     <string name="settings_back_content_description">Kembali</string>
-    <string name="settings_enable_analytics">Laporkan kerusakan</string>
     <string name="settings_enable_background_sync">Sinkronisasi latar</string>
     <string name="settings_enable_keep_screen_on">Layar tetap nyala saat sinkronisasi</string>
     <string name="settings_header">Pengaturan</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">~%1$s MB diperlukan untuk melanjutkan </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Mati (bawaan) memakai trial decryption compact-block ber-padding agar setiap pembayaran dompet ditemukan. Nyalakan untuk memilih UnifOMR v3 + streaming Batch PIR: kedua dompet harus mendaftar di unifomr lightwalletd yang sama ini terlebih dahulu, dan mengunggah pooled detection key ~30 MiB sekali melalui Nym/Tor.</string>
+    <string name="strict_omr_only_detail_msg">Mati (bawaan): dekripsi percobaan menemukan setiap pembayaran dari catatannya sendiri, termasuk kiriman dari drk atau server lain. Nyala: UnifOMR v3. Server menemukan pembayaran Anda tanpa mengetahui mana yang milik Anda, tetapi hanya pembayaran dari pengirim yang juga memakai UnifOMR di server ini yang tiba dengan cara ini. Kunci deteksi ~30 MiB diunggah sekali melalui Nym atau Tor.</string>
     <string name="support_back_content_description">Kembali</string>
     <string name="support_confirmation_dialog_cancel">Batal</string>
     <string name="support_confirmation_dialog_ok">OK</string>

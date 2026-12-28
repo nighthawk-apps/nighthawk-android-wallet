@@ -728,7 +728,13 @@ class DarkfiChatController internal constructor(
                 )
             }
             stopAndAwait()
-            runNativeDarkircSequence()
+            // Under the launch lock and as the connect job, so a stop() can cancel it.
+            val launched =
+                synchronized(connectLaunchLock) {
+                    connectJob?.takeIf { it.isActive }
+                        ?: scope.launch(ioDispatcher) { runNativeDarkircSequence() }.also { connectJob = it }
+                }
+            launched.join()
             runCatching { nativeGateway.status() in setOf("running", "starting") }.getOrDefault(false)
         }
 
@@ -848,10 +854,14 @@ class DarkfiChatController internal constructor(
     /** The user accepts that the chat servers see their IP address, for chat only and until it stops. */
     fun continueWithoutNym() {
         if (preferences.disableDirectConnection || !_canContinueWithoutNym.compareAndSet(true, false)) return
-        scope.launch(Dispatchers.IO) {
-            stopAndAwait()
-            chatSessionDirectFallback = true
-            connectOrRetry(allowTransportRestart = false)
+        synchronized(connectLaunchLock) {
+            restartJob?.cancel()
+            restartJob =
+                scope.launch(Dispatchers.IO) {
+                    stopAndAwait()
+                    chatSessionDirectFallback = true
+                    connectOrRetry(allowTransportRestart = false)
+                }
         }
     }
 
@@ -909,7 +919,18 @@ class DarkfiChatController internal constructor(
         }
     }
 
+    /** Stops chat until the next connect: also a restart that is under way, and the resends. */
     fun stop() {
+        synchronized(connectLaunchLock) {
+            restartJob?.cancel()
+            restartJob = null
+            resendTicker?.cancel()
+            resendTicker = null
+            stopDaemon()
+        }
+    }
+
+    private fun stopDaemon() {
         // Under the launch lock, so a connect lands wholly before this stop (and is cancelled
         // here) or wholly after it, never with its job dropped half way. stopDarkirc() does not
         // wait for the daemon, so the lock is held only briefly.
@@ -939,7 +960,8 @@ class DarkfiChatController internal constructor(
      * [connectOrRetry] runs.
      */
     suspend fun stopAndAwait(timeoutMs: Long = 5_000) {
-        stop()
+        // Not stop(): a restart calls this, and must not cancel itself.
+        stopDaemon()
         awaitDaemonNotRunning(timeoutMs)
     }
 
@@ -1499,7 +1521,7 @@ class DarkfiChatController internal constructor(
         channel: String,
         nick: String,
     ) {
-        if (nick.isEmpty() || nick.length > MAX_NICK_LENGTH) {
+        if (nick.isEmpty() || nick.toByteArray().size > MAX_NICK_BYTES) {
             recordNotice(channel, ChatText.COMMAND_INVALID_NICK)
             return
         }
@@ -1672,7 +1694,7 @@ class DarkfiChatController internal constructor(
                         id = label.lowercase(java.util.Locale.ROOT),
                         nickname = label,
                         dmPublicKey = theirPublic,
-                        walletAddress = NighthawkContactStore.findByNick(app, label)?.walletAddress,
+                        walletAddress = walletAddressToKeep(label, theirPublic, nhId),
                         nhId = nhId?.trim()?.takeIf { it.isNotEmpty() },
                         dmEpoch = dmEpoch,
                         capabilities = capabilities,
@@ -1697,6 +1719,17 @@ class DarkfiChatController internal constructor(
                 refreshDmStateFromDisk()
             }
         }
+
+    /** The saved wallet address of [label], if [newKey] or the Nighthawk ID shows it is still the same person. */
+    private fun walletAddressToKeep(
+        label: String,
+        newKey: String,
+        nhId: String?,
+    ): String? {
+        val known = NighthawkContactStore.findByNick(app, label)
+        val samePerson = known?.nhId != null && known.nhId.trim().equals(nhId?.trim(), ignoreCase = true)
+        return known?.walletAddress?.takeIf { samePerson || known.dmPublicKey.trim() == newKey }
+    }
 
     /** Refuses a key that must not replace the stored one, before anything is changed. */
     private fun saveContactKeys(
@@ -1749,7 +1782,8 @@ class DarkfiChatController internal constructor(
                 DarkircCryptoManager.removeContact(app, label)
                 NighthawkContactStore.remove(app, label)
                 DmConversationStore.remove(app, label)
-                outgoingQueue.removeByChannel(label)
+                // The lock keeps a drain from sending what is being removed.
+                synchronized(outboxDrainLock) { outgoingQueue.removeByChannel(label) }
                 _messagesByChannel.update { cur -> cur.filterKeys { !it.equals(label, ignoreCase = true) } }
                 forgetReadMark(label)
                 ChatHistoryStore.removeThread(app, label)
@@ -1798,7 +1832,8 @@ class DarkfiChatController internal constructor(
     }
 }
 
-private const val MAX_NICK_LENGTH = 24
+/** As long as blackhawk accepts, in UTF-8 bytes. */
+private const val MAX_NICK_BYTES = 24
 
 private val COMMAND_HELP =
     listOf(

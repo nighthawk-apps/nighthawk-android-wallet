@@ -187,6 +187,7 @@ internal fun MainActivity.MainNavigation(
         homeViewModel.shortcutAction = null
         when (action) {
             ShortcutAction.SEND_MONEY_SCAN_QR_CODE -> {
+                homeViewModel.pendingChatPayment = null
                 navHostController.navigateJustOnce(SEND_MONEY)
             }
 
@@ -207,6 +208,7 @@ internal fun MainActivity.MainNavigation(
         val sendDeepLinkData = DeepLinkUtil.getSendDeepLinkData(uri)
         homeViewModel.intentDataUriForDeepLink = null
         if (sendDeepLinkData != null) {
+            homeViewModel.pendingChatPayment = null
             homeViewModel.sendDeepLinkData = sendDeepLinkData
             navHostController.navigateJustOnce(SEND_MONEY)
         }

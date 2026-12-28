@@ -4,7 +4,7 @@
     <string name="about_build_configuration">Конфігурація</string>
     <string name="about_build_header">Збірка</string>
     <string name="about_legal_header">Правова інформація</string>
-    <string name="about_legal_info">Nighthawk Wallet — вільне програмне забезпечення. Використовуйте на свій ризик. Використання регулює лише ліцензія застосунку, без додаткових умов.</string>
+    <string name="about_legal_info">Nighthawk Wallet — вільне програмне забезпечення. Використовуйте на свій ризик. Діють ліцензія MIT та умови на nighthawkwallet.com.</string>
     <string name="about_title">Про застосунок</string>
     <string name="about_version_format" formatted="true"><xliff:g example="1.0" id="version_name">%1$s</xliff:g> (<xliff:g example="1.0" id="version_code">%2$d</xliff:g>)</string>
     <string name="about_version_header">Версія</string>
@@ -41,7 +41,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">Недоступно</string>
     <string name="history_back_content_description">Назад</string>
     <string name="history_empty">Транзакцій ще немає</string>
-    <string name="history_item_expired">Прострочено</string>
     <string name="history_item_received">Отримано</string>
     <string name="history_item_receiving">Отримання</string>
     <string name="history_item_sending">Надсилання</string>
@@ -222,7 +221,6 @@
     <string name="ns_chat_hud_peers">Піри</string>
     <string name="ns_chat_hud_peers_empty">Немає підключених пірів</string>
     <string name="ns_chat_hud_title">Мережа</string>
-    <string name="ns_chat_identity_generate_failed">Не вдалося згенерувати фразу.</string>
     <string name="ns_chat_irc_nick">Нік</string>
     <string name="ns_chat_local_display_name">Локальне відображуване ім’я</string>
     <string name="ns_chat_local_display_name_hint">Лише на цьому телефоні</string>
@@ -345,7 +343,7 @@
     <string name="ns_dao_vote_no">Ні</string>
     <string name="ns_dao_vote_yes">Так</string>
     <string name="ns_dao_wallet_loading">Гаманець ще завантажується. Спробуйте за мить.</string>
-    <string name="ns_dao_yes_share">Потрібна частка «за»</string>
+    <string name="ns_dao_yes_share" formatted="false">Потрібна частка «за» (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">Незабаром</string>
     <string name="ns_dex_coming_soon_body">DEX DarkFi буде тут. Надсилання, отримання й запити лишаються в розділі «Гаманець».</string>
@@ -354,7 +352,6 @@
     <string name="ns_enhancing">Покращення</string>
     <string name="ns_enter_pin_to_disable">Введіть PIN-код, щоб вимкнути захист PIN</string>
     <string name="ns_expecting_balance_snack_bar_msg">Очікується %s DRK</string>
-    <string name="ns_expired">Прострочено</string>
     <string name="ns_export_as_pdf">Експортувати як PDF</string>
     <string name="ns_export_pdf">Експортувати PDF</string>
     <string name="ns_failed">Не вдалося</string>
@@ -557,7 +554,6 @@
     <string name="set_change_pin_code">Установити або змінити PIN-код Nighthawk</string>
     <string name="set_pin_code_request">Спочатку встановіть PIN-код</string>
     <string name="settings_back_content_description">Назад</string>
-    <string name="settings_enable_analytics">Надсилати звіти про збої</string>
     <string name="settings_enable_background_sync">Фонова синхронізація</string>
     <string name="settings_enable_keep_screen_on">Не вимикати екран під час синхронізації</string>
     <string name="settings_header">Налаштування</string>
@@ -566,7 +562,7 @@
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> МБ потрібно, щоб продовжити </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Вимкнено (за замовчуванням) використовує trial decryption для padded compact-block, щоб знаходити кожен платіж гаманця. Увімкніть, щоб підключити UnifOMR v3 + streaming Batch PIR: обидва гаманці мають спочатку зареєструватися на цьому ж unifomr lightwalletd; один раз завантажується pooled detection key ~30 MiB через Nym/Tor.</string>
+    <string name="strict_omr_only_detail_msg">Вимкнено (за замовчуванням): пробне розшифрування знаходить кожен платіж за самою нотаткою, зокрема надісланий із drk або через інший сервер. Увімкнено: UnifOMR v3. Сервер знаходить ваші платежі, не дізнаючись, які з них ваші, але так надходять лише платежі відправників, які теж використовують UnifOMR на цьому сервері. Один раз через Nym або Tor завантажується ключ виявлення розміром ~30 MiB.</string>
     <string name="support_back_content_description">Назад</string>
     <string name="support_confirmation_dialog_cancel">Скасувати</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -992,4 +988,20 @@
     <string name="ns_restore_bad_checksum">Ці слова не утворюють дійсну фразу відновлення. Перевірте кожне слово та порядок.</string>
     <string name="ns_network_server_invalid">Введіть ім’я хоста або IP-адресу та порт від 1 до 65535.</string>
     <string name="ns_chat_route_none">Немає з’єднання</string>
+    <string name="ns_fiat_balance_desc">Баланс у фіатній валюті</string>
+    <string name="ns_next">Далі</string>
+    <string name="ns_send_money_desc">Надіслати DRK до іншого гаманця</string>
+    <string name="daemon_status_connected">З\'єднання DarkFi: підключено</string>
+    <string name="daemon_status_connecting">З\'єднання DarkFi: підключення</string>
+    <string name="daemon_status_starting">З\'єднання DarkFi: запуск</string>
+    <string name="daemon_status_reconnecting">З\'єднання DarkFi: повторне підключення</string>
+    <string name="daemon_status_stopped">З\'єднання DarkFi: зупинено</string>
+    <string name="daemon_status_error">З\'єднання DarkFi: помилка</string>
+    <string name="daemon_status_unknown">З\'єднання DarkFi: невідомо</string>
+    <string name="daemon_status_disabled">З\'єднання DarkFi: вимкнено</string>
+    <string name="daemon_status_reorg_recovery">⚠️ Виявлено реорганізацію ланцюга — транзакції оновлюються</string>
+    <string name="daemon_restart_dialog_title">Перезапустити з\'єднання?</string>
+    <string name="daemon_restart_dialog_body">Гаманець і чат ненадовго від\'єднаються та під\'єднаються знову. Ваші ключі залишаються на цьому телефоні.</string>
+    <string name="daemon_restart_dialog_confirm">Перезапустити</string>
+    <string name="daemon_restart_dialog_cancel">Скасувати</string>
 </resources>

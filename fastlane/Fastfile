@@ -18,10 +18,8 @@ platform :android do
   #
   # The recipe runs scripts/build-darkfi-mobile-ffi-android.sh with
   # FDROID_BUILD=1, then assembleDarkfitestnetRelease. That APK is unsigned.
-  # F-Droid publishes a reproducible build only when that unsigned APK matches
-  # the file at Binaries (signature excluded). We sign the buildserver APK
-  # with the testnet upload key and publish that file; F-Droid does not
-  # create its own signing key for this app.
+  # F-Droid signs its own build: two builds of libblackhawk.so still differ,
+  # so the APK on GitHub has another signature. See docs/fdroid.md.
   #
   # Native libblackhawk.so must already be built. Local:
   #   export FDROID_BUILD=1 ANDROID_NDK_HOME="$ANDROID_SDK_ROOT/ndk/30.0.16248370"
@@ -33,8 +31,7 @@ platform :android do
     gradle(
       task: "clean assembleDarkfitestnetRelease",
       properties: {
-        # Leave the APK unsigned. Signing happens after the buildserver
-        # output is the one we publish.
+        # Leave the APK unsigned. F-Droid signs it.
         "IS_SIGN_RELEASE_BUILD_WITH_DEBUG_KEY" => "false",
       }
     )

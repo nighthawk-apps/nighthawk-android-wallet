@@ -76,10 +76,11 @@ data class NhCallIceConfig(
                 if (trimmed.isEmpty()) return@mapNotNull null
                 val lower = trimmed.lowercase(Locale.ROOT)
                 if (isProhibitedGoogleHost(extractHost(lower))) return@mapNotNull null
+                if (relaySocksPort != null && !isStreamTurn(lower)) return@mapNotNull null
                 val priority =
                     when {
                         lower.startsWith("turns:") -> PRIORITY_TURNS
-                        lower.startsWith("turn:") -> PRIORITY_TURN
+                        isPlainUdpTurn(lower) -> PRIORITY_TURN
                         lower.startsWith("stuns:") -> if (requiresTurnRelay) return@mapNotNull null else PRIORITY_STUNS
                         lower.startsWith("stun:") -> if (requiresTurnRelay) return@mapNotNull null else PRIORITY_STUN
                         else -> return@mapNotNull null
@@ -199,9 +200,9 @@ data class NhCallIceConfig(
         /** `turn:` without `transport=tcp`: what the engine dials from its own UDP port. */
         internal fun isPlainUdpTurn(uriLower: String): Boolean {
             if (!uriLower.startsWith("turn:")) return false
-            // Credentials first: a password may hold a `?`.
-            val query = uriLower.substringAfterLast('@').substringAfter('?', "")
-            return query.split('&').none { it == "transport=tcp" }
+            // Credentials first, as in the engine: a password may hold a `?` or a `#`.
+            val query = uriLower.substringAfterLast('@').substringBefore('#').substringAfter('?', "")
+            return query.split('&').none { it == "transport=tcp" || it == "transport=tls" }
         }
 
         /** `turns:`: what the engine dials through a SOCKS proxy. */

@@ -3,6 +3,7 @@ package com.nighthawkapps.lib.android.sdk.chat.dm
 import android.content.Context
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatSecureStore
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoStore
+import com.nighthawkapps.lib.android.sdk.chat.read
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
@@ -15,14 +16,11 @@ internal object DmConversationStore {
             encodeDefaults = true
         }
 
-    fun loadAll(context: Context): List<DmConversationMeta> {
-        val raw =
-            DarkfiChatSecureStore
-                .getString(context.applicationContext, KEY_CONVERSATIONS_JSON)
-                ?: return emptyList()
-        return runCatching { json.decodeFromString<List<DmConversationMeta>>(raw) }
-            .getOrDefault(emptyList())
-    }
+    fun loadAll(context: Context): List<DmConversationMeta> =
+        DarkfiChatSecureStore
+            .read(context.applicationContext, KEY_CONVERSATIONS_JSON) {
+                json.decodeFromString<List<DmConversationMeta>>(it)
+            }.orEmpty()
 
     fun saveAll(
         context: Context,

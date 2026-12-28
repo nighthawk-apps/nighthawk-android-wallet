@@ -126,6 +126,25 @@ class ContactKeyReplacementTest {
             assertEquals(listOf("Carol"), queue.loadAll().map { it.channelNormalized })
         }
 
+    /** The address came with the old key. A payment to it may not reach who owns the new one. */
+    @Test
+    fun aNewKeyKeepsTheWalletAddressOnlyForTheSameNighthawkId() =
+        runTest {
+            val controller = newController()
+            controller.save("Bob", key(1), bobNhid, epoch = 3).getOrThrow()
+            controller.save("Carol", key(5)).getOrThrow()
+            for (name in listOf("Bob", "Carol")) {
+                val contact = checkNotNull(NighthawkContactStore.findByNick(app, name))
+                NighthawkContactStore.upsert(app, contact.copy(walletAddress = "address-of-$name"))
+            }
+
+            controller.save("Bob", key(2), bobNhid, epoch = 4).getOrThrow()
+            controller.save("Carol", key(9)).getOrThrow()
+
+            assertEquals("address-of-Bob", NighthawkContactStore.findByNick(app, "Bob")?.walletAddress)
+            assertNull(NighthawkContactStore.findByNick(app, "Carol")?.walletAddress)
+        }
+
     @Test
     fun savingTheSameKeyAgainKeepsTheIdentityAndTheWaitingMessages() =
         runTest {

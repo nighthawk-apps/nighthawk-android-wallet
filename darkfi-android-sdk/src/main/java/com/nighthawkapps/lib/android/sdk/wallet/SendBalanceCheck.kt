@@ -105,6 +105,9 @@ fun evaluateAssetAndFeeBalance(
 ): SendBalanceCheck {
     val amountAtomic = DarkfiAmountParser.parseDisplayAmountToAtomic(amountDisplay) ?: return SendBalanceCheck.FeePending
     val fee = feeAtomic ?: return SendBalanceCheck.FeePending
+    if (fee < 0L || drkAvailableAtomic < 0L || assetAvailableAtomic < 0L) {
+        return SendBalanceCheck.FeePending
+    }
     if (isNativeDrk) {
         val required =
             if (amountAtomic > Long.MAX_VALUE - fee) Long.MAX_VALUE else amountAtomic + fee

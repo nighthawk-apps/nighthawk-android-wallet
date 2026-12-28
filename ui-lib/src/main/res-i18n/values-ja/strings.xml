@@ -4,7 +4,7 @@
     <string name="about_build_configuration">構成</string>
     <string name="about_build_header">ビルド</string>
     <string name="about_legal_header">法的情報</string>
-    <string name="about_legal_info">Nighthawk Walletはフリーソフトウェアです。ご利用は自己責任です。利用はアプリのライセンスのみが対象で、追加の規約はありません。</string>
+    <string name="about_legal_info">Nighthawk Walletはフリーソフトウェアです。ご利用は自己責任です。MITライセンスとnighthawkwallet.comの規約が適用されます。</string>
     <string name="about_title">概要</string>
     <string name="about_version_format">%1$s (%2$d)</string>
     <string name="about_version_header">バージョン</string>
@@ -54,7 +54,6 @@
     <string name="fiat_currency_conversion_rate_unavailable">利用できません</string>
     <string name="history_back_content_description">戻る</string>
     <string name="history_empty">取引はまだありません</string>
-    <string name="history_item_expired">期限切れ</string>
     <string name="history_item_received">受取済み</string>
     <string name="history_item_receiving">受取中</string>
     <string name="history_item_sending">送金中</string>
@@ -235,7 +234,6 @@
     <string name="ns_chat_hud_peers">ピア</string>
     <string name="ns_chat_hud_peers_empty">接続中のピアはありません</string>
     <string name="ns_chat_hud_title">ネットワーク</string>
-    <string name="ns_chat_identity_generate_failed">フレーズを作れませんでした。</string>
     <string name="ns_chat_irc_nick">ニックネーム</string>
     <string name="ns_chat_local_display_name">この端末での表示名</string>
     <string name="ns_chat_local_display_name_hint">このスマホのみ</string>
@@ -319,7 +317,6 @@
     <string name="ns_copy">コピー</string>
     <string name="ns_copy_private_address_text">ウォレットアドレスをクリップボードにコピーします。</string>
     <string name="ns_copy_transaction_id">トランザクションIDをコピー</string>
-    <string name="ns_create_new_address">新しいアドレスを作成</string>
     <string name="ns_create_wallet">ウォレットを作成</string>
     <string name="ns_create_wallet_confirm_text">シードフレーズを書き留めたことを確認します。</string>
     <string name="ns_create_wallet_text">スマホや Nighthawk Wallet を失うと、この22語とウォレットバースデーコードがなければウォレットは戻せません。\n\n紙に書いて、安全な場所に保管してください。</string>
@@ -359,7 +356,7 @@
     <string name="ns_dao_vote_no">いいえ</string>
     <string name="ns_dao_vote_yes">はい</string>
     <string name="ns_dao_wallet_loading">ウォレットを読み込み中です。少ししてからもう一度お試しください。</string>
-    <string name="ns_dao_yes_share">必要な賛成割合</string>
+    <string name="ns_dao_yes_share" formatted="false">必要な賛成割合 (%)</string>
     <string name="ns_dex">DEX</string>
     <string name="ns_dex_coming_soon">近日公開</string>
     <string name="ns_dex_coming_soon_body">DarkFi の DEX はここに入ります。送金、受取、請求はウォレットのままです。</string>
@@ -368,7 +365,6 @@
     <string name="ns_enhancing">拡張中</string>
     <string name="ns_enter_pin_to_disable">PIN 保護を外すには、PIN を入力してください</string>
     <string name="ns_expecting_balance_snack_bar_msg">%s DRK の入金待ち</string>
-    <string name="ns_expired">期限切れ</string>
     <string name="ns_export_as_pdf">PDFで書き出す</string>
     <string name="ns_export_pdf">PDFを書き出す</string>
     <string name="ns_failed">失敗</string>
@@ -380,7 +376,6 @@
     <string name="ns_host">ホスト</string>
     <string name="ns_landing_footer">このアプリはフリーソフトウェアです。ライセンスは 設定 &gt; 概要 &gt; ライセンス にあります。</string>
     <string name="ns_landing_text">Nighthawk を初めて使うときは、ウォレットを作成します。戻ってきたときは、以前のウォレットを復元できます。</string>
-    <string name="ns_logo_desc">Nighthawk のロゴ</string>
     <string name="ns_memo">メモ</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_more_details">詳細</string>
@@ -529,7 +524,6 @@
     <string name="receive_qr_code_content_description">アドレスのQRコード</string>
     <string name="receive_see_address_details">アドレスの詳細を見る</string>
     <string name="receive_title">受け取る</string>
-    <string name="reorg_banner_message">ブロック高 %1$d でチェーンの再編成を検出しました。%2$d まで巻き戻しました — 影響は %3$d ブロック、%4$d 件の取引です。</string>
     <string name="restore_back_content_description">戻る</string>
     <string name="restore_birthday_body">わかれば同期が速くなります。バースデーがわからなくても大丈夫です。</string>
     <string name="restore_birthday_button_restore">このバースデーで復元</string>
@@ -576,7 +570,6 @@
     <string name="set_change_pin_code">Nighthawk の PIN を設定／変更</string>
     <string name="set_pin_code_request">先に PIN を設定してください</string>
     <string name="settings_back_content_description">戻る</string>
-    <string name="settings_enable_analytics">クラッシュを報告</string>
     <string name="settings_enable_background_sync">バックグラウンド同期</string>
     <string name="settings_enable_keep_screen_on">同期中は画面を点灯したまま</string>
     <string name="settings_header">設定</string>
@@ -585,7 +578,7 @@
     <string name="space_required_to_continue">続けるには約 %1$s MB 必要です </string>
     <string name="splash_app_version">v%1$s</string>
     <string name="strict_omr_only">UnifOMR v3（オプトイン）</string>
-    <string name="strict_omr_only_detail_msg">オフ（デフォルト）は padded compact-block のトライアル復号を使い、ウォレットの支払いをすべて見つけます。オンにすると UnifOMR v3 + streaming Batch PIR にオプトインします。両方のウォレットが先にこの同じ unifomr lightwalletd に登録する必要があり、Nym/Tor 経由で ~30 MiB の pooled detection key を一度アップロードします。</string>
+    <string name="strict_omr_only_detail_msg">オフ（デフォルト）：トライアル復号がノート自体からすべての支払いを見つけます。drk や別のサーバーからの送金も含みます。オン：UnifOMR v3。サーバーはどれがあなたのものか知らずに支払いを見つけますが、この方法で届くのは、同じサーバーで UnifOMR を使う送信者からの支払いだけです。約 30 MiB の検出鍵を Nym または Tor 経由で一度だけアップロードします。</string>
     <string name="support_back_content_description">戻る</string>
     <string name="support_confirmation_dialog_cancel">キャンセル</string>
     <string name="support_confirmation_dialog_ok">OK</string>

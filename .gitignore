@@ -94,3 +94,5 @@ gradle/gradle-daemon-jvm.properties
 
 # Fastlane auto-generated docs
 fastlane/README.md
+*.apk
+*.idsig

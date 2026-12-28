@@ -7,12 +7,17 @@ import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import com.google.crypto.tink.Aead
 import com.nighthawkapps.lib.android.sdk.util.SecureDataStoreSerializer
+import com.nighthawkapps.lib.android.sdk.util.startOverKeeping
+import com.nighthawkapps.lib.android.spackle.Twig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import java.io.File
+
+private const val UNREADABLE_SUFFIX = "_unreadable"
 
 /**
  * AES-backed secure datastore for chat secrets (identity phrase, public id fingerprint, IRC PASS,
@@ -40,13 +45,23 @@ internal object DarkfiChatSecureStore {
     private fun getDataStore(context: Context): DataStore<Preferences> {
         val app = context.applicationContext
         return dataStoreInstance ?: synchronized(this) {
-            dataStoreInstance ?: DataStoreFactory
-                .create(
-                    serializer = SecureDataStoreSerializer(SecureDataStoreSerializer.createAead(app, "darkfi_chat")),
-                    produceFile = { File(app.filesDir, "datastore/$PREFS_FILE") }
-                ).also { dataStoreInstance = it }
+            dataStoreInstance ?: createStore(
+                File(app.filesDir, "datastore/$PREFS_FILE"),
+                SecureDataStoreSerializer.createAead(app, "darkfi_chat"),
+            ).also { dataStoreInstance = it }
         }
     }
+
+    @VisibleForTesting
+    internal fun createStore(
+        file: File,
+        aead: Aead,
+    ): DataStore<Preferences> =
+        DataStoreFactory.create(
+            serializer = SecureDataStoreSerializer(aead),
+            corruptionHandler = startOverKeeping(file),
+            produceFile = { file },
+        )
 
     suspend fun getStringSuspend(
         context: Context,
@@ -103,4 +118,22 @@ internal object DarkfiChatSecureStore {
         }
         NighthawkContactStore.invalidate()
     }
+}
+
+/**
+ * The value of [key] as [decode] reads it, or null when there is none. A value that cannot be
+ * read is kept under another key, because the next save replaces it.
+ */
+internal fun <T> DarkfiChatSecureStore.read(
+    context: Context,
+    key: String,
+    decode: (String) -> T,
+): T? {
+    val raw = getString(context, key)?.takeIf { it.isNotBlank() } ?: return null
+    return runCatching { decode(raw) }
+        .onFailure { error ->
+            Twig.warn(error) { "The chat store has an unreadable value for $key" }
+            val copy = key + UNREADABLE_SUFFIX
+            if (getString(context, copy) == null) putString(context, copy, raw)
+        }.getOrNull()
 }

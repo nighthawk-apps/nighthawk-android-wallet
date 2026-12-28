@@ -102,7 +102,7 @@ jobs:
           SIGNING_KEY_PATH: ${{ format('{0}/release.jks', env.home) }}
         shell: bash
         run: |
-          echo ${SIGNING_KEYSTORE_BASE_64} | base64 --decode > ${SIGNING_KEY_PATH}
+          printf '%s' "${SIGNING_KEYSTORE_BASE_64}" | base64 --decode > "${SIGNING_KEY_PATH}"
       - name: Upload to Play Store
         timeout-minutes: 25
         env:

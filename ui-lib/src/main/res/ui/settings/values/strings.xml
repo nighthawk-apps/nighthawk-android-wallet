@@ -6,6 +6,5 @@
     <string name="settings_rescan">Rescan blockchain</string>
     <string name="settings_enable_background_sync">Background sync</string>
     <string name="settings_enable_keep_screen_on">Keep screen on during sync</string>
-    <string name="settings_enable_analytics">Report crashes</string>
 
 </resources>
