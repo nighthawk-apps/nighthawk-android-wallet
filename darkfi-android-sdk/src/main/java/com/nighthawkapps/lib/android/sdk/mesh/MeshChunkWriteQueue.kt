@@ -39,6 +39,7 @@ internal class MeshChunkWriteQueue(
     private class Pending(
         val chunks: List<ByteArray>,
         val streamKey: String?,
+        val urgent: Boolean,
         val write: (ByteArray) -> ChunkWrite,
         val giveUp: GiveUp,
     ) {
@@ -49,6 +50,9 @@ internal class MeshChunkWriteQueue(
     private class LinkQueue {
         val frames = ArrayDeque<Pending>()
         var waiting = false
+
+        /** Changes with every wait, so a backoff that [resume] cut short does nothing. */
+        var ticket = 0
     }
 
     private val links = HashMap<String, LinkQueue>()
@@ -61,6 +65,7 @@ internal class MeshChunkWriteQueue(
         chunks: List<ByteArray>,
         write: (ByteArray) -> ChunkWrite,
         streamId: ByteArray? = null,
+        urgent: Boolean = false,
         giveUp: GiveUp,
     ) {
         if (chunks.isEmpty()) return
@@ -68,8 +73,29 @@ internal class MeshChunkWriteQueue(
         val streamKey = streamId?.let { hexKey(it) }
         // Nothing evictable (one train fills the queue): drop the newcomer.
         if (q.frames.size >= MAX_QUEUED_FRAMES && !evictOneAtomicUnit(q)) return
-        q.frames.addLast(Pending(chunks, streamKey, write, giveUp))
+        q.frames.add(insertionIndex(q, urgent), Pending(chunks, streamKey, urgent, write, giveUp))
         if (!q.waiting) pump(link, q)
+    }
+
+    /**
+     * The stack finished an operation on [link], so a waiting chunk can go out now. The backoff
+     * stays as a fallback, because Android does not report every operation.
+     */
+    fun resume(link: String) {
+        val q = links[link] ?: return
+        if (!q.waiting) return
+        q.waiting = false
+        pump(link, q)
+    }
+
+    /** An urgent frame passes the others, but never one that is partly sent. */
+    private fun insertionIndex(
+        q: LinkQueue,
+        urgent: Boolean,
+    ): Int {
+        if (!urgent) return q.frames.size
+        val first = if (q.waiting) 1 else 0
+        return (first until q.frames.size).firstOrNull { !q.frames[it].urgent } ?: q.frames.size
     }
 
     /**
@@ -83,7 +109,7 @@ internal class MeshChunkWriteQueue(
         var victimIdx = -1
         for (i in startIdx until q.frames.size) {
             val stream = q.frames[i].streamKey
-            if (stream == null || stream != protectedStream) {
+            if (!q.frames[i].urgent && (stream == null || stream != protectedStream)) {
                 victimIdx = i
                 break
             }
@@ -147,8 +173,9 @@ internal class MeshChunkWriteQueue(
                         finish(q, head)
                     } else {
                         q.waiting = true
+                        val ticket = ++q.ticket
                         schedule(backoffMs(head.failures)) {
-                            if (links[link] === q) {
+                            if (links[link] === q && q.waiting && q.ticket == ticket) {
                                 q.waiting = false
                                 pump(link, q)
                             }

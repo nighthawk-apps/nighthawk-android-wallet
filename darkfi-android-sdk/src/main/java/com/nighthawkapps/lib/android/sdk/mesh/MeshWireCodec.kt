@@ -86,6 +86,9 @@ object MeshWireCodec {
         return pkt.payload.copyOfRange(0, FRAGMENT_STREAM_BYTES)
     }
 
+    /** True for a handshake frame. It must not wait behind a long sync reply, or it times out. */
+    fun isHandshake(frame: ByteArray): Boolean = decode(frame)?.type == NH_NOISE_HS
+
     private object WireEncode {
         fun accepted(pkt: MeshWirePacket): Boolean {
             if (pkt.payload.size > MAX_PAYLOAD || pkt.sender.size != SENDER_LEN) return false

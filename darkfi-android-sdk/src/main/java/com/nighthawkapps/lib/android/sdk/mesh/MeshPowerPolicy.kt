@@ -15,6 +15,12 @@ object MeshPowerPolicy {
 
     private const val FOREGROUND_SCAN_ON_MS: Long = 8_000L
     private const val FOREGROUND_SCAN_OFF_MS: Long = 2_000L
+
+    // Alone in the foreground the scan hardly pauses, because a phone in the background advertises
+    // so rarely that a pause misses it. Android slows down a scan that runs for too long, so it
+    // still starts over now and then.
+    private const val SOLO_SCAN_ON_MS: Long = 120_000L
+    private const val SOLO_SCAN_OFF_MS: Long = 500L
     private const val PEER_SCAN_ON_MS: Long = 1_000L
     private const val PEER_SCAN_OFF_MS: Long = 29_000L
     private const val IDLE_SCAN_ON_MS: Long = 1_000L
@@ -89,6 +95,7 @@ object MeshPowerPolicy {
         hasPeers: Boolean,
     ): MeshScanDuty =
         when {
+            foreground && !hasPeers -> MeshScanDuty(SOLO_SCAN_ON_MS, SOLO_SCAN_OFF_MS)
             foreground -> MeshScanDuty(FOREGROUND_SCAN_ON_MS, FOREGROUND_SCAN_OFF_MS)
             hasPeers -> MeshScanDuty(PEER_SCAN_ON_MS, PEER_SCAN_OFF_MS)
             else -> MeshScanDuty(IDLE_SCAN_ON_MS, IDLE_SCAN_OFF_MS)

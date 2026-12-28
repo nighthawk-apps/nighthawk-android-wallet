@@ -10,9 +10,15 @@ import kotlin.test.assertTrue
 class MeshWireCodecTest {
     @Test
     fun newestRadioReplacesARotatedAddress() {
-        assertNull(MeshRedundantLink.radioToRetire(null, "AA:BB"))
-        assertNull(MeshRedundantLink.radioToRetire("AA:BB", "AA:BB"))
-        assertEquals("AA:BB", MeshRedundantLink.radioToRetire("AA:BB", "CC:DD"))
+        assertNull(MeshRedundantLink.radioToRetire(null, "AA:BB", sameDirection = true))
+        assertNull(MeshRedundantLink.radioToRetire("AA:BB", "AA:BB", sameDirection = true))
+        assertEquals("AA:BB", MeshRedundantLink.radioToRetire("AA:BB", "CC:DD", sameDirection = true))
+    }
+
+    /** Both phones dial each other. If either retired the other direction, both links could go. */
+    @Test
+    fun aLinkInTheOtherDirectionIsKept() {
+        assertNull(MeshRedundantLink.radioToRetire("AA:BB", "CC:DD", sameDirection = false))
     }
 
     @Test

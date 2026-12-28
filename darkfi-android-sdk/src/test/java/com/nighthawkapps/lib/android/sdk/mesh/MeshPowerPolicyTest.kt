@@ -7,11 +7,25 @@ import kotlin.test.assertTrue
 
 class MeshPowerPolicyTest {
     @Test
-    fun foregroundBalancedDuty() {
+    fun aloneInTheForegroundTheScanHardlyPauses() {
         val d =
             MeshPowerPolicy.scanDuty(
                 foreground = true,
                 hasPeers = false,
+                charging = false,
+                gatewayArmed = false,
+            )
+        assertTrue(d.scanOffMs * 100 < d.scanOnMs)
+        // Android turns a scan that never restarts into an opportunistic one.
+        assertFalse(d.isContinuous)
+    }
+
+    @Test
+    fun foregroundBalancedDuty() {
+        val d =
+            MeshPowerPolicy.scanDuty(
+                foreground = true,
+                hasPeers = true,
                 charging = false,
                 gatewayArmed = false,
             )

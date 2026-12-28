@@ -21,7 +21,14 @@ internal object MeshScanRecovery {
     private const val HARDWARE_RESOURCE_MULTIPLIER: Int = 3
     private const val THROTTLED_BASE_MS: Long = 10_000L
 
+    /** `AdvertiseCallback.ADVERTISE_FAILED_*`: these two do not go away. */
+    private const val ADVERTISE_DATA_TOO_LARGE: Int = 1
+    private const val ADVERTISE_FEATURE_UNSUPPORTED: Int = 5
+
     fun shouldRetry(errorCode: Int): Boolean = errorCode != FEATURE_UNSUPPORTED
+
+    fun shouldRetryAdvertising(errorCode: Int): Boolean =
+        errorCode != ADVERTISE_DATA_TOO_LARGE && errorCode != ADVERTISE_FEATURE_UNSUPPORTED
 
     fun delayMs(
         errorCode: Int,
