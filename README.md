@@ -4,7 +4,7 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 **3.4.01** (`WALLET_VERSION_CODE=30400801`) · `blackhawk` `0.4.13` (proto `3.0.0`) · DarkFi pin `5d4ee050f` · Arti `0.49` · NDK `30.0.16248370` · 64-bit (`arm64-v8a`, `x86_64`).
 
-**Current status (2026-12-29):** GitHub release [`v3.4.01`](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases/tag/v3.4.01) ships `nighthawk-testnet-3.4.01.apk`. This train belongs with iOS `3.4.01`, desktop `3.4.1`, Moonshine `3.4.1`, blackhawk `0.4.13`, and lightwalletd `0.3.27`. Update if you have `3.4.00`: its first sync restarted every 20 seconds until connected. The F-Droid recipe on `nighthawk24/fdroiddata` is `3.4.01`; the public F-Droid index had not listed the package when this note was written. DarkFi is still testnet. The DEX tab is a placeholder.
+**Current status (2026-12-29):** GitHub release [`v3.4.01`](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases/tag/v3.4.01) ships `nighthawk-testnet-3.4.01.apk`. This train belongs with iOS `3.4.01`, desktop `3.4.1`, Moonshine `3.4.1`, blackhawk `0.4.13`, and lightwalletd `0.3.27`. Update if you have `3.4.00`: its first sync restarted every 20 seconds until connected. On Android 8.1, `3.4.00` cannot be updated in place: write down the recovery phrase, uninstall, install `3.4.01`, and restore. The F-Droid recipe on `nighthawk24/fdroiddata` is `3.4.01`; the public F-Droid index had not listed the package when this note was written. DarkFi is still testnet. The DEX tab is a placeholder.
 
 ## Highlights
 
