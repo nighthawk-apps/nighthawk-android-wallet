@@ -77,8 +77,10 @@ import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.home.view.FailedSendDialog
+import com.nighthawkapps.lib.android.ui.screen.home.view.WalletRecoveryDialog
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.SecretState
+import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletRecovery
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.WrapOnBoarding
 import com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view.OnboardingCarousel
@@ -581,6 +583,14 @@ class MainActivity : FragmentActivity() {
                                 walletViewModel.failedSend.collectAsStateWithLifecycle().value?.let { failed ->
                                     FailedSendDialog(failed) { walletViewModel.onFailedSendSeen(failed.rawId) }
                                 }
+                                val recovery = walletViewModel.walletRecovery
+                                WalletRecoveryDialog(
+                                    state =
+                                        recovery.state
+                                            .collectAsStateWithLifecycle(WalletRecovery.State.NotNeeded)
+                                            .value,
+                                    onConfirm = recovery::start,
+                                )
                             }
                         }
                     }

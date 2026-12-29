@@ -12,5 +12,6 @@ Two stores hold chain data. Blackhawk writes both in the app's private folder, a
 - A block that is not in the `NHC1` format, or was written with another password, is refused and downloaded again.
 - Rolling back a reorganisation deletes the cached blocks above the new height.
 - A wallet database that cannot be opened is kept and reported. It is never replaced with an empty one.
+- When the wallet password is lost, the app offers to start over. Only after the user confirms twice, `DrkWalletRecovery` copies the database, its side files and the unreadable password store to `drk/archive/<number>` in the private folder, checks the copies, and then removes the originals. A stored wallet birthday of 0 is cleared before the removal, so that the new database scans the full history instead of starting at the chain tip. Each recovery gets its own number. The Tink keyset and the Android Keystore key stay, because the archived password store needs both. Backups are off for the archive too, and clearing the app data deletes it.
 
 Code: [`block_cache.rs`](https://github.com/nighthawk-apps/blackhawk/blob/main/crates/blackhawk/src/block_cache.rs) and `DrkWalletPaths.kt`.

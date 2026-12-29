@@ -16,4 +16,16 @@ data class PersistableDarkfiWalletPreferenceDefault(
         preferenceProvider: PreferenceProvider,
         newValue: PersistableDarkfiWallet?,
     ) = preferenceProvider.putString(key, newValue?.let { PersistableDarkfiWallet.toJsonObject(it).toString() })
+
+    /**
+     * With birthday 0 and an empty database the engine starts at the chain tip, as for a wallet that
+     * was just created. A recovered wallet would miss every earlier payment. Without a birthday the
+     * engine scans the full history.
+     */
+    suspend fun clearZeroBirthday(preferenceProvider: PreferenceProvider) {
+        val wallet = getValue(preferenceProvider)
+        if (wallet?.birthdayHeight == 0L) {
+            putValue(preferenceProvider, wallet.copy(birthdayHeight = null))
+        }
+    }
 }
