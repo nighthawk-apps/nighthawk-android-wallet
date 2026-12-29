@@ -59,14 +59,15 @@ sealed interface DarkfiNativeProbe {
  */
 object DarkfiMobileFfiApi {
     /** Serializes `Drk::new` so two callers cannot hold the same Fjall cache lock. */
-    private val openLock = Any()
+    internal val openLock = Any()
 
     /**
      * One native session per process. A second `Drk::new` hits `FjallError: Locked`,
      * and wiping then deletes the database the first session still has open.
      * [releaseWallet] drops it only after the last synchronizer closes.
      */
-    private var liveHandle: DarkfiWalletHandle? = null
+    internal var liveHandle: DarkfiWalletHandle? = null
+        private set
     private var liveUsers: Int = 0
 
     /** Semver of the Rust `darkfi-mobile-ffi` crate, or null if the native library is unavailable. */

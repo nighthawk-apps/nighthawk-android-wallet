@@ -14,6 +14,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSynchronizer
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletAddresses
+import com.nighthawkapps.lib.android.sdk.wallet.DrkWalletRecovery
 import com.nighthawkapps.lib.android.sdk.wallet.PersistableDarkfiWallet
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.common.ANDROID_STATE_FLOW_TIMEOUT
@@ -46,6 +47,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.plus
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -69,6 +71,28 @@ class WalletViewModel(
             viewModelScope,
             SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
             null,
+        )
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    internal val walletRecovery =
+        WalletRecovery(
+            scope = viewModelScope,
+            walletErrors = walletCoordinator.synchronizer.flatMapLatest { it?.walletErrors ?: flowOf(null) },
+            isNeeded = { DrkWalletRecovery.isNeeded(application) },
+            archiveAndReset = {
+                walletCoordinator.withoutReplacing {
+                    DrkWalletRecovery.archiveAndReset(application, confirmedByUser = true) {
+                        runBlocking {
+                            persistWalletMutex.withLock {
+                                EncryptedPreferenceKeys.PERSISTABLE_DARKFI_WALLET.clearZeroBirthday(
+                                    EncryptedPreferenceSingleton.getInstance(application),
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            reload = walletCoordinator::reloadSynchronizer,
         )
 
     val preferredFiatCurrency: StateFlow<FiatCurrency?> =
@@ -326,12 +350,10 @@ class WalletViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             persistWalletMutex.withLock {
                 val preferenceProvider = EncryptedPreferenceSingleton.getInstance(application)
-                // The in-memory flow drops to null when the home screen stops
-                // collecting it. Read the persisted wallet so Change Server still
-                // rewrites the endpoint the synchronizer actually dials.
+                // The in-memory flow can be null or outdated. Read the persisted wallet, so
+                // that Change Server rewrites only the endpoint the synchronizer dials.
                 val wallet =
-                    walletCoordinator.persistableWallet.value
-                        ?: EncryptedPreferenceKeys.PERSISTABLE_DARKFI_WALLET.getValue(preferenceProvider)
+                    EncryptedPreferenceKeys.PERSISTABLE_DARKFI_WALLET.getValue(preferenceProvider)
                         ?: return@withLock
                 when (val check = DarkfiEndpointNetworkGuard.validate(wallet.network, endpoint)) {
                     is DarkfiEndpointNetworkGuard.Result.Mismatch -> {

@@ -1,15 +1,23 @@
 package com.nighthawkapps.lib.android.sdk.wallet
 
 import android.app.Application
+import android.os.Looper
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(manifest = Config.NONE)
@@ -87,6 +95,61 @@ class DarkfiWalletCoordinatorTest {
             assertNull(coordinator.synchronizer.value)
             assertTrue(first.closeCount >= 1)
         }
+
+    /** The main looper stands still, so [DarkfiWalletCoordinator.persistableWallet] keeps the old wallet. */
+    @Test
+    fun reload_opensTheStoredWalletAndNotTheOneInMemory() =
+        runTest {
+            val stored = MutableStateFlow<PersistableDarkfiWallet?>(wallet.copy(birthdayHeight = 0))
+            val opened = CopyOnWriteArrayList<Long?>()
+            val coordinator = recordingCoordinator(stored, opened)
+            backgroundScope.launch { coordinator.persistableWallet.collect {} }
+            testScheduler.runCurrent()
+            shadowOf(Looper.getMainLooper()).idle()
+            awaitStub(coordinator)
+            assertEquals(0L, coordinator.persistableWallet.value?.birthdayHeight)
+            opened.clear()
+
+            withContext(Dispatchers.IO) { stored.value = wallet }
+            assertEquals(0L, coordinator.persistableWallet.value?.birthdayHeight)
+            coordinator.reloadSynchronizer()
+
+            assertTrue(opened.isNotEmpty())
+            assertEquals(emptyList<Long?>(), opened.filterNotNull())
+        }
+
+    @Test
+    fun aReloadDuringARecoveryWaitsAndOpensTheWalletStoredByIt() =
+        runTest {
+            val stored = MutableStateFlow<PersistableDarkfiWallet?>(wallet.copy(birthdayHeight = 0))
+            val opened = CopyOnWriteArrayList<Long?>()
+            val coordinator = recordingCoordinator(stored, opened)
+            awaitStub(coordinator)
+            opened.clear()
+            val reload = Job()
+
+            coordinator.withoutReplacing {
+                backgroundScope.launch(Dispatchers.IO) {
+                    coordinator.reloadSynchronizer()
+                    reload.complete()
+                }
+                Thread.sleep(200)
+                assertTrue("nothing opens during the recovery", opened.isEmpty())
+                stored.value = wallet
+            }
+            reload.join()
+
+            assertTrue(opened.isNotEmpty())
+            assertEquals(emptyList<Long?>(), opened.filterNotNull())
+        }
+
+    private fun recordingCoordinator(
+        stored: MutableStateFlow<PersistableDarkfiWallet?>,
+        opened: MutableList<Long?>,
+    ) = DarkfiWalletCoordinator(context, stored, useNativeSynchronizer = false) { wallet, _, _ ->
+        opened += wallet.birthdayHeight
+        StubDarkfiSynchronizer(wallet, context)
+    }
 
     private fun awaitStub(coordinator: DarkfiWalletCoordinator): StubDarkfiSynchronizer {
         repeat(50) {

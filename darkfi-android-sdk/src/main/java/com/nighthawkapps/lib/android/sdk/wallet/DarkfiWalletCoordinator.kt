@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.stateIn
@@ -23,7 +24,7 @@ import kotlinx.coroutines.withContext
 
 class DarkfiWalletCoordinator internal constructor(
     private val context: Context,
-    walletFlow: Flow<PersistableDarkfiWallet?>,
+    private val walletFlow: Flow<PersistableDarkfiWallet?>,
     private val useNativeSynchronizer: Boolean? = null,
     synchronizerAllowed: Flow<Boolean> = flowOf(true),
     private val createSynchronizer: (PersistableDarkfiWallet, Context, Boolean) -> DarkfiSynchronizer =
@@ -51,26 +52,25 @@ class DarkfiWalletCoordinator internal constructor(
 
     init {
         scope.launch(Dispatchers.IO) {
-            combine(walletFlow, synchronizerAllowed) { wallet, allowed ->
-                wallet to allowed
-            }.collectLatest { (wallet, allowed) ->
-                replaceSynchronizer(wallet, allowed)
+            combine(walletFlow, synchronizerAllowed) { _, allowed ->
+                allowed
+            }.collectLatest { allowed ->
+                replaceSynchronizer(allowed)
             }
         }
     }
 
-    private suspend fun replaceSynchronizer(
-        wallet: PersistableDarkfiWallet?,
-        allowed: Boolean,
-    ) {
+    /** Reads the stored wallet under the lock, because a copy from before it may be outdated by now. */
+    private suspend fun replaceSynchronizer(allowed: Boolean) {
         replaceMutex.withLock {
+            val wallet = if (allowed) walletFlow.first() else null
             val previous = _synchronizer.getAndUpdate { null }
             previous?.close()
             // Do not construct DarkfiWalletHandle (Arti wait ≤120s + LWD tip
             // probe) until the user finishes seed backup. Create Wallet used
             // to look dead because persist immediately opened the handle.
             _synchronizer.value =
-                if (wallet != null && allowed) {
+                if (wallet != null) {
                     createSynchronizer(wallet, appContext, resolvedUseNative)
                 } else {
                     null
@@ -95,6 +95,9 @@ class DarkfiWalletCoordinator internal constructor(
         }
     }
 
+    /** Runs [block] while no synchronizer is replaced. The next one is built from the wallet stored by then. */
+    suspend fun withoutReplacing(block: suspend () -> Unit) = replaceMutex.withLock { block() }
+
     /**
      * Recreates the synchronizer (e.g. after Tor toggle rewrites the darkfid connect URL).
      * Completes only after the previous handle is closed and the replacement is installed,
@@ -102,7 +105,7 @@ class DarkfiWalletCoordinator internal constructor(
      */
     suspend fun reloadSynchronizer() {
         withContext(Dispatchers.IO) {
-            replaceSynchronizer(persistableWallet.value, synchronizerAllowedState.value)
+            replaceSynchronizer(synchronizerAllowedState.value)
         }
     }
 
@@ -117,7 +120,7 @@ class DarkfiWalletCoordinator internal constructor(
 
     fun resetSdk() {
         scope.launch(Dispatchers.IO) {
-            replaceSynchronizer(wallet = null, allowed = false)
+            replaceSynchronizer(allowed = false)
         }
     }
 
