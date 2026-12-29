@@ -3,14 +3,23 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    # Leaves time for a bad release to be found and pulled. Security updates do not wait.
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "docker"
-    directory: ".github/actions/antivirus/"
+    directory: "/tools/antivirus"
     schedule:
-      interval: "daily"
+      interval: "weekly"
+    # Leaves time for a bad release to be found and pulled. Security updates do not wait.
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: "gradle"
     directory: "/"
     schedule:
       interval: "weekly"
+    # Leaves time for a bad release to be found and pulled. Security updates do not wait.
+    cooldown:
+      default-days: 7

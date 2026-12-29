@@ -8,7 +8,7 @@ assignees: ''
 ---
 
 For a Gradle dependency:
-1. Update the dependency version in the root `gradle.properties`
+1. Update the dependency version in `gradle/libs.versions.toml`
 1. Update the dependency locks
     1. For Gradle plugins: `./gradlew dependencies --write-locks`
     1. For Gradle dependencies: `./gradlew resolveAll --write-locks`
