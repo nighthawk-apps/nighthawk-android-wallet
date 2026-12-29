@@ -131,11 +131,11 @@ android {
 dependencies {
     // UniFFI-generated Kotlin bindings (0.31+) use JNA to load `libblackhawk`.
     // `@aar` bundles per-ABI `libjnidispatch.so` (required on Android; plain `jna` jar does not).
-    implementation("net.java.dev.jna:jna:${project.property("JNA_VERSION")}@aar")
+    implementation(variantOf(libs.jna) { artifactType("aar") })
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core)
-    implementation("androidx.lifecycle:lifecycle-process:${project.property("ANDROIDX_LIFECYCLE_VERSION")}")
-    implementation("androidx.lifecycle:lifecycle-runtime-ktx:${project.property("ANDROIDX_LIFECYCLE_VERSION")}")
+    implementation(libs.androidx.lifecycle.process)
+    implementation(libs.androidx.lifecycle.runtime)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.google.tink)
     implementation(libs.kotlin.stdlib)
@@ -146,17 +146,15 @@ dependencies {
 
     implementation(projects.spackleAndroidLib)
     implementation(libs.androidx.workmanager)
-    val serializationJsonVersion = project.property("KOTLINX_SERIALIZABLE_JSON_VERSION")
-    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:$serializationJsonVersion")
+    implementation(libs.kotlinx.serialization.json)
 
-    testImplementation("org.json:json:20260522")
+    testImplementation(libs.json)
     testImplementation(libs.kotlin.test)
     testImplementation(kotlin("test-junit"))
     testImplementation(libs.kotlinx.coroutines.test)
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.16.1")
-    val mockitoVersion = project.property("MOCKITO_VERSION")
-    testImplementation("org.mockito:mockito-core:$mockitoVersion")
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.mockito)
     testImplementation(libs.androidx.test.core)
 
     androidTestImplementation(libs.bundles.androidx.test)

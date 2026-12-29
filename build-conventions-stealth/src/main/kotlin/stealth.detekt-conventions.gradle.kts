@@ -6,7 +6,7 @@ plugins {
 }
 
 dependencies {
-    detektPlugins("io.nlopez.compose.rules:detekt:${project.property("DETEKT_COMPOSE_RULES_VERSION")}")
+    detektPlugins(versionCatalogs.named("libs").findLibrary("detekt-compose-rules").get())
 }
 
 tasks {

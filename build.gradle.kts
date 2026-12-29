@@ -19,7 +19,7 @@ buildscript {
 }
 
 plugins {
-    id("io.github.ben-manes.versions")
+    alias(libs.plugins.gradle.versions)
     id("stealth.detekt-conventions")
     id("stealth.ktlint-conventions")
     id("stealth.rosetta-conventions")

@@ -49,11 +49,8 @@ private val stealthAndroidLocaleFilters =
 
 /** Desugaring is enabled in stealth below; AGP expects this artifact on [Configuration] coreLibraryDesugaring. */
 fun Project.ensureStealthAndroidCoreLibraryDesugaringDependency() {
-    val version = project.property("CORE_LIBRARY_DESUGARING_VERSION").toString()
-    dependencies.add(
-        "coreLibraryDesugaring",
-        "com.android.tools:desugar_jdk_libs:$version",
-    )
+    val catalog = extensions.getByType<VersionCatalogsExtension>().named("libs")
+    dependencies.add("coreLibraryDesugaring", catalog.findLibrary("desugaring").get())
 }
 
 /** AGP 9 compiles Kotlin without [org.jetbrains.kotlin.android]; tweak flags on JVM compile tasks. */

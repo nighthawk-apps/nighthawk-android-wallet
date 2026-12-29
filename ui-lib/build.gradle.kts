@@ -8,7 +8,6 @@ plugins {
 //    id("wtf.emulator.gradle")
 //    id("stealth.emulator-wtf-conventions")
     id("stealth.jacoco-conventions")
-    id("com.mikepenz.aboutlibraries.plugin")
 }
 
 android {
@@ -79,7 +78,7 @@ dependencies {
     implementation(libs.androidx.constraintlayout)
     implementation(libs.androidx.core)
     implementation(libs.androidx.lifecycle.livedata)
-    implementation("androidx.lifecycle:lifecycle-process:${project.property("ANDROIDX_LIFECYCLE_VERSION")}")
+    implementation(libs.androidx.lifecycle.process)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.google.tink)
     implementation(libs.androidx.splash)
@@ -134,8 +133,8 @@ dependencies {
         }
     }
 
-    testImplementation("junit:junit:4.13.2")
-    testImplementation("org.robolectric:robolectric:4.16.1")
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
     testImplementation(libs.androidx.compose.test.junit)
     testImplementation(libs.androidx.compose.test.manifest)
     testImplementation(libs.kotlinx.coroutines.test)

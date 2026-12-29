@@ -5,7 +5,7 @@ import java.util.Locale
 plugins {
     id("com.android.application")
     id("stealth.android-build-conventions")
-    id("com.mikepenz.aboutlibraries.plugin")
+    alias(libs.plugins.about.libraries)
 }
 
 val packageName = project.property("WALLET_RELEASE_PACKAGE_NAME").toString()
@@ -161,7 +161,15 @@ android {
     }*/
 
     testCoverage {
-        jacocoVersion = project.property("JACOCO_VERSION").toString()
+        jacocoVersion = libs.versions.jacoco.get()
+    }
+}
+
+// The licence list of the app: ./gradlew :app:exportLibraryDefinitions --no-configuration-cache
+aboutLibraries {
+    export {
+        outputFile = file("../ui-lib/src/main/res/ui/about/raw/aboutlibraries.json")
+        variant = "darkfitestnetRelease"
     }
 }
 
@@ -169,7 +177,7 @@ dependencies {
     implementation(libs.androidx.activity)
     implementation(libs.androidx.annotation)
     implementation(libs.androidx.core)
-    implementation("androidx.lifecycle:lifecycle-process:${project.property("ANDROIDX_LIFECYCLE_VERSION")}")
+    implementation(libs.androidx.lifecycle.process)
     // just to support baseline profile installation needed by benchmark tests
     implementation(libs.androidx.profileinstaller)
     implementation(libs.kotlin.stdlib)
@@ -184,14 +192,14 @@ dependencies {
 
     // Force BouncyCastle >= 1.78 to fix TrustAllX509TrustManager (pdfbox-android pulls 1.72).
     constraints {
-        implementation("org.bouncycastle:bcprov-jdk15to18:1.78.1")
-        implementation("org.bouncycastle:bcpkix-jdk15to18:1.78.1")
-        implementation("org.bouncycastle:bcutil-jdk15to18:1.78.1")
+        implementation(libs.bouncycastle.prov)
+        implementation(libs.bouncycastle.pkix)
+        implementation(libs.bouncycastle.util)
     }
 
     testImplementation(libs.kotlin.test)
     testImplementation(kotlin("test-junit"))
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
 
     androidTestImplementation(projects.testLib)
 

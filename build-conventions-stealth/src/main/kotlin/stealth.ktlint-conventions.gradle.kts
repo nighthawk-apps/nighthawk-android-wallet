@@ -6,7 +6,7 @@ val ktlint by configurations.creating
 
 dependencies {
     // Fat jar (`all`) — runnable CLI (resolver: Maven Central under group com.pinterest.ktlint)
-    ktlint("com.pinterest.ktlint:ktlint-cli:${project.property("KTLINT_VERSION")}:all")
+    ktlint(variantOf(versionCatalogs.named("libs").findLibrary("ktlint-cli").get()) { classifier("all") })
 }
 
 tasks {

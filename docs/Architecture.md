@@ -1,6 +1,6 @@
 # Design and Architecture
 # Gradle
- * Versions are declared in [gradle.properties](../gradle.properties).  There's still enough inconsistency in how versions are handled in Gradle, that this is as close as we can get to a universal system.  A version catalog is used for dependencies and is configured in [settings.gradle.kts](../settings.gradle.kts), but other versions like Gradle Plug-ins, the NDK version, Java version, and Android SDK versions don't fit into the version catalog model and are read directly from the properties
+ * Library and plugin versions are declared in the version catalog, [gradle/libs.versions.toml](../gradle/libs.versions.toml), which the app, [build-conventions-stealth](../build-conventions-stealth/) and buildSrc all read. The app version, the Android SDK and NDK versions and the Java level are in [gradle.properties](../gradle.properties), because scripts and the F-Droid recipe read them there
  * Much of the Gradle configuration lives in [build-conventions-stealth](../build-conventions-stealth/) to prevent repetitive configuration as additional modules are added to the project
  * Build scripts are written in Kotlin, so that a single language is used across build and the app code bases
  * Only Gradle, Google, and JetBrains plug-ins are included in the critical path.  Third party plug-ins can be used, but they're outside the critical path.  For example, the Gradle Versions Plugin could be removed and wouldn't negatively impact local building, testing, or releasing the app
