@@ -34,7 +34,7 @@ internal object DrkWalletPassStore {
             dataStoreInstance ?: DataStoreFactory
                 .create(
                     serializer = SecureDataStoreSerializer(SecureDataStoreSerializer.createAead(app, "darkfi_wallet")),
-                    corruptionHandler = startOverKeeping(file),
+                    corruptionHandler = startOverKeeping(file, copyRequired = true),
                     produceFile = { file },
                 ).also { dataStoreInstance = it }
         }

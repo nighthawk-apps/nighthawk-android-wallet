@@ -57,6 +57,19 @@ class UnreadableStoreTest {
             assertArrayEquals(damaged, File(folder.root, "secure.preferences_pb.unreadable").readBytes())
         }
 
+    /** Unlike the wallet key, chat works on when the copy fails. */
+    @Test
+    fun aChatStoreStartsOverWhenTheCopyFails() =
+        runBlocking {
+            val file = File(folder.root, "secure.preferences_pb").apply { writeBytes(byteArrayOf(1, 2, 3, 4)) }
+            assertTrue(File(folder.root, "secure.preferences_pb.unreadable/occupied").mkdirs())
+
+            val store = DarkfiChatSecureStore.createStore(file, aead())
+            store.edit { it[key] = "new" }
+
+            assertEquals("new", store.data.first()[key])
+        }
+
     @Test
     fun theFirstCopyStays() {
         val file = File(folder.root, "store")
