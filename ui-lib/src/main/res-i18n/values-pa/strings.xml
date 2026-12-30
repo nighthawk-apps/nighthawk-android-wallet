@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">ਬਲਾਕ %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">ਸਿੰਕ ਹੋਇਆ · ਬਲਾਕ %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · ਜੁੜ ਰਿਹਾ ਹੈ</string>
-    <string name="ns_home_sync_phase_fallback"> · ਬਦਲਵਾਂ</string>
     <string name="ns_home_sync_phase_fetching"> · ਲਿਆ ਜਾ ਰਿਹਾ ਹੈ</string>
     <string name="ns_home_sync_phase_offline"> · ਜੁੜਿਆ ਨਹੀਂ</string>
     <string name="ns_home_sync_phase_scanning"> · ਸਕੈਨ ਹੋ ਰਿਹਾ ਹੈ</string>
     <string name="ns_home_sync_trial">ਅਜ਼ਮਾਇਸ਼ੀ ਡੀਕ੍ਰਿਪਸ਼ਨ</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ਟ੍ਰਾਇਲ-ਡਿਕ੍ਰਿਪਟ ਬਦਲਵਾਂ</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 ਰੁਕਿਆ ਹੋਇਆ ਹੈ</string>
     <string name="ns_mesh_on_badge">ਮੈਸ਼</string>
     <string name="ns_network_server_save">ਸਰਵਰ ਸੇਵ ਕਰੋ</string>
     <string name="ns_network_server_section">ਸਰਵਰ</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">ਸਿੰਕ ਹੋਇਆ · ਬਲਾਕ %1$s</string>
     <string name="ns_sync_trial_decryption">ਅਜ਼ਮਾਇਸ਼ੀ ਡੀਕ੍ਰਿਪਸ਼ਨ</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · ਅਜ਼ਮਾਇਸ਼ੀ ਡੀਕ੍ਰਿਪਸ਼ਨ ਫਾਲਬੈਕ</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 ਰੁਕਿਆ ਹੋਇਆ — ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ ਲੋੜੀਂਦੀ ਹੈ</string>
     <string name="ns_tor_network_applied">Tor ਪ੍ਰਾਕਸੀ ਸੈਟਿੰਗਾਂ ਲਾਗੂ ਹੋ ਗਈਆਂ</string>
     <string name="ns_tor_network_apply">Tor ਪ੍ਰਾਕਸੀ ਲਾਗੂ ਕਰੋ</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">ਅਣਜਾਣ</string>
     <string name="send_insufficient_balance" formatted="true">ਬੈਲੰਸ ਕਾਫ਼ੀ ਨਹੀਂ। ਇਸ ਟ੍ਰਾਂਸਫਰ ਲਈ ਲਗਭਗ %1$s (ਰਕਮ + ਫ਼ੀਸ) ਚਾਹੀਦੀ ਹੈ, ਪਰ ਤੁਹਾਡੇ ਕੋਲ ਸਿਰਫ਼ %2$s ਉਪਲਬਧ ਹੈ। ਜਾਰੀ ਰੱਖਣ ਲਈ ਹੋਰ ਫੰਡ ਜੋੜੋ।</string>
     <string name="send_max">ਅਧਿਕਤਮ</string>
-    <string name="send_omr_default_hint">ਉੱਨਤ ਸੈਟਿੰਗਾਂ ਵਿੱਚ UnifOMR ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਇਹ ਟ੍ਰਾਂਸਫਰ ਉਨ੍ਹਾਂ ਪ੍ਰਾਪਤਕਰਤਾਵਾਂ ਲਈ ਇੱਕ ਸੰਖੇਪ ਸੁਰਾਗ ਵੀ ਲੈ ਕੇ ਜਾਂਦਾ ਹੈ ਜੋ ਅਨੁਕੂਲ ਸਰਵਰ \'ਤੇ UnifOMR ਵਰਤਦੇ ਹਨ।</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (ਆਪਟ-ਇਨ)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਇਸ ਟ੍ਰਾਂਸਫਰ ਦੇ ਹਰ ਦਿਸਦੇ ਆਉਟਪੁੱਟ ਵਿੱਚ ਇੱਕ ਅਨੁਕੂਲ ਸਰਵਰ ਉੱਤੇ UnifOMR v4 ਵਰਤਣ ਵਾਲੇ ਪ੍ਰਾਪਤਕਰਤਾਵਾਂ ਲਈ ਇੱਕ ਸੰਕੇਤ ਹੁੰਦਾ ਹੈ।</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (ਚੋਣਵਾਂ)</string>
     <string name="send_recipient_label">ਪ੍ਰਾਪਤਕਰਤਾ ਦਾ ਪਤਾ</string>
     <string name="send_scheduled_fee_label">ਤਹਿ ਫ਼ੀਸ (ਸਥਿਰ)</string>
     <string name="send_token_label">ਟੋਕਨ</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">ਨਵੀਂ ਚੈਟ, ਕਨੈਕਸ਼ਨ, ਭੇਜੀ ਲੈਣ-ਦੇਣ ਅਤੇ ਮਿਲੇ ਭੁਗਤਾਨ ਲਈ ਛੋਟੀ ਧੁਨੀ ਵਜਾਓ।</string>
     <string name="sounds_title">ਧੁਨੀਆਂ</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (ਆਪਟ-ਇਨ)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ਪਹਿਲਾਂ ਭਰੇ ਸੁਨੇਹੇ ਨਾਲ ਤੁਹਾਡੀ ਈਮੇਲ ਐਪ ਖੋਲ੍ਹਣ ਵਾਲਾ ਹੈ।\n\nਈਮੇਲ ਐਪ ਵਿੱਚ ਭੇਜੋ ਜ਼ਰੂਰ ਦਬਾਓ।</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">ਸ਼ੁਰੂਆਤੀ ਟੈਬ</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">ਇਨ੍ਹਾਂ ਸ਼ਬਦਾਂ ਨਾਲ ਸਹੀ ਰਿਕਵਰੀ ਵਾਕੰਸ਼ ਨਹੀਂ ਬਣਦਾ। ਹਰ ਸ਼ਬਦ ਅਤੇ ਕ੍ਰਮ ਜਾਂਚੋ।</string>
     <string name="ns_network_server_invalid">ਹੋਸਟ ਨਾਂ ਜਾਂ IP ਪਤਾ ਅਤੇ 1 ਤੋਂ 65535 ਤੱਕ ਦਾ ਪੋਰਟ ਭਰੋ।</string>
     <string name="ns_chat_route_none">ਕਨੈਕਟ ਨਹੀਂ ਹੈ</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (ਚੋਣਵਾਂ)</string>
+    <string name="unifomr_v4_detail_msg">ਬੰਦ (ਡਿਫੌਲਟ): ਪੈਡਡ ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ drk ਜਾਂ ਕਿਸੇ ਹੋਰ ਸਰਵਰ ਤੋਂ ਭੇਜੇ ਭੁਗਤਾਨਾਂ ਸਮੇਤ ਹਰ ਭੁਗਤਾਨ ਲੱਭਦੀ ਹੈ। ਚਾਲੂ: UnifOMR v4, ਰੁਝੇਵਿਆਂ ਵਾਲੀਆਂ ਚੇਨਾਂ ਲਈ ਬਣਾਈ ਗਈ। Nym ਜਾਂ Tor ਰਾਹੀਂ ਰੋਜ਼ਾਨਾ ~31.1 MiB ਸੈਸ਼ਨ ਕੀ ਅੱਪਲੋਡ ਕਰਦੀ ਹੈ, ਇਸ ਲਈ ਸ਼ਾਂਤ ਚੇਨਾਂ \'ਤੇ ਆਮ ਸਿੰਕ ਨਾਲੋਂ ਵੱਧ ਕੁੱਲ ਟ੍ਰੈਫਿਕ ਲੱਗਦਾ ਹੈ। ਪ੍ਰਤੀ ਵਿੰਡੋ ਵੱਧ ਤੋਂ ਵੱਧ 20 ਮੇਲ ਵਾਪਸ ਕਰਦੀ ਹੈ ਅਤੇ ਵੱਧ ਆਉਣ \'ਤੇ ਸਪੱਸ਼ਟ ਤੌਰ \'ਤੇ ਰੁਕ ਜਾਂਦੀ ਹੈ। ਡਾਇਰੈਕਟਰੀ ਵਿੱਚ ਵੱਧ ਤੋਂ ਵੱਧ 512 ਐਂਟਰੀਆਂ ਹੁੰਦੀਆਂ ਹਨ (ਅਸਥਾਈ ਸੀਮਾ); ਚੈਟ ਸੰਪਰਕ ਸਿੱਧੀਆਂ ਕੀ ਸਾਂਝੀਆਂ ਕਰ ਸਕਦੇ ਹਨ। DarkFi ਭੁਗਤਾਨ ਪੋਸਟ-ਕੁਆਂਟਮ ਨਹੀਂ ਹਨ।</string>
+    <string name="unifomr_v4_overflow_title">ਬਲਾਕ %1$s \'ਤੇ UnifOMR v4 ਰੁਕਿਆ</string>
+    <string name="unifomr_v4_overflow_body">ਇੱਕ ਸਿੰਕ ਵਿੰਡੋ (ਬਲਾਕ %1$s ਤੋਂ ਸ਼ੁਰੂ) ਵਿੱਚ 20 ਤੋਂ ਵੱਧ ਭੁਗਤਾਨ ਆਏ। ਕੋਈ ਫੰਡ ਨਾ ਛੁੱਟੇ ਇਸ ਲਈ UnifOMR v4 ਰੁਕ ਗਿਆ। ਪੈਡਡ ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ \'ਤੇ ਜਾਣ ਨਾਲ ਉੱਥੋਂ ਅੱਗੇ ਪੜ੍ਹਿਆ ਜਾਵੇਗਾ; ਸਰਵਰ ਇਸ ਰੁਕਾਵਟ ਅਤੇ ਰਿਕਵਰੀ ਡਾਊਨਲੋਡ ਨੂੰ ਦੇਖ ਸਕਦਾ ਹੈ।</string>
+    <string name="unifomr_v4_overflow_action">ਟ੍ਰਾਇਲ ਡੀਕ੍ਰਿਪਸ਼ਨ \'ਤੇ ਜਾਓ</string>
+    <string name="unifomr_v4_directory_full">ਕਲੂ-ਕੀ ਡਾਇਰੈਕਟਰੀ ਭਰ ਗਈ ਹੈ (512 ਐਂਟਰੀਆਂ, ਅਸਥਾਈ ਸੀਮਾ)। ਸਿੰਕ ਚੱਲਦਾ ਰਹੇਗਾ; Nighthawk ਸੰਪਰਕਾਂ ਨਾਲ ਚੈਟ ਵਿੱਚ ਆਪਣੀ ਨਿੱਜੀ ਪੇ ਕੀ ਸਾਂਝੀ ਕਰੋ।</string>
+    <string name="unifomr_v4_clue_key_failed">ਕਲੂ-ਕੀ ਰਜਿਸਟ੍ਰੇਸ਼ਨ ਅਸਫਲ — ਆਪਣੇ ਆਪ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਹੋ ਰਹੀ ਹੈ</string>
+    <string name="chat_share_clue_key">ਨਿੱਜੀ ਪੇ ਕੀ ਸਾਂਝੀ ਕਰੋ</string>
+    <string name="chat_share_clue_key_note">ਇਹ ਕੀ ਸਾਂਝੀ ਕਰਨ ਨਾਲ ਇਹ ਸੰਪਰਕ ਬਿਨਾਂ ਖੋਜ ਕੀਤੇ ਇਸ ਪਤੇ \'ਤੇ UnifOMR v4 ਭੁਗਤਾਨ ਭੇਜ ਸਕਦਾ ਹੈ, ਅਤੇ ਤੁਹਾਡੀ ਚੈਟ ਪਛਾਣ ਉਸ ਭੁਗਤਾਨ ਪਤੇ ਨਾਲ ਜੁੜ ਜਾਂਦੀ ਹੈ।</string>
+    <string name="chat_share_clue_key_queued">ਨਿੱਜੀ ਪੇ ਕੀ ਭੇਜਣ ਲਈ ਕਤਾਰ ਵਿੱਚ ਹੈ।</string>
+    <string name="chat_share_clue_key_already_shared">ਇਸ ਸੰਪਰਕ ਕੋਲ ਤੁਹਾਡੀ ਮੌਜੂਦਾ ਨਿੱਜੀ ਪੇ ਕੀ ਪਹਿਲਾਂ ਹੀ ਹੈ।</string>
+    <string name="chat_payment_notice_incoming">ਭੁਗਤਾਨ ਸੂਚਨਾ</string>
+    <string name="chat_payment_notice_outgoing">ਭੁਗਤਾਨ ਭੇਜਿਆ ਗਿਆ</string>
+    <string name="chat_payment_notice_sent">ਭੇਜਿਆ ਗਿਆ — ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ</string>
+    <string name="chat_payment_notice_pending">ਔਨ-ਚੇਨ ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ — ਬੈਲੇਂਸ ਵਿੱਚ ਨਹੀਂ</string>
+    <string name="chat_payment_notice_maybe_missed">ਅਜੇ ਨਹੀਂ ਮਿਲਿਆ — ਰੀਸਕੈਨ ਦੀ ਲੋੜ ਹੋ ਸਕਦੀ ਹੈ</string>
+    <string name="chat_payment_notice_verified">ਔਨ-ਚੇਨ ਪ੍ਰਮਾਣਿਤ (ਬਲਾਕ %1$s)</string>
+    <string name="chat_payment_notice_expired">ਮਿਆਦ ਪੁੱਗੀ — ਔਨ-ਚੇਨ ਨਹੀਂ ਮਿਲਿਆ</string>
+    <string name="chat_payment_notice_claimed_tx">ਭੇਜਣ ਵਾਲੇ ਵੱਲੋਂ ਦੱਸਿਆ ਲੈਣ-ਦੇਣ (ਅਪ੍ਰਮਾਣਿਤ)</string>
+    <string name="chat_payment_notice_unreadable">ਨਾ-ਪੜ੍ਹਨਯੋਗ ਭੁਗਤਾਨ ਸੂਚਨਾ</string>
+    <string name="chat_receipt_unverified_badge">ਅਪ੍ਰਮਾਣਿਤ ਚੈਟ ਸਥਿਤੀ</string>
 </resources>

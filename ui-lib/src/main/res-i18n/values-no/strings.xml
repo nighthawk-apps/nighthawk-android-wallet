@@ -767,12 +767,11 @@
     <string name="ns_home_sync_block_progress">Blokk %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Synkronisert · blokk %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · kobler til</string>
-    <string name="ns_home_sync_phase_fallback"> · reserve</string>
     <string name="ns_home_sync_phase_fetching"> · henter</string>
     <string name="ns_home_sync_phase_offline"> · ikke tilkoblet</string>
     <string name="ns_home_sync_phase_scanning"> · skanner</string>
     <string name="ns_home_sync_trial">Prøvedekryptering</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + prøvedekryptering som reserve</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 satt på pause</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">Lagre server</string>
     <string name="ns_network_server_section">Server</string>
@@ -832,8 +831,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">Synkronisert · Blokk %1$s</string>
     <string name="ns_sync_trial_decryption">Prøvedekryptering</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · reserve: prøvedekryptering</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 satt på pause — prøvedekryptering kreves</string>
     <string name="ns_tor_network_applied">Tor-proxyinnstillinger er tatt i bruk</string>
     <string name="ns_tor_network_apply">Bruk Tor-proxy</string>
     <string name="ns_tor_network_done">Done</string>
@@ -866,8 +865,8 @@
     <string name="send_fee_unknown">ukjent</string>
     <string name="send_insufficient_balance" formatted="true">Utilstrekkelig saldo. Denne overføringen trenger omtrent %1$s (beløp + gebyr), men du har bare %2$s tilgjengelig. Legg til mer for å fortsette.</string>
     <string name="send_max">MAKS</string>
-    <string name="send_omr_default_hint">UnifOMR er på i Avansert, så denne overføringen bærer også en kompakt ledetråd for mottakere som bruker UnifOMR på en kompatibel server.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 er slått på, så hvert synlige utdata i denne overføringen inneholder et spor for mottakere som bruker UnifOMR v4 på en kompatibel server.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (valgfritt)</string>
     <string name="send_recipient_label">Mottakeradresse</string>
     <string name="send_scheduled_fee_label">Planlagt gebyr (fast)</string>
     <string name="send_token_label">Token</string>
@@ -877,7 +876,6 @@
     <string name="sounds_detail">Spill en kort lyd ved ny chat, tilkobling, sendt transaksjon og mottatt betaling.</string>
     <string name="sounds_title">Lyder</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> åpner snart e-postappen din med en forhåndsutfylt melding.\n\nHusk å trykke send i e-postappen.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Startfane</string>
@@ -978,4 +976,25 @@
     <string name="ns_restore_bad_checksum">Ordene danner ikke en gyldig gjenopprettingsfrase. Kontroller hvert ord og rekkefølgen.</string>
     <string name="ns_network_server_invalid">Skriv inn et vertsnavn eller en IP-adresse og en port fra 1 til 65535.</string>
     <string name="ns_chat_route_none">Ikke tilkoblet</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (valgfritt)</string>
+    <string name="unifomr_v4_detail_msg">Av (standard): utfylt prøvedekryptering finner hver betaling, inkludert sendinger fra drk eller en annen server. På: UnifOMR v4, bygget for travle kjeder. Laster opp ~31.1 MiB sesjonsnøkler daglig over Nym eller Tor, så stille kjeder koster mer total trafikk enn normal synkronisering. Returnerer opptil 20 treff per vindu og pauser synlig hvis flere ankommer. Katalogen rommer opptil 512 oppføringer (midlertidig grense); chatkontakter kan dele nøkler direkte. DarkFi-betalinger er ikke post-kvante.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 satt på pause ved blokk %1$s</string>
+    <string name="unifomr_v4_overflow_body">Mer enn 20 betalinger ankom i ett synkroniseringsvindu (fra blokk %1$s). UnifOMR v4 stoppet slik at ingen midler går tapt. Å bytte til utfylt prøvedekryptering leser videre derfra; serveren kan observere pausen og gjenopprettingsnedlastingen.</string>
+    <string name="unifomr_v4_overflow_action">Bytt til prøvedekryptering</string>
+    <string name="unifomr_v4_directory_full">Katalogen for sporingsnøkler er full (512 oppføringer, midlertidig grense). Synkronisering fortsetter; del din private betalingsnøkkel i chat med Nighthawk-kontakter.</string>
+    <string name="unifomr_v4_clue_key_failed">Registrering av sporingsnøkkel mislyktes — prøver automatisk på nytt</string>
+    <string name="chat_share_clue_key">Del privat betalingsnøkkel</string>
+    <string name="chat_share_clue_key_note">Å dele denne nøkkelen lar denne kontakten sende UnifOMR v4-betalinger til denne adressen uten oppslag, og knytter chatidentiteten din til den betalingsadressen.</string>
+    <string name="chat_share_clue_key_queued">Privat betalingsnøkkel satt i kø for levering.</string>
+    <string name="chat_share_clue_key_already_shared">Denne kontakten har allerede din nåværende private betalingsnøkkel.</string>
+    <string name="chat_payment_notice_incoming">Betalingsvarsel</string>
+    <string name="chat_payment_notice_outgoing">Betaling sendt</string>
+    <string name="chat_payment_notice_sent">Sendt — venter på bekreftelse</string>
+    <string name="chat_payment_notice_pending">Venter på bekreftelse på kjeden — ikke i saldo</string>
+    <string name="chat_payment_notice_maybe_missed">Ikke funnet ennå — kan trenge ny skanning</string>
+    <string name="chat_payment_notice_verified">Bekreftet på kjeden (blokk %1$s)</string>
+    <string name="chat_payment_notice_expired">Utløpt — ikke funnet på kjeden</string>
+    <string name="chat_payment_notice_claimed_tx">Transaksjon oppgitt av avsender (ubekreftet)</string>
+    <string name="chat_payment_notice_unreadable">Uleselig betalingsvarsel</string>
+    <string name="chat_receipt_unverified_badge">Ubekreftet chatstatus</string>
 </resources>

@@ -37,7 +37,7 @@ class MeshRadioScenarioTest {
                     timestampMs = 0L,
                     sender = ByteArray(8) { 2 },
                     recipient = null,
-                    payload = "GetUnifOmrDigest\n".toByteArray(),
+                    payload = "GetOmrDigest\n".toByteArray(),
                 ),
             ) ?: error("encode")
         assertFalse(MeshRadioScenario.deliver(a, r, frame, 1L))

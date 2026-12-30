@@ -441,4 +441,8 @@ private fun DarkfiSynchronizer.toWalletSnapshotFlow() =
             snapshot.copy(fallbackReason = reason)
         }.combine(fallbackUserMessage) { snapshot, message ->
             snapshot.copy(fallbackUserMessage = message)
+        }.combine(omrOverflowHeight) { snapshot, overflowHeight ->
+            snapshot.copy(omrOverflowHeight = overflowHeight)
+        }.combine(clueKeyStatus) { snapshot, clueStatus ->
+            snapshot.copy(clueKeyStatus = clueStatus)
         }

@@ -454,8 +454,8 @@
     <string name="ns_sync_notifications_text">Připomínka, abyste peněženku udržovali aktuální</string>
     <string name="ns_sync_synced_block">Synchronizováno · blok %1$s</string>
     <string name="ns_sync_trial_decryption">Zkušební dešifrování</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · záloha zkušebním dešifrováním</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 pozastaveno — je vyžadováno zkušební dešifrování</string>
     <string name="ns_syncing_wallet">Synchronizace…%1$.2f%%</string>
     <string name="ns_time_utc">Čas (UTC)</string>
     <string name="ns_tor_network_applied">Nastavení proxy Tor je použité</string>
@@ -545,8 +545,8 @@
     <string name="send_fee_unknown">neznámý</string>
     <string name="send_insufficient_balance" formatted="true">Nedostatečný zůstatek. Tento převod potřebuje asi %1$s (částka + poplatek), ale k dispozici máte jen %2$s. Doplňte prostředky a pokračujte.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">V pokročilém nastavení je zapnutý UnifOMR, proto tento převod nese i malou nápovědu pro příjemce, kteří používají UnifOMR na kompatibilním serveru.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (volitelné)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 je zapnuto, takže každý viditelný výstup tohoto převodu nese nápovědu pro příjemce používající UnifOMR v4 na kompatibilním serveru.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (volitelné)</string>
     <string name="send_recipient_label">Adresa příjemce</string>
     <string name="send_scheduled_fee_label">Naplánovaný poplatek (pevný)</string>
     <string name="send_token_label">Token</string>
@@ -561,8 +561,6 @@
     <string name="settings_rescan">Znovu prohledat blockchain</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB potřeba k pokračování </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (volitelné)</string>
-    <string name="strict_omr_only_detail_msg">Vypnuto (výchozí): zkušební dešifrování najde každou platbu přímo z poznámky (note), i platby z drk nebo z jiného serveru. Zapnuto: UnifOMR v3. Server najde vaše platby, aniž by zjistil, které jsou vaše, ale takto dorazí jen platby od odesílatelů, kteří na tomto serveru také používají UnifOMR. Přes Nym nebo Tor se jednou nahraje detekční klíč o velikosti asi 30 MiB.</string>
     <string name="support_back_content_description">Zpět</string>
     <string name="support_confirmation_dialog_cancel">Zrušit</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -880,12 +878,11 @@
     <string name="ns_home_sync_block_progress">Blok %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Synchronizováno · blok %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · připojování</string>
-    <string name="ns_home_sync_phase_fallback"> · záložní</string>
     <string name="ns_home_sync_phase_fetching"> · načítání</string>
     <string name="ns_home_sync_phase_offline"> · nepřipojeno</string>
     <string name="ns_home_sync_phase_scanning"> · skenování</string>
     <string name="ns_home_sync_trial">Zkušební dešifrování</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + záložní zkušební dešifrování</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 pozastaveno</string>
     <string name="ns_network_server_save">Uložit server</string>
     <string name="ns_network_server_section">Server</string>
     <string name="ns_password_hide">Skrýt heslo</string>
@@ -1004,4 +1001,25 @@
     <string name="daemon_restart_dialog_body">Peněženka a chat se na chvíli odpojí a znovu připojí. Klíče zůstávají v tomto telefonu.</string>
     <string name="daemon_restart_dialog_confirm">Restartovat</string>
     <string name="daemon_restart_dialog_cancel">Zrušit</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (volitelné)</string>
+    <string name="unifomr_v4_detail_msg">Vypnuto (výchozí): doplněné zkušební dešifrování najde každou platbu, včetně plateb z drk nebo jiného serveru. Zapnuto: UnifOMR v4, navržené pro rušné řetězce. Denně nahrává ~31.1 MiB klíčů relace přes Nym nebo Tor, takže u klidných řetězců spotřebuje více celkových dat než běžná synchronizace. Vrací až 20 shod na okno a viditelně se pozastaví, pokud jich dorazí víc. Adresář pojme až 512 záznamů (dočasný limit); kontakty v chatu mohou klíče sdílet přímo. Platby DarkFi nejsou postkvantové.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 se zastavilo na bloku %1$s</string>
+    <string name="unifomr_v4_overflow_body">V jednom synchronizačním okně (od bloku %1$s) dorazilo více než 20 plateb. UnifOMR v4 se zastavilo, aby žádné prostředky nezapadly. Přepnutím na doplněné zkušební dešifrování budete pokračovat odtud; server může pauzu i stažení obnovy zaznamenat.</string>
+    <string name="unifomr_v4_overflow_action">Přepnout na zkušební dešifrování</string>
+    <string name="unifomr_v4_directory_full">Adresář klíčů stop je plný (512 záznamů, dočasný limit). Synchronizace dál funguje; sdílejte svůj soukromý platební klíč v chatu s kontakty Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Registrace klíče stop selhala — zkouším znovu automaticky</string>
+    <string name="chat_share_clue_key">Sdílet soukromý platební klíč</string>
+    <string name="chat_share_clue_key_note">Sdílení tohoto klíče umožní tomuto kontaktu posílat platby UnifOMR v4 na tuto adresu bez vyhledávání v adresáři a propojí vaši chatovací identitu s touto platební adresou.</string>
+    <string name="chat_share_clue_key_queued">Soukromý platební klíč byl zařazen k odeslání.</string>
+    <string name="chat_share_clue_key_already_shared">Tento kontakt už váš aktuální soukromý platební klíč má.</string>
+    <string name="chat_payment_notice_incoming">Oznámení o platbě</string>
+    <string name="chat_payment_notice_outgoing">Platba odeslána</string>
+    <string name="chat_payment_notice_sent">Odesláno — čeká na potvrzení</string>
+    <string name="chat_payment_notice_pending">Čeká na potvrzení na řetězci — není v zůstatku</string>
+    <string name="chat_payment_notice_maybe_missed">Zatím nenalezeno — může být potřeba přeskenovat</string>
+    <string name="chat_payment_notice_verified">Ověřeno na řetězci (blok %1$s)</string>
+    <string name="chat_payment_notice_expired">Vypršelo — nenalezeno na řetězci</string>
+    <string name="chat_payment_notice_claimed_tx">Transakce uvedená odesílatelem (neověřeno)</string>
+    <string name="chat_payment_notice_unreadable">Nečitelné oznámení o platbě</string>
+    <string name="chat_receipt_unverified_badge">Neověřený stav v chatu</string>
 </resources>

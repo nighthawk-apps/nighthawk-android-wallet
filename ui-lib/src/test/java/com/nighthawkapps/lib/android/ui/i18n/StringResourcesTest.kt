@@ -17,7 +17,16 @@ class StringResourcesTest {
     @Test
     fun noLanguageShowsARetiredLabel() {
         assertTrue("found ${strings.size} string files", strings.size > 36)
-        val retired = listOf("UnifOMR v1", "UnifOMR v2", "darkirc_exec", "127.0.0.1:6667", "adb reverse")
+        val retired =
+            listOf(
+                "UnifOMR v1",
+                "UnifOMR v2",
+                "UnifOMR v3",
+                "unifomr-v2",
+                "darkirc_exec",
+                "127.0.0.1:6667",
+                "adb reverse",
+            )
         val hits =
             strings.flatMap { (file, entries) ->
                 entries
@@ -38,6 +47,52 @@ class StringResourcesTest {
                     .map { (name, text) -> "${file.parentFile?.name}/$name: $text" }
             }
         assertEquals(emptyList<String>(), hits)
+    }
+
+    @Test
+    fun everyUnifomrV4KeyExistsInEveryLocaleAndRemovedKeysAreGone() {
+        val removed = setOf("strict_omr_only", "strict_omr_only_detail_msg", "ns_home_sync_phase_fallback")
+        val required =
+            listOf(
+                "unifomr_v4_title",
+                "unifomr_v4_detail_msg",
+                "send_omr_scheme_label",
+                "send_omr_default_hint",
+                "ns_sync_unifomr",
+                "ns_sync_unifomr_fallback",
+                "ns_home_sync_unifomr_fallback",
+                "unifomr_v4_overflow_title",
+                "unifomr_v4_overflow_body",
+                "unifomr_v4_overflow_action",
+                "unifomr_v4_directory_full",
+                "unifomr_v4_clue_key_failed",
+                "chat_share_clue_key",
+                "chat_share_clue_key_note",
+                "chat_share_clue_key_queued",
+                "chat_share_clue_key_already_shared",
+                "chat_payment_notice_incoming",
+                "chat_payment_notice_outgoing",
+                "chat_payment_notice_sent",
+                "chat_payment_notice_pending",
+                "chat_payment_notice_maybe_missed",
+                "chat_payment_notice_verified",
+                "chat_payment_notice_expired",
+                "chat_payment_notice_claimed_tx",
+                "chat_payment_notice_unreadable",
+                "chat_receipt_unverified_badge",
+            )
+        val removedHits =
+            strings.flatMap { (file, entries) ->
+                entries.keys.filter { it in removed }.map { "${file.parentFile?.name}/$it" }
+            }
+        assertEquals(emptyList<String>(), removedHits)
+        val localeFiles = strings.filterKeys { it.parentFile?.name != "values" }
+        assertEquals(36, localeFiles.size)
+        val missingHits =
+            localeFiles.flatMap { (file, entries) ->
+                required.filter { it !in entries }.map { "${file.parentFile?.name}/$it" }
+            }
+        assertEquals(emptyList<String>(), missingHits)
     }
 
     private fun specifiers(text: String): List<String> =

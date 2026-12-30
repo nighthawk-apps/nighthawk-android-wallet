@@ -9,7 +9,6 @@ enum class DarkfiSyncStatus {
     SCANNING,
     SYNCED,
     RETRYING,
-    DEGRADED,
     ERROR,
     STOPPED,
 

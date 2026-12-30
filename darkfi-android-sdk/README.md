@@ -24,7 +24,8 @@ Observe `status`, `progress`, `tokenBalances`, `transactions` and `walletErrors`
 | `submitTransfer`, `estimateTransferFee` | Send DRK or a token, with an optional memo. Success means that lightwalletd confirmed the transaction is in its mempool |
 | `getTransactionPaymentMemo`, `getRecipients` | Memo and recipient of a transaction |
 | `refreshNow` | Sync now |
-| `setStrictOmrOnly` | Turns UnifOMR v3 on or off for the open wallet |
+| `setUnifomrV4Enabled` | Turns UnifOMR v4 on or off for the open wallet |
+| `shareClueKey`, `sendPaymentNotice`, `parsePaymentNotice` | Wallet frames (`NHCLUE1:`, `NHPAY1:`) for verified `"omr4"` Double Ratchet DM contacts |
 | `daoCreate(name, proposerLimit, quorum, earlyExecQuorum, approvalRatio, govTokenId)` | Creates a DAO and keeps all six role keys. A blank `earlyExecQuorum` means the same value as `quorum` |
 | `daoImport(name, toml)`, `daoExportRole(daoName, role)` | Read and write drk TOML. `role` is `proposer`, `voter`, `executor` or `all` |
 | `daoFund`, `daoProposeTransfer`, `daoVote`, `daoTreasury` | Fund the treasury, propose a payment, vote yes or no, list treasury balances |
@@ -41,7 +42,8 @@ Observe `status`, `progress`, `tokenBalances`, `transactions` and `walletErrors`
 | `status`, `status_message` | State, and the sentence to show |
 | `scanned_height`, `chain_tip` | Progress |
 | `sync_method` | `TrialDecrypt` (default) or `UnifOmr` |
-| `fallback_reason`, `fallback_user_message` | Why UnifOMR is not working, if it is on |
+| `fallback_reason`, `fallback_user_message`, `omr_overflow_height` | Why UnifOMR v4 halted (`status = Error`); `omr_overflow_height` names the first unread block on `OmrWindowOverflow` |
+| `clue_key_status` | Whether senders can find this wallet's clue keys on the server (`Unknown`, `Registered`, `DirectoryFull`, `Failed`) |
 | `proto_version_mismatch` | The server speaks another major version; the app or the server needs an update |
 
 ## Tests

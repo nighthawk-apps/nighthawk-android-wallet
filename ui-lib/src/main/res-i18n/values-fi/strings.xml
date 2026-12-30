@@ -767,12 +767,11 @@
     <string name="ns_home_sync_block_progress">Lohko %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Synkronoitu · lohko %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · yhdistetään</string>
-    <string name="ns_home_sync_phase_fallback"> · varayhteys</string>
     <string name="ns_home_sync_phase_fetching"> · haetaan</string>
     <string name="ns_home_sync_phase_offline"> · ei yhteyttä</string>
     <string name="ns_home_sync_phase_scanning"> · skannataan</string>
     <string name="ns_home_sync_trial">Kokeilupurku</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + kokeilupurku varalla</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 keskeytetty</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">Tallenna palvelin</string>
     <string name="ns_network_server_section">Palvelin</string>
@@ -832,8 +831,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">Synkronoitu · Lohko %1$s</string>
     <string name="ns_sync_trial_decryption">Kokeilupurku</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · kokeilupurku varalla</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 keskeytetty — kokeileva salauksenpurku vaaditaan</string>
     <string name="ns_tor_network_applied">Tor-välityspalvelimen asetukset otettu käyttöön</string>
     <string name="ns_tor_network_apply">Käytä Tor-välityspalvelinta</string>
     <string name="ns_tor_network_done">Done</string>
@@ -866,8 +865,8 @@
     <string name="send_fee_unknown">tuntematon</string>
     <string name="send_insufficient_balance" formatted="true">Saldo ei riitä. Tämä siirto tarvitsee noin %1$s (summa + palkkio), mutta käytettävissä on vain %2$s. Lisää varoja jatkaaksesi.</string>
     <string name="send_max">KAIKKI</string>
-    <string name="send_omr_default_hint">UnifOMR on käytössä lisäasetuksissa, joten tässä siirrossa on myös tiivis vihje vastaanottajille, jotka käyttävät UnifOMR:ää yhteensopivalla palvelimella.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 on käytössä, joten jokainen tämän siirron näkyvä tuloste sisältää vihjeen vastaanottajille, jotka käyttävät UnifOMR v4:ää yhteensopivalla palvelimella.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (valinnainen)</string>
     <string name="send_recipient_label">Saajan osoite</string>
     <string name="send_scheduled_fee_label">Ajastettu palkkio (kiinteä)</string>
     <string name="send_token_label">Tokeni</string>
@@ -877,7 +876,6 @@
     <string name="sounds_detail">Toista lyhyt ääni uudesta keskustelusta, yhteydestä, lähetetystä tapahtumasta ja saapuneesta maksusta.</string>
     <string name="sounds_title">Äänet</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> avaa kohta sähköpostisovelluksesi esitäytetyllä viestillä.\n\nMuista painaa Lähetä sähköpostisovelluksessa.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Aloitusvälilehti</string>
@@ -978,4 +976,25 @@
     <string name="ns_restore_bad_checksum">Näistä sanoista ei muodostu kelvollista palautuslausetta. Tarkista jokainen sana ja järjestys.</string>
     <string name="ns_network_server_invalid">Anna isäntänimi tai IP-osoite ja portti väliltä 1–65535.</string>
     <string name="ns_chat_route_none">Ei yhteyttä</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (valinnainen)</string>
+    <string name="unifomr_v4_detail_msg">Pois (oletus): täytetty kokeileva salauksenpurku löytää jokaisen maksun, mukaan lukien lähetykset drk:stä tai toiselta palvelimelta. Päällä: UnifOMR v4, suunniteltu vilkkaille ketjuille. Lähettää ~31.1 MiB istuntoavaimia päivässä Nymin tai Torin kautta, joten hiljaisilla ketjuilla kokonaisliikenne on normaalia synkronointia suurempi. Palauttaa enintään 20 osumaa ikkunaa kohden ja pysähtyy näkyvästi, jos niitä saapuu enemmän. Hakemistoon mahtuu enintään 512 tietuetta (väliaikainen raja); chat-yhteystiedot voivat jakaa avaimia suoraan. DarkFi-maksut eivät ole kvanttiturvallisia.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 pysähtyi lohkossa %1$s</string>
+    <string name="unifomr_v4_overflow_body">Yhdessä synkronointi-ikkunassa (lohkosta %1$s alkaen) saapui yli 20 maksua. UnifOMR v4 pysähtyi, jotta varoja ei jää huomaamatta. Vaihtamalla täytettyyn kokeilevaan salauksenpurkuun lukeminen jatkuu siitä; palvelin voi havaita tauon ja palautuslatauksen.</string>
+    <string name="unifomr_v4_overflow_action">Vaihda kokeilevaan salauksenpurkuun</string>
+    <string name="unifomr_v4_directory_full">Vihjeavainhakemisto on täynnä (512 tietuetta, väliaikainen raja). Synkronointi jatkuu normaalisti; jaa yksityinen maksuavaimesi chatissa Nighthawk-yhteystietojen kanssa.</string>
+    <string name="unifomr_v4_clue_key_failed">Vihjeavaimen rekisteröinti epäonnistui — yritetään uudelleen automaattisesti</string>
+    <string name="chat_share_clue_key">Jaa yksityinen maksuavain</string>
+    <string name="chat_share_clue_key_note">Tämän avaimen jakaminen antaa yhteystiedon lähettää UnifOMR v4 -maksuja tähän osoitteeseen ilman hakemistohakua ja yhdistää chat-identiteettisi kyseiseen maksuosoitteeseen.</string>
+    <string name="chat_share_clue_key_queued">Yksityinen maksuavain on jonossa lähetystä varten.</string>
+    <string name="chat_share_clue_key_already_shared">Tällä yhteystiedolla on jo nykyinen yksityinen maksuavaimesi.</string>
+    <string name="chat_payment_notice_incoming">Maksuilmoitus</string>
+    <string name="chat_payment_notice_outgoing">Maksu lähetetty</string>
+    <string name="chat_payment_notice_sent">Lähetetty — odottaa vahvistusta</string>
+    <string name="chat_payment_notice_pending">Odottaa vahvistusta ketjussa — ei näy saldossa</string>
+    <string name="chat_payment_notice_maybe_missed">Ei löytynyt vielä — saattaa vaatia uudelleenskannauksen</string>
+    <string name="chat_payment_notice_verified">Vahvistettu ketjussa (lohko %1$s)</string>
+    <string name="chat_payment_notice_expired">Vanhentunut — ei löytynyt ketjusta</string>
+    <string name="chat_payment_notice_claimed_tx">Lähettäjän ilmoittama tapahtuma (vahvistamaton)</string>
+    <string name="chat_payment_notice_unreadable">Lukukelvoton maksuilmoitus</string>
+    <string name="chat_receipt_unverified_badge">Vahvistamaton chat-tila</string>
 </resources>

@@ -4,8 +4,9 @@ package com.nighthawkapps.lib.android.ui.screen.send.model
  * Multi-step Nighthawk send wizard.
  * Amount → Recipient → Memo → Review → Sending → Success | Failed
  *
- * OMR/OMD (PerfOMR) is always applied in Rust [build_transfer]/[broadcast_transfer]
- * (envelope + RegisterOmrClue); the UI does not offer a scheme toggle.
+ * Rust [build_transfer] returns an opaque `nhTxEnv1` envelope (carrying the payment notice
+ * and, when UnifOMR v4 is on, the clue and encrypted metadata). Pass those bytes unmodified
+ * to [broadcast_transfer]; the UI does not offer a per-transfer scheme toggle.
  */
 enum class SendStage {
     Amount,

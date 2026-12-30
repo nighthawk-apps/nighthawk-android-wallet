@@ -82,6 +82,9 @@ class ChatNetworkTest {
                     gateway.daemonStatus = "failed"
                     val preferences = DarkfiChatPreferences(app)
                     preferences.useEmbeddedTor = false
+                    // AppTorCoordinator.ensureSocksReady probes 9050/9150 on 127.0.0.1; a non-loopback host
+                    // keeps this unit test isolated from any Tor daemon running on the host machine.
+                    preferences.socksHost = "tor.invalid"
                     preferences.socksPort = 1
                     preferences.privacyNetwork = PrivacyNetwork.Tor
                     controller.connectionState.first { it == DarkfiChatConnectionState.Error }
@@ -91,6 +94,7 @@ class ChatNetworkTest {
                     while (controller.diagnosticDetail.value !in torWasTried && gateway.startedTransports.size == 1) {
                         delay(20L)
                     }
+                    assertTrue(controller.diagnosticDetail.value in torWasTried)
                 }
             }
             assertEquals(listOf(DarkircTransport.DIRECT), gateway.startedTransports.toList())

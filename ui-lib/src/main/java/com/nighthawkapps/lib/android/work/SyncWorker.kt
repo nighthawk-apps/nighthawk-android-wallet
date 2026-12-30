@@ -90,7 +90,6 @@ class SyncWorker(
         private fun isTerminalTick(tick: SyncAttemptTick): Boolean =
             when (tick.status) {
                 DarkfiSyncStatus.ERROR,
-                DarkfiSyncStatus.DEGRADED,
                 DarkfiSyncStatus.DISCONNECTED,
                 DarkfiSyncStatus.STOPPED,
                 DarkfiSyncStatus.PROTO_MISMATCH,

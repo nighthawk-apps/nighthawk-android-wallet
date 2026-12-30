@@ -1,5 +1,6 @@
 package com.nighthawkapps.lib.android.sdk.chat
 
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentMemo
 import java.security.MessageDigest
@@ -62,6 +63,7 @@ data class NighthawkContact(
     val nhId: String? = null,
     val dmEpoch: Int? = null,
     val capabilities: List<String> = emptyList(),
+    val signatureVerified: Boolean = false,
 )
 
 object ChatInvoices {
@@ -145,8 +147,48 @@ object ChatInvoices {
 
 /** True when a payment card says all of [text], so the raw link or receipt line need not be shown. */
 fun isOnlyChatPayment(text: String): Boolean =
-    ChatReceiptCodec.parse(text) != null ||
+    ChatWalletFrames.isPaymentNoticeFrame(text) ||
+        ChatReceiptCodec.parse(text) != null ||
         (text.trim().none(Char::isWhitespace) && ChatInvoices.parse(text) != null)
+
+/** Helpers for `NHCLUE1:` and `NHPAY1:` wallet frames carried inside Double Ratchet DMs. */
+object ChatWalletFrames {
+    const val CLUE_KEY_PREFIX = "NHCLUE1:"
+    const val PAYMENT_NOTICE_PREFIX = "NHPAY1:"
+    private const val OMR4_CAPABILITY = "omr4"
+    private const val SHORT_TOKEN_LEN = 8
+    private const val SHORT_TOKEN_MIN_LEN = 12
+
+    fun isClueKeyFrame(text: String): Boolean = text.trimStart().startsWith(CLUE_KEY_PREFIX)
+
+    fun isPaymentNoticeFrame(text: String): Boolean = text.trimStart().startsWith(PAYMENT_NOTICE_PREFIX)
+
+    fun isReservedWalletFrame(text: String): Boolean = isClueKeyFrame(text) || isPaymentNoticeFrame(text)
+
+    fun contactSupportsWalletFrames(
+        contact: NighthawkContact?,
+        ratchetCapable: Boolean,
+    ): Boolean =
+        contact != null &&
+            contact.signatureVerified &&
+            ratchetCapable &&
+            contact.capabilities.any { it.equals(OMR4_CAPABILITY, ignoreCase = true) }
+
+    fun formatNoticeAmount(
+        valueAtomic: Long,
+        tokenId: String,
+        tokenLabel: String?,
+    ): String {
+        val label =
+            tokenLabel?.trim()?.takeIf { it.isNotEmpty() }
+                ?: if (tokenId.length > SHORT_TOKEN_MIN_LEN) {
+                    "${tokenId.take(SHORT_TOKEN_LEN)}…"
+                } else {
+                    tokenId
+                }
+        return "${DarkfiAmountFormatter.formatAtomic(valueAtomic)} $label"
+    }
+}
 
 object ChatReceiptCodec {
     const val PREFIX = "nh-receipt:v1"

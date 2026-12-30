@@ -40,13 +40,21 @@ Android backups are off (`allowBackup="false"`), so none of this leaves the phon
 - Each block must name the previous one as its parent. A mismatch, or a tip that moves backwards, rolls the wallet back: later coins are removed and spends undone.
 - The wallet stores which network and chain it synced from. A server that reports another one is refused.
 - Changing the server drops the tip and UnifOMR state of the old one.
-- With UnifOMR on, a server that stops offering it is refused instead of quietly switching to another method.
-- Requests cover fixed, padded ranges, so the server does not learn the wallet's exact position.
+- With UnifOMR v4 on, a server that stops offering it or overflows the 20-match window cap halts sync (`status = Error`) instead of quietly switching to another method.
+- Requests cover aligned padded ranges, so the server does not learn the wallet's exact position.
+- Clue-key sharing (`NHCLUE1:`) runs only for signature-verified `"omr4"` Double Ratchet contacts, after an explicit user action (with privacy disclosure) or when sending a payment request in that DM.
+- Payment notices (`NHPAY1:`) are verified strictly locally against normal sync (zero targeted RPCs). A sender-claimed `tx_hash` stays collapsed and labeled unverified, and `notice:...` rows are never shown as verified DarkFi transaction IDs or passed to a block explorer.
+- Raw `NHCLUE1:` frames are dropped without rendering or storing, and manual `NHCLUE1:` / `NHPAY1:` sends are refused.
+- All v4 OMR, compact PIR, and directory RPCs are forbidden on BLE mesh.
 
 ## What is left
 
 - A 6-digit PIN protects against a person holding the phone, not against someone who can copy the Keystore-protected files off a compromised phone.
 - Biometric unlock replaces the PIN for that session.
 - The price service can change its certificate before an app update ships; prices then disappear.
-- With UnifOMR on, payments from senders that do not use it stay invisible until it is switched off. The wallet then checks those blocks again by itself.
+- With UnifOMR v4 on, each window returns up to 20 matches and pauses visibly if more arrive. The server can observe that halt and any recovery download via padded trial decryption.
+- UnifOMR v4 uploads ~31.1 MiB of session keys daily over Nym or Tor, so quiet chains cost more total traffic than normal sync.
+- The clue-key directory holds up to 512 entries (temporary limit); when full, registration fails non-fatally and chat contacts can share clue keys directly.
+- Sharing a clue key links a chat identity (`NHID` / DM key) to that payment address.
+- **DarkFi payments are not post-quantum.** UnifOMR v4 (RLWE) and Nighthawk DMs/TLS (ML-KEM-768 hybrid) protect detection and transport, not DarkFi's Pasta/ECDLP payment keys, note encryption, Schnorr signatures, or Halo2 proofs.
 - A contact who has your Nighthawk ID can recognise you wherever you use it.

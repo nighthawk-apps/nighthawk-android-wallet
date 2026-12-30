@@ -4,12 +4,19 @@ import com.nighthawkapps.lib.android.sdk.chat.ChatReceipt
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptPhase
 import java.util.UUID
 
-/** Set while Send is open for a private chat: who gets a receipt, and for which address. */
+/** Set while Send is open for a private chat: who gets a payment notice or legacy receipt. */
 data class ChatPayment(
     val address: String,
     val contact: String,
+    val supportsWalletFrames: Boolean = false,
 ) {
-    /** What was really sent. Null when it went to another recipient or in another token. */
+    /** True when this transfer pays the exact DRK request that opened Send from chat. */
+    fun matchesTransfer(
+        recipient: String,
+        isDrk: Boolean,
+    ): Boolean = isDrk && recipient.trim() == address
+
+    /** Legacy `nh-receipt:v1` payload for non-`omr4` contacts; null for `omr4` or mismatched transfers. */
     fun receipt(
         recipient: String,
         amount: String,
@@ -17,7 +24,7 @@ data class ChatPayment(
         isDrk: Boolean,
         txId: String,
     ): ChatReceipt? {
-        if (!isDrk || recipient.trim() != address) return null
+        if (supportsWalletFrames || !matchesTransfer(recipient = recipient, isDrk = isDrk)) return null
         return ChatReceipt(
             id = UUID.randomUUID().toString(),
             phase = ChatReceiptPhase.Broadcasted,

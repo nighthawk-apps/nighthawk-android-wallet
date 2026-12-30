@@ -119,7 +119,7 @@ class LocalnetMoonshineE2eTest {
         val trialAtomic = args.getString("e2e_trial_atomic")?.toLongOrNull() ?: 100_000_000L
         DarkfiChatPreferences(context).apply {
             privacyNetwork = PrivacyNetwork.Direct
-            strictOmrOnly = false
+            unifomrV4Enabled = false
         }
         val created =
             runBlocking {
@@ -131,9 +131,9 @@ class LocalnetMoonshineE2eTest {
             }.copyWithEndpoint(lightwalletdEndpoint())
         val handle = DarkfiMobileFfiApi.openWallet(context, created)
         try {
-            handle.setStrictOmrOnly(false)
+            handle.setUnifomrV4Enabled(false)
             val address = handle.primaryDepositAddress()
-            note("TRIAL_ADDRESS $address strict=${handle.strictOmrOnly()}")
+            note("TRIAL_ADDRESS $address unifomrV4=${handle.unifomrV4Enabled()}")
             val height = waitUntilSynced(handle)
             note("TRIAL_READY height=$height")
             val both = waitForBalanceAtLeast(handle, trialAtomic, 8 * 60)
@@ -169,7 +169,7 @@ class LocalnetMoonshineE2eTest {
 
         DarkfiChatPreferences(context).apply {
             privacyNetwork = PrivacyNetwork.Direct
-            strictOmrOnly = true
+            unifomrV4Enabled = true
         }
 
         val created =
@@ -197,8 +197,8 @@ class LocalnetMoonshineE2eTest {
             }
             note("STRICT_MISSED_NOOMR balance=$held")
 
-            handle.setStrictOmrOnly(false)
-            note("TRIAL_ON strict=${handle.strictOmrOnly()}")
+            handle.setUnifomrV4Enabled(false)
+            note("TRIAL_ON unifomrV4=${handle.unifomrV4Enabled()}")
             val rewindTo = readyHeight.coerceAtLeast(1L).toUInt()
             val reorg = handle.handleReorgRecovery(rewindTo)
             note("REWOUND to=$rewindTo invalidated=${reorg.blocksInvalidated}")

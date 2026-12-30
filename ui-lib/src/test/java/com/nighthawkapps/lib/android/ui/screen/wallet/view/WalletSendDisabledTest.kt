@@ -29,7 +29,6 @@ class WalletSendDisabledTest {
         assertFalse(shouldShowFlowSyncWave(DarkfiSyncStatus.DISCONNECTED))
         assertFalse(shouldShowFlowSyncWave(DarkfiSyncStatus.ERROR))
         assertFalse(shouldShowFlowSyncWave(DarkfiSyncStatus.STOPPED))
-        assertFalse(shouldShowFlowSyncWave(DarkfiSyncStatus.DEGRADED))
         assertFalse(shouldShowFlowSyncWave(DarkfiSyncStatus.PROTO_MISMATCH))
         assertFalse(shouldShowFlowSyncWave(DarkfiSyncStatus.SYNCED))
     }

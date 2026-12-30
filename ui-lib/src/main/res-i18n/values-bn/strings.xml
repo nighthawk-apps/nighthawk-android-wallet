@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">ব্লক %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">সিঙ্ক হয়েছে · ব্লক %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · সংযোগ হচ্ছে</string>
-    <string name="ns_home_sync_phase_fallback"> · ফলব্যাক</string>
     <string name="ns_home_sync_phase_fetching"> · আনা হচ্ছে</string>
     <string name="ns_home_sync_phase_offline"> · সংযুক্ত নয়</string>
     <string name="ns_home_sync_phase_scanning"> · স্ক্যান হচ্ছে</string>
     <string name="ns_home_sync_trial">ট্রায়াল ডিক্রিপশন</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ট্রায়াল ডিক্রিপশন ফলব্যাক</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 বিরতি দেওয়া হয়েছে</string>
     <string name="ns_mesh_on_badge">মেশ</string>
     <string name="ns_network_server_save">সার্ভার সেভ করুন</string>
     <string name="ns_network_server_section">সার্ভার</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">সিঙ্ক হয়েছে · ব্লক %1$s</string>
     <string name="ns_sync_trial_decryption">ট্রায়াল ডিক্রিপশন</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · ট্রায়াল-ডিক্রিপ্ট ফলব্যাক</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 বিরতিতে — ট্রায়াল ডিক্রিপশন প্রয়োজন</string>
     <string name="ns_tor_network_applied">Tor প্রক্সি সেটিং প্রয়োগ হয়েছে</string>
     <string name="ns_tor_network_apply">Tor প্রক্সি প্রয়োগ করুন</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">অজানা</string>
     <string name="send_insufficient_balance" formatted="true">ব্যালেন্স যথেষ্ট নয়। এই স্থানান্তরে প্রায় %1$s লাগে (পরিমাণ + ফি), আপনার কাছে আছে %2$s। চালিয়ে যেতে আরও টাকা যোগ করুন।</string>
     <string name="send_max">সর্বোচ্চ</string>
-    <string name="send_omr_default_hint">উন্নত সেটিংসে UnifOMR চালু আছে, তাই এই স্থানান্তরে একটি কমপ্যাক্ট সূত্রও থাকে, সামঞ্জস্যপূর্ণ সার্ভারে UnifOMR ব্যবহারকারী প্রাপকদের জন্য।</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (অপ্ট-ইন)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 চালু আছে, তাই এই ট্রান্সফারের প্রতিটি দৃশ্যমান আউটপুটে একটি সামঞ্জস্যপূর্ণ সার্ভারে UnifOMR v4 ব্যবহারকারী প্রাপকদের জন্য একটি সূত্র থাকে।</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (ঐচ্ছিক)</string>
     <string name="send_recipient_label">প্রাপকের ঠিকানা</string>
     <string name="send_scheduled_fee_label">নির্ধারিত ফি (স্থির)</string>
     <string name="send_token_label">টোকেন</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">নতুন চ্যাট, সংযোগ, পাঠানো লেনদেন ও পাওয়া পেমেন্টে একটি ছোট শব্দ বাজান।</string>
     <string name="sounds_title">শব্দ</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (অপ্ট-ইন)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> আগে থেকে ভরা একটি বার্তা নিয়ে আপনার ইমেইল অ্যাপ খুলতে যাচ্ছে।\n\nইমেইল অ্যাপে পাঠান টিপতে ভুলবেন না।</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">শুরুর ট্যাব</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">এই শব্দগুলো দিয়ে বৈধ পুনরুদ্ধার বাক্যাংশ হয় না। প্রতিটি শব্দ ও ক্রম দেখে নিন।</string>
     <string name="ns_network_server_invalid">একটি হোস্ট নাম বা IP ঠিকানা এবং 1 থেকে 65535-এর মধ্যে একটি পোর্ট লিখুন।</string>
     <string name="ns_chat_route_none">সংযুক্ত নয়</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (ঐচ্ছিক)</string>
+    <string name="unifomr_v4_detail_msg">বন্ধ (ডিফল্ট): প্যাডেড ট্রায়াল ডিক্রিপশন drk বা অন্য সার্ভার থেকে পাঠানোসহ প্রতিটি পেমেন্ট খুঁজে পায়। চালু: UnifOMR v4, ব্যস্ত চেইনের জন্য তৈরি। Nym বা Tor-এর মাধ্যমে প্রতিদিন ~31.1 MiB সেশন কী আপলোড করে, তাই শান্ত চেইনে সাধারণ সিঙ্কের চেয়ে বেশি মোট ট্রাফিক খরচ হয়। প্রতি উইন্ডোতে সর্বোচ্চ 20টি মিল ফেরত দেয় এবং আরও বেশি এলে স্পষ্টভাবে থেমে যায়। ডিরেক্টরিতে সর্বোচ্চ 512টি এন্ট্রি রাখা যায় (অস্থায়ী সীমা); চ্যাট পরিচিতরা সরাসরি কী শেয়ার করতে পারেন। DarkFi পেমেন্ট পোস্ট-কোয়ান্টাম নয়।</string>
+    <string name="unifomr_v4_overflow_title">ব্লক %1$s-এ UnifOMR v4 থেমে গেছে</string>
+    <string name="unifomr_v4_overflow_body">একটি সিঙ্ক উইন্ডোতে (ব্লক %1$s থেকে শুরু করে) 20টির বেশি পেমেন্ট এসেছে। কোনো তহবিল যেন বাদ না পড়ে সেজন্য UnifOMR v4 থেমে গেছে। প্যাডেড ট্রায়াল ডিক্রিপশনে স্যুইচ করলে সেখান থেকে বাকিটা পড়া যাবে; সার্ভার এই বিরতি ও পুনরুদ্ধার ডাউনলোড লক্ষ্য করতে পারে।</string>
+    <string name="unifomr_v4_overflow_action">ট্রায়াল ডিক্রিপশনে যান</string>
+    <string name="unifomr_v4_directory_full">ক্লু-কী ডিরেক্টরি পূর্ণ (512টি এন্ট্রি, অস্থায়ী সীমা)। সিঙ্ক চালু থাকবে; Nighthawk পরিচিতদের সাথে চ্যাটে আপনার ব্যক্তিগত পে কী শেয়ার করুন।</string>
+    <string name="unifomr_v4_clue_key_failed">ক্লু-কী নিবন্ধন ব্যর্থ — স্বয়ংক্রিয়ভাবে পুনরায় চেষ্টা চলছে</string>
+    <string name="chat_share_clue_key">ব্যক্তিগত পে কী শেয়ার করুন</string>
+    <string name="chat_share_clue_key_note">এই কী শেয়ার করলে এই পরিচিত ব্যক্তি ডিরেক্টরি ছাড়াই এই ঠিকানায় UnifOMR v4 পেমেন্ট পাঠাতে পারবেন, এবং আপনার চ্যাট পরিচয় ওই পেমেন্ট ঠিকানার সাথে যুক্ত হবে।</string>
+    <string name="chat_share_clue_key_queued">ব্যক্তিগত পে কী পাঠানোর জন্য সারিবদ্ধ হয়েছে।</string>
+    <string name="chat_share_clue_key_already_shared">এই পরিচিত ব্যক্তির কাছে আপনার বর্তমান ব্যক্তিগত পে কী ইতিমধ্যেই আছে।</string>
+    <string name="chat_payment_notice_incoming">পেমেন্ট বিজ্ঞপ্তি</string>
+    <string name="chat_payment_notice_outgoing">পেমেন্ট পাঠানো হয়েছে</string>
+    <string name="chat_payment_notice_sent">পাঠানো হয়েছে — নিশ্চিতকরণের অপেক্ষায়</string>
+    <string name="chat_payment_notice_pending">অন-চেইন নিশ্চিতকরণের অপেক্ষায় — ব্যালেন্সে যোগ হয়নি</string>
+    <string name="chat_payment_notice_maybe_missed">এখনও পাওয়া যায়নি — রিস্ক্যান প্রয়োজন হতে পারে</string>
+    <string name="chat_payment_notice_verified">অন-চেইন যাচাইকৃত (ব্লক %1$s)</string>
+    <string name="chat_payment_notice_expired">মেয়াদ উত্তীর্ণ — অন-চেইনে পাওয়া যায়নি</string>
+    <string name="chat_payment_notice_claimed_tx">প্রেরকের দাবি করা লেনদেন (অযাচাইকৃত)</string>
+    <string name="chat_payment_notice_unreadable">অপাঠ্য পেমেন্ট বিজ্ঞপ্তি</string>
+    <string name="chat_receipt_unverified_badge">অযাচাইকৃত চ্যাট অবস্থা</string>
 </resources>

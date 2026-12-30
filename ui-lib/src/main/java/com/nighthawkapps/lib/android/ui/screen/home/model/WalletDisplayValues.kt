@@ -67,14 +67,17 @@ data class WalletDisplayValues(
                 }
 
                 DarkfiSyncStatus.DISCONNECTED,
-                DarkfiSyncStatus.DEGRADED,
                 DarkfiSyncStatus.ERROR,
                 DarkfiSyncStatus.PROTO_MISMATCH -> {
                     statusText =
-                        context.getString(
-                            R.string.home_status_error,
-                            context.getString(R.string.home_status_error_connection),
-                        )
+                        if (walletSnapshot.isOmrHalted) {
+                            context.getString(R.string.ns_sync_unifomr_fallback)
+                        } else {
+                            context.getString(
+                                R.string.home_status_error,
+                                context.getString(R.string.home_status_error_connection),
+                            )
+                        }
                 }
 
                 DarkfiSyncStatus.STOPPED -> {

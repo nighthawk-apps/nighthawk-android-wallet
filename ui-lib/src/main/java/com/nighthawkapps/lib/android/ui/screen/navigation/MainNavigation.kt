@@ -262,7 +262,17 @@ internal fun MainActivity.MainNavigation(
                     onPayInvoice = { uri, contact ->
                         DeepLinkUtil.getSendDeepLinkData(Uri.parse(uri))?.let { payment ->
                             homeViewModel.sendDeepLinkData = payment
-                            homeViewModel.pendingChatPayment = contact?.let { ChatPayment(payment.address, it) }
+                            homeViewModel.pendingChatPayment =
+                                contact?.let {
+                                    ChatPayment(
+                                        address = payment.address,
+                                        contact = it,
+                                        supportsWalletFrames =
+                                            com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+                                                .getOrCreate(context)
+                                                .contactSupportsWalletFrames(it),
+                                    )
+                                }
                             navHostController.navigateJustOnce(SEND_MONEY)
                         }
                     },

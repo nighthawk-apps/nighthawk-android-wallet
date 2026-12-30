@@ -19,6 +19,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
+import com.nighthawkapps.lib.android.sdk.wallet.isNoticeTransactionId
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
@@ -123,25 +124,30 @@ internal fun TransactionDetailAndNextSteps(
                 color = WalletTheme.colors.secondaryTitleText,
             )
         }
-        Spacer(modifier = Modifier.height(8.dp))
-        BodyMedium(
-            text = transaction.rawId,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
+        val isNoticeRow = isNoticeTransactionId(transaction.rawId)
+        if (!isNoticeRow) {
+            Spacer(modifier = Modifier.height(8.dp))
+            BodyMedium(
+                text = transaction.rawId,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+        }
         Spacer(modifier = Modifier.height(24.dp))
         TitleMedium(
             text = stringResource(id = R.string.ns_next_steps),
             color = WalletTheme.colors.secondaryTitleText,
         )
         Spacer(modifier = Modifier.height(8.dp))
-        TextButton(
-            onClick = onCopyTxId,
-            modifier = Modifier.fillMaxWidth(),
-        ) {
-            BodyMedium(
-                text = stringResource(id = R.string.ns_copy_transaction_id),
-                textAlign = TextAlign.Center,
-            )
+        if (!isNoticeRow) {
+            TextButton(
+                onClick = onCopyTxId,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                BodyMedium(
+                    text = stringResource(id = R.string.ns_copy_transaction_id),
+                    textAlign = TextAlign.Center,
+                )
+            }
         }
         if (transaction.isSentTransaction && recipient != null) {
             PrimaryButton(
@@ -167,7 +173,7 @@ private fun privacyLine(snapshot: WalletSnapshot): String {
 private fun syncMethodLabel(snapshot: WalletSnapshot): String =
     when (snapshot.syncMethod) {
         DarkfiSyncMethod.UNIF_OMR -> {
-            if (snapshot.fallbackUserMessage.isNotBlank()) {
+            if (snapshot.isOmrHalted || snapshot.fallbackUserMessage.isNotBlank()) {
                 stringResource(R.string.ns_sync_unifomr_fallback)
             } else {
                 stringResource(R.string.ns_sync_unifomr)

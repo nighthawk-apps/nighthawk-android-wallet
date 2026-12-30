@@ -454,8 +454,8 @@
     <string name="ns_sync_notifications_text">वॉलेट को अद्यतन रखने की याद दिलाता है</string>
     <string name="ns_sync_synced_block">सिंक हो गया · ब्लॉक %1$s</string>
     <string name="ns_sync_trial_decryption">ट्रायल डिक्रिप्शन</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · ट्रायल-डिक्रिप्ट फ़ॉलबैक</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 रुका हुआ — ट्रायल डिक्रिप्शन आवश्यक</string>
     <string name="ns_syncing_wallet">सिंक हो रहा है…%1$.2f%%</string>
     <string name="ns_time_utc">समय (UTC)</string>
     <string name="ns_tor_network_applied">Tor प्रॉक्सी सेटिंग लागू हो गई</string>
@@ -545,8 +545,8 @@
     <string name="send_fee_unknown">अज्ञात</string>
     <string name="send_insufficient_balance" formatted="true">बैलेंस कम है। इस ट्रांसफ़र के लिए लगभग %1$s चाहिए (राशि + शुल्क), लेकिन आपके पास केवल %2$s उपलब्ध है। जारी रखने के लिए और धन जोड़ें।</string>
     <string name="send_max">अधिकतम</string>
-    <string name="send_omr_default_hint">उन्नत सेटिंग में UnifOMR चालू है, इसलिए इस ट्रांसफ़र में उन प्राप्तकर्ताओं के लिए एक छोटा संकेत भी जाता है जो संगत सर्वर पर UnifOMR का उपयोग करते हैं।</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (ऑप्ट-इन)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 चालू है, इसलिए इस ट्रांसफ़र का हर दृश्यमान आउटपुट एक संगत सर्वर पर UnifOMR v4 का उपयोग करने वाले प्राप्तकर्ताओं के लिए एक संकेत रखता है।</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (वैकल्पिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ता का पता</string>
     <string name="send_scheduled_fee_label">निर्धारित शुल्क (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
@@ -561,8 +561,6 @@
     <string name="settings_rescan">ब्लॉकचेन फिर स्कैन करें</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> एमबी जारी रखने के लिए चाहिए </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (ऑप्ट-इन)</string>
-    <string name="strict_omr_only_detail_msg">बंद (डिफ़ॉल्ट): ट्रायल डिक्रिप्शन हर भुगतान को उसके नोट से ही ढूँढता है, drk या किसी दूसरे सर्वर से भेजे गए भुगतान भी। चालू: UnifOMR v3. सर्वर यह जाने बिना आपके भुगतान ढूँढता है कि कौन-से आपके हैं, लेकिन इस तरह केवल उन भेजने वालों के भुगतान आते हैं जो इसी सर्वर पर UnifOMR इस्तेमाल करते हैं। Nym या Tor से एक बार ~30 MiB की डिटेक्शन कुंजी अपलोड होती है।</string>
     <string name="support_back_content_description">वापस</string>
     <string name="support_confirmation_dialog_cancel">रद्द करें</string>
     <string name="support_confirmation_dialog_ok">ठीक</string>
@@ -880,12 +878,11 @@
     <string name="ns_home_sync_block_progress">ब्लॉक %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">सिंक हो गया · ब्लॉक %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · कनेक्ट हो रहा है</string>
-    <string name="ns_home_sync_phase_fallback"> · फ़ॉलबैक</string>
     <string name="ns_home_sync_phase_fetching"> · फ़ेच हो रहा है</string>
     <string name="ns_home_sync_phase_offline"> · कनेक्ट नहीं</string>
     <string name="ns_home_sync_phase_scanning"> · स्कैन हो रहा है</string>
     <string name="ns_home_sync_trial">ट्रायल डिक्रिप्शन</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ट्रायल-डिक्रिप्ट फ़ॉलबैक</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 रुका हुआ है</string>
     <string name="ns_network_server_save">सर्वर सहेजें</string>
     <string name="ns_network_server_section">सर्वर</string>
     <string name="ns_password_hide">पासवर्ड छिपाएँ</string>
@@ -998,4 +995,25 @@
     <string name="daemon_restart_dialog_body">आपका वॉलेट और चैट थोड़ी देर के लिए डिस्कनेक्ट होकर फिर जुड़ेंगे। आपकी कुंजियाँ इसी फ़ोन पर रहती हैं।</string>
     <string name="daemon_restart_dialog_confirm">फिर से शुरू करें</string>
     <string name="daemon_restart_dialog_cancel">रद्द करें</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (वैकल्पिक)</string>
+    <string name="unifomr_v4_detail_msg">बंद (डिफ़ॉल्ट): पैडेड ट्रायल डिक्रिप्शन हर भुगतान ढूँढ़ लेता है, जिसमें drk या अन्य सर्वर से भेजे गए भुगतान भी शामिल हैं। चालू: UnifOMR v4, व्यस्त चेन के लिए बनाया गया। Nym या Tor पर रोज़ ~31.1 MiB सेशन कुंजियाँ अपलोड करता है, इसलिए शांत चेन पर सामान्य सिंक से अधिक कुल ट्रैफ़िक लगता है। प्रति विंडो अधिकतम 20 मिलान लौटाता है और अधिक आने पर स्पष्ट रूप से रुक जाता है। निर्देशिका में अधिकतम 512 प्रविष्टियाँ रहती हैं (अस्थायी सीमा); चैट संपर्क सीधे कुंजियाँ साझा कर सकते हैं। DarkFi भुगतान पोस्ट-क्वांटम नहीं हैं।</string>
+    <string name="unifomr_v4_overflow_title">ब्लॉक %1$s पर UnifOMR v4 रुका</string>
+    <string name="unifomr_v4_overflow_body">एक सिंक विंडो (ब्लॉक %1$s से शुरू) में 20 से अधिक भुगतान आए। कोई धन छूटे नहीं इसलिए UnifOMR v4 रुक गया। पैडेड ट्रायल डिक्रिप्शन पर स्विच करने से आगे वहाँ से पढ़ा जा सकेगा; सर्वर इस रुकावट और रिकवरी डाउनलोड को देख सकता है।</string>
+    <string name="unifomr_v4_overflow_action">ट्रायल डिक्रिप्शन पर स्विच करें</string>
+    <string name="unifomr_v4_directory_full">क्लू-की निर्देशिका भर चुकी है (512 प्रविष्टियाँ, अस्थायी सीमा)। सिंक चलता रहेगा; Nighthawk संपर्कों के साथ चैट में अपनी निजी भुगतान कुंजी साझा करें।</string>
+    <string name="unifomr_v4_clue_key_failed">क्लू-की पंजीकरण विफल — स्वतः पुनः प्रयास जारी</string>
+    <string name="chat_share_clue_key">निजी भुगतान कुंजी साझा करें</string>
+    <string name="chat_share_clue_key_note">यह कुंजी साझा करने से यह संपर्क बिना खोजे इस पते पर UnifOMR v4 भुगतान भेज सकेगा, और आपकी चैट पहचान इस भुगतान पते से जुड़ जाएगी।</string>
+    <string name="chat_share_clue_key_queued">निजी भुगतान कुंजी वितरण के लिए कतार में है।</string>
+    <string name="chat_share_clue_key_already_shared">इस संपर्क के पास आपकी वर्तमान निजी भुगतान कुंजी पहले से है।</string>
+    <string name="chat_payment_notice_incoming">भुगतान सूचना</string>
+    <string name="chat_payment_notice_outgoing">भुगतान भेजा गया</string>
+    <string name="chat_payment_notice_sent">भेजा गया — पुष्टि की प्रतीक्षा</string>
+    <string name="chat_payment_notice_pending">ऑन-चेन पुष्टि की प्रतीक्षा — बैलेंस में नहीं</string>
+    <string name="chat_payment_notice_maybe_missed">अभी तक नहीं मिला — रीस्कैन की आवश्यकता हो सकती है</string>
+    <string name="chat_payment_notice_verified">ऑन-चेन सत्यापित (ब्लॉक %1$s)</string>
+    <string name="chat_payment_notice_expired">समाप्त — ऑन-चेन नहीं मिला</string>
+    <string name="chat_payment_notice_claimed_tx">प्रेषक द्वारा दावा किया गया लेन-देन (असत्यापित)</string>
+    <string name="chat_payment_notice_unreadable">अपठनीय भुगतान सूचना</string>
+    <string name="chat_receipt_unverified_badge">असत्यापित चैट स्थिति</string>
 </resources>

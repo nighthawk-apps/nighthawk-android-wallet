@@ -8,6 +8,7 @@ Checks every tracked Markdown file:
 - the phrases in STALE, which describe things that are gone, do not come back.
 """
 
+import os
 import pathlib
 import re
 import subprocess
@@ -22,7 +23,8 @@ SKIP = ("node_modules/",)
 
 
 def read(path, pattern):
-    match = re.search(pattern, (ROOT / path).read_text(), re.M)
+    target = path if isinstance(path, pathlib.Path) else ROOT / path
+    match = re.search(pattern, target.read_text(), re.M)
     if not match:
         sys.exit(f"check-docs: no match for {pattern!r} in {path}")
     return match.group(1)
@@ -60,13 +62,14 @@ FACTS = [
     ("Blackhawk commit", BLACKHAWK, r"third_party/blackhawk` at `([0-9a-f]{40})`"),
     ("TLS pin", TLS, r"`([0-9a-f]{64})`"),
 ]
-# The native versions need the Blackhawk submodule, which not every checkout has.
-if (ROOT / "third_party/blackhawk/Cargo.lock").exists():
-    CRATE = read("third_party/blackhawk/crates/blackhawk/Cargo.toml", r'^version = "(.+)"')
-    UNIFFI = read("third_party/blackhawk/Cargo.lock", r'name = "uniffi"\nversion = "(.+)"')
-    ARTI = read("third_party/blackhawk/Cargo.lock", r'name = "arti-client"\nversion = "(\d+\.\d+)')
+# The native versions need Blackhawk (submodule or BLACKHAWK_ROOT), which not every checkout has.
+BLACKHAWK_DIR = pathlib.Path(os.environ.get("BLACKHAWK_ROOT") or (ROOT / "third_party/blackhawk"))
+if (BLACKHAWK_DIR / "Cargo.lock").exists():
+    CRATE = read(BLACKHAWK_DIR / "crates/blackhawk/Cargo.toml", r'^version = "(.+)"')
+    UNIFFI = read(BLACKHAWK_DIR / "Cargo.lock", r'name = "uniffi"\nversion = "(.+)"')
+    ARTI = read(BLACKHAWK_DIR / "Cargo.lock", r'name = "arti-client"\nversion = "(\d+\.\d+)')
     PROTO = read(
-        "third_party/blackhawk/crates/blackhawk/src/lightwallet_client/types.rs",
+        BLACKHAWK_DIR / "crates/blackhawk/src/lightwallet_client/types.rs",
         r'CLIENT_PROTO_VERSION: &str = "(.+)"',
     )
     FACTS += [
@@ -76,7 +79,14 @@ if (ROOT / "third_party/blackhawk/Cargo.lock").exists():
         ("proto version", PROTO, r"[Pp]roto(?:col)?(?: version| \|)? `(\d+\.\d+\.\d+)`"),
     ]
 STALE = [
-    (r"UnifOMR v2", "the protocol is UnifOMR v3; only the wire name `unifomr-v2` keeps the 2"),
+    (r"UnifOMR v[123]\b", "the protocol is UnifOMR v4 (`unifomr-v4`, proto 4.0.0)"),
+    (r"unifomr-v2", "the wire scheme is `unifomr-v4`"),
+    (r"unifomr_mvp_limits\.md", "the canonical spec is `docs/unifomr-v4.md`"),
+    (r"setStrictOmrOnly|strict_omr_only|strictOmrOnly", "the setting is `unifomrV4Enabled` / `darkfi_unifomr_v4`"),
+    (
+        r"FetchPirMessages|GetClueKeyBucket|GetUnifOmrDigestFromPool|RegisterOmrClue",
+        "removed in proto 4.0.0",
+    ),
     (r"rust/darkfi-mobile-ffi|darkfi_mobile_ffi", "the native library is Blackhawk"),
     (r"darkirc_exec|build-darkirc-android", "DarkIRC runs inside the app"),
     (r"tor-android|jtorctl", "Tor is Arti, inside Blackhawk"),

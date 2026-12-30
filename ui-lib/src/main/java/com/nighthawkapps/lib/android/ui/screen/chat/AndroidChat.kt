@@ -97,6 +97,7 @@ import com.nighthawkapps.lib.android.sdk.chat.ChatNotificationPolicy
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptPhase
 import com.nighthawkapps.lib.android.sdk.chat.ChatText
+import com.nighthawkapps.lib.android.sdk.chat.ChatWalletFrames
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatConnectionState
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
@@ -122,6 +123,9 @@ import com.nighthawkapps.lib.android.sdk.mesh.NighthawkMeshService
 import com.nighthawkapps.lib.android.sdk.net.LightwalletTlsPin
 import com.nighthawkapps.lib.android.sdk.net.SessionTransport
 import com.nighthawkapps.lib.android.sdk.nym.AppNymCoordinator
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiPaymentNotice
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferResult
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
@@ -140,12 +144,14 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.chat.view.CallStatusBanner
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNetworkHud
 import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatNewDmSheet
+import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatPaymentNoticeCard
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationList
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DrkComposerDialog
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
+import com.nighthawkapps.lib.android.ui.screen.settings.viewmodel.SettingsViewModel
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -204,9 +210,20 @@ internal fun MainActivity.AndroidChat(
     }
     val walletViewModel by viewModels<WalletViewModel>()
     val homeViewModel by viewModels<HomeViewModel>()
+    val settingsViewModel by viewModels<SettingsViewModel>()
     val addresses by walletViewModel.addresses.collectAsStateWithLifecycle()
     val snapshot by walletViewModel.walletSnapshot.collectAsStateWithLifecycle()
+    val transactions by walletViewModel.transactionSnapshot.collectAsStateWithLifecycle()
+    val synchronizer by walletViewModel.synchronizer.collectAsStateWithLifecycle()
     val pendingThread by homeViewModel.pendingChatThreadFlow.collectAsStateWithLifecycle()
+    val syncRefreshKey =
+        "${synchronizer != null}:${snapshot?.processorInfo?.scannedBlocks ?: 0L}:" +
+            "${snapshot?.status}:${transactions.size}"
+    LaunchedEffect(controller, synchronizer) {
+        controller.onPaymentRequestDelivered = { contact, address ->
+            synchronizer?.shareClueKey(contact, address)
+        }
+    }
     ChatScreen(
         controller = controller,
         onChatSettings = onChatSettings,
@@ -216,6 +233,17 @@ internal fun MainActivity.AndroidChat(
         syncStatusMessage = snapshot?.syncStatusMessage.orEmpty(),
         pendingThread = pendingThread,
         onConsumeThread = { homeViewModel.pendingChatThread = null },
+        syncRefreshKey = syncRefreshKey,
+        isReorging = snapshot?.status == DarkfiSyncStatus.REORG_DETECTED,
+        resolveNotice = { raw -> synchronizer?.parsePaymentNotice(raw) },
+        onShareClueKey = { contact, address -> synchronizer?.shareClueKey(contact, address) },
+        onRescanForNotice = {
+            if (DarkfiChatPreferences(applicationContext).unifomrV4Enabled) {
+                settingsViewModel.setUnifomrV4Enabled(false)
+            }
+            walletViewModel.rescanBlockchain()
+            Toast.makeText(this, R.string.dialog_rescan_initiated_title, Toast.LENGTH_SHORT).show()
+        },
     )
 }
 
@@ -230,6 +258,11 @@ private fun ChatScreen(
     syncStatusMessage: String,
     pendingThread: String?,
     onConsumeThread: () -> Unit,
+    syncRefreshKey: Any = "",
+    isReorging: Boolean = false,
+    resolveNotice: suspend (String) -> DarkfiPaymentNotice? = { null },
+    onShareClueKey: suspend (contact: String, address: String) -> DarkfiTransferResult<Boolean>? = { _, _ -> null },
+    onRescanForNotice: () -> Unit = {},
 ) {
     val connectionState by controller.connectionState.collectAsStateWithLifecycle()
     val nodeStatus by controller.embeddedNodeStatus.collectAsStateWithLifecycle()
@@ -238,6 +271,7 @@ private fun ChatScreen(
     val diagnostic = diagnosticText?.let { stringResource(it.resId) }
     val messages by controller.messagesByChannel.collectAsStateWithLifecycle()
     val dmConversations by controller.dmConversations.collectAsStateWithLifecycle()
+    val dmContacts by controller.dmContacts.collectAsStateWithLifecycle()
     val localNhid by controller.nhid.collectAsStateWithLifecycle()
 
     var draft by remember { mutableStateOf("") }
@@ -483,6 +517,41 @@ private fun ChatScreen(
     fun pay(uri: String) {
         val contact = activeThreadKey.takeIf { inboxMode == ChatInboxMode.Direct && it.isNotBlank() }
         onPayInvoice(uri, contact)
+    }
+
+    val activeThreadSupportsWalletFrames =
+        remember(inboxMode, activeThreadKey, dmConversations, dmContacts) {
+            inboxMode == ChatInboxMode.Direct &&
+                activeThreadKey.isNotBlank() &&
+                controller.contactSupportsWalletFrames(activeThreadKey)
+        }
+
+    fun shareClueKeyNow(contact: String) {
+        if (receiveAddress.isBlank()) return
+        scope.launch {
+            val result = onShareClueKey(contact, receiveAddress)
+            val feedback =
+                when (result) {
+                    is DarkfiTransferResult.Success -> {
+                        context.getString(
+                            if (result.value) {
+                                R.string.chat_share_clue_key_queued
+                            } else {
+                                R.string.chat_share_clue_key_already_shared
+                            },
+                        )
+                    }
+
+                    is DarkfiTransferResult.Failure -> {
+                        result.message
+                    }
+
+                    null -> {
+                        context.getString(R.string.ns_send_wallet_not_ready)
+                    }
+                }
+            Toast.makeText(context, feedback, Toast.LENGTH_SHORT).show()
+        }
     }
     LaunchedEffect(pendingThread) {
         val thread = pendingThread?.trim().orEmpty()
@@ -929,6 +998,8 @@ private fun ChatScreen(
                                     }
                                 }
                             },
+                            canShareClueKey = activeThreadSupportsWalletFrames && receiveAddress.isNotBlank(),
+                            onShareClueKey = { shareClueKeyNow(activeThreadKey) },
                         )
                     }
                 }
@@ -1050,12 +1121,20 @@ private fun ChatScreen(
                                     line = item.message,
                                     myNick = myNick,
                                     isEncryptedThread = isEncryptedThread,
-                                    onLongPress = { messageMenuTarget = item.message },
+                                    onLongPress = {
+                                        if (!ChatWalletFrames.isPaymentNoticeFrame(item.message.text)) {
+                                            messageMenuTarget = item.message
+                                        }
+                                    },
                                     onPayInvoice = ::pay,
                                     onClearnetLink = { url -> pendingClearnetUrl = url },
                                     onRetry = {
                                         controller.sendToChannel(item.message.channel, item.message.text)
                                     },
+                                    syncRefreshKey = syncRefreshKey,
+                                    isReorging = isReorging,
+                                    resolveNotice = resolveNotice,
+                                    onRescanForNotice = onRescanForNotice,
                                     onFudTap = { raw ->
                                         val uri = FudUri.parse(raw)
                                         when (
@@ -1468,6 +1547,10 @@ private fun ChatMessageLine(
     onClearnetLink: (String) -> Unit,
     onRetry: () -> Unit,
     onFudTap: (String) -> Unit,
+    syncRefreshKey: Any = "",
+    isReorging: Boolean = false,
+    resolveNotice: suspend (String) -> DarkfiPaymentNotice? = { null },
+    onRescanForNotice: () -> Unit = {},
 ) {
     // Trust FFI isOutgoing only — nick string compare is spoofable (Fable 5.1 Fix 3).
     val isOwn = line.isOutgoing
@@ -1679,12 +1762,26 @@ private fun ChatMessageLine(
                     }
                 }
             }
+            if (isEncryptedThread && ChatWalletFrames.isPaymentNoticeFrame(line.text)) {
+                ChatPaymentNoticeCard(
+                    rawMessage = line.text,
+                    syncRefreshKey = syncRefreshKey,
+                    isReorging = isReorging,
+                    resolveNotice = resolveNotice,
+                    onRescan = onRescanForNotice,
+                )
+            }
             remember(line.text) { ChatReceiptCodec.parse(line.text) }?.let { card ->
                 Text(
                     text = stringResource(receiptPhaseLabel(card.phase)),
                     style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(top = 4.dp),
+                )
+                Text(
+                    text = stringResource(R.string.chat_receipt_unverified_badge),
+                    style = chatMeta,
+                    color = mutedColor,
                 )
                 Text(
                     text = "${card.amount} → ${card.address}",

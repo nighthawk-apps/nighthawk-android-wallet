@@ -162,9 +162,16 @@ internal fun DmConversationList(
             val meta = dmConversations.find { it.contactLabel == label }
             val lastMessage = messages[label]?.lastOrNull()
             val displayName = ChatThreadDisplayNames.display(threadDisplayNames, label)
+            val paymentNoticeFallback = stringResource(R.string.chat_payment_notice_incoming)
             val preview =
                 meta?.lastMessagePreview?.takeIf { it.isNotBlank() }
-                    ?: lastMessage?.let { "${it.nick}: ${it.text}" }
+                    ?: lastMessage?.let {
+                        if (com.nighthawkapps.lib.android.sdk.chat.ChatWalletFrames.isPaymentNoticeFrame(it.text)) {
+                            "${it.nick}: $paymentNoticeFallback"
+                        } else {
+                            "${it.nick}: ${it.text}"
+                        }
+                    }
             val timestampMs =
                 maxOf(meta?.lastMessageAtMs ?: 0L, lastMessage?.timestampMs ?: 0L)
             val shortTime =

@@ -117,8 +117,10 @@ class NhidContactCardTest {
     }
 
     @Test
-    fun defaultCapabilities_includeAudioAndVideo() {
-        assertTrue(NhidBridge.DEFAULT_CAPABILITIES.containsAll(listOf("dm", "dr", "pq", "rtc-audio", "rtc-video")))
+    fun defaultCapabilities_includeAudioVideoAndOmr4() {
+        assertTrue(
+            NhidBridge.DEFAULT_CAPABILITIES.containsAll(listOf("dm", "dr", "pq", "rtc-audio", "rtc-video", "omr4")),
+        )
     }
 
     /**

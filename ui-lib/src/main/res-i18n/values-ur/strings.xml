@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">بلاک %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">سنک ہو گیا · بلاک %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · جڑ رہا ہے</string>
-    <string name="ns_home_sync_phase_fallback"> · متبادل</string>
     <string name="ns_home_sync_phase_fetching"> · لا رہا ہے</string>
     <string name="ns_home_sync_phase_offline"> · منسلک نہیں</string>
     <string name="ns_home_sync_phase_scanning"> · اسکین ہو رہا ہے</string>
     <string name="ns_home_sync_trial">آزمائشی رمز کشائی</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ٹرائل ڈیکرپٹ متبادل</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 موقوف ہے</string>
     <string name="ns_mesh_on_badge">میش</string>
     <string name="ns_network_server_save">سرور محفوظ کریں</string>
     <string name="ns_network_server_section">سرور</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">ہم آہنگ · بلاک %1$s</string>
     <string name="ns_sync_trial_decryption">آزمائشی رمز کشائی</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · آزمائشی رمز کشائی متبادل</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 روک دیا گیا — آزمائشی ڈکرپشن درکار ہے</string>
     <string name="ns_tor_network_applied">Tor پراکسی سیٹنگز لگ گئیں</string>
     <string name="ns_tor_network_apply">Tor پراکسی لگائیں</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">نامعلوم</string>
     <string name="send_insufficient_balance" formatted="true">بیلنس ناکافی ہے۔ اس منتقلی کے لیے تقریباً %1$s درکار ہے (رقم + فیس) مگر آپ کے پاس صرف %2$s دستیاب ہے۔ جاری رکھنے کے لیے مزید فنڈز شامل کریں۔</string>
     <string name="send_max">زیادہ سے زیادہ</string>
-    <string name="send_omr_default_hint">ایڈوانسڈ سیٹنگز میں UnifOMR چالو ہے، اس لیے یہ منتقلی ان وصول کنندگان کے لیے ایک مختصر سراغ بھی رکھتی ہے جو مطابقت پذیر سرور پر UnifOMR استعمال کرتے ہیں۔</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (اختیاری)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 فعال ہے، اس لیے اس منتقلی کا ہر نظر آنے والا آؤٹ پٹ ہم آہنگ سرور پر UnifOMR v4 استعمال کرنے والے وصول کنندگان کے لیے ایک اشارہ رکھتا ہے۔</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (اختیاری)</string>
     <string name="send_recipient_label">وصول کنندہ کا پتہ</string>
     <string name="send_scheduled_fee_label">شیڈول فیس (مقرر)</string>
     <string name="send_token_label">ٹوکن</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">نئی چیٹ، کنکشن، بھیجی گئی ٹرانزیکشن اور موصول ادائیگی پر مختصر آواز چلائیں۔</string>
     <string name="sounds_title">آوازیں</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (اختیاری)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> آپ کی ای میل ایپ میں پہلے سے بھرا پیغام کھولنے والا ہے۔\n\nای میل ایپ میں بھیجنا ضرور دبائیں۔</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">ابتدائی ٹیب</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">ان الفاظ سے درست ریکوری فریز نہیں بنتا۔ ہر لفظ اور ترتیب چیک کریں۔</string>
     <string name="ns_network_server_invalid">ہوسٹ نام یا IP پتہ اور 1 سے 65535 تک کا پورٹ درج کریں۔</string>
     <string name="ns_chat_route_none">منسلک نہیں</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (اختیاری)</string>
+    <string name="unifomr_v4_detail_msg">بند (طے شدہ): پیڈڈ آزمائشی ڈکرپشن drk یا کسی دوسرے سرور سے بھیجی گئی ادائیگیوں سمیت ہر ادائیگی ڈھونڈ لیتی ہے۔ آن: UnifOMR v4، مصروف چینز کے لیے بنایا گیا۔ Nym یا Tor کے ذریعے روزانہ ~31.1 MiB سیشن کلیدیں اپ لوڈ کرتا ہے، اس لیے پرسکون چینز پر عام ہم آہنگی سے زیادہ مجموعی ٹریفک لگتا ہے۔ فی ونڈو 20 تک مماثلتیں واپس کرتا ہے اور زیادہ آنے پر واضح طور پر رک جاتا ہے۔ ڈائریکٹری میں 512 اندراجات کی گنجائش ہے (عارضی حد)؛ چیٹ رابطے براہِ راست کلیدیں شیئر کر سکتے ہیں۔ DarkFi ادائیگیاں پوسٹ کوانٹم نہیں ہیں۔</string>
+    <string name="unifomr_v4_overflow_title">بلاک %1$s پر UnifOMR v4 رک گیا</string>
+    <string name="unifomr_v4_overflow_body">ایک ہی ہم آہنگی ونڈو میں (بلاک %1$s سے شروع) 20 سے زیادہ ادائیگیاں آئیں۔ UnifOMR v4 رک گیا تاکہ کوئی رقم رہ نہ جائے۔ پیڈڈ آزمائشی ڈکرپشن پر جانے سے وہاں سے آگے پڑھا جائے گا؛ سرور اس توقف اور بحالی ڈاؤن لوڈ کو دیکھ سکتا ہے۔</string>
+    <string name="unifomr_v4_overflow_action">آزمائشی ڈکرپشن پر جائیں</string>
+    <string name="unifomr_v4_directory_full">کلو-کی ڈائریکٹری بھر چکی ہے (512 اندراجات، عارضی حد)۔ ہم آہنگی جاری رہتی ہے؛ Nighthawk رابطوں کے ساتھ چیٹ میں اپنی نجی ادائیگی کی کلید شیئر کریں۔</string>
+    <string name="unifomr_v4_clue_key_failed">کلو-کی کی رجسٹریشن ناکام — خودکار دوبارہ کوشش جاری ہے</string>
+    <string name="chat_share_clue_key">نجی ادائیگی کی کلید شیئر کریں</string>
+    <string name="chat_share_clue_key_note">یہ کلید شیئر کرنے سے یہ رابطہ ڈائریکٹری دیکھے بغیر اس پتے پر UnifOMR v4 ادائیگیاں بھیج سکتا ہے، اور آپ کی چیٹ شناخت اس ادائیگی کے پتے سے منسلک ہو جاتی ہے۔</string>
+    <string name="chat_share_clue_key_queued">نجی ادائیگی کی کلید ترسیل کے لیے قطار میں ہے۔</string>
+    <string name="chat_share_clue_key_already_shared">اس رابطے کے پاس پہلے سے آپ کی موجودہ نجی ادائیگی کی کلید موجود ہے۔</string>
+    <string name="chat_payment_notice_incoming">ادائیگی کی اطلاع</string>
+    <string name="chat_payment_notice_outgoing">ادائیگی بھیج دی گئی</string>
+    <string name="chat_payment_notice_sent">بھیجی گئی — تصدیق کا انتظار</string>
+    <string name="chat_payment_notice_pending">آن چین تصدیق کا انتظار — بیلنس میں شامل نہیں</string>
+    <string name="chat_payment_notice_maybe_missed">ابھی نہیں ملی — دوبارہ اسکین درکار ہو سکتا ہے</string>
+    <string name="chat_payment_notice_verified">آن چین تصدیق شدہ (بلاک %1$s)</string>
+    <string name="chat_payment_notice_expired">میعاد ختم — آن چین نہیں ملی</string>
+    <string name="chat_payment_notice_claimed_tx">بھیجنے والے کا بتایا گیا لین دین (غیر تصدیق شدہ)</string>
+    <string name="chat_payment_notice_unreadable">ناقابلِ مطالعہ ادائیگی کی اطلاع</string>
+    <string name="chat_receipt_unverified_badge">غیر تصدیق شدہ چیٹ اسٹیٹس</string>
 </resources>

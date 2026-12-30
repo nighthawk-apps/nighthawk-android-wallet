@@ -767,12 +767,11 @@
     <string name="ns_home_sync_block_progress">บล็อก %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">ซิงค์แล้ว · บล็อก %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · กำลังเชื่อมต่อ</string>
-    <string name="ns_home_sync_phase_fallback"> · ทางสำรอง</string>
     <string name="ns_home_sync_phase_fetching"> · กำลังดึง</string>
     <string name="ns_home_sync_phase_offline"> · ไม่ได้เชื่อมต่อ</string>
     <string name="ns_home_sync_phase_scanning"> · กำลังสแกน</string>
     <string name="ns_home_sync_trial">ถอดรหัสทดลอง</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ทางสำรองแบบถอดรหัสทดลอง</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 หยุดชั่วคราว</string>
     <string name="ns_mesh_on_badge">เมช</string>
     <string name="ns_network_server_save">บันทึกเซิร์ฟเวอร์</string>
     <string name="ns_network_server_section">เซิร์ฟเวอร์</string>
@@ -832,8 +831,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">ซิงค์แล้ว · บล็อก %1$s</string>
     <string name="ns_sync_trial_decryption">ถอดรหัสทดลอง</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · สำรองถอดรหัสทดลอง</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 หยุดชั่วคราว — ต้องใช้การถอดรหัสทดลอง</string>
     <string name="ns_tor_network_applied">ใช้การตั้งค่าพร็อกซี Tor แล้ว</string>
     <string name="ns_tor_network_apply">ใช้พร็อกซี Tor</string>
     <string name="ns_tor_network_done">Done</string>
@@ -866,8 +865,8 @@
     <string name="send_fee_unknown">ไม่ทราบ</string>
     <string name="send_insufficient_balance" formatted="true">ยอดเงินไม่พอ การโอนนี้ต้องใช้ประมาณ %1$s (จำนวน + ค่าธรรมเนียม) แต่มีที่ใช้ได้เพียง %2$s เติมเงินเพิ่มเพื่อดำเนินการต่อ</string>
     <string name="send_max">สูงสุด</string>
-    <string name="send_omr_default_hint">เปิด UnifOMR ในการตั้งค่าขั้นสูงอยู่ การโอนนี้จึงแนบเบาะแสแบบกระชับให้ผู้รับที่ใช้ UnifOMR บนเซิร์ฟเวอร์ที่รองรับ</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (เลือกใช้)</string>
+    <string name="send_omr_default_hint">เปิดใช้ UnifOMR v4 อยู่ ดังนั้นเอาต์พุตที่มองเห็นได้แต่ละรายการในการโอนนี้จึงมีคำใบ้สำหรับผู้รับที่ใช้ UnifOMR v4 บนเซิร์ฟเวอร์ที่รองรับ</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (เลือกเปิดเอง)</string>
     <string name="send_recipient_label">ที่อยู่ผู้รับ</string>
     <string name="send_scheduled_fee_label">ค่าธรรมเนียมที่กำหนด (คงที่)</string>
     <string name="send_token_label">โทเคน</string>
@@ -877,7 +876,6 @@
     <string name="sounds_detail">เล่นเสียงสั้นเมื่อมีแชทใหม่ การเชื่อมต่อ ธุรกรรมที่ส่ง และเงินที่ได้รับ</string>
     <string name="sounds_title">เสียง</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (เลือกใช้)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> กำลังจะเปิดแอปอีเมลพร้อมข้อความที่กรอกไว้แล้ว\n\nอย่าลืมกดส่งในแอปอีเมล</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">แท็บเริ่มต้น</string>
@@ -978,4 +976,25 @@
     <string name="ns_restore_bad_checksum">คำเหล่านี้ไม่ใช่วลีกู้คืนที่ถูกต้อง โปรดตรวจทุกคำและลำดับ</string>
     <string name="ns_network_server_invalid">ป้อนชื่อโฮสต์หรือที่อยู่ IP และพอร์ตตั้งแต่ 1 ถึง 65535</string>
     <string name="ns_chat_route_none">ไม่ได้เชื่อมต่อ</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (เลือกเปิดเอง)</string>
+    <string name="unifomr_v4_detail_msg">ปิด (ค่าเริ่มต้น): การถอดรหัสทดลองแบบเติมข้อมูลจะพบทุกการชำระเงิน รวมถึงการส่งจาก drk หรือเซิร์ฟเวอร์อื่น เปิด: UnifOMR v4 ออกแบบมาสำหรับเชนที่หนาแน่น อัปโหลดคีย์เซสชัน ~31.1 MiB ต่อวันผ่าน Nym หรือ Tor ดังนั้นเชนที่เงียบจึงใช้ทราฟฟิกรวมมากกว่าการซิงค์ปกติ คืนค่าได้สูงสุด 20 รายการต่อหน้าต่างและจะหยุดให้เห็นชัดหากมีมากกว่านั้น ไดเรกทอรีเก็บได้สูงสุด 512 รายการ (ขีดจำกัดชั่วคราว) ผู้ติดต่อในแชทสามารถแชร์คีย์กันได้โดยตรง การชำระเงิน DarkFi ไม่ใช่แบบต้านทานควอนตัม</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 หยุดที่บล็อก %1$s</string>
+    <string name="unifomr_v4_overflow_body">มีการชำระเงินมากกว่า 20 รายการเข้ามาในหน้าต่างซิงค์เดียว (เริ่มที่บล็อก %1$s) UnifOMR v4 จึงหยุดเพื่อไม่ให้พลาดยอดเงิน การสลับไปใช้การถอดรหัสทดลองแบบเติมข้อมูลจะอ่านต่อจากตรงนั้นได้ โดยเซิร์ฟเวอร์อาจสังเกตเห็นการหยุดและการดาวน์โหลดกู้คืนนี้</string>
+    <string name="unifomr_v4_overflow_action">สลับไปใช้การถอดรหัสทดลอง</string>
+    <string name="unifomr_v4_directory_full">ไดเรกทอรีคีย์คำใบ้เต็มแล้ว (512 รายการ ขีดจำกัดชั่วคราว) การซิงค์ยังทำงานต่อได้ โปรดแชร์คีย์การชำระเงินส่วนตัวในแชทกับผู้ติดต่อ Nighthawk</string>
+    <string name="unifomr_v4_clue_key_failed">ลงทะเบียนคีย์คำใบ้ไม่สำเร็จ — กำลังลองใหม่อัตโนมัติ</string>
+    <string name="chat_share_clue_key">แชร์คีย์การชำระเงินส่วนตัว</string>
+    <string name="chat_share_clue_key_note">การแชร์คีย์นี้ช่วยให้ผู้ติดต่อรายนี้ส่งการชำระเงิน UnifOMR v4 มายังที่อยู่นี้ได้โดยไม่ต้องค้นหาในไดเรกทอรี และจะเชื่อมโยงตัวตนแชทของคุณเข้ากับที่อยู่การชำระเงินนั้น</string>
+    <string name="chat_share_clue_key_queued">จัดคิวส่งคีย์การชำระเงินส่วนตัวแล้ว</string>
+    <string name="chat_share_clue_key_already_shared">ผู้ติดต่อรายนี้มีคีย์การชำระเงินส่วนตัวปัจจุบันของคุณอยู่แล้ว</string>
+    <string name="chat_payment_notice_incoming">แจ้งเตือนการชำระเงิน</string>
+    <string name="chat_payment_notice_outgoing">ส่งการชำระเงินแล้ว</string>
+    <string name="chat_payment_notice_sent">ส่งแล้ว — รอการยืนยัน</string>
+    <string name="chat_payment_notice_pending">รอการยืนยันบนเชน — ยังไม่รวมในยอดคงเหลือ</string>
+    <string name="chat_payment_notice_maybe_missed">ยังไม่พบ — อาจต้องสแกนใหม่</string>
+    <string name="chat_payment_notice_verified">ยืนยันบนเชนแล้ว (บล็อก %1$s)</string>
+    <string name="chat_payment_notice_expired">หมดอายุ — ไม่พบบนเชน</string>
+    <string name="chat_payment_notice_claimed_tx">ธุรกรรมที่ผู้ส่งระบุ (ยังไม่ยืนยัน)</string>
+    <string name="chat_payment_notice_unreadable">แจ้งเตือนการชำระเงินอ่านไม่ได้</string>
+    <string name="chat_receipt_unverified_badge">สถานะแชทที่ยังไม่ยืนยัน</string>
 </resources>

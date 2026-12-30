@@ -24,7 +24,7 @@ interface DarkfiSynchronizer : java.io.Closeable {
     val syncType: Flow<DarkfiSyncType>
         get() = flowOf(DarkfiSyncType.IDLE)
 
-    /** Canonical live retrieval method (PerfOMR / LWEmongrass / BFV / trial). */
+    /** Canonical live retrieval method (UnifOMR v4 or padded trial decryption). */
     val syncMethod: Flow<DarkfiSyncMethod>
         get() = flowOf(DarkfiSyncMethod.UNKNOWN)
 
@@ -47,6 +47,14 @@ interface DarkfiSynchronizer : java.io.Closeable {
     /** User-facing message explaining the fallback. Empty when no fallback. */
     val fallbackUserMessage: Flow<String>
         get() = flowOf("")
+
+    /** First block that UnifOMR v4 could not read on `OmrWindowOverflow` (may be `0L`). */
+    val omrOverflowHeight: Flow<Long?>
+        get() = flowOf(null)
+
+    /** Whether senders can find this wallet's clue keys on the server. */
+    val clueKeyStatus: Flow<DarkfiClueKeyStatus>
+        get() = flowOf(DarkfiClueKeyStatus.UNKNOWN)
 
     /** Confirmed spendable balance in smallest DRK units (wallet RPC / UniFFI mapping). */
     val confirmedBalanceAtomic: Flow<Long>
@@ -73,10 +81,25 @@ interface DarkfiSynchronizer : java.io.Closeable {
     fun applyDarkfidReachability(reachable: Boolean) {}
 
     /**
-     * When true, sync is UnifOMR-only (no supplemental/gap trial decrypt).
-     * Default for Nighthawk is false so non-UnifOMR senders (e.g. `drk`) can be received.
+     * When true, sync uses UnifOMR v4 (opt-in; never falls back to trial decryption).
+     * Default false: padded trial decryption. Turning it off reads on after an overflow pause.
      */
-    fun setStrictOmrOnly(strict: Boolean) {}
+    fun setUnifomrV4Enabled(enabled: Boolean) {}
+
+    /** Share this wallet's signed clue key for [paymentAddress] with a verified `"omr4"` DM [contact]. */
+    suspend fun shareClueKey(
+        contact: String,
+        paymentAddress: String,
+    ): DarkfiTransferResult<Boolean> = DarkfiTransferResult.Failure("Chat clue key sharing not supported")
+
+    /** Send an `NHPAY1:` payment notice for [txHash] to a verified `"omr4"` DM [contact]. */
+    suspend fun sendPaymentNotice(
+        contact: String,
+        txHash: String,
+    ): DarkfiTransferResult<Unit> = DarkfiTransferResult.Failure("Payment notices not supported")
+
+    /** Decode an `NHPAY1:` message strictly against local wallet state (zero network requests). */
+    suspend fun parsePaymentNotice(message: String): DarkfiPaymentNotice? = null
 
     /** True when this synchronizer can build and broadcast transfers via on-device `drk`. */
     val supportsNativeTransfer: Boolean

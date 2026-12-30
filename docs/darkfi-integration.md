@@ -37,7 +37,7 @@ Screens call `DarkfiMobileFfiApi` or the synchronizer, not the generated UniFFI 
 | `Disconnected` | Chat is off or stopped |
 | `Connecting` | Starting, looking for peers, or syncing the event graph |
 | `ConnectedViaNym`, `ConnectedViaTor`, `ConnectedDirect` | Connected, over the route in the name |
-| `Degraded` | Has an indicator, but nothing sets it today |
+| `Degraded` | Chat state only (wallet `DarkfiSyncStatus` has no `Degraded`; UnifOMR v4 halts report `Error`) |
 | `Error` | Failed; Retry starts again |
 
 ## Native libraries

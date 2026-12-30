@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">தொகுதி %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">ஒத்திசைந்தது · பிளாக் %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · இணைகிறது</string>
-    <string name="ns_home_sync_phase_fallback"> · மாற்று</string>
     <string name="ns_home_sync_phase_fetching"> · பெறுகிறது</string>
     <string name="ns_home_sync_phase_offline"> · இணைப்பில்லை</string>
     <string name="ns_home_sync_phase_scanning"> · ஸ்கேன்</string>
     <string name="ns_home_sync_trial">சோதனை மறைவிலக்கம்</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + சோதனை-மறைவிலக்க மாற்று</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 இடைநிறுத்தப்பட்டது</string>
     <string name="ns_mesh_on_badge">மெஷ்</string>
     <string name="ns_network_server_save">சேவையகத்தைச் சேமி</string>
     <string name="ns_network_server_section">சேவையகம்</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">ஒத்திசைந்தது · தொகுதி %1$s</string>
     <string name="ns_sync_trial_decryption">சோதனை மறைவிலக்கம்</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · சோதனை-மறைவிலக்கல் மாற்று</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 நிறுத்தப்பட்டுள்ளது — சோதனை மறைகுறியாக்கம் தேவை</string>
     <string name="ns_tor_network_applied">Tor ப்ராக்ஸி அமைப்புகள் பயன்படுத்தப்பட்டன</string>
     <string name="ns_tor_network_apply">Tor ப்ராக்ஸியைப் பயன்படுத்து</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">தெரியாதது</string>
     <string name="send_insufficient_balance" formatted="true">இருப்பு போதாது. இந்தப் பரிமாற்றத்திற்கு சுமார் %1$s (தொகை + கட்டணம்) தேவை, ஆனால் கிடைப்பது %2$s மட்டுமே. தொடர மேலும் நிதி சேர்க்கவும்.</string>
     <string name="send_max">அதிகபட்சம்</string>
-    <string name="send_omr_default_hint">மேம்பட்ட அமைப்புகளில் UnifOMR இயக்கத்தில் உள்ளது, எனவே இந்தப் பரிமாற்றம் இணக்கமான சேவையகத்தில் UnifOMR பயன்படுத்தும் பெறுநர்களுக்கு ஒரு சுருக்கக் குறிப்பையும் கொண்டு செல்லும்.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (விருப்பத் தேர்வு)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 இயக்கத்தில் உள்ளது, எனவே இந்தப் பரிமாற்றத்தின் ஒவ்வொரு காணக்கூடிய வெளியீட்டிலும் இணக்கமான சேவையகத்தில் UnifOMR v4 ஐப் பயன்படுத்தும் பெறுநர்களுக்கான ஒரு குறிப்பு இருக்கும்.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (விருப்பத் தேர்வு)</string>
     <string name="send_recipient_label">பெறுநர் முகவரி</string>
     <string name="send_scheduled_fee_label">திட்டமிட்ட கட்டணம் (நிலையானது)</string>
     <string name="send_token_label">டோக்கன்</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">புதிய அரட்டை, இணைப்பு, அனுப்பிய பரிவர்த்தனை, பெற்ற கட்டணம் ஆகியவற்றுக்கு குறுகிய ஒலி இயக்கு.</string>
     <string name="sounds_title">ஒலிகள்</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (விருப்பத் தேர்வு)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> முன் நிரப்பிய செய்தியுடன் உங்கள் மின்னஞ்சல் ஆப்பைத் திறக்க உள்ளது.\n\nமின்னஞ்சல் ஆப்பில் அனுப்பு என்பதைத் தட்டவும்.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">தொடக்கத் தாவல்</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">இந்தச் சொற்கள் சரியான மீட்புச் சொற்றொடராக அமையவில்லை. ஒவ்வொரு சொல்லையும் வரிசையையும் சரிபார்க்கவும்.</string>
     <string name="ns_network_server_invalid">ஹோஸ்ட் பெயர் அல்லது IP முகவரியையும் 1 முதல் 65535 வரையிலான போர்ட்டையும் உள்ளிடவும்.</string>
     <string name="ns_chat_route_none">இணைக்கப்படவில்லை</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (விருப்பத் தேர்வு)</string>
+    <string name="unifomr_v4_detail_msg">நிறுத்து (இயல்புநிலை): நிரப்பப்பட்ட சோதனை மறைகுறியாக்கம் drk அல்லது பிற சேவையகத்திலிருந்து அனுப்பப்படும் பணம் உட்பட ஒவ்வொரு கட்டணத்தையும் கண்டறியும். இயக்கு: UnifOMR v4, பரபரப்பான சங்கிலிகளுக்காக உருவாக்கப்பட்டது. Nym அல்லது Tor வழியாக தினமும் ~31.1 MiB அமர்வு விசைகளைப் பதிவேற்றுவதால், அமைதியான சங்கிலிகளில் சாதாரண ஒத்திசைவை விட மொத்த தரவு அதிகமாகும். ஒரு சாளரத்திற்கு அதிகபட்சம் 20 பொருத்தங்களை வழங்கும்; அதிகம் வந்தால் தெளிவாக நிற்கும். அடைவு அதிகபட்சம் 512 பதிவுகளைக் கொண்டிருக்கும் (தற்காலிக வரம்பு); அரட்டைத் தொடர்புகள் விசைகளை நேரடியாகப் பகிரலாம். DarkFi கட்டணங்கள் குவாண்டம்-எதிர்ப்பு அல்ல.</string>
+    <string name="unifomr_v4_overflow_title">தொகுதி %1$s இல் UnifOMR v4 நிறுத்தப்பட்டது</string>
+    <string name="unifomr_v4_overflow_body">ஒரே ஒத்திசைவு சாளரத்தில் (தொகுதி %1$s முதல்) 20 க்கும் மேற்பட்ட பணப் பரிமாற்றங்கள் வந்தன. எந்த நிதியும் தவறவிடப்படாமல் இருக்க UnifOMR v4 நிறுத்தப்பட்டது. நிரப்பப்பட்ட சோதனை மறைகுறியாக்கத்திற்கு மாறுவதால் அங்கிருந்து தொடர்ந்து படிக்கலாம்; சேவையகம் இந்த நிறுத்தத்தையும் மீட்புப் பதிவிறக்கத்தையும் கவனிக்கக்கூடும்.</string>
+    <string name="unifomr_v4_overflow_action">சோதனை மறைகுறியாக்கத்திற்கு மாறு</string>
+    <string name="unifomr_v4_directory_full">குறிப்பு-விசை அடைவு நிரம்பியுள்ளது (512 பதிவுகள், தற்காலிக வரம்பு). ஒத்திசைவு தொடர்ந்து இயங்கும்; Nighthawk தொடர்புகளுடன் அரட்டையில் உங்கள் தனிப்பட்ட கட்டண விசையைப் பகிரவும்.</string>
+    <string name="unifomr_v4_clue_key_failed">குறிப்பு-விசை பதிவு தோல்வியடைந்தது — தானாக மீண்டும் முயற்சிக்கப்படுகிறது</string>
+    <string name="chat_share_clue_key">தனிப்பட்ட கட்டண விசையைப் பகிர்</string>
+    <string name="chat_share_clue_key_note">இந்த விசையைப் பகிர்வது, அடைவில் தேடாமலேயே இந்த முகவரிக்கு UnifOMR v4 கட்டணங்களை அனுப்ப இந்தத் தொடர்பை அனுமதிக்கும், மேலும் உங்கள் அரட்டை அடையாளத்தை அந்தக் கட்டண முகவரியுடன் இணைக்கும்.</string>
+    <string name="chat_share_clue_key_queued">தனிப்பட்ட கட்டண விசை அனுப்புவதற்கு வரிசையில் வைக்கப்பட்டுள்ளது.</string>
+    <string name="chat_share_clue_key_already_shared">இந்தத் தொடர்பிடம் ஏற்கனவே உங்கள் தற்போதைய தனிப்பட்ட கட்டண விசை உள்ளது.</string>
+    <string name="chat_payment_notice_incoming">கட்டண அறிவிப்பு</string>
+    <string name="chat_payment_notice_outgoing">கட்டணம் அனுப்பப்பட்டது</string>
+    <string name="chat_payment_notice_sent">அனுப்பப்பட்டது — உறுதிப்படுத்தலுக்காக காத்திருக்கிறது</string>
+    <string name="chat_payment_notice_pending">சங்கிலி உறுதிப்படுத்தலுக்காக காத்திருக்கிறது — இருப்பில் சேர்க்கப்படவில்லை</string>
+    <string name="chat_payment_notice_maybe_missed">இன்னும் கண்டறியப்படவில்லை — மீண்டும் ஸ்கேன் செய்ய வேண்டியிருக்கலாம்</string>
+    <string name="chat_payment_notice_verified">சங்கிலியில் சரிபார்க்கப்பட்டது (தொகுதி %1$s)</string>
+    <string name="chat_payment_notice_expired">காலாவதியானது — சங்கிலியில் கண்டறியப்படவில்லை</string>
+    <string name="chat_payment_notice_claimed_tx">அனுப்புநர் குறிப்பிட்ட பரிவர்த்தனை (சரிபார்க்கப்படாதது)</string>
+    <string name="chat_payment_notice_unreadable">படிக்க முடியாத கட்டண அறிவிப்பு</string>
+    <string name="chat_receipt_unverified_badge">சரிபார்க்கப்படாத அரட்டை நிலை</string>
 </resources>

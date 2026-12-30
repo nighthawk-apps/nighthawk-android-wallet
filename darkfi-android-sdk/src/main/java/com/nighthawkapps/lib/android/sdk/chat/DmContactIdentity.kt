@@ -12,6 +12,7 @@ internal data class DmContactIdentity(
     val capabilities: List<String>,
     /** The NHID the conversation header uses for the safety number. */
     val conversationNhId: String?,
+    val signatureVerified: Boolean = false,
 )
 
 /**
@@ -30,18 +31,37 @@ internal fun resolveDmContactIdentity(
     val sameKeyContact = existingContact?.takeIf { it.dmPublicKey.trim() == key }
     val sameKeyMeta = existingMeta?.takeIf { it.peerPublicKeyBase58?.trim() == key }
     val incomingNhId = saving.nhId?.trim()?.takeIf { it.isNotEmpty() }
-    val resolvedNhId = incomingNhId ?: sameKeyContact?.nhId
-    val resolvedCapabilities =
-        if (incomingNhId == null && sameKeyContact != null && sameKeyContact.capabilities.isNotEmpty()) {
-            sameKeyContact.capabilities
+    val keepExistingVerified = incomingNhId == null && sameKeyContact?.signatureVerified == true
+    val sanitizedSavingCaps =
+        if (saving.signatureVerified) {
+            saving.capabilities
         } else {
-            saving.capabilities.ifEmpty { sameKeyContact?.capabilities.orEmpty() }
+            saving.capabilities.filterNot {
+                it.equals("omr4", ignoreCase = true) || it.equals("pq", ignoreCase = true)
+            }
+        }
+    val resolvedNhId = incomingNhId ?: sameKeyContact?.nhId
+    val resolvedVerified = saving.signatureVerified || keepExistingVerified
+    val resolvedCapabilities =
+        when {
+            incomingNhId == null && sameKeyContact != null && sameKeyContact.capabilities.isNotEmpty() -> {
+                sameKeyContact.capabilities
+            }
+
+            saving.signatureVerified -> {
+                saving.capabilities
+            }
+
+            else -> {
+                sanitizedSavingCaps
+            }
         }
     return DmContactIdentity(
         nhId = resolvedNhId,
         dmEpoch = saving.dmEpoch ?: sameKeyContact?.dmEpoch,
         capabilities = resolvedCapabilities,
         conversationNhId = resolvedNhId ?: sameKeyMeta?.nhId,
+        signatureVerified = resolvedVerified,
     )
 }
 
@@ -94,7 +114,14 @@ private fun NighthawkContact.isSamePersonAs(other: String?): Boolean = nhId?.tri
 internal fun NighthawkContact.rekeyedTo(newKey: String): NighthawkContact? {
     val key = newKey.trim()
     if (dmPublicKey.trim() == key) return null
-    return copy(dmPublicKey = key, walletAddress = null, nhId = null, dmEpoch = null, capabilities = emptyList())
+    return copy(
+        dmPublicKey = key,
+        walletAddress = null,
+        nhId = null,
+        dmEpoch = null,
+        capabilities = emptyList(),
+        signatureVerified = false,
+    )
 }
 
 /** This conversation moved to [newKey]: its safety number no longer comes from the old NHID. Null if unchanged. */

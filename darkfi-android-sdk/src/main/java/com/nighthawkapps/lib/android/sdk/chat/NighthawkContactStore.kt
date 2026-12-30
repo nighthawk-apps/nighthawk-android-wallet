@@ -33,6 +33,7 @@ object NighthawkContactStore {
         val nhId: String? = null,
         val dmEpoch: Int? = null,
         val capabilities: List<String> = emptyList(),
+        val signatureVerified: Boolean = false,
     )
 
     /**
@@ -97,6 +98,7 @@ object NighthawkContactStore {
                 nhId = identity.nhId,
                 dmEpoch = identity.dmEpoch,
                 capabilities = identity.capabilities,
+                signatureVerified = identity.signatureVerified,
             )
         if (idx >= 0) current[idx] = record else current.add(0, record)
         write(context, File(current.take(200)))
@@ -138,5 +140,6 @@ object NighthawkContactStore {
             nhId = nhId,
             dmEpoch = dmEpoch,
             capabilities = capabilities,
+            signatureVerified = signatureVerified,
         )
 }

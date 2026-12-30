@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">ಬ್ಲಾಕ್ %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">ಸಿಂಕ್ ಆಗಿದೆ · ಬ್ಲಾಕ್ %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · ಸಂಪರ್ಕಿಸುತ್ತಿದೆ</string>
-    <string name="ns_home_sync_phase_fallback"> · ಫಾಲ್‌ಬ್ಯಾಕ್</string>
     <string name="ns_home_sync_phase_fetching"> · ತರಲಾಗುತ್ತಿದೆ</string>
     <string name="ns_home_sync_phase_offline"> · ಸಂಪರ್ಕವಿಲ್ಲ</string>
     <string name="ns_home_sync_phase_scanning"> · ಸ್ಕ್ಯಾನ್ ಆಗುತ್ತಿದೆ</string>
     <string name="ns_home_sync_trial">ಪ್ರಯೋಗ ಡೀಕ್ರಿಪ್ಶನ್</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ಟ್ರಯಲ್-ಡೀಕ್ರಿಪ್ಟ್ ಫಾಲ್‌ಬ್ಯಾಕ್</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 ವಿರಾಮಗೊಳಿಸಲಾಗಿದೆ</string>
     <string name="ns_mesh_on_badge">ಮೆಶ್</string>
     <string name="ns_network_server_save">ಸರ್ವರ್ ಉಳಿಸಿ</string>
     <string name="ns_network_server_section">ಸರ್ವರ್</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">ಸಿಂಕ್ ಆಗಿದೆ · ಬ್ಲಾಕ್ %1$s</string>
     <string name="ns_sync_trial_decryption">ಪ್ರಯೋಗ ಡೀಕ್ರಿಪ್ಶನ್</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · ಪ್ರಯೋಗ-ಡೀಕ್ರಿಪ್ಟ್ ಪರ್ಯಾಯ</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 ವಿರಾಮಗೊಂಡಿದೆ — ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್ ಅಗತ್ಯವಿದೆ</string>
     <string name="ns_tor_network_applied">Tor ಪ್ರಾಕ್ಸಿ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಅನ್ವಯಿಸಲಾಗಿದೆ</string>
     <string name="ns_tor_network_apply">Tor ಪ್ರಾಕ್ಸಿ ಅನ್ವಯಿಸಿ</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">ಅಜ್ಞಾತ</string>
     <string name="send_insufficient_balance" formatted="true">ಸಾಕಷ್ಟು ಶೇಷವಿಲ್ಲ. ಈ ವರ್ಗಾವಣೆಗೆ ಸುಮಾರು %1$s (ಮೊತ್ತ + ಶುಲ್ಕ) ಬೇಕು, ಆದರೆ ನಿಮ್ಮ ಬಳಿ %2$s ಮಾತ್ರ ಲಭ್ಯ. ಮುಂದುವರಿಸಲು ಇನ್ನಷ್ಟು ಹಣ ಸೇರಿಸಿ.</string>
     <string name="send_max">ಗರಿಷ್ಠ</string>
-    <string name="send_omr_default_hint">ಸುಧಾರಿತ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ UnifOMR ಆನ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ಈ ವರ್ಗಾವಣೆ ಹೊಂದಾಣಿಕೆಯ ಸರ್ವರ್‌ನಲ್ಲಿ UnifOMR ಬಳಸುವ ಸ್ವೀಕರಿಸುವವರಿಗೆ ಒಂದು ಕಾಂಪ್ಯಾಕ್ಟ್ ಸುಳಿವನ್ನೂ ಒಯ್ಯುತ್ತದೆ.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (ಆಪ್ಟ್-ಇನ್)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 ಆನ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ಈ ವರ್ಗಾವಣೆಯ ಪ್ರತಿಯೊಂದು ಗೋಚರ ಔಟ್‌ಪುಟ್ ಹೊಂದಾಣಿಕೆಯ ಸರ್ವರ್‌ನಲ್ಲಿ UnifOMR v4 ಬಳಸುವ ಸ್ವೀಕೃತದಾರರಿಗೆ ಒಂದು ಸುಳಿವನ್ನು ಹೊಂದಿರುತ್ತದೆ.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (ಆಯ್ಕೆಮಾಡಬಹುದಾದದ್ದು)</string>
     <string name="send_recipient_label">ಸ್ವೀಕರಿಸುವವರ ವಿಳಾಸ</string>
     <string name="send_scheduled_fee_label">ನಿಗದಿತ ಶುಲ್ಕ (ಸ್ಥಿರ)</string>
     <string name="send_token_label">ಟೋಕನ್</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">ಹೊಸ ಚಾಟ್, ಸಂಪರ್ಕ, ಕಳುಹಿಸಿದ ವಹಿವಾಟು ಮತ್ತು ಸ್ವೀಕರಿಸಿದ ಪಾವತಿಗೆ ಚಿಕ್ಕ ಧ್ವನಿ ನುಡಿಸಿ.</string>
     <string name="sounds_title">ಧ್ವನಿಗಳು</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (ಆಪ್ಟ್-ಇನ್)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ತುಂಬಿದ ಸಂದೇಶದೊಂದಿಗೆ ನಿಮ್ಮ ಇಮೇಲ್ ಆ್ಯಪ್ ತೆರೆಯಲಿದೆ.\n\nಇಮೇಲ್ ಆ್ಯಪ್‌ನಲ್ಲಿ ಕಳುಹಿಸಿ ಒತ್ತಿರಿ.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">ಪ್ರಾರಂಭ ಟ್ಯಾಬ್</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">ಈ ಪದಗಳಿಂದ ಮಾನ್ಯ ರಿಕವರಿ ವಾಕ್ಯ ಆಗುವುದಿಲ್ಲ. ಪ್ರತಿ ಪದ ಮತ್ತು ಕ್ರಮವನ್ನು ಪರಿಶೀಲಿಸಿ.</string>
     <string name="ns_network_server_invalid">ಹೋಸ್ಟ್ ಹೆಸರು ಅಥವಾ IP ವಿಳಾಸ ಮತ್ತು 1 ರಿಂದ 65535 ರ ನಡುವಿನ ಪೋರ್ಟ್ ನಮೂದಿಸಿ.</string>
     <string name="ns_chat_route_none">ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (ಆಯ್ಕೆಮಾಡಬಹುದಾದದ್ದು)</string>
+    <string name="unifomr_v4_detail_msg">ಆಫ್ (ಡೀಫಾಲ್ಟ್): ಪ್ಯಾಡೆಡ್ ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್ drk ಅಥವಾ ಇನ್ನೊಂದು ಸರ್ವರ್‌ನಿಂದ ಕಳುಹಿಸಿದವುಗಳನ್ನು ಒಳಗೊಂಡಂತೆ ಪ್ರತಿಯೊಂದು ಪಾವತಿಯನ್ನು ಹುಡುಕುತ್ತದೆ. ಆನ್: UnifOMR v4, ಕಾರ್ಯನಿರತ ಚೈನ್‌ಗಳಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ. Nym ಅಥವಾ Tor ಮೂಲಕ ದಿನಕ್ಕೆ ~31.1 MiB ಸೆಷನ್ ಕೀಗಳನ್ನು ಅಪ್‌ಲೋಡ್ ಮಾಡುತ್ತದೆ, ಆದ್ದರಿಂದ ಶಾಂತ ಚೈನ್‌ಗಳಲ್ಲಿ ಸಾಮಾನ್ಯ ಸಿಂಕ್‌ಗಿಂತ ಹೆಚ್ಚು ಒಟ್ಟು ಟ್ರಾಫಿಕ್ ವೆಚ್ಚವಾಗುತ್ತದೆ. ಪ್ರತಿ ವಿಂಡೋಗೆ ಗರಿಷ್ಠ 20 ಹೊಂದಾಣಿಕೆಗಳನ್ನು ಹಿಂತಿರುಗಿಸುತ್ತದೆ ಮತ್ತು ಹೆಚ್ಚು ಬಂದರೆ ಗೋಚರವಾಗಿ ನಿಲ್ಲುತ್ತದೆ. ಡೈರೆಕ್ಟರಿಯು 512 ನಮೂದುಗಳನ್ನು ಹೊಂದಿರುತ್ತದೆ (ತಾತ್ಕಾಲಿಕ ಮಿತಿ); ಚಾಟ್ ಸಂಪರ್ಕಗಳು ನೇರವಾಗಿ ಕೀಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳಬಹುದು. DarkFi ಪಾವತಿಗಳು ಪೋಸ್ಟ್-ಕ್ವಾಂಟಮ್ ಅಲ್ಲ.</string>
+    <string name="unifomr_v4_overflow_title">ಬ್ಲಾಕ್ %1$s ನಲ್ಲಿ UnifOMR v4 ನಿಂತಿದೆ</string>
+    <string name="unifomr_v4_overflow_body">ಒಂದೇ ಸಿಂಕ್ ವಿಂಡೋದಲ್ಲಿ (ಬ್ಲಾಕ್ %1$s ರಿಂದ ಪ್ರಾರಂಭವಾಗಿ) 20 ಕ್ಕಿಂತ ಹೆಚ್ಚು ಪಾವತಿಗಳು ಬಂದಿವೆ. ಯಾವುದೇ ಹಣ ತಪ್ಪಿಹೋಗದಂತೆ UnifOMR v4 ನಿಂತಿದೆ. ಪ್ಯಾಡೆಡ್ ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್‌ಗೆ ಬದಲಾಯಿಸುವುದರಿಂದ ಅಲ್ಲಿಂದ ಮುಂದಕ್ಕೆ ಓದಬಹುದು; ಸರ್ವರ್ ಈ ವಿರಾಮ ಮತ್ತು ಮರುಪಡೆಯುವಿಕೆ ಡೌನ್‌ಲೋಡ್ ಅನ್ನು ಗಮನಿಸಬಹುದು.</string>
+    <string name="unifomr_v4_overflow_action">ಪ್ರಾಯೋಗಿಕ ಡಿಕ್ರಿಪ್ಶನ್‌ಗೆ ಬದಲಾಯಿಸಿ</string>
+    <string name="unifomr_v4_directory_full">ಕ್ಲೂ-ಕೀ ಡೈರೆಕ್ಟರಿ ತುಂಬಿದೆ (512 ನಮೂದುಗಳು, ತಾತ್ಕಾಲಿಕ ಮಿತಿ). ಸಿಂಕ್ ಮುಂದುವರಿಯುತ್ತದೆ; Nighthawk ಸಂಪರ್ಕಗಳೊಂದಿಗೆ ಚಾಟ್‌ನಲ್ಲಿ ನಿಮ್ಮ ಖಾಸಗಿ ಪೇ ಕೀಯನ್ನು ಹಂಚಿಕೊಳ್ಳಿ.</string>
+    <string name="unifomr_v4_clue_key_failed">ಕ್ಲೂ-ಕೀ ನೋಂದಣಿ ವಿಫಲವಾಗಿದೆ — ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಪ್ರಯತ್ನಿಸಲಾಗುತ್ತಿದೆ</string>
+    <string name="chat_share_clue_key">ಖಾಸಗಿ ಪೇ ಕೀ ಹಂಚಿಕೊಳ್ಳಿ</string>
+    <string name="chat_share_clue_key_note">ಈ ಕೀಯನ್ನು ಹಂಚಿಕೊಳ್ಳುವುದರಿಂದ ಈ ಸಂಪರ್ಕವು ಹುಡುಕಾಟವಿಲ್ಲದೆಯೇ ಈ ವಿಳಾಸಕ್ಕೆ UnifOMR v4 ಪಾವತಿಗಳನ್ನು ಕಳುಹಿಸಬಹುದು, ಮತ್ತು ನಿಮ್ಮ ಚಾಟ್ ಗುರುತನ್ನು ಆ ಪಾವತಿ ವಿಳಾಸಕ್ಕೆ ಸಂಪರ್ಕಿಸುತ್ತದೆ.</string>
+    <string name="chat_share_clue_key_queued">ಖಾಸಗಿ ಪೇ ಕೀ ವಿತರಣೆಗಾಗಿ ಸರದಿಯಲ್ಲಿದೆ.</string>
+    <string name="chat_share_clue_key_already_shared">ಈ ಸಂಪರ್ಕವು ಈಗಾಗಲೇ ನಿಮ್ಮ ಪ್ರಸ್ತುತ ಖಾಸಗಿ ಪೇ ಕೀಯನ್ನು ಹೊಂದಿದೆ.</string>
+    <string name="chat_payment_notice_incoming">ಪಾವತಿ ಸೂಚನೆ</string>
+    <string name="chat_payment_notice_outgoing">ಪಾವತಿ ಕಳುಹಿಸಲಾಗಿದೆ</string>
+    <string name="chat_payment_notice_sent">ಕಳುಹಿಸಲಾಗಿದೆ — ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ</string>
+    <string name="chat_payment_notice_pending">ಆನ್-ಚೈನ್ ದೃಢೀಕರಣಕ್ಕಾಗಿ ಕಾಯಲಾಗುತ್ತಿದೆ — ಬ್ಯಾಲೆನ್ಸ್‌ನಲ್ಲಿ ಇಲ್ಲ</string>
+    <string name="chat_payment_notice_maybe_missed">ಇನ್ನೂ ಕಂಡುಬಂದಿಲ್ಲ — ಮರುಸ್ಕ್ಯಾನ್ ಅಗತ್ಯವಿರಬಹುದು</string>
+    <string name="chat_payment_notice_verified">ಆನ್-ಚೈನ್ ಪರಿಶೀಲಿಸಲಾಗಿದೆ (ಬ್ಲಾಕ್ %1$s)</string>
+    <string name="chat_payment_notice_expired">ಅವಧಿ ಮುಗಿದಿದೆ — ಆನ್-ಚೈನ್‌ನಲ್ಲಿ ಕಂಡುಬಂದಿಲ್ಲ</string>
+    <string name="chat_payment_notice_claimed_tx">ಕಳುಹಿಸುವವರು ಹೇಳಿದ ವಹಿವಾಟು (ಪರಿಶೀಲಿಸಿಲ್ಲ)</string>
+    <string name="chat_payment_notice_unreadable">ಓದಲಾಗದ ಪಾವತಿ ಸೂಚನೆ</string>
+    <string name="chat_receipt_unverified_badge">ಪರಿಶೀಲಿಸದ ಚಾಟ್ ಸ್ಥಿತಿ</string>
 </resources>

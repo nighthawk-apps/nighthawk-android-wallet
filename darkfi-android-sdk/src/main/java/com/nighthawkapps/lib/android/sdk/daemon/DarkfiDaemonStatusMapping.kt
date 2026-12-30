@@ -26,8 +26,7 @@ object DarkfiDaemonStatusMapping {
         }
         when (walletStatus) {
             DarkfiSyncStatus.DISCONNECTED,
-            DarkfiSyncStatus.RETRYING,
-            DarkfiSyncStatus.DEGRADED -> return DarkfiDaemonStatus.Reconnecting
+            DarkfiSyncStatus.RETRYING -> return DarkfiDaemonStatus.Reconnecting
 
             DarkfiSyncStatus.SYNCING,
             DarkfiSyncStatus.SCANNING,
@@ -67,7 +66,6 @@ object DarkfiDaemonStatusMapping {
     fun shouldAutoRetryWalletSync(status: DarkfiSyncStatus?): Boolean =
         when (status) {
             DarkfiSyncStatus.DISCONNECTED,
-            DarkfiSyncStatus.DEGRADED,
             DarkfiSyncStatus.ERROR,
             DarkfiSyncStatus.STOPPED,
             DarkfiSyncStatus.RETRYING -> true

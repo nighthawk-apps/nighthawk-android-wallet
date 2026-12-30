@@ -18,7 +18,8 @@ class DmContactIdentityTest {
             walletAddress = null,
             nhId = bobNhid,
             dmEpoch = 3,
-            capabilities = listOf("dm", "dr", "pq"),
+            capabilities = listOf("dm", "dr", "pq", "omr4"),
+            signatureVerified = true,
         )
 
     private fun saving(
@@ -26,7 +27,14 @@ class DmContactIdentityTest {
         nhId: String?,
         dmEpoch: Int?,
         capabilities: List<String>,
-    ) = bob.copy(dmPublicKey = key, nhId = nhId, dmEpoch = dmEpoch, capabilities = capabilities)
+        signatureVerified: Boolean = false,
+    ) = bob.copy(
+        dmPublicKey = key,
+        nhId = nhId,
+        dmEpoch = dmEpoch,
+        capabilities = capabilities,
+        signatureVerified = signatureVerified,
+    )
 
     private val bobConversation = DmConversationMeta(contactLabel = "Bob", peerPublicKeyBase58 = bobKey, nhId = bobNhid)
 
@@ -67,7 +75,7 @@ class DmContactIdentityTest {
             )
         assertEquals(bobNhid, identity.nhId)
         assertEquals(3, identity.dmEpoch)
-        assertEquals(listOf("dm", "dr", "pq"), identity.capabilities)
+        assertEquals(listOf("dm", "dr", "pq", "omr4"), identity.capabilities)
         assertEquals(bobNhid, identity.conversationNhId)
     }
 
@@ -76,13 +84,40 @@ class DmContactIdentityTest {
         val newNhid = "nhid1carol000000000000000000000000000000000"
         val identity =
             resolveDmContactIdentity(
-                saving = saving(key = forgedKey, nhId = newNhid, dmEpoch = 1, capabilities = listOf("dm", "pq")),
+                saving =
+                    saving(
+                        key = forgedKey,
+                        nhId = newNhid,
+                        dmEpoch = 1,
+                        capabilities = listOf("dm", "pq", "omr4"),
+                        signatureVerified = true,
+                    ),
                 existingContact = bob,
                 existingMeta = bobConversation,
             )
         assertEquals(newNhid, identity.nhId)
         assertEquals(1, identity.dmEpoch)
         assertEquals(newNhid, identity.conversationNhId)
+        assertEquals(listOf("dm", "pq", "omr4"), identity.capabilities)
+    }
+
+    @Test
+    fun unsignedImportCannotClaimOmr4OrPq() {
+        val identity =
+            resolveDmContactIdentity(
+                saving =
+                    saving(
+                        key = forgedKey,
+                        nhId = "nhid1forged",
+                        dmEpoch = 1,
+                        capabilities = listOf("dm", "pq", "omr4"),
+                        signatureVerified = false,
+                    ),
+                existingContact = null,
+                existingMeta = null,
+            )
+        assertEquals(listOf("dm"), identity.capabilities)
+        assertEquals(false, identity.signatureVerified)
     }
 
     @Test
@@ -106,6 +141,7 @@ class DmContactIdentityTest {
         assertNull(contact?.nhId)
         assertNull(contact?.dmEpoch)
         assertEquals(emptyList(), contact?.capabilities)
+        assertEquals(false, contact?.signatureVerified)
         assertEquals(forgedKey, conversation?.peerPublicKeyBase58)
         assertNull(conversation?.nhId)
         assertEquals("Bob", conversation?.contactLabel)

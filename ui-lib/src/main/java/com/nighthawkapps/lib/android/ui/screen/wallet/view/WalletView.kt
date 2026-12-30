@@ -51,6 +51,7 @@ import androidx.compose.ui.tooling.preview.Devices
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.daemon.DarkfiDaemonStatus
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiClueKeyStatus
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncStatus
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTokenBalance
@@ -64,6 +65,7 @@ import com.nighthawkapps.lib.android.ui.design.component.BodySmall
 import com.nighthawkapps.lib.android.ui.design.component.Card
 import com.nighthawkapps.lib.android.ui.design.component.FittedLabel
 import com.nighthawkapps.lib.android.ui.design.component.FlowSyncWave
+import com.nighthawkapps.lib.android.ui.design.component.SecondaryButton
 import com.nighthawkapps.lib.android.ui.design.component.StatusDot
 import com.nighthawkapps.lib.android.ui.design.component.TitleMedium
 import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
@@ -160,6 +162,7 @@ fun WalletView(
     onReceiveMoney: () -> Unit = {},
     onRequestMoney: () -> Unit = {},
     sendDisabled: Boolean = false,
+    onSwitchToTrialDecryption: () -> Unit = {},
 ) {
     ShowSketchScene(SketchScene.FAINT_STREET)
     Column(
@@ -199,6 +202,98 @@ fun WalletView(
                     )
                 }
             }
+        }
+        if (walletSnapshot.isOmrWindowOverflow) {
+            val overflowHeight =
+                (walletSnapshot.omrOverflowHeight ?: walletSnapshot.processorInfo.scannedBlocks).toString()
+            Card(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                colors =
+                    androidx.compose.material3.CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                    ),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    TitleMedium(
+                        text = stringResource(R.string.unifomr_v4_overflow_title, overflowHeight),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    BodySmall(
+                        text = stringResource(R.string.unifomr_v4_overflow_body, overflowHeight),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                    SecondaryButton(
+                        onClick = onSwitchToTrialDecryption,
+                        text = stringResource(R.string.unifomr_v4_overflow_action),
+                    )
+                }
+            }
+        } else if (walletSnapshot.isOmrHalted) {
+            Card(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                colors =
+                    androidx.compose.material3.CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer,
+                    ),
+            ) {
+                Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                    TitleMedium(
+                        text = stringResource(R.string.ns_sync_unifomr_fallback),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    walletSnapshot.fallbackUserMessage.takeIf { it.isNotBlank() }?.let { message ->
+                        Spacer(modifier = Modifier.height(4.dp))
+                        BodySmall(
+                            text = message,
+                            color = MaterialTheme.colorScheme.onErrorContainer,
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    SecondaryButton(
+                        onClick = onSwitchToTrialDecryption,
+                        text = stringResource(R.string.unifomr_v4_overflow_action),
+                    )
+                }
+            }
+        }
+        if (walletSnapshot.clueKeyStatus == DarkfiClueKeyStatus.DIRECTORY_FULL) {
+            Card(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 4.dp),
+                colors =
+                    androidx.compose.material3.CardDefaults.cardColors(
+                        containerColor = WalletTheme.colors.callout,
+                    ),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    androidx.compose.material3.Text(
+                        text = stringResource(R.string.unifomr_v4_directory_full),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = WalletTheme.colors.onCallout,
+                    )
+                }
+            }
+        } else if (walletSnapshot.clueKeyStatus == DarkfiClueKeyStatus.FAILED) {
+            Spacer(modifier = Modifier.height(4.dp))
+            BodySmall(
+                text = stringResource(R.string.unifomr_v4_clue_key_failed),
+                color = WalletTheme.colors.secondaryTitleText,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         // QR stack sits at the content top — parent already applies screen_standard_margin
         // on top and end, so top inset matches the right inset (no extra wordmark clearance).

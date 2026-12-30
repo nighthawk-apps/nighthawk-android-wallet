@@ -454,8 +454,8 @@
     <string name="ns_sync_notifications_text">Herinnert je eraan de wallet bij te houden</string>
     <string name="ns_sync_synced_block">Gesynchroniseerd · blok %1$s</string>
     <string name="ns_sync_trial_decryption">Proefontsleuteling</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · terugval op proefontsleuteling</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 gepauzeerd — proefontsleuteling vereist</string>
     <string name="ns_syncing_wallet">Synchroniseren…%1$.2f%%</string>
     <string name="ns_time_utc">Tijd (UTC)</string>
     <string name="ns_tor_network_applied">Tor-proxy-instellingen toegepast</string>
@@ -545,8 +545,8 @@
     <string name="send_fee_unknown">onbekend</string>
     <string name="send_insufficient_balance" formatted="true">Ontoereikend saldo. Deze overboeking heeft ongeveer %1$s nodig (bedrag + kosten), maar je hebt maar %2$s beschikbaar. Voeg tegoed toe om door te gaan.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">UnifOMR staat aan in de geavanceerde instellingen, dus deze overboeking bevat ook een kleine aanwijzing voor ontvangers die UnifOMR op een compatibele server gebruiken.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 staat aan, dus elke zichtbare uitvoer in deze overdracht bevat een aanwijzing voor ontvangers die UnifOMR v4 op een compatibele server gebruiken.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (optioneel)</string>
     <string name="send_recipient_label">Adres van ontvanger</string>
     <string name="send_scheduled_fee_label">Geplande kosten (vast)</string>
     <string name="send_token_label">Token</string>
@@ -561,8 +561,6 @@
     <string name="settings_rescan">Blockchain opnieuw scannen</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB nodig om door te gaan </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Uit (standaard): proefontsleuteling vindt elke betaling aan de hand van de notitie zelf, ook betalingen vanuit drk of een andere server. Aan: UnifOMR v3. De server vindt je betalingen zonder te weten welke van jou zijn, maar zo komen alleen betalingen aan van afzenders die op deze server ook UnifOMR gebruiken. Eenmalig wordt een detectiesleutel van ~30 MiB geüpload via Nym of Tor.</string>
     <string name="support_back_content_description">Terug</string>
     <string name="support_confirmation_dialog_cancel">Annuleren</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -880,12 +878,11 @@
     <string name="ns_home_sync_block_progress">Blok %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Gesynchroniseerd · blok %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · verbinden</string>
-    <string name="ns_home_sync_phase_fallback"> · terugval</string>
     <string name="ns_home_sync_phase_fetching"> · ophalen</string>
     <string name="ns_home_sync_phase_offline"> · niet verbonden</string>
     <string name="ns_home_sync_phase_scanning"> · scannen</string>
     <string name="ns_home_sync_trial">Proefontsleuteling</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + proefontsleuteling als terugval</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 gepauzeerd</string>
     <string name="ns_network_server_save">Server opslaan</string>
     <string name="ns_network_server_section">Server</string>
     <string name="ns_password_hide">Wachtwoord verbergen</string>
@@ -998,4 +995,25 @@
     <string name="daemon_restart_dialog_body">Je wallet en chat verbreken even de verbinding en verbinden daarna opnieuw. Je sleutels blijven op deze telefoon.</string>
     <string name="daemon_restart_dialog_confirm">Opnieuw starten</string>
     <string name="daemon_restart_dialog_cancel">Annuleren</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (optioneel)</string>
+    <string name="unifomr_v4_detail_msg">Uit (standaard): opgevulde proefontsleuteling vindt elke betaling, inclusief verzendingen vanuit drk of een andere server. Aan: UnifOMR v4, gebouwd voor drukke ketens. Uploadt dagelijks ~31.1 MiB aan sessiesleutels via Nym of Tor, waardoor rustige ketens meer totaal verkeer kosten dan normale synchronisatie. Retourneert maximaal 20 treffers per venster en pauzeert zichtbaar als er meer binnenkomen. De directory bevat maximaal 512 vermeldingen (tijdelijke limiet); chatcontacten kunnen sleutels direct delen. DarkFi-betalingen zijn niet post-quantum.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 gepauzeerd bij blok %1$s</string>
+    <string name="unifomr_v4_overflow_body">Er kwamen meer dan 20 betalingen binnen in één synchronisatievenster (vanaf blok %1$s). UnifOMR v4 is gestopt zodat er geen betalingen worden gemist. Overschakelen naar opgevulde proefontsleuteling leest vanaf daar verder; de server kan de pauze en hersteldownload zien.</string>
+    <string name="unifomr_v4_overflow_action">Overschakelen naar proefontsleuteling</string>
+    <string name="unifomr_v4_directory_full">Aanwijzingssleutel-directory is vol (512 vermeldingen, tijdelijke limiet). Synchronisatie blijft werken; deel je privé betaalsleutel in chat met Nighthawk-contacten.</string>
+    <string name="unifomr_v4_clue_key_failed">Registratie van aanwijzingssleutel mislukt — automatisch opnieuw proberen</string>
+    <string name="chat_share_clue_key">Privé betaalsleutel delen</string>
+    <string name="chat_share_clue_key_note">Door deze sleutel te delen kan dit contact UnifOMR v4-betalingen naar dit adres sturen zonder op te zoeken, en wordt je chatidentiteit gekoppeld aan dat betaaladres.</string>
+    <string name="chat_share_clue_key_queued">Privé betaalsleutel in wachtrij gezet voor bezorging.</string>
+    <string name="chat_share_clue_key_already_shared">Dit contact heeft je huidige privé betaalsleutel al.</string>
+    <string name="chat_payment_notice_incoming">Betalingsmelding</string>
+    <string name="chat_payment_notice_outgoing">Betaling verzonden</string>
+    <string name="chat_payment_notice_sent">Verzonden — wachten op bevestiging</string>
+    <string name="chat_payment_notice_pending">Wachten op on-chain bevestiging — niet in saldo</string>
+    <string name="chat_payment_notice_maybe_missed">Nog niet gevonden — mogelijk opnieuw scannen nodig</string>
+    <string name="chat_payment_notice_verified">On-chain geverifieerd (blok %1$s)</string>
+    <string name="chat_payment_notice_expired">Verlopen — niet on-chain gevonden</string>
+    <string name="chat_payment_notice_claimed_tx">Door afzender opgegeven transactie (ongeverifieerd)</string>
+    <string name="chat_payment_notice_unreadable">Onleesbare betalingsmelding</string>
+    <string name="chat_receipt_unverified_badge">Ongeverifieerde chatstatus</string>
 </resources>

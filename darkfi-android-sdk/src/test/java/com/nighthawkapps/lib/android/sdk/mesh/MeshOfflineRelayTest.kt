@@ -79,7 +79,7 @@ class MeshOfflineRelayTest {
                 internetUnreachable = true,
                 needUnifOmr = false,
                 foreground = true,
-                method = "GetUnifOmrDigest",
+                method = "GetOmrDigest",
             )
         assertEquals(MeshOfflineRelay.Plan.None, p)
     }

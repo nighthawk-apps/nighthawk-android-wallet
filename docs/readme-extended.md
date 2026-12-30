@@ -6,7 +6,7 @@ Detailed privacy architecture, prerequisites, native build options, Chat & Mesh 
 
 - **Shielded-only ZK base layer (DarkFi Halo2):** Every transfer, custom token mint/send, and DAO governance action is shielded inside Halo2 zero-knowledge proofs against the global Merkle tree. Unlike Zcash, there are no transparent `t-addr` pools, no multi-pool value splits, and no TEX-style forced deshielding; unlike Monero (pre-FCMP++), anonymity sets are not limited to finite decoy ring signatures; unlike Namada/Penumbra/Pirate Chain, full-stack privacy extends seamlessly from shielded assets and DAOs into native P2P chat.
 - **Network privacy on by default:** Routes wallet sync, broadcast, DarkIRC chat, and SPKI-pinned fiat quotes over the **Nym mixnet** by default, with atomic switching to embedded **Arti (Tor)** and a persistent **Settings → Advanced → Disable Direct Connection** lock. Direct clearnet fallback is blocked for fiat quotes; zero telemetry SDKs exist in any build.
-- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v3 (Param2, ePrint 2026/910)** uses power-of-2 padded windows, a recipient-signed clue-key directory looked up by bucket, and fixed-shape message PIR: one Round-2 request of the same size whether or not anything matched.
+- **Private light-client sync:** Production sync uses padded trial decryption over Nym/Tor. Opt-in **UnifOMR v4 (`unifomr-v4`, Param2 + Compact PIR)** is designed for busy chains: it uses aligned 1,024/2,048/4,096-block windows, uploads ~31.1 MiB of session keys daily (so quiet chains cost more total traffic than normal sync), returns up to 20 matches per window with an observable pause on overflow, and uses a temporary 512-entry full-snapshot clue-key directory plus direct Double Ratchet clue-key sharing for verified `"omr4"` contacts. DarkFi payments are not post-quantum.
 - **Encrypted P2P chat & BLE mesh:** In-process DarkIRC over Nym or Tor `.onion` seeds with `ChaChaBox` DMs upgraded automatically for Nighthawk contacts via a wallet-level **Double Ratchet (`NHDR1:`)**, plus offline BLE EventGraph gossip with optional peer static-key pinning.
 
 ## Nighthawk ID and calls (privacy)
@@ -139,14 +139,14 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 | TLS pin & cleartext guard | ✅ | Leaf SHA-256; non-loopback `http://` refused |
 | Instant sync & birthday clamp | ✅ | Authenticated `CheckpointSnapshot`; never scans below birthday |
 | Reorg & tip regression | ✅ | `rewind_to_height()`, reorg callback, server-switch reset |
-| Proto lockstep | ✅ | Semver major-version check (`3.0.0`) |
+| Proto lockstep | ✅ | Semver major-version check (`4.0.0`) |
 | Data at rest & redaction | ✅ | Encrypted DataStore (`DrkWalletPassStore`), RAM-only session memo keystream, `redact_sync_error()` |
-| Opt-in UnifOMR (`unifomr-v2`) | optional | Requires `darkfi-lightwalletd --features unifomr`; `~30 MiB` raw-NTT det-keys, `40 KiB` digests, `FetchPirMessages` (blocked over BLE mesh) |
+| Opt-in UnifOMR (`unifomr-v4`) | optional | Requires `darkfi-lightwalletd --features unifomr`; ~31.1 MiB daily session-key upload, 20-match cap, temporary 512-entry full-snapshot directory, `FetchCompactPir` (blocked over BLE mesh) |
 
 | Sync mode | Server learns | Server does not learn |
 |---|---|---|
 | **Trial decrypt (default)** | Padded / gap ranges | Which notes decrypt, spend keys |
-| **UnifOMR v3 (opt-in)** | Encrypted digest + PIR window; the clue-key bucket a send looks up | Which notes decrypt or matched, spend keys, the recipient of a lookup |
+| **UnifOMR v4 (opt-in)** | Encrypted digest + fixed-shape `CompactPir` window; observable pause and recovery download on overflow (> 20 matches); full-snapshot directory reads (up to 512 entries, temporary limit) | Which notes decrypt or matched, spend keys, which recipient in a snapshot is queried |
 
 ## Verification
 
@@ -163,7 +163,8 @@ openssl x509 -in lightwalletd.crt -outform DER | openssl dgst -sha256 -hex
 
 - DarkIRC over Nym dials public clearnet seeds through the mixnet; if chat stalls on "waiting for peers", switch to Tor or use **Continue without Nym**.
 - 64-bit ABIs only (`arm64-v8a`, `x86_64`); 32-bit `armeabi-v7a` and `x86` are no longer built.
-- Experimental strict UnifOMR does not trial-decrypt own change or clue-less `--no-omr` payments — leave default trial decryption enabled for full compatibility, or turn UnifOMR off: the wallet then checks the blocks it skipped again and finds them.
+- Opt-in UnifOMR v4 is designed for busy chains (~31.1 MiB daily session-key upload over Nym or Tor; quiet chains cost more total traffic than normal sync). Each window caps matches at 20 and pauses visibly on overflow so the user can switch to padded trial decryption; the server can observe the pause and recovery download. The clue-key directory is temporarily limited to 512 entries. DarkFi payments are not post-quantum (RLWE detection and ML-KEM chat protect detection and transport, not on-chain Pasta/ECDLP payments).
+- UnifOMR v4 does not trial-decrypt clue-less `--no-omr` payments or windows that exceed the 20-match cap — leave default trial decryption enabled for full compatibility, or turn UnifOMR v4 off in Settings → Advanced (or from the overflow banner) to read on via padded trial decryption.
 - `kvdb-overlay`, RandomX, and `rust-url` are fetched from GitLab, Codeberg, and GitHub, because `git.dark.fi` was unreliable for automated builds.
 - The app does not migrate data from older package IDs. Restore from the 22 words instead.
 - Fiat hints depend on public APIs (`COIN_GECKO_ASSET_ID`) and may be unavailable.

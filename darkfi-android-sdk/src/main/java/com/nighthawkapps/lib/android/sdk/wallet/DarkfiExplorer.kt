@@ -14,6 +14,7 @@ object DarkfiExplorer {
         txid: String,
         network: DarkfiNetwork?,
     ): String? {
+        if (isNoticeTransactionId(txid)) return null
         val id = sanitizedPathComponent(txid) ?: return null
         return "${baseUrl(network)}/tx/$id"
     }

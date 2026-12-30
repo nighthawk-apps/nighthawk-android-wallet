@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">Блок %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Синхронизирано · блок %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · свързване</string>
-    <string name="ns_home_sync_phase_fallback"> · резервен</string>
     <string name="ns_home_sync_phase_fetching"> · изтегляне</string>
     <string name="ns_home_sync_phase_offline"> · няма връзка</string>
     <string name="ns_home_sync_phase_scanning"> · сканиране</string>
     <string name="ns_home_sync_trial">Пробно декриптиране</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + резервно пробно декриптиране</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 е поставен на пауза</string>
     <string name="ns_mesh_on_badge">МРЕЖА</string>
     <string name="ns_network_server_save">Запази сървъра</string>
     <string name="ns_network_server_section">Сървър</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">Синхронизирано · Блок %1$s</string>
     <string name="ns_sync_trial_decryption">Пробно декриптиране</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · резервно пробно декриптиране</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 е спрян на пауза — необходимо е пробно декриптиране</string>
     <string name="ns_tor_network_applied">Настройките на Tor прокси са приложени</string>
     <string name="ns_tor_network_apply">Приложи Tor прокси</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">неизвестно</string>
     <string name="send_insufficient_balance" formatted="true">Недостатъчен баланс. За този превод са нужни около %1$s (сума + такса), а налични са само %2$s. Добави още средства, за да продължиш.</string>
     <string name="send_max">МАКС</string>
-    <string name="send_omr_default_hint">UnifOMR е включен в Разширени, затова този превод носи и компактна следа за получатели, които ползват UnifOMR на съвместим сървър.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 е включен, така че всеки видим изход в този превод носи следа за получатели, използващи UnifOMR v4 на съвместим сървър.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (по избор)</string>
     <string name="send_recipient_label">Адрес на получателя</string>
     <string name="send_scheduled_fee_label">Планирана такса (фиксирана)</string>
     <string name="send_token_label">Токен</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">Кратък звук при нов чат, връзка, изпратена трансакция и получено плащане.</string>
     <string name="sounds_title">Звуци</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ще отвори приложението ти за имейл с предварително попълнено съобщение.\n\nНе забравяй да натиснеш Изпрати в приложението за имейл.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Начален раздел</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">Тези думи не образуват валидна фраза за възстановяване. Проверете всяка дума и реда им.</string>
     <string name="ns_network_server_invalid">Въведете име на хост или IP адрес и порт от 1 до 65535.</string>
     <string name="ns_chat_route_none">Няма връзка</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (по избор)</string>
+    <string name="unifomr_v4_detail_msg">Изкл. (по подразбиране): допълненото пробно декриптиране намира всяко плащане, включително от drk или друг сървър. Вкл.: UnifOMR v4, създаден за натоварени вериги. Качва ~31.1 MiB сесийни ключове дневно през Nym или Tor, така че спокойните вериги генерират повече общ трафик от нормалната синхронизация. Връща до 20 съвпадения на прозорец и спира видимо, ако пристигнат повече. Директорията побира до 512 записа (временно ограничение); контактите в чата могат да споделят ключове директно. Плащанията в DarkFi не са постквантови.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 спря при блок %1$s</string>
+    <string name="unifomr_v4_overflow_body">Повече от 20 плащания пристигнаха в един прозорец за синхронизация (започвайки от блок %1$s). UnifOMR v4 спря, за да не бъдат пропуснати средства. Превключването към допълнено пробно декриптиране чете нататък оттам; сървърът може да забележи паузата и изтеглянето за възстановяване.</string>
+    <string name="unifomr_v4_overflow_action">Превключи към пробно декриптиране</string>
+    <string name="unifomr_v4_directory_full">Директорията с ключове за улики е пълна (512 записа, временно ограничение). Синхронизацията продължава; споделете личния си ключ за плащане в чата с контакти на Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Регистрацията на ключа за улики се провали — автоматичен повторен опит</string>
+    <string name="chat_share_clue_key">Сподели личния ключ за плащане</string>
+    <string name="chat_share_clue_key_note">Споделянето на този ключ позволява на контакта да изпраща плащания с UnifOMR v4 към този адрес без търсене в директорията и свързва чат самоличността ви с този адрес за плащане.</string>
+    <string name="chat_share_clue_key_queued">Личният ключ за плащане е поставен на опашка за изпращане.</string>
+    <string name="chat_share_clue_key_already_shared">Този контакт вече разполага с текущия ви личен ключ за плащане.</string>
+    <string name="chat_payment_notice_incoming">Известие за плащане</string>
+    <string name="chat_payment_notice_outgoing">Изпратено плащане</string>
+    <string name="chat_payment_notice_sent">Изпратено — очаква потвърждение</string>
+    <string name="chat_payment_notice_pending">Очаква потвърждение във веригата — не е в баланса</string>
+    <string name="chat_payment_notice_maybe_missed">Все още не е намерено — може да е нужно повторно сканиране</string>
+    <string name="chat_payment_notice_verified">Потвърдено във веригата (блок %1$s)</string>
+    <string name="chat_payment_notice_expired">Изтекло — не е намерено във веригата</string>
+    <string name="chat_payment_notice_claimed_tx">Транзакция, посочена от изпращача (непотвърдена)</string>
+    <string name="chat_payment_notice_unreadable">Нечетимо известие за плащане</string>
+    <string name="chat_receipt_unverified_badge">Непотвърден статус в чата</string>
 </resources>

@@ -226,8 +226,8 @@
     <string name="ns_dao_wallet_loading">Il portafoglio è ancora in caricamento. Riprova tra un attimo.</string>
     <string name="ns_dao_native_unavailable">Libreria nativa del portafoglio non disponibile. Esegui ./scripts/build-darkfi-mobile-ffi-android.sh e ricompila l\'app.</string>
     <string name="ns_tx_direction_amount">%1$s · %2$s DRK</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · ritorno alla decifrazione di prova</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 in pausa — decifrazione di prova richiesta</string>
     <string name="ns_sync_trial_decryption">Decifrazione di prova</string>
     <string name="ns_sync_block_progress">Blocco %1$s / %2$s</string>
     <string name="ns_sync_synced_block">Sincronizzato · Blocco %1$s</string>
@@ -479,8 +479,6 @@
     <string name="dialog_first_use_view_tx_title">Possibile rischio per la privacy</string>
     <string name="keep_screen_on">Tieni lo schermo acceso</string>
     <string name="keep_screen_on_detail_msg">Se non apri il portafoglio da un po\', la sincronizzazione può richiedere tempo. Con lo schermo impostato su «Tieni acceso», il telefono non va in standby durante la sincronizzazione.</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Disattivato (predefinito): la decifrazione di prova trova ogni pagamento dalla nota stessa, anche quelli inviati da drk o da un altro server. Attivato: UnifOMR v3. Il server trova i tuoi pagamenti senza sapere quali sono tuoi, ma così arrivano solo i pagamenti di mittenti che usano anch\'essi UnifOMR su questo server. Carica una sola volta una chiave di rilevamento da ~30 MiB tramite Nym o Tor.</string>
     <string name="advanced">Avanzate</string>
     <string name="advanced_msg">Impostazioni meno comuni</string>
     <string name="nuke_wallet_caution">ATTENZIONE: questo cancellerà del tutto il portafoglio e non potrai recuperare i fondi senza le parole seed. Assicurati di averle salvate in un posto sicuro prima di continuare</string>
@@ -553,8 +551,8 @@
     <string name="send_max">MAX</string>
     <string name="send_insufficient_balance" formatted="true">Saldo insufficiente. Questo trasferimento richiede circa %1$s (importo + commissione), ma hai solo %2$s disponibili. Aggiungi fondi per continuare.</string>
     <string name="send_fee_unknown">sconosciuta</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
-    <string name="send_omr_default_hint">UnifOMR è attivo nelle impostazioni avanzate, quindi questo trasferimento contiene anche un piccolo indizio per i destinatari che usano UnifOMR su un server compatibile.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (facoltativo)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 è attivo, quindi ogni output visibile in questo trasferimento contiene un indizio per i destinatari che usano UnifOMR v4 su un server compatibile.</string>
     <string name="send_tx_id_format">Id transazione: %1$s</string>
     <string name="settings_header">Impostazioni</string>
     <string name="settings_back_content_description">Indietro</string>
@@ -880,12 +878,11 @@
     <string name="ns_home_sync_block_progress">Blocco %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Sincronizzato · blocco %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · connessione</string>
-    <string name="ns_home_sync_phase_fallback"> · alternativa</string>
     <string name="ns_home_sync_phase_fetching"> · recupero</string>
     <string name="ns_home_sync_phase_offline"> · non connesso</string>
     <string name="ns_home_sync_phase_scanning"> · scansione</string>
     <string name="ns_home_sync_trial">Decifrazione di prova</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + fallback a decifratura di prova</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 in pausa</string>
     <string name="ns_network_server_save">Salva server</string>
     <string name="ns_network_server_section">Server</string>
     <string name="ns_password_hide">Nascondi password</string>
@@ -998,4 +995,25 @@
     <string name="daemon_restart_dialog_body">Il portafoglio e la chat si disconnettono per un momento e si riconnettono. Le tue chiavi restano su questo telefono.</string>
     <string name="daemon_restart_dialog_confirm">Riavvia</string>
     <string name="daemon_restart_dialog_cancel">Annulla</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (facoltativo)</string>
+    <string name="unifomr_v4_detail_msg">Disattivato (predefinito): la decifrazione di prova con riempimento trova ogni pagamento, inclusi invii da drk o da un altro server. Attivato: UnifOMR v4, progettato per chain trafficate. Carica ~31.1 MiB di chiavi di sessione al giorno su Nym o Tor, quindi sulle chain poco attive costa più traffico totale rispetto alla sincronizzazione normale. Restituisce fino a 20 corrispondenze per finestra e si ferma visibilmente se ne arrivano di più. La directory contiene fino a 512 voci (limite temporaneo); i contatti in chat possono condividere le chiavi direttamente. I pagamenti DarkFi non sono post-quantistici.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 in pausa al blocco %1$s</string>
+    <string name="unifomr_v4_overflow_body">Sono arrivati più di 20 pagamenti in una singola finestra di sincronizzazione (dal blocco %1$s). UnifOMR v4 si è fermato per non perdere fondi. Passare alla decifrazione di prova con riempimento legge i dati successivi da quel punto; il server può osservare la pausa e il download di ripristino.</string>
+    <string name="unifomr_v4_overflow_action">Passa alla decifrazione di prova</string>
+    <string name="unifomr_v4_directory_full">La directory delle chiavi indizio è piena (512 voci, limite temporaneo). La sincronizzazione continua; condividi la tua chiave privata di pagamento in chat con i contatti Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Registrazione chiave indizio non riuscita — nuovo tentativo automatico</string>
+    <string name="chat_share_clue_key">Condividi chiave privata di pagamento</string>
+    <string name="chat_share_clue_key_note">Condividere questa chiave consente a questo contatto di inviare pagamenti UnifOMR v4 a questo indirizzo senza cercarlo nella directory e collega la tua identità chat a quell\'indirizzo di pagamento.</string>
+    <string name="chat_share_clue_key_queued">Chiave privata di pagamento in coda per la consegna.</string>
+    <string name="chat_share_clue_key_already_shared">Questo contatto possiede già la tua chiave privata di pagamento attuale.</string>
+    <string name="chat_payment_notice_incoming">Avviso di pagamento</string>
+    <string name="chat_payment_notice_outgoing">Pagamento inviato</string>
+    <string name="chat_payment_notice_sent">Inviato — in attesa di conferma</string>
+    <string name="chat_payment_notice_pending">In attesa di conferma sulla chain — non nel saldo</string>
+    <string name="chat_payment_notice_maybe_missed">Non ancora trovato — potrebbe servire una nuova scansione</string>
+    <string name="chat_payment_notice_verified">Verificato sulla chain (blocco %1$s)</string>
+    <string name="chat_payment_notice_expired">Scaduto — non trovato sulla chain</string>
+    <string name="chat_payment_notice_claimed_tx">Transazione dichiarata dal mittente (non verificata)</string>
+    <string name="chat_payment_notice_unreadable">Avviso di pagamento illeggibile</string>
+    <string name="chat_receipt_unverified_badge">Stato chat non verificato</string>
 </resources>

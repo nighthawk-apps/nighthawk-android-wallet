@@ -14,7 +14,7 @@ These are the versions of 2026-12-29. Every repository builds against the same D
 | Shared pin | Value |
 |---|---|
 | DarkFi | `5d4ee050f62d6f4c36c4e0c87b09f7371fe04abd` (`nighthawk24/darkfi`, branch `nighthawk-testnet`) |
-| gRPC protocol | `3.0.0` (three byte-identical copies of `lightwallet.proto`) |
+| gRPC protocol | `4.0.0` (three byte-identical copies of `lightwallet.proto`) |
 | Arti | `0.49` |
 | UniFFI | `0.33.0` |
 | Nym (`nym-smolmix`) | 2.0.0 at `5f0dba82d7a4c3d32fb21f78a0e3ddb6320b4ae8` |
@@ -24,7 +24,7 @@ These are the versions of 2026-12-29. Every repository builds against the same D
 
 1. Android, iOS and desktop link Blackhawk. Release Blackhawk first, then point the clients at its tag.
 2. Android and iOS default to Nym, desktop and Moonshine to Tor. No client falls back to a direct connection on its own when **Disable Direct Connection** is on.
-3. Trial decryption is the default sync everywhere. UnifOMR v3 is opt-in.
+3. Trial decryption is the default sync everywhere. UnifOMR v4 is opt-in.
 4. A send is shown as broadcast only after lightwalletd confirms the transaction is in its mempool.
 5. A certificate change on the public server needs a release of every client before the old certificate goes away.
 6. `3.3.03` and older cannot call `3.3.04`: the call messages changed to `NHCALL2`.
