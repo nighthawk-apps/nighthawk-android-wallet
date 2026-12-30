@@ -1,15 +1,15 @@
 # Versions across the Nighthawk repositories
 
-These are the versions of 2026-12-29. Every repository builds against the same DarkFi commit and the same gRPC protocol, so they move together.
+These are the versions of 2026-12-30. Every repository builds against the same DarkFi commit and the same gRPC protocol, so they move together.
 
 | Component | Version | Default network | Default testnet server |
 |---|---|---|---|
-| Android (`nighthawk-android-wallet`) | `3.4.01` (`30400801`) | Nym | `https://testnet.lightwalletd.com:443` |
-| iOS (`nighthawk-ios-wallet`) | `3.4.01` (`30400801`) | Nym | `https://testnet.lightwalletd.com` |
-| Desktop (`nighthawk-desktop`) | `3.4.1` | Tor | `https://testnet.lightwalletd.com` |
-| Moonshine | `3.4.1` | Tor | `https://testnet.lightwalletd.com` |
-| `darkfi-lightwalletd` | `0.3.27` | – | serves the wallets |
-| `blackhawk` | `0.4.13` | – | shared library for Android, iOS and desktop |
+| Android (`nighthawk-android-wallet`) | `3.5.00` (`30500800`) | Nym | `https://testnet.lightwalletd.com:443` |
+| iOS (`nighthawk-ios-wallet`) | `3.5.00` (`30500800`) | Nym | `https://testnet.lightwalletd.com` |
+| Desktop (`nighthawk-desktop`) | `3.5.0` | Tor | `https://testnet.lightwalletd.com` |
+| Moonshine | `3.5.0` | Tor | `https://testnet.lightwalletd.com` |
+| `darkfi-lightwalletd` | `0.3.28` | – | serves the wallets |
+| `blackhawk` | `0.4.14` | – | shared library for Android, iOS and desktop |
 
 | Shared pin | Value |
 |---|---|

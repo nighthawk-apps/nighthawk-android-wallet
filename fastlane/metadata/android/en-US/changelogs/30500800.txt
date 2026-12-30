@@ -1,0 +1,1 @@
+Adds opt-in UnifOMR v4 sync with compact PIR and chat payment notices. DAO votes count only when they match the commitments in the vote. An unreadable wallet is recovered only after you confirm, and its key is backed up atomically so a failed copy cannot drop it.

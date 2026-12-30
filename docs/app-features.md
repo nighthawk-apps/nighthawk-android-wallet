@@ -1,6 +1,6 @@
 # What the Android app does
 
-Everything here is in the app that this branch builds. Current release: **3.4.01** (`30400801`). Newer than 3.4.00: the first sync no longer restarts every 20 seconds, a new PIN counts at once, DAO and token transactions ask for the PIN, a lost payment answer is not offered again, a restored wallet finds payments to its other addresses, and a payment link for a token other than DRK is refused. Two editions install side by side: `com.nighthawkwallet.android.testnet` (public testnet) and `com.nighthawkwallet.android` (mainnet flavor, for when DarkFi mainnet exists).
+Everything here is in the app that this branch builds. Current release: **3.5.00** (`30500800`). Newer than 3.4.01: opt-in UnifOMR v4 sync with compact PIR, chat payment notices, DAO votes counted only when they match the vote commitments, confirmed recovery of an unreadable wallet, and atomic key backup. Two editions install side by side: `com.nighthawkwallet.android.testnet` (public testnet) and `com.nighthawkwallet.android` (mainnet flavor, for when DarkFi mainnet exists).
 
 The app opens on **Chat**. The bottom bar is **Chat · Wallet · DEX · DAO · Settings**. On wide and folding screens it becomes a side rail.
 
