@@ -121,7 +121,7 @@ class DarkfiTransferInstrumentedTest {
                     useNym = false,
                     torSocksPort = 0u,
                     darkfidRpcUrl = darkfid,
-                    strictOmrOnly = false,
+                    unifomrV4Enabled = false,
                 ),
             )
 
@@ -217,7 +217,7 @@ class DarkfiTransferInstrumentedTest {
                         snap.scannedHeight + 2 >= snap.chainTip ||
                             (snap.status == "Synced" && snap.omrAvailable)
                     )
-            if (caughtUp && (snap.status == "Synced" || snap.status == "Degraded")) {
+            if (caughtUp && snap.status == "Synced") {
                 println(
                     "E2E_SYNC_DONE status=${snap.status} scanned=${snap.scannedHeight} tip=${snap.chainTip} omr=${snap.omrAvailable}",
                 )

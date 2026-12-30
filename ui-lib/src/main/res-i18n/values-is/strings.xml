@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">Blokk %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Samstillt · blokk %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · tengist</string>
-    <string name="ns_home_sync_phase_fallback"> · varaleið</string>
     <string name="ns_home_sync_phase_fetching"> · sækir</string>
     <string name="ns_home_sync_phase_offline"> · ekki tengt</string>
     <string name="ns_home_sync_phase_scanning"> · skannar</string>
     <string name="ns_home_sync_trial">Tilraunaafkóðun</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + varaúrræði prufuafkóðunar</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 gert hlé</string>
     <string name="ns_mesh_on_badge">MÖSKVI</string>
     <string name="ns_network_server_save">Vista þjón</string>
     <string name="ns_network_server_section">Þjónn</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">Samstillt · Blokk %1$s</string>
     <string name="ns_sync_trial_decryption">Tilraunaafkóðun</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · tilraunaafkóðun til vara</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 í bið — tilraunaafkóðun krafist</string>
     <string name="ns_tor_network_applied">Tor-umboðsstillingar virkjaðar</string>
     <string name="ns_tor_network_apply">Virkja Tor-umboð</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">óþekkt</string>
     <string name="send_insufficient_balance" formatted="true">Of lítil innistæða. Þessi færsla þarf um %1$s (upphæð + gjald) en þú átt aðeins %2$s tiltækt. Bættu við fjármunum til að halda áfram.</string>
     <string name="send_max">HÁMARK</string>
-    <string name="send_omr_default_hint">Kveikt er á UnifOMR í ítarlegum stillingum, svo þessi færsla ber líka þjappaða vísbendingu fyrir viðtakendur sem nota UnifOMR á samhæfum þjóni.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (valfrjálst)</string>
+    <string name="send_omr_default_hint">Kveikt er á UnifOMR v4, þannig að sérhvert sýnilegt úttak í þessari millifærslu inniheldur vísbendingu fyrir viðtakendur sem nota UnifOMR v4 á samhæfum netþjóni.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (valfrjálst)</string>
     <string name="send_recipient_label">Vistfang viðtakanda</string>
     <string name="send_scheduled_fee_label">Tímasett gjald (fast)</string>
     <string name="send_token_label">Tákn</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">Spila stutt hljóð við nýtt spjall, tengingu, senda færslu og móttekna greiðslu.</string>
     <string name="sounds_title">Hljóð</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (valfrjálst)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> er við það að opna tölvupóstforritið með fyrirfram útfylltum skilaboðum.\n\nMundu að ýta á Senda í tölvupóstforritinu.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Upphafsflipi</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">Þessi orð mynda ekki gilda endurheimtarsetningu. Athugaðu hvert orð og röðina.</string>
     <string name="ns_network_server_invalid">Sláðu inn hýsilheiti eða IP-tölu og gátt frá 1 til 65535.</string>
     <string name="ns_chat_route_none">Ekki tengt</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (valfrjálst)</string>
+    <string name="unifomr_v4_detail_msg">Slökkt (sjálfgefið): uppfyllt tilraunaafkóðun finnur allar greiðslur, þar með talið sendingar frá drk eða öðrum netþjóni. Kveikt: UnifOMR v4, hannað fyrir annasamar keðjur. Hleður upp ~31.1 MiB af lotulyklum daglega yfir Nym eða Tor, svo rólegar keðjur kosta meiri heildarumferð en venjuleg samstilling. Skilar allt að 20 samsvörunum á glugga og stöðvast sýnilega ef fleiri berast. Skráin tekur allt að 512 færslur (tímabundið hámark); spjalltengiliðir geta deilt lyklum beint. DarkFi-greiðslur eru ekki skammtatölvuþolnar.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 stöðvað við blokk %1$s</string>
+    <string name="unifomr_v4_overflow_body">Fleiri en 20 greiðslur bárust í einum samstillingarglugga (frá blokk %1$s). UnifOMR v4 stöðvaði svo engir fjármunir tapist. Að skipta í uppfyllta tilraunaafkóðun les áfram þaðan; netþjónninn getur séð hléið og endurheimtarniðurhalið.</string>
+    <string name="unifomr_v4_overflow_action">Skipta í tilraunaafkóðun</string>
+    <string name="unifomr_v4_directory_full">Skrá vísbendingalykla er full (512 færslur, tímabundið hámark). Samstilling heldur áfram; deildu einkagreiðslulyklinum þínum í spjalli með Nighthawk-tengiliðum.</string>
+    <string name="unifomr_v4_clue_key_failed">Skráning vísbendingalykils mistókst — reyni aftur sjálfkrafa</string>
+    <string name="chat_share_clue_key">Deila einkagreiðslulykli</string>
+    <string name="chat_share_clue_key_note">Að deila þessum lykli gerir þessum tengilið kleift að senda UnifOMR v4-greiðslur á þetta netfang án uppflettingar og tengir spjallauðkennið þitt við það greiðslunetfang.</string>
+    <string name="chat_share_clue_key_queued">Einkagreiðslulykill settur í biðröð til afhendingar.</string>
+    <string name="chat_share_clue_key_already_shared">Þessi tengiliður er nú þegar með núverandi einkagreiðslulykil þinn.</string>
+    <string name="chat_payment_notice_incoming">Greiðslutilkynning</string>
+    <string name="chat_payment_notice_outgoing">Greiðsla send</string>
+    <string name="chat_payment_notice_sent">Sent — bíður staðfestingar</string>
+    <string name="chat_payment_notice_pending">Bíður staðfestingar á keðju — ekki í stöðu</string>
+    <string name="chat_payment_notice_maybe_missed">Fannst ekki enn — gæti þurft endurskönnun</string>
+    <string name="chat_payment_notice_verified">Staðfest á keðju (blokk %1$s)</string>
+    <string name="chat_payment_notice_expired">Útrunnið — fannst ekki á keðju</string>
+    <string name="chat_payment_notice_claimed_tx">Færsla tilgreind af sendanda (óstaðfest)</string>
+    <string name="chat_payment_notice_unreadable">Ólæsileg greiðslutilkynning</string>
+    <string name="chat_receipt_unverified_badge">Óstaðfest spjallstaða</string>
 </resources>

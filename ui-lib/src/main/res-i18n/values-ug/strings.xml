@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">بۆلەك %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">ماسقەدەملەندى · بۆلەك %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · ئۇلىنىۋاتىدۇ</string>
-    <string name="ns_home_sync_phase_fallback"> · زاپاس</string>
     <string name="ns_home_sync_phase_fetching"> · ئېلىنىۋاتىدۇ</string>
     <string name="ns_home_sync_phase_offline"> · ئۇلانمىغان</string>
     <string name="ns_home_sync_phase_scanning"> · سايىلەۋاتىدۇ</string>
     <string name="ns_home_sync_trial">سىناق يېشىش</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + سىناق يېشىش زاپاس يولى</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 ۋاقىتلىق توختىتىلدى</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">مۇلازىمېتىرنى ساقلاش</string>
     <string name="ns_network_server_section">مۇلازىمېتىر</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">ماسلاشتى · بۆلەك %1$s</string>
     <string name="ns_sync_trial_decryption">سىناق يېشىش</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · سىناق يېشىش زاپاس يولى</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 توختىتىلدى — سىناق يېشىش كېرەك</string>
     <string name="ns_tor_network_applied">Tor ۋاكالەتچى تەڭشىكى قوللىنىلدى</string>
     <string name="ns_tor_network_apply">Tor ۋاكالەتچىنى قوللىنىش</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">نامەلۇم</string>
     <string name="send_insufficient_balance" formatted="true">قالدۇق يېتىشمەيدۇ. بۇ يۆتكەشكە تەخمىنەن %1$s (سومما + ھەق) كېرەك، ئەمما سىزدە %2$s بار. داۋاملاشتۇرۇش ئۈچۈن يەنە مەبلەغ قوشۇڭ.</string>
     <string name="send_max">ئەڭ يۇقىرى</string>
-    <string name="send_omr_default_hint">ئىلغار تەڭشەكتە UnifOMR ئوچۇق، شۇڭا بۇ يۆتكەش ماس مۇلازىمېتىردا UnifOMR ئىشلەتكەن تاپشۇرۇۋالغۇچىلار ئۈچۈن ئىخچام ئىشارىنىمۇ ئېلىپ ماڭىدۇ.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (ئىختىيارى)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 ئوچۇق، شۇڭا بۇ يۆتكەشتىكى ھەر بىر كۆرۈنىدىغان چىقىش ماس كېلىدىغان مۇلازىمېتىردا UnifOMR v4 ئىشلىتىدىغان تاپشۇرۇۋالغۇچىلار ئۈچۈن بىر يىپ ئۇچىنى ئۆز ئىچىگە ئالىدۇ.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (تاللاشچان)</string>
     <string name="send_recipient_label">تاپشۇرۇۋالغۇچى ئادرېسى</string>
     <string name="send_scheduled_fee_label">پىلانلانغان ھەق (مۇقىم)</string>
     <string name="send_token_label">توكەن</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">يېڭى پاراڭ، ئۇلىنىش، ئەۋەتىلگەن سودا ۋە تاپشۇرۇۋالغان تۆلەم ئۈچۈن قىسقا ئاۋاز قويۇلىدۇ.</string>
     <string name="sounds_title">ئاۋاز</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (ئىختىيارى)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> تولدۇرۇلغان ئۇچۇر بىلەن ئېلخەت ئەپىڭىزنى ئاچماقچى.\n\nئېلخەت ئەپىڭىزدە ئەۋەتىشنى بېسىشنى ئۇنۇتماڭ.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">باشلىنىش بەتكۈچى</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">بۇ سۆزلەر ئىناۋەتلىك ئەسلىگە كەلتۈرۈش ئىبارىسى ئەمەس. ھەر بىر سۆزنى ۋە تەرتىپىنى تەكشۈرۈڭ.</string>
     <string name="ns_network_server_invalid">ماشىنا نامى ياكى IP ئادرېس ۋە 1 دىن 65535 كىچە ئېغىز نومۇرىنى كىرگۈزۈڭ.</string>
     <string name="ns_chat_route_none">ئۇلانمىدى</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (تاللاشچان)</string>
+    <string name="unifomr_v4_detail_msg">ئېتىك (كۆڭۈلدىكى): تولدۇرۇلغان سىناق يېشىش drk ياكى باشقا مۇلازىمېتىردىن ئەۋەتىلگەنلەرنى ئۆز ئىچىگە ئالغان بارلىق پۇل تۆلەشلەرنى تاپىدۇ. ئوچۇق: UnifOMR v4، ئالدىراش زەنجىرلەر ئۈچۈن ياسالغان. Nym ياكى Tor ئارقىلىق كۈندە ~31.1 MiB ئولتۇرۇش ئاچقۇچى يۈكلەيدۇ، شۇڭا تىنچ زەنجىرلەردە ئومۇمىي ئېقىم نورمال ماسقەدەملەشتىن كۆپ بولىدۇ. ھەر كۆزنەكتە ئەڭ كۆپ 20 ماسلىشىشنى قايتۇرىدۇ، ئارتۇق كەلسە ئېنىق توختايدۇ. مۇندەرىجىگە ئەڭ كۆپ 512 تۈر سىغىدۇ (ۋاقىتلىق چەك)؛ پاراڭ ئالاقىداشلىرى ئاچقۇچنى بىۋاسىتە ھەمبەھىرلىيەلەيدۇ. DarkFi پۇل تۆلەشلىرى كۋانتقا قارشى ئەمەس.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 بۆلەك %1$s دە توختىدى</string>
+    <string name="unifomr_v4_overflow_body">بىر ماسقەدەملەش كۆزنىكىدە (بۆلەك %1$s دىن باشلاپ) 20 دىن ئارتۇق پۇل تۆلەش كەلدى. ھېچقانداق مەبلەغ چۈشۈپ قالماسلىقى ئۈچۈن UnifOMR v4 توختىدى. تولدۇرۇلغان سىناق يېشىشكە ئالماشتۇرغاندا شۇ يەردىن داۋاملىق ئوقۇغىلى بولىدۇ؛ مۇلازىمېتىر توختاش ۋە ئەسلىگە كەلتۈرۈش چۈشۈرۈشىنى كۆرەلەيدۇ.</string>
+    <string name="unifomr_v4_overflow_action">سىناق يېشىشكە ئالماشتۇرۇش</string>
+    <string name="unifomr_v4_directory_full">يىپ ئۇچى ئاچقۇچ مۇندەرىجىسى تولدى (512 تۈر، ۋاقىتلىق چەك). ماسقەدەملەش داۋاملىق ئىشلەيدۇ؛ Nighthawk ئالاقىداشلىرى بىلەن پاراڭدا شەخسىي پۇل تۆلەش ئاچقۇچىڭىزنى ھەمبەھىرلەڭ.</string>
+    <string name="unifomr_v4_clue_key_failed">يىپ ئۇچى ئاچقۇچىنى تىزىملاش مەغلۇپ بولدى — ئاپتوماتىك قايتا سىناۋاتىدۇ</string>
+    <string name="chat_share_clue_key">شەخسىي پۇل تۆلەش ئاچقۇچىنى ھەمبەھىرلەش</string>
+    <string name="chat_share_clue_key_note">بۇ ئاچقۇچنى ھەمبەھىرلەش بۇ ئالاقىداشنىڭ مۇندەرىجىدىن ئىزدىمەيلا بۇ ئادرېسقا UnifOMR v4 پۇل تۆلەش ئەۋەتىشىگە يول قويىدۇ، شۇنداقلا پاراڭ كىملىكىڭىزنى شۇ پۇل تۆلەش ئادرېسىغا باغلايدۇ.</string>
+    <string name="chat_share_clue_key_queued">شەخسىي پۇل تۆلەش ئاچقۇچى يەتكۈزۈش ئۆچىرىتىگە قويۇلدى.</string>
+    <string name="chat_share_clue_key_already_shared">بۇ ئالاقىداشتا نۆۋەتتىكى شەخسىي پۇل تۆلەش ئاچقۇچىڭىز بار ئىكەن.</string>
+    <string name="chat_payment_notice_incoming">پۇل تۆلەش ئۇقتۇرۇشى</string>
+    <string name="chat_payment_notice_outgoing">پۇل تۆلەش ئەۋەتىلدى</string>
+    <string name="chat_payment_notice_sent">ئەۋەتىلدى — جەزملەشنى كۈتۈۋاتىدۇ</string>
+    <string name="chat_payment_notice_pending">زەنجىردە جەزملەشنى كۈتۈۋاتىدۇ — قالدۇقتا يوق</string>
+    <string name="chat_payment_notice_maybe_missed">تېخى تېپىلمىدى — قايتا سىكانىرلاش كېرەك بولۇشى مۇمكىن</string>
+    <string name="chat_payment_notice_verified">زەنجىردە دەلىللەندى (بۆلەك %1$s)</string>
+    <string name="chat_payment_notice_expired">ۋاقتى ئۆتتى — زەنجىردە تېپىلمىدى</string>
+    <string name="chat_payment_notice_claimed_tx">ئەۋەتكۈچى دېگەن پۇل يۆتكەش (دەلىللەنمىگەن)</string>
+    <string name="chat_payment_notice_unreadable">ئوقۇغىلى بولمايدىغان پۇل تۆلەش ئۇقتۇرۇشى</string>
+    <string name="chat_receipt_unverified_badge">دەلىللەنمىگەن پاراڭ ھالىتى</string>
 </resources>

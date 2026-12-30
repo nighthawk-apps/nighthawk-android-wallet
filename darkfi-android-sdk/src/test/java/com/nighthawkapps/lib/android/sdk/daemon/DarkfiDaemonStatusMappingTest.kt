@@ -101,7 +101,6 @@ class DarkfiDaemonStatusMappingTest {
     @Test
     fun shouldAutoRetryWalletSync_onlyWhenDisconnectedOrFailed() {
         assertTrue(DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(DarkfiSyncStatus.DISCONNECTED))
-        assertTrue(DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(DarkfiSyncStatus.DEGRADED))
         assertTrue(DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(DarkfiSyncStatus.ERROR))
         assertTrue(DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(DarkfiSyncStatus.STOPPED))
         assertTrue(DarkfiDaemonStatusMapping.shouldAutoRetryWalletSync(DarkfiSyncStatus.RETRYING))

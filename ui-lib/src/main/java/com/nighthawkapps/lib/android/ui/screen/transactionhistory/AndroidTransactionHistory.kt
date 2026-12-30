@@ -8,6 +8,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
+import com.nighthawkapps.lib.android.sdk.wallet.isNoticeTransactionId
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.setPlainText
@@ -36,10 +37,12 @@ internal fun WrapTransactionHistory(
     val clipboardManager = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
     val onItemLongClickAction: (DarkfiTransactionOverview) -> Unit = {
-        clipboardScope.launch {
-            clipboardManager.setPlainText(it.rawId)
+        if (!isNoticeTransactionId(it.rawId)) {
+            clipboardScope.launch {
+                clipboardManager.setPlainText(it.rawId)
+            }
+            activity.showMessage(activity.getString(R.string.transaction_id_copied))
         }
-        activity.showMessage(activity.getString(R.string.transaction_id_copied))
     }
     val transactionSnapshot =
         walletViewModel.transactionSnapshot.collectAsStateWithLifecycle().value

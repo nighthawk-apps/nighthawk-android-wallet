@@ -63,10 +63,13 @@ internal fun DmConversationHeader(
     isOnline: Boolean = true,
     onAudioCall: () -> Unit = {},
     onVideoCall: () -> Unit = {},
+    canShareClueKey: Boolean = false,
+    onShareClueKey: () -> Unit = {},
 ) {
     val context = LocalContext.current
     val appContext = context.applicationContext
     var showContactInfo by remember { mutableStateOf(false) }
+    var showShareClueKeyConfirm by remember { mutableStateOf(false) }
 
     val shortNhid = remember(peerNhId) { formatShortNhid(peerNhId) }
     val e2eLabel = stringResource(R.string.ns_chat_dm_header_e2e)
@@ -249,6 +252,16 @@ internal fun DmConversationHeader(
                             Text(shareTitle)
                         }
                     }
+                    if (canShareClueKey) {
+                        TextButton(
+                            onClick = {
+                                showContactInfo = false
+                                showShareClueKeyConfirm = true
+                            },
+                        ) {
+                            Text(stringResource(R.string.chat_share_clue_key))
+                        }
+                    }
                 }
             },
             confirmButton = {
@@ -265,6 +278,29 @@ internal fun DmConversationHeader(
                     colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error),
                 ) {
                     Text(stringResource(R.string.ns_chat_dm_info_delete_thread))
+                }
+            },
+        )
+    }
+
+    if (showShareClueKeyConfirm) {
+        AlertDialog(
+            onDismissRequest = { showShareClueKeyConfirm = false },
+            title = { Text(stringResource(R.string.chat_share_clue_key)) },
+            text = { Text(stringResource(R.string.chat_share_clue_key_note)) },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showShareClueKeyConfirm = false
+                        onShareClueKey()
+                    },
+                ) {
+                    Text(stringResource(R.string.chat_share_clue_key))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showShareClueKeyConfirm = false }) {
+                    Text(stringResource(R.string.ns_cancel))
                 }
             },
         )

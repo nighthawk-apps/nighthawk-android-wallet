@@ -767,12 +767,11 @@
     <string name="ns_home_sync_block_progress">Μπλοκ %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Συγχρονισμένο · μπλοκ %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · σύνδεση</string>
-    <string name="ns_home_sync_phase_fallback"> · εφεδρικό</string>
     <string name="ns_home_sync_phase_fetching"> · λήψη</string>
     <string name="ns_home_sync_phase_offline"> · χωρίς σύνδεση</string>
     <string name="ns_home_sync_phase_scanning"> · σάρωση</string>
     <string name="ns_home_sync_trial">Δοκιμαστική αποκρυπτογράφηση</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + εφεδρική δοκιμαστική αποκρυπτογράφηση</string>
+    <string name="ns_home_sync_unifomr_fallback">Το UnifOMR v4 τέθηκε σε παύση</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">Αποθήκευση διακομιστή</string>
     <string name="ns_network_server_section">Διακομιστής</string>
@@ -832,8 +831,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">Συγχρονισμένο · Μπλοκ %1$s</string>
     <string name="ns_sync_trial_decryption">Δοκιμαστική αποκρυπτογράφηση</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · εφεδρική δοκιμαστική αποκρυπτογράφηση</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">Το UnifOMR v4 τέθηκε σε παύση — απαιτείται δοκιμαστική αποκρυπτογράφηση</string>
     <string name="ns_tor_network_applied">Οι ρυθμίσεις του διακομιστή μεσολάβησης Tor εφαρμόστηκαν</string>
     <string name="ns_tor_network_apply">Εφαρμογή διακομιστή μεσολάβησης Tor</string>
     <string name="ns_tor_network_done">Done</string>
@@ -866,8 +865,8 @@
     <string name="send_fee_unknown">άγνωστο</string>
     <string name="send_insufficient_balance" formatted="true">Ανεπαρκές υπόλοιπο. Αυτή η μεταφορά χρειάζεται περίπου %1$s (ποσό + προμήθεια), αλλά διαθέσιμα είναι μόνο %2$s. Προσθέστε χρήματα για να συνεχίσετε.</string>
     <string name="send_max">ΜΕΓ</string>
-    <string name="send_omr_default_hint">Το UnifOMR είναι ενεργό στις Σύνθετες ρυθμίσεις, οπότε αυτή η μεταφορά μεταφέρει και συμπαγή ένδειξη για παραλήπτες που χρησιμοποιούν UnifOMR σε συμβατό διακομιστή.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">Το UnifOMR v4 είναι ενεργό, οπότε κάθε ορατή έξοδος αυτής της μεταφοράς περιέχει ένα στοιχείο για παραλήπτες που χρησιμοποιούν UnifOMR v4 σε συμβατό διακομιστή.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (προαιρετικό)</string>
     <string name="send_recipient_label">Διεύθυνση παραλήπτη</string>
     <string name="send_scheduled_fee_label">Προγραμματισμένη προμήθεια (σταθερή)</string>
     <string name="send_token_label">Διακριτικό</string>
@@ -877,7 +876,6 @@
     <string name="sounds_detail">Σύντομος ήχος για νέα συνομιλία, σύνδεση, σταλμένη συναλλαγή και εισερχόμενη πληρωμή.</string>
     <string name="sounds_title">Ήχοι</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> πρόκειται να ανοίξει την εφαρμογή email σας με προσυμπληρωμένο μήνυμα.\n\nΦροντίστε να πατήσετε αποστολή μέσα στην εφαρμογή email.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Καρτέλα εκκίνησης</string>
@@ -978,4 +976,25 @@
     <string name="ns_restore_bad_checksum">Αυτές οι λέξεις δεν σχηματίζουν έγκυρη φράση ανάκτησης. Ελέγξτε κάθε λέξη και τη σειρά τους.</string>
     <string name="ns_network_server_invalid">Εισαγάγετε όνομα κεντρικού υπολογιστή ή διεύθυνση IP και θύρα από 1 έως 65535.</string>
     <string name="ns_chat_route_none">Χωρίς σύνδεση</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (προαιρετικό)</string>
+    <string name="unifomr_v4_detail_msg">Ανενεργό (προεπιλογή): η συμπληρωμένη δοκιμαστική αποκρυπτογράφηση βρίσκει κάθε πληρωμή, συμπεριλαμβανομένων αποστολών από drk ή άλλον διακομιστή. Ενεργό: UnifOMR v4, σχεδιασμένο για πολυσύχναστες αλυσίδες. Ανεβάζει ~31.1 MiB κλειδιών συνεδρίας καθημερινά μέσω Nym ή Tor, οπότε οι ήσυχες αλυσίδες έχουν μεγαλύτερη συνολική κίνηση από τον κανονικό συγχρονισμό. Επιστρέφει έως 20 αντιστοιχίες ανά παράθυρο και σταματά εμφανώς αν φτάσουν περισσότερες. Ο κατάλογος χωρά έως 512 καταχωρήσεις (προσωρινό όριο)· οι επαφές συνομιλίας μπορούν να ανταλλάξουν κλειδιά απευθείας. Οι πληρωμές DarkFi δεν είναι μετα-κβαντικές.</string>
+    <string name="unifomr_v4_overflow_title">Το UnifOMR v4 σταμάτησε στο μπλοκ %1$s</string>
+    <string name="unifomr_v4_overflow_body">Έφτασαν περισσότερες από 20 πληρωμές σε ένα παράθυρο συγχρονισμού (ξεκινώντας από το μπλοκ %1$s). Το UnifOMR v4 σταμάτησε ώστε να μη χαθεί καμία πληρωμή. Η εναλλαγή σε δοκιμαστική αποκρυπτογράφηση συνεχίζει από εκεί· ο διακομιστής μπορεί να παρατηρήσει την παύση και τη λήψη ανάκτησης.</string>
+    <string name="unifomr_v4_overflow_action">Εναλλαγή σε δοκιμαστική αποκρυπτογράφηση</string>
+    <string name="unifomr_v4_directory_full">Ο κατάλογος κλειδιών ένδειξης είναι πλήρης (512 καταχωρήσεις, προσωρινό όριο). Ο συγχρονισμός συνεχίζει κανονικά· κοινοποιήστε το ιδιωτικό σας κλειδί πληρωμής στη συνομιλία με επαφές Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Η εγγραφή του κλειδιού ένδειξης απέτυχε — αυτόματη επανάληψη</string>
+    <string name="chat_share_clue_key">Κοινοποίηση ιδιωτικού κλειδιού πληρωμής</string>
+    <string name="chat_share_clue_key_note">Η κοινοποίηση αυτού του κλειδιού επιτρέπει σε αυτήν την επαφή να στέλνει πληρωμές UnifOMR v4 σε αυτήν τη διεύθυνση χωρίς αναζήτηση στον κατάλογο και συνδέει την ταυτότητα συνομιλίας σας με αυτήν τη διεύθυνση πληρωμής.</string>
+    <string name="chat_share_clue_key_queued">Το ιδιωτικό κλειδί πληρωμής μπήκε στην ουρά αποστολής.</string>
+    <string name="chat_share_clue_key_already_shared">Αυτή η επαφή έχει ήδη το τρέχον ιδιωτικό σας κλειδί πληρωμής.</string>
+    <string name="chat_payment_notice_incoming">Ειδοποίηση πληρωμής</string>
+    <string name="chat_payment_notice_outgoing">Η πληρωμή στάλθηκε</string>
+    <string name="chat_payment_notice_sent">Στάλθηκε — αναμονή επιβεβαίωσης</string>
+    <string name="chat_payment_notice_pending">Αναμονή επιβεβαίωσης στην αλυσίδα — δεν είναι στο υπόλοιπο</string>
+    <string name="chat_payment_notice_maybe_missed">Δεν βρέθηκε ακόμα — ίσως χρειάζεται επανασάρωση</string>
+    <string name="chat_payment_notice_verified">Επιβεβαιώθηκε στην αλυσίδα (μπλοκ %1$s)</string>
+    <string name="chat_payment_notice_expired">Έληξε — δεν βρέθηκε στην αλυσίδα</string>
+    <string name="chat_payment_notice_claimed_tx">Συναλλαγή που δήλωσε ο αποστολέας (μη επαληθευμένη)</string>
+    <string name="chat_payment_notice_unreadable">Μη αναγνώσιμη ειδοποίηση πληρωμής</string>
+    <string name="chat_receipt_unverified_badge">Μη επαληθευμένη κατάσταση συνομιλίας</string>
 </resources>

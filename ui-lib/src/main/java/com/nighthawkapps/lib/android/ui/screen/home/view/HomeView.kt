@@ -511,9 +511,7 @@ private fun Status(
                 }
 
                 // Sync method / sync type label — show the most specific info available.
-                // When the Rust SyncMethod enum is known (PerfOMR, LWEmongrass, etc.),
-                // prefer that over the free-text syncType label to avoid redundant
-                // stacking like "UnifOMR" twice.
+                // Prefer the typed Rust SyncMethod enum to avoid redundant stacking.
                 val syncMethod = walletSnapshot.syncMethod
                 val syncTypeMsg = walletSnapshot.syncTypeMessage
                 // The method sticks from the last good cycle; only a live
@@ -531,15 +529,6 @@ private fun Status(
                         when {
                             walletSnapshot.status == DarkfiSyncStatus.CONNECTING -> {
                                 stringResource(R.string.ns_home_sync_phase_connecting)
-                            }
-
-                            walletSnapshot.status == DarkfiSyncStatus.DEGRADED &&
-                                walletSnapshot.fallbackUserMessage.isNotBlank() -> {
-                                ""
-                            }
-
-                            walletSnapshot.status == DarkfiSyncStatus.DEGRADED -> {
-                                stringResource(R.string.ns_home_sync_phase_fallback)
                             }
 
                             !lwdLive -> {
@@ -562,12 +551,12 @@ private fun Status(
                         text =
                             when {
                                 syncMethod == DarkfiSyncMethod.UNIF_OMR &&
-                                    walletSnapshot.fallbackUserMessage.isNotBlank() -> {
-                                    stringResource(R.string.ns_home_sync_unifomr_fallback) + phaseHint
+                                    (walletSnapshot.isOmrHalted || walletSnapshot.fallbackUserMessage.isNotBlank()) -> {
+                                    stringResource(R.string.ns_home_sync_unifomr_fallback)
                                 }
 
                                 syncMethod == DarkfiSyncMethod.UNIF_OMR -> {
-                                    "UnifOMR$phaseHint"
+                                    stringResource(R.string.ns_sync_unifomr) + phaseHint
                                 }
 
                                 syncMethod == DarkfiSyncMethod.TRIAL_DECRYPT -> {

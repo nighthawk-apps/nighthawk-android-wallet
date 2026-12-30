@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">खण्डः %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">समन्वितम् · खण्डः %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · संयोज्यते</string>
-    <string name="ns_home_sync_phase_fallback"> · प्रतिगमनम्</string>
     <string name="ns_home_sync_phase_fetching"> · आनीयते</string>
     <string name="ns_home_sync_phase_offline"> · न संयोजितम्</string>
     <string name="ns_home_sync_phase_scanning"> · क्रमवीक्ष्यते</string>
     <string name="ns_home_sync_trial">परीक्षणविगुप्तीकरणम्</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + परीक्षणविकूटन-प्रतिगमनम्</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 स्थगितम्</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">सर्वरं रक्ष</string>
     <string name="ns_network_server_section">सर्वरः</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">समन्वितम् · खण्डः %1$s</string>
     <string name="ns_sync_trial_decryption">परीक्षणविगुप्तीकरणम्</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · परीक्षणविगुप्तीकरणविकल्पः</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 स्थगितम् — परीक्षणविकूटनम् आवश्यकम्</string>
     <string name="ns_tor_network_applied">Tor-प्रॉक्सी-विन्यासाः प्रयुक्ताः</string>
     <string name="ns_tor_network_apply">Tor-प्रॉक्सी प्रयोजयतु</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">अज्ञातम्</string>
     <string name="send_insufficient_balance" formatted="true">शेषम् अपर्याप्तम्। एतद् हस्तान्तरणं प्रायः %1$s (राशिः + शुल्कम्) अपेक्षते, परं केवलं %2$s उपलब्धम्। अनुवर्तितुम् अधिकं धनं योजयतु।</string>
     <string name="send_max">अधिकतमम्</string>
-    <string name="send_omr_default_hint">उन्नतविन्यासे UnifOMR सक्षम् अस्ति; अतः इदं हस्तान्तरणं तेषां ग्राहीणां कृते सङ्क्षिप्तं चिह्नम् अपि वहति ये सङ्गते सेवके UnifOMR प्रयुञ्जते।</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (वैकल्पिकम्)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 सक्रियम् अस्ति, अतः अस्य हस्तान्तरणस्य प्रत्येकं दृश्यमानं निर्गमं सुसङ्गते सर्वरे UnifOMR v4 प्रयुञ्जतेभ्यः प्राप्तेभ्यः सङ्केतं वहति।</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (ऐच्छिकम्)</string>
     <string name="send_recipient_label">प्राप्तृसङ्केतः</string>
     <string name="send_scheduled_fee_label">निर्धारितं शुल्कम् (स्थिरम्)</string>
     <string name="send_token_label">टोकनम्</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">नूतनसम्भाषणे, सम्बन्धे, प्रेषितव्यवहारे तथा प्राप्तायां भृतौ लघुध्वनिं वादयतु।</string>
     <string name="sounds_title">ध्वनयः</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (वैकल्पिकम्)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> पूर्वपूरितसन्देशेन भवतः ईमेल-अनुप्रयोगम् उद्घाटयितुम् उद्यतम्।\n\nईमेल-अनुप्रयोगे प्रेषणं निश्चितं स्पृशतु।</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">आरम्भपत्रम्</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">एतैः शब्दैः मान्यं पुनर्प्राप्तिवाक्यं न भवति। प्रत्येकं शब्दं क्रमं च परीक्षताम्।</string>
     <string name="ns_network_server_invalid">होस्ट्-नाम IP-सङ्केतं वा 1 तः 65535 पर्यन्तं पोर्ट् च लिखतु।</string>
     <string name="ns_chat_route_none">असंयुक्तम्</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (ऐच्छिकम्)</string>
+    <string name="unifomr_v4_detail_msg">निष्क्रियम् (मूलतः): पूरितपरीक्षणविकूटनं drk अथवा अन्यसेवकात् प्रेषितानि अपि सर्वाणि भुगतानानि विन्दति। सक्रियम्: UnifOMR v4, व्यस्तशृङ्खलाभ्यः निर्मितम्। Nym वा Tor द्वारा प्रतिदिनं ~31.1 MiB सत्रकुञ्जिकाः आरोपयति, अतः शान्तशृङ्खलासु सामान्यसमकालनात् अधिकं कुलयातायातं व्ययते। प्रतिगवाक्षं 20 मेलनानि पर्यन्तं प्रत्यावर्तयति अधिकेषु आगतेषु च प्रत्यक्षं स्थगयति। निर्देशिकायां 512 प्रविष्टयः पर्यन्तं सन्ति (अस्थायी सीमा); संवादसम्पर्काः साक्षात् कुञ्जिकाः विभक्तुं शक्नुवन्ति। DarkFi भुगतानानि क्वान्टम-प्रतिरोधीनि न सन्ति।</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 खण्डे %1$s स्थगितम्</string>
+    <string name="unifomr_v4_overflow_body">एकस्मिन् समकालनगवाक्षे (खण्डात् %1$s आरभ्य) 20 अधिकाः भुगतानाः आगताः। कोऽपि निधिः न लुप्प्येत इति UnifOMR v4 स्थगितम्। पूरितपरीक्षणविकूटने परिवर्तनं ततः परं पठति; सेवकः स्थगनं पुनर्प्राप्ति-अवतरणं च निरीक्षितुं शक्नोति।</string>
+    <string name="unifomr_v4_overflow_action">परीक्षणविकूटने परिवर्तयतु</string>
+    <string name="unifomr_v4_directory_full">सङ्केतकुञ्जिका-निर्देशिका पूर्णा (512 प्रविष्टयः, अस्थायी सीमा)। समकालनं चलति; Nighthawk सम्पर्कैः सह संवादे स्वकीयां निजीभुगतानकुञ्जिकां विभजतु।</string>
+    <string name="unifomr_v4_clue_key_failed">सङ्केतकुञ्जिका-पञ्जीकरणं विफलम् — स्वतः पुनः प्रयासः</string>
+    <string name="chat_share_clue_key">निजीभुगतानकुञ्जिकां विभजतु</string>
+    <string name="chat_share_clue_key_note">एतां कुञ्जिकां विभज्य अयं सम्पर्कः अन्वेषणं विना अस्मिन् सङ्केते UnifOMR v4 भुगतानानि प्रेषयितुं शक्नोति, तथा तव संवादपरिचयः तेन भुगतानसङ्केतेन सह योज्यते।</string>
+    <string name="chat_share_clue_key_queued">निजीभुगतानकुञ्जिका वितरणार्थं पङ्क्तौ स्थापिता।</string>
+    <string name="chat_share_clue_key_already_shared">अस्य सम्पर्कस्य पार्श्वे तव वर्तमाना निजीभुगतानकुञ्जिका पूर्वमेव अस्ति।</string>
+    <string name="chat_payment_notice_incoming">भुगतानसूचना</string>
+    <string name="chat_payment_notice_outgoing">भुगतानं प्रेषितम्</string>
+    <string name="chat_payment_notice_sent">प्रेषितम् — पुष्टीकरणापेक्षया</string>
+    <string name="chat_payment_notice_pending">शृङ्खलापुष्टीकरणापेक्षया — शेषे नास्ति</string>
+    <string name="chat_payment_notice_maybe_missed">अद्यापि न लब्धम् — पुनः अन्वेषणम् आवश्यकं स्यात्</string>
+    <string name="chat_payment_notice_verified">शृङ्खलायां प्रमाणितम् (खण्डः %1$s)</string>
+    <string name="chat_payment_notice_expired">कालातीतम् — शृङ्खलायां न लब्धम्</string>
+    <string name="chat_payment_notice_claimed_tx">प्रेषकेण कथितः व्यवहारः (अप्रमाणितः)</string>
+    <string name="chat_payment_notice_unreadable">अपठनीया भुगतानसूचना</string>
+    <string name="chat_receipt_unverified_badge">अप्रमाणितसंवादस्थितिः</string>
 </resources>

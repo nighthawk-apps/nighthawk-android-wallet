@@ -77,4 +77,5 @@
     <string name="chat_channel_joined">Joined channel: %1$s</string>
     <string name="chat_card_not_a_contact">Unrecognized contact. Paste a nighthawk://card link or a DM public key.</string>
     <string name="chat_card_signature_invalid">The signature of this contact card is not valid. Ask your contact for a new card.</string>
+    <string name="chat_payment_notice_preview">Payment notice</string>
 </resources>

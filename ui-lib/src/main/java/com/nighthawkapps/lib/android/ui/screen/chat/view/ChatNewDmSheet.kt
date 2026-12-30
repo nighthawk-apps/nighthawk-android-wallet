@@ -354,6 +354,7 @@ internal fun ChatNewDmSheet(
                                 nhId = card.nhId,
                                 dmEpoch = card.dmEpoch,
                                 capabilities = card.capabilities,
+                                signatureVerified = card.signatureVerified,
                             )
                         busy = false
                         withContext(Dispatchers.Main) {

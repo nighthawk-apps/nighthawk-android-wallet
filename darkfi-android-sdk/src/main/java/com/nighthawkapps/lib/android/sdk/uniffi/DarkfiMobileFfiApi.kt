@@ -101,7 +101,7 @@ object DarkfiMobileFfiApi {
             useNym = network == PrivacyNetwork.Nym,
             nymSocksPort = prefs.nymSocksPort.toUShort(),
             darkfidRpcUrl = null, // LWD-only; never hardcode a darkfid testnet port
-            strictOmrOnly = prefs.strictOmrOnly,
+            unifomrV4Enabled = prefs.unifomrV4Enabled,
         )
     }
 

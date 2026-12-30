@@ -927,15 +927,19 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_list_transactions(
     ): Int
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_payment_notice(
+    ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_rescan(
     ): Int
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_send_payment_notice(
+    ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback(
     ): Int
-    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only(
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_set_unifomr_v4_enabled(
     ): Int
-    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only(
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_share_clue_key(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_now(
     ): Int
@@ -950,6 +954,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_payment_memo(
     ): Int
     external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient(
+    ): Int
+    external fun uniffi_blackhawk_checksum_method_darkfiwallethandle_unifomr_v4_enabled(
     ): Int
     external fun uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new(
     ): Int
@@ -1032,15 +1038,19 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_list_transactions(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_payment_notice(`ptr`: Long,`message`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_primary_deposit_address(`ptr`: Long,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_rescan(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Unit
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_send_payment_notice(`ptr`: Long,`contact`: RustBuffer.ByValue,`txHash`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
+    ): Unit
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_reorg_callback(`ptr`: Long,`callback`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_strict_omr_only(`ptr`: Long,`strict`: Byte,uniffi_out_err: Pointer, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_set_unifomr_v4_enabled(`ptr`: Long,`enabled`: Byte,uniffi_out_err: Pointer, 
     ): Unit
-    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_strict_omr_only(`ptr`: Long,uniffi_out_err: Pointer, 
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_share_clue_key(`ptr`: Long,`contact`: RustBuffer.ByValue,`paymentAddress`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): Byte
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_sync_now(`ptr`: Long,uniffi_out_err: Pointer, 
     ): Unit
@@ -1056,6 +1066,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_blackhawk_fn_method_darkfiwallethandle_transaction_recipient(`ptr`: Long,`txHash`: RustBuffer.ByValue,uniffi_out_err: Pointer, 
     ): RustBuffer.ByValue
+    external fun uniffi_blackhawk_fn_method_darkfiwallethandle_unifomr_v4_enabled(`ptr`: Long,uniffi_out_err: Pointer, 
+    ): Byte
     external fun uniffi_blackhawk_fn_init_callback_vtable_darkirceventcallback(`vtable`: UniffiVTableCallbackInterfaceDarkircEventCallback,
     ): Unit
     external fun uniffi_blackhawk_fn_init_callback_vtable_reorgeventcallback(`vtable`: UniffiVTableCallbackInterfaceReorgEventCallback,
@@ -1495,19 +1507,25 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_list_transactions() and 0xFFFF) != 2487) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_payment_notice() and 0xFFFF) != 33511) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_primary_deposit_address() and 0xFFFF) != 16707) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_rescan() and 0xFFFF) != 23954) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_send_payment_notice() and 0xFFFF) != 56424) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_reorg_callback() and 0xFFFF) != 3054) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_strict_omr_only() and 0xFFFF) != 11321) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_set_unifomr_v4_enabled() and 0xFFFF) != 51781) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_strict_omr_only() and 0xFFFF) != 31802) {
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_share_clue_key() and 0xFFFF) != 39000) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_sync_now() and 0xFFFF) != 7849) {
@@ -1529,6 +1547,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_transaction_recipient() and 0xFFFF) != 23097) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_blackhawk_checksum_method_darkfiwallethandle_unifomr_v4_enabled() and 0xFFFF) != 44615) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_blackhawk_checksum_constructor_darkfiwallethandle_new() and 0xFFFF) != 13693) {
@@ -2077,12 +2098,16 @@ public interface DarkfiWalletHandleInterface {
     
     fun `listTransactions`(): List<DrkTransactionRecord>
     
+    fun `paymentNotice`(`message`: kotlin.String): PaymentNotice
+    
     fun `primaryDepositAddress`(): kotlin.String
     
     /**
      * Read the chain again from the wallet birthday and rebuild balances and history.
      */
     fun `rescan`()
+    
+    fun `sendPaymentNotice`(`contact`: kotlin.String, `txHash`: kotlin.String)
     
     /**
      * Register a callback for chain reorganization events.
@@ -2091,14 +2116,12 @@ public interface DarkfiWalletHandleInterface {
     fun `setReorgCallback`(`callback`: ReorgEventCallback?)
     
     /**
-     * Enable or disable strict UnifOMR-only sync (no trial-decrypt fallback).
+     * Choose how to sync: UnifOMR v4, or trial decryption. Turning UnifOMR off
+     * is also how the user reads on after it stopped.
      */
-    fun `setStrictOmrOnly`(`strict`: kotlin.Boolean)
+    fun `setUnifomrV4Enabled`(`enabled`: kotlin.Boolean)
     
-    /**
-     * Whether strict UnifOMR-only sync is currently enabled.
-     */
-    fun `strictOmrOnly`(): kotlin.Boolean
+    fun `shareClueKey`(`contact`: kotlin.String, `paymentAddress`: kotlin.String): kotlin.Boolean
     
     /**
      * Sync now instead of at the end of the current pause.
@@ -2116,6 +2139,11 @@ public interface DarkfiWalletHandleInterface {
     fun `transactionPaymentMemo`(`txHash`: kotlin.String): kotlin.String?
     
     fun `transactionRecipient`(`txHash`: kotlin.String): kotlin.String?
+    
+    /**
+     * Whether UnifOMR v4 is turned on.
+     */
+    fun `unifomrV4Enabled`(): kotlin.Boolean
     
     companion object
 }
@@ -2589,6 +2617,21 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
     
 
     
+    @Throws(DarkfiWalletNativeException::class)override fun `paymentNotice`(`message`: kotlin.String): PaymentNotice {
+            return FfiConverterTypePaymentNotice.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_payment_notice(
+        it,
+        
+        FfiConverterString.lower(`message`),_status)
+}
+    }
+    )
+    }
+    
+
+    
     @Throws(DarkfiWalletNativeException::class)override fun `primaryDepositAddress`(): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
@@ -2618,6 +2661,21 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
     
 
     
+    @Throws(DarkfiWalletNativeException::class)override fun `sendPaymentNotice`(`contact`: kotlin.String, `txHash`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_send_payment_notice(
+        it,
+        
+        FfiConverterString.lower(`contact`),
+        FfiConverterString.lower(`txHash`),_status)
+}
+    }
+    
+    
+
+    
     /**
      * Register a callback for chain reorganization events.
      * The callback fires when reorg is detected during sync.
@@ -2636,30 +2694,31 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
 
     
     /**
-     * Enable or disable strict UnifOMR-only sync (no trial-decrypt fallback).
-     */override fun `setStrictOmrOnly`(`strict`: kotlin.Boolean)
+     * Choose how to sync: UnifOMR v4, or trial decryption. Turning UnifOMR off
+     * is also how the user reads on after it stopped.
+     */override fun `setUnifomrV4Enabled`(`enabled`: kotlin.Boolean)
         = 
     callWithHandle {
     uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_set_strict_omr_only(
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_set_unifomr_v4_enabled(
         it,
         
-        FfiConverterBoolean.lower(`strict`),_status)
+        FfiConverterBoolean.lower(`enabled`),_status)
 }
     }
     
     
 
     
-    /**
-     * Whether strict UnifOMR-only sync is currently enabled.
-     */override fun `strictOmrOnly`(): kotlin.Boolean {
+    @Throws(DarkfiWalletNativeException::class)override fun `shareClueKey`(`contact`: kotlin.String, `paymentAddress`: kotlin.String): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     callWithHandle {
-    uniffiRustCall() { _status ->
-    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_strict_omr_only(
+    uniffiRustCallWithError(DarkfiWalletNativeException) { _status ->
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_share_clue_key(
         it,
-        _status)
+        
+        FfiConverterString.lower(`contact`),
+        FfiConverterString.lower(`paymentAddress`),_status)
 }
     }
     )
@@ -2766,6 +2825,22 @@ open class DarkfiWalletHandle: Disposable, AutoCloseable, DarkfiWalletHandleInte
         it,
         
         FfiConverterString.lower(`txHash`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether UnifOMR v4 is turned on.
+     */override fun `unifomrV4Enabled`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_blackhawk_fn_method_darkfiwallethandle_unifomr_v4_enabled(
+        it,
+        _status)
 }
     }
     )
@@ -2962,10 +3037,10 @@ data class DrkBootstrapConfig (
     var `darkfidRpcUrl`: kotlin.String?
     , 
     /**
-     * Experimental UnifOMR. Not maintained until DarkFi mainnet contracts are live.
+     * Sync with UnifOMR v4 (experimental). It never falls back to trial decryption.
      * Default false: padded trial decryption, the same scan drk uses on full blocks.
      */
-    var `strictOmrOnly`: kotlin.Boolean = false 
+    var `unifomrV4Enabled`: kotlin.Boolean = false 
     
 ){
     
@@ -3013,7 +3088,7 @@ public object FfiConverterTypeDrkBootstrapConfig: FfiConverterRustBuffer<DrkBoot
             FfiConverterBoolean.allocationSize(value.`useNym`) +
             FfiConverterUShort.allocationSize(value.`nymSocksPort`) +
             FfiConverterOptionalString.allocationSize(value.`darkfidRpcUrl`) +
-            FfiConverterBoolean.allocationSize(value.`strictOmrOnly`)
+            FfiConverterBoolean.allocationSize(value.`unifomrV4Enabled`)
     )
 
     override fun write(value: DrkBootstrapConfig, buf: ByteBuffer) {
@@ -3030,7 +3105,7 @@ public object FfiConverterTypeDrkBootstrapConfig: FfiConverterRustBuffer<DrkBoot
             FfiConverterBoolean.write(value.`useNym`, buf)
             FfiConverterUShort.write(value.`nymSocksPort`, buf)
             FfiConverterOptionalString.write(value.`darkfidRpcUrl`, buf)
-            FfiConverterBoolean.write(value.`strictOmrOnly`, buf)
+            FfiConverterBoolean.write(value.`unifomrV4Enabled`, buf)
     }
 }
 
@@ -3399,6 +3474,13 @@ data class DrkLightSyncState (
     , 
     var `fallbackUserMessage`: kotlin.String
     , 
+    /**
+     * First block that UnifOMR could not read, with `OmrWindowOverflow`.
+     */
+    var `omrOverflowHeight`: kotlin.UInt?
+    , 
+    var `clueKeyStatus`: ClueKeyStatus
+    , 
     var `protoVersionMismatch`: kotlin.Boolean
     
 ){
@@ -3426,6 +3508,8 @@ public object FfiConverterTypeDrkLightSyncState: FfiConverterRustBuffer<DrkLight
             FfiConverterTypeSyncMethod.read(buf),
             FfiConverterTypeSyncFallbackReason.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterTypeClueKeyStatus.read(buf),
             FfiConverterBoolean.read(buf),
         )
     }
@@ -3441,6 +3525,8 @@ public object FfiConverterTypeDrkLightSyncState: FfiConverterRustBuffer<DrkLight
             FfiConverterTypeSyncMethod.allocationSize(value.`syncMethod`) +
             FfiConverterTypeSyncFallbackReason.allocationSize(value.`fallbackReason`) +
             FfiConverterString.allocationSize(value.`fallbackUserMessage`) +
+            FfiConverterOptionalUInt.allocationSize(value.`omrOverflowHeight`) +
+            FfiConverterTypeClueKeyStatus.allocationSize(value.`clueKeyStatus`) +
             FfiConverterBoolean.allocationSize(value.`protoVersionMismatch`)
     )
 
@@ -3455,6 +3541,8 @@ public object FfiConverterTypeDrkLightSyncState: FfiConverterRustBuffer<DrkLight
             FfiConverterTypeSyncMethod.write(value.`syncMethod`, buf)
             FfiConverterTypeSyncFallbackReason.write(value.`fallbackReason`, buf)
             FfiConverterString.write(value.`fallbackUserMessage`, buf)
+            FfiConverterOptionalUInt.write(value.`omrOverflowHeight`, buf)
+            FfiConverterTypeClueKeyStatus.write(value.`clueKeyStatus`, buf)
             FfiConverterBoolean.write(value.`protoVersionMismatch`, buf)
     }
 }
@@ -3804,6 +3892,74 @@ public object FfiConverterTypeParsedContactCard: FfiConverterRustBuffer<ParsedCo
 
 
 
+data class PaymentNotice (
+    var `isOutgoing`: kotlin.Boolean
+    , 
+    var `valueAtomic`: kotlin.ULong
+    , 
+    var `tokenId`: kotlin.String
+    , 
+    var `tokenLabel`: kotlin.String?
+    , 
+    var `recipientAddress`: kotlin.String
+    , 
+    var `claimedTxHash`: kotlin.String
+    , 
+    var `status`: PaymentNoticeStatus
+    , 
+    var `verifiedHeight`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePaymentNotice: FfiConverterRustBuffer<PaymentNotice> {
+    override fun read(buf: ByteBuffer): PaymentNotice {
+        return PaymentNotice(
+            FfiConverterBoolean.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypePaymentNoticeStatus.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: PaymentNotice) = (
+            FfiConverterBoolean.allocationSize(value.`isOutgoing`) +
+            FfiConverterULong.allocationSize(value.`valueAtomic`) +
+            FfiConverterString.allocationSize(value.`tokenId`) +
+            FfiConverterOptionalString.allocationSize(value.`tokenLabel`) +
+            FfiConverterString.allocationSize(value.`recipientAddress`) +
+            FfiConverterString.allocationSize(value.`claimedTxHash`) +
+            FfiConverterTypePaymentNoticeStatus.allocationSize(value.`status`) +
+            FfiConverterOptionalUInt.allocationSize(value.`verifiedHeight`)
+    )
+
+    override fun write(value: PaymentNotice, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`isOutgoing`, buf)
+            FfiConverterULong.write(value.`valueAtomic`, buf)
+            FfiConverterString.write(value.`tokenId`, buf)
+            FfiConverterOptionalString.write(value.`tokenLabel`, buf)
+            FfiConverterString.write(value.`recipientAddress`, buf)
+            FfiConverterString.write(value.`claimedTxHash`, buf)
+            FfiConverterTypePaymentNoticeStatus.write(value.`status`, buf)
+            FfiConverterOptionalUInt.write(value.`verifiedHeight`, buf)
+    }
+}
+
+
+
 /**
  * Event emitted when a chain reorganization is detected.
  * Exposed to the mobile UI for user notification and transaction refresh.
@@ -3873,6 +4029,45 @@ public object FfiConverterTypeReorgEvent: FfiConverterRustBuffer<ReorgEvent> {
             FfiConverterString.write(value.`summaryMessage`, buf)
     }
 }
+
+
+
+/**
+ * Whether senders can find this wallet's clue keys on the server.
+ */
+
+enum class ClueKeyStatus {
+    
+    UNKNOWN,
+    REGISTERED,
+    DIRECTORY_FULL,
+    FAILED;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeClueKeyStatus: FfiConverterRustBuffer<ClueKeyStatus> {
+    override fun read(buf: ByteBuffer) = try {
+        ClueKeyStatus.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ClueKeyStatus) = 4UL
+
+    override fun write(value: ClueKeyStatus, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
 
 
 
@@ -4045,15 +4240,49 @@ public object FfiConverterTypeDarkircTransport: FfiConverterRustBuffer<DarkircTr
 
 
 
+enum class PaymentNoticeStatus {
+    
+    SENT,
+    PENDING,
+    MAYBE_MISSED,
+    VERIFIED,
+    EXPIRED;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePaymentNoticeStatus: FfiConverterRustBuffer<PaymentNoticeStatus> {
+    override fun read(buf: ByteBuffer) = try {
+        PaymentNoticeStatus.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: PaymentNoticeStatus) = 4UL
+
+    override fun write(value: PaymentNoticeStatus, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
 enum class SyncFallbackReason {
     
     NONE,
     SERVER_OMR_UNSUPPORTED,
     OMR_DETECTION_FAILED,
-    MISSING_OMR_CLUES,
-    KEY_POOL_EXPIRED,
-    KEY_POOL_NOT_REGISTERED,
-    UNKNOWN;
+    OMR_WINDOW_OVERFLOW;
 
     
 
@@ -4260,6 +4489,38 @@ internal object uniffiCallbackInterfaceReorgEventCallback {
  * @suppress
  */
 public object FfiConverterTypeReorgEventCallback: FfiConverterCallbackInterface<ReorgEventCallback>()
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
+        }
+    }
+}
 
 
 

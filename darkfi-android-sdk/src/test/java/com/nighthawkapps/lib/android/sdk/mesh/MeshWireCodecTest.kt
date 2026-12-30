@@ -133,10 +133,26 @@ class MeshWireCodecTest {
 
 class MeshLwdAllowlistTest {
     @Test
-    fun rejectsUnifOmrDigest() {
-        assertFalse(MeshLwdAllowlist.isAllowed("GetUnifOmrDigest\n".toByteArray()))
-        assertFalse(MeshLwdAllowlist.isAllowed("FetchPirBatch\n".toByteArray()))
+    fun rejectsAllV4OmrPirAndDirectoryMethods() {
+        val forbidden =
+            listOf(
+                "GetOmrRangeCounts",
+                "RegisterOmrSession",
+                "GetOmrDigest",
+                "FetchCompactPir",
+                "RegisterCluePublicKey",
+                "GetClueDirectoryInfo",
+                "GetClueDirectorySnapshot",
+                "GetBlockRange",
+                "GetNoteCommitments",
+                "GetNullifiers",
+                "GetCompactBlocks",
+            )
+        forbidden.forEach { method ->
+            assertFalse(MeshLwdAllowlist.isAllowed("$method\n".toByteArray()), "$method must be forbidden")
+        }
         assertTrue(MeshLwdAllowlist.isAllowed("GetLightInfo\n".toByteArray()))
+        assertTrue(MeshLwdAllowlist.isAllowed("GetOmrCapabilities\n".toByteArray()))
         assertTrue(MeshLwdAllowlist.isAllowed("SendTransaction\n".toByteArray()))
     }
 
@@ -358,7 +374,7 @@ class MeshInboxDropsForbiddenLwd {
                 timestampMs = 0,
                 sender = ByteArray(8) { 1 },
                 recipient = null,
-                payload = "GetUnifOmrDigest\n".toByteArray(),
+                payload = "GetOmrDigest\n".toByteArray(),
             )
         val frame = MeshWireCodec.encode(pkt)
         assertNotNull(frame)
@@ -377,7 +393,7 @@ class MeshInboxDropsForbiddenLwd {
                 timestampMs = 0,
                 sender = ByteArray(8) { 1 },
                 recipient = null,
-                payload = "GetUnifOmrDigest\n".toByteArray(),
+                payload = "FetchCompactPir\n".toByteArray(),
             )
         val frame = MeshWireCodec.encode(pkt)
         assertNotNull(frame)

@@ -31,14 +31,14 @@ internal fun WrapAdvanceSetting(
     val settingsViewModel = viewModel<SettingsViewModel>()
     val isScreenOnEnabled = settingsViewModel.isKeepScreenOnWhileSyncing.collectAsStateWithLifecycle().value
     val soundsEnabled = settingsViewModel.soundsEnabled.collectAsStateWithLifecycle().value
-    val isStrictOmrOnly = settingsViewModel.isStrictOmrOnly.collectAsStateWithLifecycle().value
+    val isUnifomrV4Enabled = settingsViewModel.isUnifomrV4Enabled.collectAsStateWithLifecycle().value
     val isDirectConnectionDisabled = settingsViewModel.isDirectConnectionDisabled.collectAsStateWithLifecycle().value
     val isBanditAvailable = settingsViewModel.isBanditAvailable.collectAsStateWithLifecycle().value
     val preferredLogo = settingsViewModel.preferredLogo.collectAsStateWithLifecycle().value
     AdvanceSetting(
         isScreenOnEnabled = isScreenOnEnabled,
         soundsEnabled = soundsEnabled,
-        isStrictOmrOnly = isStrictOmrOnly,
+        isUnifomrV4Enabled = isUnifomrV4Enabled,
         isDirectConnectionDisabled = isDirectConnectionDisabled,
         isBanditAvailable = isBanditAvailable,
         preferredLogo = preferredLogo,
@@ -46,7 +46,7 @@ internal fun WrapAdvanceSetting(
         onScreenOnEnabledChanged =
             settingsViewModel::setKeepScreenOnWhileSyncing,
         onSoundsEnabledChange = settingsViewModel::setSoundsEnabled,
-        onStrictOmrOnlyChanged = settingsViewModel::setStrictOmrOnly,
+        onUnifomrV4EnabledChange = settingsViewModel::setUnifomrV4Enabled,
         onDirectConnectionDisabledChange = settingsViewModel::setDirectConnectionDisabled,
         onBack = onBack,
         onNukeWallet = {

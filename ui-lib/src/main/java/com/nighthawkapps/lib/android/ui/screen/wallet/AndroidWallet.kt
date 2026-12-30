@@ -34,6 +34,7 @@ import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
+import com.nighthawkapps.lib.android.sdk.wallet.isNoticeTransactionId
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.removeTrailingZero
@@ -167,10 +168,12 @@ internal fun WrapWallet(
         }
 
         val onItemLongClickAction: (DarkfiTransactionOverview) -> Unit = {
-            clipboardScope.launch {
-                clipboardManager.setPlainText(it.rawId)
+            if (!isNoticeTransactionId(it.rawId)) {
+                clipboardScope.launch {
+                    clipboardManager.setPlainText(it.rawId)
+                }
+                activity.showMessage(activity.getString(R.string.transaction_id_copied))
             }
-            activity.showMessage(activity.getString(R.string.transaction_id_copied))
         }
 
         val fiatCurrencyUiState by homeViewModel.fiatCurrencyUiStateFlow.collectAsStateWithLifecycle()
@@ -236,6 +239,7 @@ internal fun WrapWallet(
                         onReceiveMoney = onReceiveMoney,
                         onRequestMoney = onRequestMoney,
                         sendDisabled = isSendDisabled(walletSnapshot.status),
+                        onSwitchToTrialDecryption = { settingsViewModel.setUnifomrV4Enabled(false) },
                     )
                 }
                 if (expanded) {
@@ -269,10 +273,12 @@ internal fun WrapWallet(
                             TransactionDetailAndNextSteps(
                                 transaction = selectedTransaction,
                                 onCopyTxId = {
-                                    clipboardScope.launch {
-                                        clipboardManager.setPlainText(selectedTransaction.rawId)
+                                    if (!isNoticeTransactionId(selectedTransaction.rawId)) {
+                                        clipboardScope.launch {
+                                            clipboardManager.setPlainText(selectedTransaction.rawId)
+                                        }
+                                        activity.showMessage(activity.getString(R.string.transaction_id_copied))
                                     }
-                                    activity.showMessage(activity.getString(R.string.transaction_id_copied))
                                 },
                                 onSendAgain = {
                                     val address = selectedTransaction.recipientAddress

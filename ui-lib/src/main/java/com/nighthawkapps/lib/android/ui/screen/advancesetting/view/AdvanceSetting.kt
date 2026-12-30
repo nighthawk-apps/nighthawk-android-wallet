@@ -58,13 +58,13 @@ fun AdvanceSettingPreview() {
             AdvanceSetting(
                 isScreenOnEnabled = true,
                 soundsEnabled = true,
-                isStrictOmrOnly = false,
+                isUnifomrV4Enabled = false,
                 isBanditAvailable = true,
                 preferredLogo = null,
                 allAvailableLogo = AvailableLogo.entries.toPersistentList(),
                 onScreenOnEnabledChanged = {},
                 onSoundsEnabledChange = {},
-                onStrictOmrOnlyChanged = {},
+                onUnifomrV4EnabledChange = {},
                 onBack = {},
                 onNukeWallet = {},
                 onLogoPreferenceChanged = {},
@@ -78,13 +78,13 @@ fun AdvanceSettingPreview() {
 fun AdvanceSetting(
     isScreenOnEnabled: Boolean?,
     soundsEnabled: Boolean?,
-    isStrictOmrOnly: Boolean,
+    isUnifomrV4Enabled: Boolean,
     isBanditAvailable: Boolean,
     preferredLogo: AvailableLogo?,
     allAvailableLogo: PersistentList<AvailableLogo>,
     onScreenOnEnabledChanged: (isEnabled: Boolean) -> Unit,
     onSoundsEnabledChange: (isEnabled: Boolean) -> Unit,
-    onStrictOmrOnlyChanged: (isEnabled: Boolean) -> Unit,
+    onUnifomrV4EnabledChange: (isEnabled: Boolean) -> Unit,
     onBack: () -> Unit,
     onNukeWallet: () -> Unit,
     onLogoPreferenceChanged: (availableLogo: AvailableLogo) -> Unit,
@@ -167,7 +167,7 @@ fun AdvanceSetting(
 
         Spacer(modifier = Modifier.height(24.dp))
         TitleMedium(
-            text = stringResource(id = R.string.strict_omr_only),
+            text = stringResource(id = R.string.unifomr_v4_title),
             color =
                 WalletTheme.colors.secondaryTitleText
         )
@@ -181,13 +181,13 @@ fun AdvanceSetting(
             verticalAlignment = Alignment.CenterVertically
         ) {
             BodyMedium(
-                text = stringResource(id = R.string.strict_omr_only_detail_msg),
+                text = stringResource(id = R.string.unifomr_v4_detail_msg),
                 modifier = Modifier.weight(1f)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Switch(
-                checked = isStrictOmrOnly,
-                onCheckedChange = { onStrictOmrOnlyChanged(it) },
+                checked = isUnifomrV4Enabled,
+                onCheckedChange = { onUnifomrV4EnabledChange(it) },
             )
         }
 

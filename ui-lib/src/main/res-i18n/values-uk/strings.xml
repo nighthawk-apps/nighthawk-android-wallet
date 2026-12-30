@@ -454,8 +454,8 @@
     <string name="ns_sync_notifications_text">Нагадування тримати гаманець актуальним</string>
     <string name="ns_sync_synced_block">Синхронізовано · блок %1$s</string>
     <string name="ns_sync_trial_decryption">Пробне розшифрування</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · запасне пробне розшифрування</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 призупинено — потрібне пробне розшифрування</string>
     <string name="ns_syncing_wallet">Синхронізація…%1$.2f%%</string>
     <string name="ns_time_utc">Час (UTC)</string>
     <string name="ns_tor_network_applied">Налаштування проксі Tor застосовано</string>
@@ -545,8 +545,8 @@
     <string name="send_fee_unknown">невідомо</string>
     <string name="send_insufficient_balance" formatted="true">Недостатньо балансу. Для цього переказу потрібно близько %1$s (сума + комісія), а доступно лише %2$s. Додайте кошти, щоб продовжити.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">У розширених налаштуваннях увімкнено UnifOMR, тому переказ також містить невелику підказку для одержувачів, які користуються UnifOMR на сумісному сервері.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 увімкнено, тож кожен видимий вихід цього переказу містить підказку для одержувачів, які використовують UnifOMR v4 на сумісному сервері.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (за бажанням)</string>
     <string name="send_recipient_label">Адреса отримувача</string>
     <string name="send_scheduled_fee_label">Запланована комісія (фіксована)</string>
     <string name="send_token_label">Токен</string>
@@ -561,8 +561,6 @@
     <string name="settings_rescan">Пересканувати блокчейн</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> МБ потрібно, щоб продовжити </string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Вимкнено (за замовчуванням): пробне розшифрування знаходить кожен платіж за самою нотаткою, зокрема надісланий із drk або через інший сервер. Увімкнено: UnifOMR v3. Сервер знаходить ваші платежі, не дізнаючись, які з них ваші, але так надходять лише платежі відправників, які теж використовують UnifOMR на цьому сервері. Один раз через Nym або Tor завантажується ключ виявлення розміром ~30 MiB.</string>
     <string name="support_back_content_description">Назад</string>
     <string name="support_confirmation_dialog_cancel">Скасувати</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -880,12 +878,11 @@
     <string name="ns_home_sync_block_progress">Блок %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Синхронізовано · блок %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · підключення</string>
-    <string name="ns_home_sync_phase_fallback"> · резерв</string>
     <string name="ns_home_sync_phase_fetching"> · отримання</string>
     <string name="ns_home_sync_phase_offline"> · не підключено</string>
     <string name="ns_home_sync_phase_scanning"> · сканування</string>
     <string name="ns_home_sync_trial">Пробне розшифрування</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + резервне пробне розшифрування</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 призупинено</string>
     <string name="ns_network_server_save">Зберегти сервер</string>
     <string name="ns_network_server_section">Сервер</string>
     <string name="ns_password_hide">Сховати пароль</string>
@@ -1004,4 +1001,25 @@
     <string name="daemon_restart_dialog_body">Гаманець і чат ненадовго від\'єднаються та під\'єднаються знову. Ваші ключі залишаються на цьому телефоні.</string>
     <string name="daemon_restart_dialog_confirm">Перезапустити</string>
     <string name="daemon_restart_dialog_cancel">Скасувати</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (за бажанням)</string>
+    <string name="unifomr_v4_detail_msg">Вимк. (за замовчуванням): доповнене пробне розшифрування знаходить кожен платіж, включно з переказами з drk або іншого сервера. Увімк.: UnifOMR v4 для завантажених мереж. Завантажує ~31.1 MiB сеансових ключів щодня через Nym або Tor, тому у спокійних мережах загальний трафік вищий за звичайну синхронізацію. Повертає до 20 збігів на вікно та помітно зупиняється, якщо їх більше. Каталог вміщує до 512 записів (тимчасове обмеження); контакти в чаті можуть ділитися ключами напряму. Платежі DarkFi не є постквантовими.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 зупинено на блоці %1$s</string>
+    <string name="unifomr_v4_overflow_body">За одне вікно синхронізації (починаючи з блока %1$s) надійшло понад 20 платежів. UnifOMR v4 зупинився, щоб не пропустити кошти. Перехід на доповнене пробне розшифрування продовжить читання звідти; сервер може помітити паузу та завантаження відновлення.</string>
+    <string name="unifomr_v4_overflow_action">Перейти до пробного розшифрування</string>
+    <string name="unifomr_v4_directory_full">Каталог ключів-підказок заповнено (512 записів, тимчасове обмеження). Синхронізація працює далі; поділіться приватним платіжним ключем у чаті з контактами Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Не вдалося зареєструвати ключ-підказку — автоматична повторна спроба</string>
+    <string name="chat_share_clue_key">Поділитися приватним платіжним ключем</string>
+    <string name="chat_share_clue_key_note">Передача цього ключа дозволяє контакту надсилати платежі UnifOMR v4 на цю адресу без пошуку в каталозі та пов\'язує вашу ідентичність у чаті з цією платіжною адресою.</string>
+    <string name="chat_share_clue_key_queued">Приватний платіжний ключ поставлено в чергу на доставлення.</string>
+    <string name="chat_share_clue_key_already_shared">Цей контакт уже має ваш поточний приватний платіжний ключ.</string>
+    <string name="chat_payment_notice_incoming">Сповіщення про платіж</string>
+    <string name="chat_payment_notice_outgoing">Платіж надіслано</string>
+    <string name="chat_payment_notice_sent">Надіслано — очікування підтвердження</string>
+    <string name="chat_payment_notice_pending">Очікування підтвердження в ланцюгу — не в балансі</string>
+    <string name="chat_payment_notice_maybe_missed">Ще не знайдено — може знадобитися повторне сканування</string>
+    <string name="chat_payment_notice_verified">Підтверджено в ланцюгу (блок %1$s)</string>
+    <string name="chat_payment_notice_expired">Термін минув — не знайдено в ланцюгу</string>
+    <string name="chat_payment_notice_claimed_tx">Транзакція, указана відправником (неперевірена)</string>
+    <string name="chat_payment_notice_unreadable">Нечитабельне сповіщення про платіж</string>
+    <string name="chat_receipt_unverified_badge">Неперевірений статус чату</string>
 </resources>

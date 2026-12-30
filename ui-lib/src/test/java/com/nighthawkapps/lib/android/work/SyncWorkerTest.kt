@@ -40,9 +40,9 @@ class SyncWorkerTest {
         }
 
     @Test
-    fun degradedStatus_returnsRetry() =
+    fun stoppedStatus_returnsRetry() =
         runTest {
-            val sync = TestSynchronizer(DarkfiSyncStatus.DEGRADED, DarkfiPercent.ZERO_PERCENT, chainTip = 100L)
+            val sync = TestSynchronizer(DarkfiSyncStatus.STOPPED, DarkfiPercent.ZERO_PERCENT, chainTip = 100L)
             val result =
                 SyncWorker.runSyncAttempt(
                     MutableStateFlow(sync),

@@ -2,7 +2,7 @@ package com.nighthawkapps.lib.android.sdk.mesh
 
 /**
  * BLE must never carry UnifOMR bulk or compact-block dumps.
- * Mirrors `darkfi-mobile-ffi` `mesh/allowlist.rs`.
+ * Mirrors `blackhawk` `mesh/types.rs`.
  */
 object MeshLwdAllowlist {
     const val MAX_CTRL_BYTES: Int = 32 * 1024
@@ -12,15 +12,17 @@ object MeshLwdAllowlist {
             "GetLightInfo",
             "GetOmrCapabilities",
             "SendTransaction",
-            "RegisterCluePublicKey",
-            "GetCluePublicKey",
         )
 
     val FORBIDDEN: Set<String> =
         setOf(
-            "GetUnifOmrDigest",
-            "FetchPirBatch",
-            "FetchPirBatchStream",
+            "GetOmrRangeCounts",
+            "RegisterOmrSession",
+            "GetOmrDigest",
+            "FetchCompactPir",
+            "RegisterCluePublicKey",
+            "GetClueDirectoryInfo",
+            "GetClueDirectorySnapshot",
             "GetBlockRange",
             "GetNoteCommitments",
             "GetNullifiers",

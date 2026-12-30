@@ -37,6 +37,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiExplorer
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiNetwork
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionRecipient
+import com.nighthawkapps.lib.android.sdk.wallet.isNoticeTransactionId
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.AlertDialog
@@ -318,25 +319,28 @@ fun TransactionDetails(
                 BodyMedium(text = countText, color = WalletTheme.colors.secondaryTitleText)
             }
 
-            // TransactionId
-            Spacer(modifier = Modifier.height(10.dp))
+            // TransactionId — never display local "notice:..." ids as verified DarkFi tx hashes.
             val transactionId = overview.rawId
-            MaxWidthHorizontalDivider()
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                BodyMedium(
-                    text = stringResource(id = R.string.ns_transaction_id),
-                    color = WalletTheme.colors.secondaryTitleText
-                )
-                Spacer(modifier = Modifier.width(50.dp))
-                BodyMedium(
-                    text = transactionId,
-                    color = WalletTheme.colors.secondaryTitleText,
-                    textAlign = TextAlign.End
-                )
+            val isNoticeRow = isNoticeTransactionId(transactionId)
+            if (!isNoticeRow) {
+                Spacer(modifier = Modifier.height(10.dp))
+                MaxWidthHorizontalDivider()
+                Spacer(modifier = Modifier.height(10.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    BodyMedium(
+                        text = stringResource(id = R.string.ns_transaction_id),
+                        color = WalletTheme.colors.secondaryTitleText
+                    )
+                    Spacer(modifier = Modifier.width(50.dp))
+                    BodyMedium(
+                        text = transactionId,
+                        color = WalletTheme.colors.secondaryTitleText,
+                        textAlign = TextAlign.End
+                    )
+                }
             }
 
             val blockExplorerUrl =

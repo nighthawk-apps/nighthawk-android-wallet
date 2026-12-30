@@ -46,9 +46,14 @@ class SettingsViewModel(
     val soundsEnabled: StateFlow<Boolean?> =
         booleanStateFlow(StandardPreferenceKeys.SOUNDS_ENABLED)
 
-    private val _isStrictOmrOnly =
-        MutableStateFlow(DarkfiChatPreferences(getApplication()).strictOmrOnly)
-    val isStrictOmrOnly: StateFlow<Boolean> = _isStrictOmrOnly.asStateFlow()
+    val isUnifomrV4Enabled: StateFlow<Boolean> =
+        DarkfiChatPreferences(getApplication())
+            .observeUnifomrV4Enabled()
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds),
+                initialValue = DarkfiChatPreferences(getApplication()).unifomrV4Enabled,
+            )
 
     private val _isDirectConnectionDisabled =
         MutableStateFlow(DarkfiChatPreferences(getApplication()).disableDirectConnection)
@@ -139,15 +144,14 @@ class SettingsViewModel(
         setBooleanPreference(StandardPreferenceKeys.SOUNDS_ENABLED, enabled)
     }
 
-    fun setStrictOmrOnly(enabled: Boolean) {
-        DarkfiChatPreferences(getApplication()).strictOmrOnly = enabled
-        _isStrictOmrOnly.value = enabled
+    fun setUnifomrV4Enabled(enabled: Boolean) {
+        DarkfiChatPreferences(getApplication()).unifomrV4Enabled = enabled
         // Apply immediately to the live wallet handle when open.
         viewModelScope.launch {
             AppWalletCoordinator
                 .get(getApplication())
                 .synchronizer.value
-                ?.setStrictOmrOnly(enabled)
+                ?.setUnifomrV4Enabled(enabled)
         }
     }
 

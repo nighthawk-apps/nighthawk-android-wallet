@@ -22,6 +22,12 @@ class DarkfiChatPreferences(
     private val app = context.applicationContext
     private val sp = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    init {
+        if (sp.contains(LEGACY_KEY_STRICT_OMR_ONLY)) {
+            sp.edit().remove(LEGACY_KEY_STRICT_OMR_ONLY).apply()
+        }
+    }
+
     /**
      * Whether Tor is the app network. Derived from [privacyNetwork]: enabling selects Tor, and
      * disabling while Tor is selected falls back to [PrivacyNetwork.Direct].
@@ -85,15 +91,37 @@ class DarkfiChatPreferences(
         }
 
     /**
-     * When true, wallet sync is UnifOMR-only (no supplemental trial decrypt).
-     * Default false. Turn it on to restrict sync to strict UnifOMR; keep off
-     * to trial-decrypt and receive from upstream `drk` or a Moonshine `--no-omr` send.
+     * When true, wallet sync uses UnifOMR v4 (experimental, opt-in).
+     * Default false: padded trial decryption finds every payment.
+     * Any legacy `darkfi_strict_omr_only` preference is removed without migration.
      */
-    var strictOmrOnly: Boolean
-        get() = sp.getBoolean(KEY_STRICT_OMR_ONLY, false)
-        set(value) {
-            sp.edit().putBoolean(KEY_STRICT_OMR_ONLY, value).apply()
+    var unifomrV4Enabled: Boolean
+        get() {
+            if (sp.contains(LEGACY_KEY_STRICT_OMR_ONLY)) {
+                sp.edit().remove(LEGACY_KEY_STRICT_OMR_ONLY).apply()
+            }
+            return sp.getBoolean(KEY_UNIFOMR_V4, false)
         }
+        set(value) {
+            sp
+                .edit()
+                .remove(LEGACY_KEY_STRICT_OMR_ONLY)
+                .putBoolean(KEY_UNIFOMR_V4, value)
+                .apply()
+        }
+
+    fun observeUnifomrV4Enabled(): Flow<Boolean> =
+        callbackFlow {
+            trySend(unifomrV4Enabled)
+            val listener =
+                SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+                    if (key == null || key == KEY_UNIFOMR_V4) {
+                        trySend(unifomrV4Enabled)
+                    }
+                }
+            sp.registerOnSharedPreferenceChangeListener(listener)
+            awaitClose { sp.unregisterOnSharedPreferenceChangeListener(listener) }
+        }.distinctUntilChanged()
 
     /** Synonym for [routeOutboundThroughTor] (historic “chat toggle” wording). */
     var useTorForChat: Boolean
@@ -386,7 +414,8 @@ class DarkfiChatPreferences(
         private const val PREFS_NAME = "darkfi_chat_transport"
         private const val KEY_PRIVACY_NETWORK = "darkfi_wallet_privacy_network"
         private const val KEY_NYM_SOCKS_PORT = "darkfi_nym_socks_port"
-        private const val KEY_STRICT_OMR_ONLY = "darkfi_strict_omr_only"
+        private const val KEY_UNIFOMR_V4 = "darkfi_unifomr_v4"
+        private const val LEGACY_KEY_STRICT_OMR_ONLY = "darkfi_strict_omr_only"
         private const val KEY_DISABLE_DIRECT_CONNECTION = "darkfi_disable_direct_connection"
         private const val KEY_IRC_HOST = "darkfi_irc_host"
         private const val KEY_IRC_PORT = "darkfi_irc_port"

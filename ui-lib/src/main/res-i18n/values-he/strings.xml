@@ -767,12 +767,11 @@
     <string name="ns_home_sync_block_progress">בלוק %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">מסונכרן · בלוק %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · מתחבר</string>
-    <string name="ns_home_sync_phase_fallback"> · חלופה</string>
     <string name="ns_home_sync_phase_fetching"> · מושך</string>
     <string name="ns_home_sync_phase_offline"> · לא מחובר</string>
     <string name="ns_home_sync_phase_scanning"> · סורק</string>
     <string name="ns_home_sync_trial">פענוח ניסיוני</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + חלופת פענוח בניסוי</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 מושהה</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">שמור שרת</string>
     <string name="ns_network_server_section">שרת</string>
@@ -832,8 +831,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">מסונכרן · בלוק %1$s</string>
     <string name="ns_sync_trial_decryption">פענוח ניסיוני</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · חלופת פענוח ניסיוני</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 מושהה — נדרש פענוח ניסיון</string>
     <string name="ns_tor_network_applied">הגדרות פרוקסי Tor הוחלו</string>
     <string name="ns_tor_network_apply">החל פרוקסי Tor</string>
     <string name="ns_tor_network_done">Done</string>
@@ -866,8 +865,8 @@
     <string name="send_fee_unknown">לא ידוע</string>
     <string name="send_insufficient_balance" formatted="true">אין מספיק יתרה. ההעברה הזו צריכה בערך %1$s (סכום + עמלה), אבל יש לך רק %2$s זמין. הוסף כספים כדי להמשיך.</string>
     <string name="send_max">מקס</string>
-    <string name="send_omr_default_hint">UnifOMR פועל בהגדרות המתקדמות, ולכן ההעברה הזו נושאת גם רמז דחוס לנמענים שמשתמשים ב-UnifOMR בשרת תואם.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (הצטרפות אופציונלית)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 מופעל, כך שכל פלט גלוי בהעברה זו נושא רמז עבור נמענים המשתמשים ב-UnifOMR v4 בשרת תואם.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (אופציונלי)</string>
     <string name="send_recipient_label">כתובת נמען</string>
     <string name="send_scheduled_fee_label">עמלה מתוזמנת (קבועה)</string>
     <string name="send_token_label">אסימון</string>
@@ -877,7 +876,6 @@
     <string name="sounds_detail">השמע צליל קצר בצ\'אט חדש, בחיבור, בעסקה שנשלחה ובתשלום שהתקבל.</string>
     <string name="sounds_title">צלילים</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (הצטרפות אופציונלית)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> עומד לפתוח את אפליקציית האימייל עם הודעה שמולאה מראש.\n\nיש ללחוץ על שליחה בתוך אפליקציית האימייל.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">לשונית התחלה</string>
@@ -978,4 +976,25 @@
     <string name="ns_restore_bad_checksum">המילים האלה אינן יוצרות ביטוי שחזור תקין. בדוק כל מילה ואת הסדר.</string>
     <string name="ns_network_server_invalid">הזן שם מארח או כתובת IP, ויציאה בין 1 ל-65535.</string>
     <string name="ns_chat_route_none">לא מחובר</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (אופציונלי)</string>
+    <string name="unifomr_v4_detail_msg">כבוי (ברירת מחדל): פענוח ניסיון מרופד מוצא כל תשלום, כולל שליחות מ-drk או משרת אחר. פעיל: UnifOMR v4, בנוי לשרשראות עמוסות. מעלה ~31.1 MiB של מפתחות סשן מדי יום דרך Nym או Tor, כך ששרשראות שקטות צורכות יותר תעבורה כוללת מסנכרון רגיל. מחזיר עד 20 התאמות לחלון ונעצר באופן גלוי אם מגיעות יותר. המדריך מכיל עד 512 רשומות (מגבלה זמנית); אנשי קשר בצ\'אט יכולים לשתף מפתחות ישירות. תשלומי DarkFi אינם עמידים בפני מחשוב קוונטי.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 נעצר בבלוק %1$s</string>
+    <string name="unifomr_v4_overflow_body">יותר מ-20 תשלומים הגיעו בחלון סנכרון אחד (החל מבלוק %1$s). UnifOMR v4 נעצר כדי שלא יוחמצו כספים. מעבר לפענוח ניסיון מרופד ממשיך לקרוא משם; השרת עשוי להבחין בהשהיה ובהורדת השחזור.</string>
+    <string name="unifomr_v4_overflow_action">עבור לפענוח ניסיון</string>
+    <string name="unifomr_v4_directory_full">מדריך מפתחות הרמז מלא (512 רשומות, מגבלה זמנית). הסנכרון ממשיך לעבוד; שתף את מפתח התשלום הפרטי שלך בצ\'אט עם אנשי קשר של Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">רישום מפתח הרמז נכשל — מנסה שוב אוטומטית</string>
+    <string name="chat_share_clue_key">שתף מפתח תשלום פרטי</string>
+    <string name="chat_share_clue_key_note">שיתוף מפתח זה מאפשר לאיש קשר זה לשלוח תשלומי UnifOMR v4 לכתובת זו בלי לחפש אותה במדריך, ומקשר בין זהות הצ\'אט שלך לכתובת תשלום זו.</string>
+    <string name="chat_share_clue_key_queued">מפתח התשלום הפרטי נכנס לתור לשליחה.</string>
+    <string name="chat_share_clue_key_already_shared">לאיש קשר זה כבר יש את מפתח התשלום הפרטי הנוכחי שלך.</string>
+    <string name="chat_payment_notice_incoming">הודעת תשלום</string>
+    <string name="chat_payment_notice_outgoing">תשלום נשלח</string>
+    <string name="chat_payment_notice_sent">נשלח — ממתין לאישור</string>
+    <string name="chat_payment_notice_pending">ממתין לאישור בשרשרת — לא ביתרה</string>
+    <string name="chat_payment_notice_maybe_missed">לא נמצא עדיין — ייתכן שנדרשת סריקה מחדש</string>
+    <string name="chat_payment_notice_verified">אומת בשרשרת (בלוק %1$s)</string>
+    <string name="chat_payment_notice_expired">פג תוקף — לא נמצא בשרשרת</string>
+    <string name="chat_payment_notice_claimed_tx">עסקה שנטענה על ידי השולח (לא מאומתת)</string>
+    <string name="chat_payment_notice_unreadable">הודעת תשלום לא קריאה</string>
+    <string name="chat_receipt_unverified_badge">סטטוס צ\'אט לא מאומת</string>
 </resources>

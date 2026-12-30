@@ -454,8 +454,8 @@
     <string name="ns_sync_notifications_text">Pour vous rappeler de garder le portefeuille à jour</string>
     <string name="ns_sync_synced_block">Synchronisé · Bloc %1$s</string>
     <string name="ns_sync_trial_decryption">Déchiffrement d\'essai</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · repli par déchiffrement d\'essai</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 en pause — déchiffrement d\'essai requis</string>
     <string name="ns_syncing_wallet">Synchronisation…%1$.2f%%</string>
     <string name="ns_time_utc">Heure (UTC)</string>
     <string name="ns_tor_network_applied">Paramètres du proxy Tor appliqués</string>
@@ -545,8 +545,8 @@
     <string name="send_fee_unknown">inconnu</string>
     <string name="send_insufficient_balance" formatted="true">Solde insuffisant. Ce transfert nécessite environ %1$s (montant + frais), mais vous n\'avez que %2$s disponibles. Ajoutez des fonds pour continuer.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">UnifOMR est activé dans les réglages avancés : ce transfert porte donc aussi un petit indice pour les destinataires qui utilisent UnifOMR sur un serveur compatible.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 est activé : chaque sortie visible de ce transfert contient un indice pour les destinataires utilisant UnifOMR v4 sur un serveur compatible.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (optionnel)</string>
     <string name="send_recipient_label">Adresse du destinataire</string>
     <string name="send_scheduled_fee_label">Frais prévus (fixes)</string>
     <string name="send_token_label">Jeton</string>
@@ -561,8 +561,6 @@
     <string name="settings_rescan">Réanalyser la chaîne de blocs</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> Mo nécessaires pour continuer</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
-    <string name="strict_omr_only_detail_msg">Désactivé (par défaut) : le déchiffrement d\'essai trouve chaque paiement à partir de la note elle-même, y compris les envois depuis drk ou un autre serveur. Activé : UnifOMR v3. Le serveur trouve vos paiements sans savoir lesquels sont à vous, mais seuls arrivent ainsi les paiements d\'expéditeurs qui utilisent aussi UnifOMR sur ce serveur. Une clé de détection de ~30 MiB est envoyée une seule fois via Nym ou Tor.</string>
     <string name="support_back_content_description">Retour</string>
     <string name="support_confirmation_dialog_cancel">Annuler</string>
     <string name="support_confirmation_dialog_ok">OK</string>
@@ -880,12 +878,11 @@
     <string name="ns_home_sync_block_progress">Bloc %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Synchronisé · bloc %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · connexion</string>
-    <string name="ns_home_sync_phase_fallback"> · repli</string>
     <string name="ns_home_sync_phase_fetching"> · récupération</string>
     <string name="ns_home_sync_phase_offline"> · non connecté</string>
     <string name="ns_home_sync_phase_scanning"> · analyse</string>
     <string name="ns_home_sync_trial">Déchiffrement d\'essai</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + repli par déchiffrement d\'essai</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 en pause</string>
     <string name="ns_network_server_save">Enregistrer le serveur</string>
     <string name="ns_network_server_section">Serveur</string>
     <string name="ns_password_hide">Masquer le mot de passe</string>
@@ -998,4 +995,25 @@
     <string name="daemon_restart_dialog_body">Le portefeuille et le chat se déconnectent un instant puis se reconnectent. Vos clés restent sur ce téléphone.</string>
     <string name="daemon_restart_dialog_confirm">Redémarrer</string>
     <string name="daemon_restart_dialog_cancel">Annuler</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (optionnel)</string>
+    <string name="unifomr_v4_detail_msg">Désactivé (défaut) : le déchiffrement d\'essai rembourré trouve chaque paiement, y compris ceux venant de drk ou d\'un autre serveur. Activé : UnifOMR v4, conçu pour les chaînes chargées. Téléverse ~31.1 MiB de clés de session par jour via Nym ou Tor : sur une chaîne calme, le trafic total est donc supérieur à la synchronisation normale. Renvoie jusqu\'à 20 correspondances par fenêtre et se met visiblement en pause s\'il y en a davantage. L\'annuaire contient jusqu\'à 512 entrées (limite temporaire) ; les contacts du chat peuvent partager leurs clés directement. Les paiements DarkFi ne sont pas post-quantiques.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 en pause au bloc %1$s</string>
+    <string name="unifomr_v4_overflow_body">Plus de 20 paiements sont arrivés dans une même fenêtre de synchronisation (à partir du bloc %1$s). UnifOMR v4 s\'est arrêté pour qu\'aucun fonds ne soit manqué. Passer au déchiffrement d\'essai rembourré permet de lire la suite depuis ce point ; le serveur peut observer la pause et le téléchargement de récupération.</string>
+    <string name="unifomr_v4_overflow_action">Passer au déchiffrement d\'essai</string>
+    <string name="unifomr_v4_directory_full">L\'annuaire de clés d\'indice est plein (512 entrées, limite temporaire). La synchronisation continue ; partagez votre clé de paiement privée dans le chat avec vos contacts Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Échec de l\'enregistrement de la clé d\'indice — nouvelle tentative automatique</string>
+    <string name="chat_share_clue_key">Partager la clé de paiement privée</string>
+    <string name="chat_share_clue_key_note">Partager cette clé permet à ce contact d\'envoyer des paiements UnifOMR v4 à cette adresse sans la rechercher dans l\'annuaire, et relie votre identité de chat à cette adresse de paiement.</string>
+    <string name="chat_share_clue_key_queued">Clé de paiement privée mise en file d\'envoi.</string>
+    <string name="chat_share_clue_key_already_shared">Ce contact possède déjà votre clé de paiement privée actuelle.</string>
+    <string name="chat_payment_notice_incoming">Avis de paiement</string>
+    <string name="chat_payment_notice_outgoing">Paiement envoyé</string>
+    <string name="chat_payment_notice_sent">Envoyé — en attente de confirmation</string>
+    <string name="chat_payment_notice_pending">En attente de confirmation sur la chaîne — hors solde</string>
+    <string name="chat_payment_notice_maybe_missed">Pas encore trouvé — une réanalyse peut être nécessaire</string>
+    <string name="chat_payment_notice_verified">Vérifié sur la chaîne (bloc %1$s)</string>
+    <string name="chat_payment_notice_expired">Expiré — introuvable sur la chaîne</string>
+    <string name="chat_payment_notice_claimed_tx">Transaction déclarée par l\'expéditeur (non vérifiée)</string>
+    <string name="chat_payment_notice_unreadable">Avis de paiement illisible</string>
+    <string name="chat_receipt_unverified_badge">Statut de chat non vérifié</string>
 </resources>

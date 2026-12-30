@@ -14,10 +14,10 @@ enum class DarkfiSyncMethod(
     val displayLabel: String,
     val shortLabel: String
 ) {
-    /** True UnifOMR (ePrint 2026/910) */
-    UNIF_OMR("UnifOMR", "UnifOMR"),
+    /** UnifOMR v4 (compact BFV retrieval). */
+    UNIF_OMR("UnifOMR v4", "UnifOMR v4"),
 
-    /** Client-side trial decryption of compact blocks (fallback path). */
+    /** Client-side trial decryption of compact blocks (default and recovery path). */
     TRIAL_DECRYPT("Trial decryption", "Trial"),
 
     /** Idle, legacy, or not-yet-determined. */

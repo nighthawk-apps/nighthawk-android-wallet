@@ -56,6 +56,8 @@ class NativeDarkfiSynchronizer internal constructor(
     private val _omrAvailable = MutableStateFlow(false)
     private val _fallbackReason = MutableStateFlow("")
     private val _fallbackUserMessage = MutableStateFlow("")
+    private val _omrOverflowHeight = MutableStateFlow<Long?>(null)
+    private val _clueKeyStatus = MutableStateFlow(DarkfiClueKeyStatus.UNKNOWN)
     private val _lastReorg = MutableStateFlow<ReorgEvent?>(null)
     private val syncScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var syncJob: Job? = null
@@ -130,11 +132,14 @@ class NativeDarkfiSynchronizer internal constructor(
     override val omrAvailable: Flow<Boolean> = _omrAvailable.asStateFlow()
     override val fallbackReason: Flow<String> = _fallbackReason.asStateFlow()
     override val fallbackUserMessage: Flow<String> = _fallbackUserMessage.asStateFlow()
+    override val omrOverflowHeight: Flow<Long?> = _omrOverflowHeight.asStateFlow()
+    override val clueKeyStatus: Flow<DarkfiClueKeyStatus> = _clueKeyStatus.asStateFlow()
 
     override val supportsNativeTransfer: Boolean = true
 
     override suspend fun getRecipients(tx: DarkfiTransactionOverview): List<DarkfiTransactionRecipient> =
         withContext(Dispatchers.IO) {
+            if (isNoticeTransactionId(tx.rawId)) return@withContext emptyList()
             val address =
                 tx.recipientAddress?.takeIf { it.isNotBlank() }
                     ?: runCatching { handle.transactionRecipient(tx.rawId) }
@@ -276,7 +281,9 @@ class NativeDarkfiSynchronizer internal constructor(
 
     override suspend fun getTransactionPaymentMemo(txId: String): String? =
         withContext(Dispatchers.IO) {
-            runCatching { handle.transactionPaymentMemo(txId.trim()) }
+            val trimmed = txId.trim()
+            if (isNoticeTransactionId(trimmed)) return@withContext null
+            runCatching { handle.transactionPaymentMemo(trimmed) }
                 .getOrNull()
                 ?.takeIf { it.isNotBlank() }
         }
@@ -298,9 +305,52 @@ class NativeDarkfiSynchronizer internal constructor(
 
     override fun generateNewAddress(): String = handle.generateNewAddress()
 
-    override fun setStrictOmrOnly(strict: Boolean) {
-        handle.setStrictOmrOnly(strict)
+    override fun setUnifomrV4Enabled(enabled: Boolean) {
+        handle.setUnifomrV4Enabled(enabled)
     }
+
+    override suspend fun shareClueKey(
+        contact: String,
+        paymentAddress: String,
+    ): DarkfiTransferResult<Boolean> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                handle.shareClueKey(contact.trim(), paymentAddress.trim())
+            }.fold(
+                onSuccess = { DarkfiTransferResult.Success(it) },
+                onFailure = { e ->
+                    DarkfiTransferResult.Failure(
+                        e.message ?: "Failed to share private pay key",
+                        e,
+                    )
+                },
+            )
+        }
+
+    override suspend fun sendPaymentNotice(
+        contact: String,
+        txHash: String,
+    ): DarkfiTransferResult<Unit> =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                handle.sendPaymentNotice(contact.trim(), txHash.trim())
+            }.fold(
+                onSuccess = { DarkfiTransferResult.Success(Unit) },
+                onFailure = { e ->
+                    DarkfiTransferResult.Failure(
+                        e.message ?: "Failed to send payment notice",
+                        e,
+                    )
+                },
+            )
+        }
+
+    override suspend fun parsePaymentNotice(message: String): DarkfiPaymentNotice? =
+        withContext(Dispatchers.IO) {
+            runCatching {
+                DarkfiPaymentNotice.fromRust(handle.paymentNotice(message))
+            }.getOrNull()
+        }
 
     override suspend fun rescan() {
         withContext(Dispatchers.IO) {
@@ -432,6 +482,8 @@ class NativeDarkfiSynchronizer internal constructor(
             _syncMethod.value = DarkfiSyncMethod.fromRust(lightState.syncMethod)
             _omrAvailable.value = lightState.omrAvailable
             _syncTypeMessage.value = lightState.syncTypeMessage ?: ""
+            _omrOverflowHeight.value = lightState.omrOverflowHeight?.toLong()
+            _clueKeyStatus.value = DarkfiClueKeyStatus.fromRust(lightState.clueKeyStatus)
 
             val reorg = _lastReorg.value
             if (reorg != null) {
@@ -464,7 +516,6 @@ class NativeDarkfiSynchronizer internal constructor(
                         "Scanning" -> DarkfiSyncStatus.SCANNING
                         "Synced" -> DarkfiSyncStatus.SYNCED
                         "Retrying" -> DarkfiSyncStatus.RETRYING
-                        "Degraded" -> DarkfiSyncStatus.DEGRADED
                         "Error" -> DarkfiSyncStatus.ERROR
                         else -> _status.value
                     }

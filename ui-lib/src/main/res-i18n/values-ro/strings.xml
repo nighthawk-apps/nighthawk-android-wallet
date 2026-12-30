@@ -767,12 +767,11 @@
     <string name="ns_home_sync_block_progress">Bloc %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">Sincronizat · bloc %1$d</string>
     <string name="ns_home_sync_phase_connecting"> · conectare</string>
-    <string name="ns_home_sync_phase_fallback"> · rezervă</string>
     <string name="ns_home_sync_phase_fetching"> · preluare</string>
     <string name="ns_home_sync_phase_offline"> · neconectat</string>
     <string name="ns_home_sync_phase_scanning"> · scanare</string>
     <string name="ns_home_sync_trial">Decriptare de probă</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + rezervă cu decriptare de încercare</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 în pauză</string>
     <string name="ns_mesh_on_badge">MESH</string>
     <string name="ns_network_server_save">Salvează serverul</string>
     <string name="ns_network_server_section">Server</string>
@@ -832,8 +831,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">Sincronizat · Bloc %1$s</string>
     <string name="ns_sync_trial_decryption">Decriptare de probă</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · rezervă decriptare de probă</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 oprit temporar — este necesară decriptarea de probă</string>
     <string name="ns_tor_network_applied">Setările proxy-ului Tor au fost aplicate</string>
     <string name="ns_tor_network_apply">Aplică proxy-ul Tor</string>
     <string name="ns_tor_network_done">Done</string>
@@ -866,8 +865,8 @@
     <string name="send_fee_unknown">necunoscut</string>
     <string name="send_insufficient_balance" formatted="true">Sold insuficient. Acest transfer necesită aproximativ %1$s (sumă + comision), dar ai disponibili doar %2$s. Adaugă fonduri ca să continui.</string>
     <string name="send_max">MAX</string>
-    <string name="send_omr_default_hint">UnifOMR este activ în setările Avansate, așa că acest transfer poartă și un indiciu compact pentru destinatarii care folosesc UnifOMR pe un server compatibil.</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (opt-in)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 este activat, așa că fiecare ieșire vizibilă din acest transfer include un indiciu pentru destinatarii care folosesc UnifOMR v4 pe un server compatibil.</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (opțional)</string>
     <string name="send_recipient_label">Adresă destinatar</string>
     <string name="send_scheduled_fee_label">Comision programat (fix)</string>
     <string name="send_token_label">Token</string>
@@ -877,7 +876,6 @@
     <string name="sounds_detail">Redă un sunet scurt pentru un chat nou, o conexiune, o tranzacție trimisă și o plată primită.</string>
     <string name="sounds_title">Sunete</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (opt-in)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> urmează să deschidă aplicația de e-mail cu un mesaj precompletat.\n\nAsigură-te că apeși pe Trimite în aplicația de e-mail.</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">Filă de pornire</string>
@@ -978,4 +976,25 @@
     <string name="ns_restore_bad_checksum">Aceste cuvinte nu formează o frază de recuperare validă. Verifică fiecare cuvânt și ordinea.</string>
     <string name="ns_network_server_invalid">Introdu un nume de gazdă sau o adresă IP și un port de la 1 la 65535.</string>
     <string name="ns_chat_route_none">Neconectat</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (opțional)</string>
+    <string name="unifomr_v4_detail_msg">Oprit (implicit): decriptarea de probă cu completare găsește fiecare plată, inclusiv trimiterile din drk sau alt server. Pornit: UnifOMR v4, creat pentru rețele aglomerate. Încarcă ~31.1 MiB de chei de sesiune zilnic prin Nym sau Tor, astfel că rețelele liniștite consumă mai mult trafic total decât sincronizarea normală. Returnează până la 20 de potriviri pe fereastră și se oprește vizibil dacă sosesc mai multe. Directorul reține până la 512 intrări (limită temporară); contactele din chat pot partaja cheile direct. Plățile DarkFi nu sunt post-cuantice.</string>
+    <string name="unifomr_v4_overflow_title">UnifOMR v4 oprit la blocul %1$s</string>
+    <string name="unifomr_v4_overflow_body">Au sosit peste 20 de plăți într-o singură fereastră de sincronizare (începând cu blocul %1$s). UnifOMR v4 s-a oprit pentru a nu pierde fonduri. Trecerea la decriptarea de probă cu completare continuă citirea de acolo; serverul poate observa pauza și descărcarea de recuperare.</string>
+    <string name="unifomr_v4_overflow_action">Comută la decriptarea de probă</string>
+    <string name="unifomr_v4_directory_full">Directorul de chei indiciu este plin (512 intrări, limită temporară). Sincronizarea continuă să funcționeze; distribuie cheia privată de plată în chat contactelor Nighthawk.</string>
+    <string name="unifomr_v4_clue_key_failed">Înregistrarea cheii indiciu a eșuat — se reîncearcă automat</string>
+    <string name="chat_share_clue_key">Distribuie cheia privată de plată</string>
+    <string name="chat_share_clue_key_note">Distribuirea acestei chei îi permite acestui contact să trimită plăți UnifOMR v4 la această adresă fără căutare în director și leagă identitatea ta din chat de acea adresă de plată.</string>
+    <string name="chat_share_clue_key_queued">Cheia privată de plată a fost pusă în coadă pentru livrare.</string>
+    <string name="chat_share_clue_key_already_shared">Acest contact are deja cheia ta privată de plată actuală.</string>
+    <string name="chat_payment_notice_incoming">Notificare de plată</string>
+    <string name="chat_payment_notice_outgoing">Plată trimisă</string>
+    <string name="chat_payment_notice_sent">Trimisă — se așteaptă confirmarea</string>
+    <string name="chat_payment_notice_pending">Se așteaptă confirmarea pe lanț — nu este în sold</string>
+    <string name="chat_payment_notice_maybe_missed">Negăsită încă — poate necesita rescanare</string>
+    <string name="chat_payment_notice_verified">Verificată pe lanț (blocul %1$s)</string>
+    <string name="chat_payment_notice_expired">Expirată — negăsită pe lanț</string>
+    <string name="chat_payment_notice_claimed_tx">Tranzacție declarată de expeditor (neverificată)</string>
+    <string name="chat_payment_notice_unreadable">Notificare de plată ilizibilă</string>
+    <string name="chat_receipt_unverified_badge">Stare chat neverificată</string>
 </resources>

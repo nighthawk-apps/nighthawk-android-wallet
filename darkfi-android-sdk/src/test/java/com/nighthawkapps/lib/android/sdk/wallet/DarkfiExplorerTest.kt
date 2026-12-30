@@ -37,4 +37,11 @@ class DarkfiExplorerTest {
         assertNull(DarkfiExplorer.transactionUrl("", DarkfiNetwork.Testnet))
         assertNull(DarkfiExplorer.transactionUrl("   ", DarkfiNetwork.Testnet))
     }
+
+    @Test
+    fun rejectsNoticeTransactionIds() {
+        val noticeId = "notice:" + "a".repeat(64)
+        assertNull(DarkfiExplorer.transactionUrl(noticeId, DarkfiNetwork.Testnet))
+        assertNull(DarkfiExplorer.transactionUrl(" $noticeId ", DarkfiNetwork.Mainnet))
+    }
 }

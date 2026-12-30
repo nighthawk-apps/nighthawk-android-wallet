@@ -85,7 +85,7 @@ internal fun NhidParsedCard.withoutUnverifiedClaims(): NhidParsedCard =
  * closed on tampered signatures.
  */
 object NhidBridge {
-    val DEFAULT_CAPABILITIES: List<String> = listOf("dm", "dr", "pq", "rtc-audio", "rtc-video")
+    val DEFAULT_CAPABILITIES: List<String> = listOf("dm", "dr", "pq", "rtc-audio", "rtc-video", "omr4")
 
     private const val BLACKHAWK_KT_CLASS = "com.nighthawkapps.lib.uniffi.blackhawk.BlackhawkKt"
 

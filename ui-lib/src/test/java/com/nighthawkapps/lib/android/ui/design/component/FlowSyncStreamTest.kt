@@ -40,6 +40,8 @@ class FlowSyncStreamTest {
         val grid = sampler.ingest(4, unifomr = true, statusMessage = "UnifOMR 2/2 digest", nowMs = 1000.0)
         assertTrue(grid.rows.getValue(FlowRowName.Omr).level > 0f)
         assertEquals(0.0, FlowStreamSampler.omrWeight(false, "UnifOMR"), 0.001)
+        assertEquals(0.75, FlowStreamSampler.omrWeight(true, "Fetching compact PIR"), 0.001)
+        assertEquals(0.75, FlowStreamSampler.omrWeight(true, "Uploading session key"), 0.001)
     }
 
     @Test

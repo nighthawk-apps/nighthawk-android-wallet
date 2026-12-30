@@ -87,7 +87,8 @@ object ChatHistoryStore {
             val lines =
                 model.lines.filterNot {
                     com.nighthawkapps.lib.android.sdk.chat.call.NhCallSignal
-                        .isCallFrame(it.text)
+                        .isCallFrame(it.text) ||
+                        ChatWalletFrames.isClueKeyFrame(it.text)
                 }
             lines.groupBy { it.channel }.mapValues { (_, rows) ->
                 rows.takeLast(MAX_PER_THREAD).map { it.toMessage() }

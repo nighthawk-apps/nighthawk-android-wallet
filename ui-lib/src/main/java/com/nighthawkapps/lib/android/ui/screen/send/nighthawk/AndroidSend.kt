@@ -2,6 +2,7 @@
 
 package com.nighthawkapps.lib.android.ui.screen.send.nighthawk
 
+import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.viewModels
@@ -18,16 +19,19 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import com.nighthawkapps.lib.android.sdk.chat.ChatReceiptCodec
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatPreferences
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountParser
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiSyncMethod
+import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransferResult
 import com.nighthawkapps.lib.android.sdk.wallet.SendBalanceCheck
 import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.sdk.wallet.isNativeDrkToken
 import com.nighthawkapps.lib.android.sdk.wallet.maxSpendableAtomic
 import com.nighthawkapps.lib.android.sdk.wallet.resolveSelectedAsset
+import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.authenticate
@@ -56,7 +60,7 @@ import java.text.DecimalFormatSymbols
  *
  * Amount → Recipient → Memo → Review → Sending → Success | Failed
  *
- * Transfers are found by trial decryption. With UnifOMR switched on in Advanced
+ * Transfers are found by padded trial decryption. With UnifOMR v4 switched on in Advanced
  * settings, Rust `build_transfer` / `broadcast_transfer` also attach a clue.
  */
 @Composable
@@ -146,7 +150,7 @@ private fun NighthawkSendFlow(
     val nativeAvailable = synchronizer?.supportsNativeTransfer == true
     val isUnifOmrActive =
         walletSnapshot?.syncMethod == DarkfiSyncMethod.UNIF_OMR ||
-            remember(stage) { DarkfiChatPreferences(activity).strictOmrOnly }
+            remember(stage) { DarkfiChatPreferences(activity).unifomrV4Enabled }
     val fieldsReady = nativeAvailable && recipient.isNotBlank() && amountOk
 
     LaunchedEffect(recipient, normalizedAmount, memoText, selectedTokenId, fieldsReady, stage) {
@@ -174,9 +178,27 @@ private fun NighthawkSendFlow(
             paymentMemo = memo,
             tokenBalances = tokenBalances,
         ) { txId ->
-            chatPayment
-                ?.receipt(recipient = recipient, amount = normalizedAmount, memo = memo, isDrk = isDrk, txId = txId)
-                ?.let { chatController?.sendToChannel(chatPayment.contact, ChatReceiptCodec.encode(it)) }
+            if (chatPayment == null || !chatPayment.matchesTransfer(recipient = recipient, isDrk = isDrk)) {
+                return@submitTransfer
+            }
+            if (chatPayment.supportsWalletFrames) {
+                activity.lifecycleScope.launch {
+                    val result = synchronizer?.sendPaymentNotice(chatPayment.contact, txId)
+                    if (result is DarkfiTransferResult.Failure) {
+                        val cause = result.cause
+                        if (cause != null) {
+                            Twig.warn(cause) { "Payment notice failed after broadcast: ${result.message}" }
+                        } else {
+                            Twig.warn { "Payment notice failed after broadcast: ${result.message}" }
+                        }
+                        Toast.makeText(activity, result.message, Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else {
+                chatPayment
+                    .receipt(recipient = recipient, amount = normalizedAmount, memo = memo, isDrk = isDrk, txId = txId)
+                    ?.let { chatController?.sendToChannel(chatPayment.contact, ChatReceiptCodec.encode(it)) }
+            }
         }
     }
 

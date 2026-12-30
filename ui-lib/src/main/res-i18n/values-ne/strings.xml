@@ -769,12 +769,11 @@
     <string name="ns_home_sync_block_progress">ब्लक %1$d / %2$d</string>
     <string name="ns_home_sync_block_synced">सिङ्क भयो · ब्लक %1$d</string>
     <string name="ns_home_sync_phase_connecting">\u0020· जोडिँदै</string>
-    <string name="ns_home_sync_phase_fallback">\u0020· फलब्याक</string>
     <string name="ns_home_sync_phase_fetching">\u0020· ल्याउँदै</string>
     <string name="ns_home_sync_phase_offline">\u0020· जोडिएको छैन</string>
     <string name="ns_home_sync_phase_scanning">\u0020· स्क्यान हुँदै</string>
     <string name="ns_home_sync_trial">परीक्षण डिक्रिप्सन</string>
-    <string name="ns_home_sync_unifomr_fallback">UnifOMR + ट्रायल-डिक्रिप्ट फलब्याक</string>
+    <string name="ns_home_sync_unifomr_fallback">UnifOMR v4 रोकिएको छ</string>
     <string name="ns_mesh_on_badge">मेष</string>
     <string name="ns_network_server_save">सर्भर सेभ गर्नुहोस्</string>
     <string name="ns_network_server_section">सर्भर</string>
@@ -834,8 +833,8 @@
     <string name="ns_sync_notification_push_title">Time to sync!</string>
     <string name="ns_sync_synced_block">सिङ्क भयो · ब्लक %1$s</string>
     <string name="ns_sync_trial_decryption">परीक्षण डिक्रिप्सन</string>
-    <string name="ns_sync_unifomr">UnifOMR</string>
-    <string name="ns_sync_unifomr_fallback">UnifOMR · परीक्षण डिक्रिप्सन फलब्याक</string>
+    <string name="ns_sync_unifomr">UnifOMR v4</string>
+    <string name="ns_sync_unifomr_fallback">UnifOMR v4 रोकियो — परीक्षण डिक्रिप्सन आवश्यक</string>
     <string name="ns_tor_network_applied">Tor प्रोक्सी सेटिङ लागू भयो</string>
     <string name="ns_tor_network_apply">Tor प्रोक्सी लागू गर्नुहोस्</string>
     <string name="ns_tor_network_done">Done</string>
@@ -868,8 +867,8 @@
     <string name="send_fee_unknown">अज्ञात</string>
     <string name="send_insufficient_balance" formatted="true">मौज्दात अपर्याप्त छ। यो स्थानान्तरणलाई करिब %1$s (रकम + शुल्क) चाहिन्छ, तर तपाईंसँग %2$s मात्र उपलब्ध छ। जारी राख्न थप रकम थप्नुहोस्।</string>
     <string name="send_max">अधिकतम</string>
-    <string name="send_omr_default_hint">उन्नत सेटिङमा UnifOMR अन छ, त्यसैले मिल्दो सर्भरमा UnifOMR प्रयोग गर्ने प्राप्तकर्ताका लागि यो स्थानान्तरणले कम्प्याक्ट सङ्केत पनि बोक्छ।</string>
-    <string name="send_omr_scheme_label">UnifOMR v3 (ऐच्छिक)</string>
+    <string name="send_omr_default_hint">UnifOMR v4 चालु छ, त्यसैले यो ट्रान्सफरको प्रत्येक देखिने आउटपुटमा मिल्दो सर्भरमा UnifOMR v4 प्रयोग गर्ने प्रापकहरूका लागि एक सङ्केत रहन्छ।</string>
+    <string name="send_omr_scheme_label">UnifOMR v4 (ऐच्छिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ताको ठेगाना</string>
     <string name="send_scheduled_fee_label">निर्धारित शुल्क (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
@@ -879,7 +878,6 @@
     <string name="sounds_detail">नयाँ च्याट, जडान, पठाइएको कारोबार र प्राप्त भुक्तानीका लागि छोटो ध्वनि बजाउनुहोस्।</string>
     <string name="sounds_title">ध्वनि</string>
     <string name="splash_app_version">v%1$s</string>
-    <string name="strict_omr_only">UnifOMR v3 (ऐच्छिक)</string>
     <string name="support_confirmation_explanation"><xliff:g id="app_name" example="Nighthawk Wallet">%1$s</xliff:g> ले पहिले नै भरिएको सन्देशसहित तपाईंको इमेल एप खोल्न लागेको छ।\n\nइमेल एपभित्र पठाउनुहोस् थिच्न नबिर्सनुहोस्।</string>
     <string name="theme_section_title">Theme</string>
     <string name="default_home_tab_section_title">सुरुवातीको ट्याब</string>
@@ -980,4 +978,25 @@
     <string name="ns_restore_bad_checksum">यी शब्दहरूले मान्य रिकभरी वाक्यांश बनाउँदैनन्। हरेक शब्द र क्रम जाँच्नुहोस्।</string>
     <string name="ns_network_server_invalid">होस्ट नाम वा IP ठेगाना र 1 देखि 65535 सम्मको पोर्ट हाल्नुहोस्।</string>
     <string name="ns_chat_route_none">जडान भएको छैन</string>
+    <string name="unifomr_v4_title">UnifOMR v4 (ऐच्छिक)</string>
+    <string name="unifomr_v4_detail_msg">बन्द (पूर्वनिर्धारित): प्याडेड परीक्षण डिक्रिप्सनले drk वा अर्को सर्भरबाट पठाइएका लगायत हरेक भुक्तानी फेला पार्छ। खुला: UnifOMR v4, व्यस्त चेनका लागि बनाइएको। Nym वा Tor बाट दैनिक ~31.1 MiB सेसन कुञ्जी अपलोड गर्छ, त्यसैले शान्त चेनमा सामान्य सिङ्कभन्दा बढी कुल ट्राफिक लाग्छ। प्रति विन्डो बढीमा 20 मिलान फिर्ता गर्छ र बढी आएमा देखिने गरी रोकिन्छ। डाइरेक्टरीमा बढीमा 512 प्रविष्टि हुन्छन् (अस्थायी सीमा); च्याट सम्पर्कहरूले सीधै कुञ्जी साझा गर्न सक्छन्। DarkFi भुक्तानीहरू पोस्ट-क्वान्टम होइनन्।</string>
+    <string name="unifomr_v4_overflow_title">ब्लक %1$s मा UnifOMR v4 रोकियो</string>
+    <string name="unifomr_v4_overflow_body">एउटै सिङ्क विन्डोमा (ब्लक %1$s बाट सुरु) 20 भन्दा बढी भुक्तानीहरू आए। कुनै रकम नछुटोस् भनेर UnifOMR v4 रोकियो। प्याडेड परीक्षण डिक्रिप्सनमा स्विच गर्दा त्यहीँबाट अगाडि पढ्न सकिन्छ; सर्भरले यो विराम र रिकभरी डाउनलोड देख्न सक्छ।</string>
+    <string name="unifomr_v4_overflow_action">परीक्षण डिक्रिप्सनमा स्विच गर्नुहोस्</string>
+    <string name="unifomr_v4_directory_full">क्लु-की डाइरेक्टरी भरिएको छ (512 प्रविष्टि, अस्थायी सीमा)। सिङ्क चलिरहन्छ; Nighthawk सम्पर्कहरूसँग च्याटमा आफ्नो निजी पे की साझा गर्नुहोस्।</string>
+    <string name="unifomr_v4_clue_key_failed">क्लु-की दर्ता असफल — स्वतः पुन: प्रयास हुँदैछ</string>
+    <string name="chat_share_clue_key">निजी पे की साझा गर्नुहोस्</string>
+    <string name="chat_share_clue_key_note">यो कुञ्जी साझा गर्नाले यस सम्पर्कले डाइरेक्टरी नखोजी यस ठेगानामा UnifOMR v4 भुक्तानी पठाउन सक्छ, र तपाईंको च्याट पहिचान त्यस भुक्तानी ठेगानासँग जोडिन्छ।</string>
+    <string name="chat_share_clue_key_queued">निजी पे की डेलिभरीको लागि लामबद्ध गरियो।</string>
+    <string name="chat_share_clue_key_already_shared">यो सम्पर्कसँग तपाईंको हालको निजी पे की पहिले नै छ।</string>
+    <string name="chat_payment_notice_incoming">भुक्तानी सूचना</string>
+    <string name="chat_payment_notice_outgoing">भुक्तानी पठाइयो</string>
+    <string name="chat_payment_notice_sent">पठाइयो — पुष्टिकरणको प्रतीक्षामा</string>
+    <string name="chat_payment_notice_pending">अन-चेन पुष्टिकरणको प्रतीक्षामा — ब्यालेन्समा छैन</string>
+    <string name="chat_payment_notice_maybe_missed">अझै फेला परेन — रिस्क्यान चाहिन सक्छ</string>
+    <string name="chat_payment_notice_verified">अन-चेन प्रमाणित (ब्लक %1$s)</string>
+    <string name="chat_payment_notice_expired">म्याद सकियो — अन-चेन फेला परेन</string>
+    <string name="chat_payment_notice_claimed_tx">प्रेषकले दाबी गरेको कारोबार (अप्रमाणित)</string>
+    <string name="chat_payment_notice_unreadable">नपढिने भुक्तानी सूचना</string>
+    <string name="chat_receipt_unverified_badge">अप्रमाणित च्याट स्थिति</string>
 </resources>

@@ -102,7 +102,7 @@ private const val LABEL_ALPHA = 0.6f
 private const val KILO = 1024.0
 
 private val OMR_STATUS_KEYWORDS =
-    listOf("digest", "pir", "clue", "2/2", "det-key", "unifomr")
+    listOf("digest", "pir", "clue", "2/2", "det-key", "unifomr", "compact", "session")
 
 /** One row per sync stage, top to bottom. */
 enum class FlowRowName {

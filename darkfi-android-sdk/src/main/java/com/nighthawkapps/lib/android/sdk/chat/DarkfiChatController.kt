@@ -256,6 +256,31 @@ class DarkfiChatController internal constructor(
         return DmChannelMatcher.resolveContactChannel(trimmed, contacts, cachedWalletContacts)
     }
 
+    /** True only when [contactLabel] has a signature-verified `"omr4"` card and an active PQ ratchet key. */
+    fun contactSupportsWalletFrames(contactLabel: String): Boolean {
+        val label = contactLabel.trim()
+        val contact =
+            if (label.isEmpty() || label.startsWith("#")) {
+                null
+            } else {
+                cachedWalletContacts.firstOrNull {
+                    it.nickname.equals(label, ignoreCase = true) || it.id.equals(label, ignoreCase = true)
+                } ?: runCatching { NighthawkContactStore.findByNick(app, label) }.getOrNull()
+            }
+        val crypto =
+            if (contact == null) {
+                null
+            } else {
+                _dmContacts.value.firstOrNull { it.nick.equals(label, ignoreCase = true) }
+            }
+        val ratchetCapable =
+            contact != null &&
+                crypto != null &&
+                !crypto.pqPublicB64.isNullOrBlank() &&
+                crypto.dmChachaPublicBase58.trim() == contact.dmPublicKey.trim()
+        return ChatWalletFrames.contactSupportsWalletFrames(contact, ratchetCapable)
+    }
+
     fun refreshChatIdentity(identity: DarkfiChatIdentity = DarkfiChatIdentity(app)) {
         val currentNhid = runCatching { identity.nhid() }.getOrNull()?.takeIf { it.isNotBlank() }
         _nhid.value = currentNhid
@@ -975,9 +1000,11 @@ class DarkfiChatController internal constructor(
     ) = kept.size >= ChatHistoryStore.MAX_PER_THREAD && msg.timestampMs < kept.minOf { it.timestampMs }
 
     private fun ingestIncomingMessage(rawMsg: ChatChannelMessage) {
-        // Deduplicate: skip if this event was already delivered
+        if (ChatWalletFrames.isClueKeyFrame(rawMsg.text)) return
+        // Deduplicate: skip if this event was already delivered (nhmsg: IDs compared case-insensitively).
+        val dedupId = canonicalDedupEventId(rawMsg.eventId)
         synchronized(seenEventIds) {
-            if (!seenEventIds.add(rawMsg.eventId)) return
+            if (!seenEventIds.add(dedupId)) return
             // Prune to cap memory — oldest entries are evicted when set grows
             // beyond 10k. LinkedHashSet preserves insertion order.
             if (seenEventIds.size > SEEN_EVENT_IDS_MAX) {
@@ -995,11 +1022,20 @@ class DarkfiChatController internal constructor(
                 delegateWireCryptoToDaemon = true,
             )
         val canonicalChannel = resolveContactTarget(decrypted.channel)
-        val msg =
+        val routed =
             if (canonicalChannel != decrypted.channel) {
                 decrypted.copy(channel = canonicalChannel)
             } else {
                 decrypted
+            }
+        if (ChatWalletFrames.isClueKeyFrame(routed.text)) return
+        val isPaymentNotice = ChatWalletFrames.isPaymentNoticeFrame(routed.text)
+        if (isPaymentNotice && routed.channel.trim().startsWith("#")) return
+        val msg =
+            if (routed.isOutgoing && routed.nick.isBlank()) {
+                routed.copy(nick = preferences.ensureIrcNickname())
+            } else {
+                routed
             }
         if (NhCallSignal
                 .isCallFrame(msg.text)
@@ -1016,7 +1052,8 @@ class DarkfiChatController internal constructor(
             val existing = cur[msg.channel].orEmpty()
             // A resent DM keeps its delivery id, so its echo can arrive after the copy restored
             // from history. Showing it twice would also crash the thread's keyed list.
-            alreadyShown = existing.any { it.eventId == msg.eventId } || wasTrimmed(existing, msg)
+            alreadyShown =
+                existing.any { canonicalDedupEventId(it.eventId) == dedupId } || wasTrimmed(existing, msg)
             if (alreadyShown) return@update cur
             val next = cur.toMutableMap()
             // Drop optimistic local/queued echo once the real EventGraph id arrives.
@@ -1025,11 +1062,17 @@ class DarkfiChatController internal constructor(
         }
         if (alreadyShown) return
         ChatHistoryStore.append(app, msg)
+        val preview =
+            if (isPaymentNotice) {
+                app.getString(com.nighthawkapps.lib.android.sdk.R.string.chat_payment_notice_preview)
+            } else {
+                msg.text
+            }
         ChatMessageNotifier.maybeNotify(
             context = app,
             channel = msg.channel,
             nick = msg.nick,
-            preview = msg.text,
+            preview = preview,
             isOutgoing = msg.isOutgoing,
             timestampMs = msg.timestampMs,
             ownNick = preferences.ensureIrcNickname(),
@@ -1038,7 +1081,7 @@ class DarkfiChatController internal constructor(
             DmConversationStore.touchMessage(
                 app,
                 msg.channel,
-                preview = "${msg.nick}: ${msg.text}",
+                preview = "${msg.nick}: $preview",
                 atMs = msg.timestampMs,
                 incrementUnread = !msg.isOutgoing,
             )
@@ -1192,6 +1235,7 @@ class DarkfiChatController internal constructor(
                 }
             }
             retagFirstQueuedOutgoing(rec.channelNormalized, rec.textSanitized, "local")
+            notifyPaymentRequestDelivered(rec.channelNormalized, rec.textSanitized)
             true
         } catch (e: Exception) {
             handleQueuedSendFailure(rec, e)
@@ -1481,16 +1525,37 @@ class DarkfiChatController internal constructor(
 
     fun clearEndedCall() = calls.clearEnded()
 
+    @Volatile
+    var onPaymentRequestDelivered: (suspend (contactLabel: String, address: String) -> Unit)? = null
+
+    private fun notifyPaymentRequestDelivered(channelNormalized: String, text: String) {
+        if (channelNormalized.startsWith("#")) return
+        val trimmed = text.trim()
+        if (!trimmed.startsWith("drk:", ignoreCase = true)) return
+        val addr = trimmed.substring(4).substringBefore('?').substringBefore('#').trim()
+        if (addr.isEmpty()) return
+        if (!contactSupportsWalletFrames(channelNormalized)) return
+        val cb = onPaymentRequestDelivered ?: return
+        scope.launch(Dispatchers.IO) {
+            runCatching { cb(channelNormalized, addr) }
+        }
+    }
+
     fun sendToChannel(
         channel: String,
-        text: String
+        text: String,
+        onSent: (() -> Unit)? = null,
     ) {
         val normalized = resolveContactTarget(channel)
         if (normalized.isEmpty()) return
         val body = text.trim().takeIf { it.isNotEmpty() } ?: return
+        if (ChatWalletFrames.isReservedWalletFrame(body)) {
+            Twig.warn { "Refusing manual reserved wallet frame prefix" }
+            return
+        }
 
         // Slash commands as in the DarkFi manual.
-        if (body.startsWith("/")) runCommand(normalized, body) else sendText(normalized, body)
+        if (body.startsWith("/")) runCommand(normalized, body) else sendText(normalized, body, onSent)
     }
 
     private fun runCommand(
@@ -1577,6 +1642,10 @@ class DarkfiChatController internal constructor(
             recordNotice(channel, ChatText.COMMAND_USAGE_MSG)
             return
         }
+        if (ChatWalletFrames.isReservedWalletFrame(text)) {
+            Twig.warn { "Refusing manual reserved wallet frame prefix in /msg" }
+            return
+        }
         sendText(target, text)
     }
 
@@ -1584,7 +1653,12 @@ class DarkfiChatController internal constructor(
     private fun sendText(
         normalized: String,
         body: String,
+        onSent: (() -> Unit)? = null,
     ) {
+        if (ChatWalletFrames.isReservedWalletFrame(body)) {
+            Twig.warn { "Refusing manual reserved wallet frame prefix" }
+            return
+        }
         scope.launch(ioDispatcher) {
             val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
             val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
@@ -1602,6 +1676,8 @@ class DarkfiChatController internal constructor(
                 try {
                     val nick = preferences.ensureIrcNickname()
                     val deliveryId = sendRegisteringContacts(normalized, nick, wireBody)
+                    notifyPaymentRequestDelivered(normalized, body)
+                    onSent?.invoke()
                     if (deliveryId.isNotEmpty() && !ChatDeliveryStore.isDelivered(app, deliveryId)) {
                         // Keep it until the contact acknowledges it; resent on blackhawk's schedule.
                         val queued =
@@ -1666,6 +1742,7 @@ class DarkfiChatController internal constructor(
         nhId: String? = null,
         dmEpoch: Int? = null,
         capabilities: List<String> = emptyList(),
+        signatureVerified: Boolean = false,
     ): Result<Unit> =
         withContext(Dispatchers.IO) {
             runCatching {
@@ -1698,6 +1775,7 @@ class DarkfiChatController internal constructor(
                         nhId = nhId?.trim()?.takeIf { it.isNotEmpty() },
                         dmEpoch = dmEpoch,
                         capabilities = capabilities,
+                        signatureVerified = signatureVerified,
                     )
                 saveContactKeys(saving, config)
                 val existingContact = NighthawkContactStore.findByNick(app, label)
@@ -1705,7 +1783,12 @@ class DarkfiChatController internal constructor(
                 val identity = resolveDmContactIdentity(saving, existingContact, existingMeta)
                 NighthawkContactStore.upsert(
                     app,
-                    saving.copy(nhId = identity.nhId, dmEpoch = identity.dmEpoch, capabilities = identity.capabilities),
+                    saving.copy(
+                        nhId = identity.nhId,
+                        dmEpoch = identity.dmEpoch,
+                        capabilities = identity.capabilities,
+                        signatureVerified = identity.signatureVerified,
+                    ),
                     myDmSecret = mySecret,
                 )
                 DmConversationStore.upsert(
@@ -1772,6 +1855,7 @@ class DarkfiChatController internal constructor(
             nhId = card?.nhId,
             dmEpoch = card?.dmEpoch,
             capabilities = card?.capabilities.orEmpty(),
+            signatureVerified = card?.signatureVerified == true,
         )
     }
 
@@ -1927,6 +2011,13 @@ internal fun isReadyForImmediateSend(
     daemonStatus: String,
     connectionPhase: String,
 ): Boolean = daemonStatus == "running" && connectionPhase == "connected"
+
+internal fun canonicalDedupEventId(eventId: String): String =
+    if (eventId.startsWith(ChatDeliveryLabel.ACKED_PREFIX, ignoreCase = true)) {
+        eventId.lowercase(java.util.Locale.ROOT)
+    } else {
+        eventId
+    }
 
 internal fun pruneOptimisticMatch(
     existing: List<ChatChannelMessage>,
