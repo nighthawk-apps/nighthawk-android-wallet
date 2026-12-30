@@ -25,6 +25,9 @@ internal object DrkWalletPassStore {
     private const val PREFS_FILE = "darkfi_wallet_secure.preferences_pb"
     private val KEY_PASS = stringPreferencesKey("drk_wallet_pass")
 
+    /** Held while the pass is read or created, and while [DrkWalletRecovery] replaces the wallet. */
+    internal val accessLock = Any()
+
     @Volatile private var dataStoreInstance: DataStore<Preferences>? = null
 
     private fun getDataStore(context: Context): DataStore<Preferences> {
@@ -34,7 +37,7 @@ internal object DrkWalletPassStore {
             dataStoreInstance ?: DataStoreFactory
                 .create(
                     serializer = SecureDataStoreSerializer(SecureDataStoreSerializer.createAead(app, "darkfi_wallet")),
-                    corruptionHandler = startOverKeeping(file),
+                    corruptionHandler = startOverKeeping(file, copyRequired = true),
                     produceFile = { file },
                 ).also { dataStoreInstance = it }
         }
@@ -46,20 +49,31 @@ internal object DrkWalletPassStore {
      * one would overwrite the old pass and open an empty wallet in place of the user's.
      */
     fun getOrCreate(context: Context): String =
-        runBlocking(Dispatchers.IO) {
-            val ds = getDataStore(context)
-            val prefs = ds.data.first()
-            val existing = prefs[KEY_PASS]
-            if (!existing.isNullOrEmpty()) {
-                return@runBlocking existing
-            }
+        synchronized(accessLock) {
+            val existing = read(context)
+            if (existing != null) return existing
             check(!DrkWalletPaths.walletDb(context).exists()) { "The key of the wallet database cannot be read" }
             val generated =
                 Base64.encodeToString(
                     ByteArray(32).also { SecureRandom().nextBytes(it) },
                     Base64.NO_WRAP,
                 )
-            ds.edit { it[KEY_PASS] = generated }
+            runBlocking(Dispatchers.IO) { getDataStore(context).edit { it[KEY_PASS] = generated } }
             generated
+        }
+
+    /** True when there is a wallet database but no pass for it. Throws when the store cannot be read. */
+    fun isPassLost(context: Context): Boolean =
+        synchronized(accessLock) {
+            read(context) == null && DrkWalletPaths.walletDb(context).exists()
+        }
+
+    /** What was in the store before it had to start over, still encrypted. */
+    fun unreadableCopies(context: Context): List<File> =
+        File(context.applicationContext.filesDir, "datastore").filesStartingWith("$PREFS_FILE.unreadable")
+
+    private fun read(context: Context): String? =
+        runBlocking(Dispatchers.IO) {
+            getDataStore(context).data.first()[KEY_PASS]?.takeIf { it.isNotEmpty() }
         }
 }

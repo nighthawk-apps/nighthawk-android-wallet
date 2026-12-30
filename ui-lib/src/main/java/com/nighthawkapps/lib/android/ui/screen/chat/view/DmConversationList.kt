@@ -166,7 +166,9 @@ internal fun DmConversationList(
             val preview =
                 meta?.lastMessagePreview?.takeIf { it.isNotBlank() }
                     ?: lastMessage?.let {
-                        if (com.nighthawkapps.lib.android.sdk.chat.ChatWalletFrames.isPaymentNoticeFrame(it.text)) {
+                        if (com.nighthawkapps.lib.android.sdk.chat.ChatWalletFrames
+                                .isPaymentNoticeFrame(it.text)
+                        ) {
                             "${it.nick}: $paymentNoticeFallback"
                         } else {
                             "${it.nick}: ${it.text}"
