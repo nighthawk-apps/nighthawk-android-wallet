@@ -86,10 +86,14 @@ internal fun ChatPaymentNoticeCard(
     if (resolved == null) {
         Column(modifier = cardModifier) {
             Text(
-                text = stringResource(
-                    if (loaded) R.string.chat_payment_notice_unreadable
-                    else R.string.chat_payment_notice_incoming
-                ),
+                text =
+                    stringResource(
+                        if (loaded) {
+                            R.string.chat_payment_notice_unreadable
+                        } else {
+                            R.string.chat_payment_notice_incoming
+                        }
+                    ),
                 style = MaterialTheme.typography.labelMedium,
                 color = mutedColor,
             )

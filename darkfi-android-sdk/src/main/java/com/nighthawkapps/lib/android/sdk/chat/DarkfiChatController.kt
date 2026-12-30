@@ -1528,16 +1528,24 @@ class DarkfiChatController internal constructor(
     @Volatile
     var onPaymentRequestDelivered: (suspend (contactLabel: String, address: String) -> Unit)? = null
 
-    private fun notifyPaymentRequestDelivered(channelNormalized: String, text: String) {
+    private fun notifyPaymentRequestDelivered(
+        channelNormalized: String,
+        text: String,
+    ) {
         if (channelNormalized.startsWith("#")) return
         val trimmed = text.trim()
         if (!trimmed.startsWith("drk:", ignoreCase = true)) return
-        val addr = trimmed.substring(4).substringBefore('?').substringBefore('#').trim()
-        if (addr.isEmpty()) return
-        if (!contactSupportsWalletFrames(channelNormalized)) return
-        val cb = onPaymentRequestDelivered ?: return
-        scope.launch(Dispatchers.IO) {
-            runCatching { cb(channelNormalized, addr) }
+        val addr =
+            trimmed
+                .substring(DRK_URI_PREFIX_LENGTH)
+                .substringBefore('?')
+                .substringBefore('#')
+                .trim()
+        if (addr.isEmpty() || !contactSupportsWalletFrames(channelNormalized)) return
+        onPaymentRequestDelivered?.let { cb ->
+            scope.launch(Dispatchers.IO) {
+                runCatching { cb(channelNormalized, addr) }
+            }
         }
     }
 
@@ -1913,6 +1921,7 @@ class DarkfiChatController internal constructor(
          *  the set exceeds this size to prevent unbounded memory growth. */
         private const val SEEN_EVENT_IDS_MAX = 10_000
         private const val IDENTITY_NICK_PREFIX_LEN = 6
+        private const val DRK_URI_PREFIX_LENGTH = 4
     }
 }
 
