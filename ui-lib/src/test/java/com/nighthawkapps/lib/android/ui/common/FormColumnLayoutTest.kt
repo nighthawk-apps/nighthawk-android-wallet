@@ -34,7 +34,7 @@ class FormColumnLayoutTest {
 
     @Test
     fun the_scroll_helper_puts_weight_on_the_bounded_parent_child() {
-        val helper = readUiSource("common/WeightedScrollColumn.kt")
+        val helper = readUiSource("common/FormColumnLayout.kt")
         val weightAt = helper.indexOf(".weight(1f)")
         val scrollAt = helper.indexOf(".verticalScroll(")
         assertTrue(weightAt >= 0)
