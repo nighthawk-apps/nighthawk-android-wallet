@@ -98,7 +98,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Більше</string>
     <string name="nighthawk_topbar_back">Назад</string>
     <string name="nighthawk_topbar_close">Закрити</string>
-    <string name="not_enough_space_description">Потрібно приблизно <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> ГБ вільного місця, поки макет синхронізації гаманця завантажує заповнювач стану ланцюга; звичні встановлення потребуватимуть значно менше, коли з’явиться обрізання історії. Синхронізація лишається на паузі, доки не звільниться місце.</string>
+    <string name="not_enough_space_description">Потрібно приблизно <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> ГБ вільного місця, поки синхронізація гаманця DarkFi завантажує стан ланцюга. Синхронізація лишається на паузі, доки не звільниться місце.</string>
     <string name="not_enough_space_title">Недостатньо місця!</string>
     <string name="notification_permission_dialog_desc">Щоб показувати сповіщення, потрібен дозвіл на сповіщення.\nУ налаштуваннях увімкніть дозвіл «Сповіщення».</string>
     <string name="notification_permission_dialog_title">Попередження</string>
@@ -222,6 +222,7 @@
     <string name="ns_chat_hud_peers_empty">Немає підключених пірів</string>
     <string name="ns_chat_hud_title">Мережа</string>
     <string name="ns_chat_irc_nick">Нік</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Локальне відображуване ім’я</string>
     <string name="ns_chat_local_display_name_hint">Лише на цьому телефоні</string>
     <string name="ns_chat_mesh_always_on">Постійне живлення</string>
@@ -542,12 +543,14 @@
     <string name="seed_title">Моя секретна фраза</string>
     <string name="send_amount_label">Сума</string>
     <string name="send_body_unavailable">Нативну бібліотеку гаманця не завантажено для ABI цього пристрою. Перезберіть jniLibs або скористайтеся емулятором arm64.</string>
+    <string name="send_clear_recipient_content_description">Очистити адресу отримувача</string>
     <string name="send_fee_unknown">невідомо</string>
     <string name="send_insufficient_balance" formatted="true">Недостатньо балансу. Для цього переказу потрібно близько %1$s (сума + комісія), а доступно лише %2$s. Додайте кошти, щоб продовжити.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR v4 увімкнено, тож кожен видимий вихід цього переказу містить підказку для одержувачів, які використовують UnifOMR v4 на сумісному сервері.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (за бажанням)</string>
     <string name="send_recipient_label">Адреса отримувача</string>
+    <string name="send_scan_recipient_qr_content_description">Сканувати QR-код отримувача</string>
     <string name="send_scheduled_fee_label">Запланована комісія (фіксована)</string>
     <string name="send_token_label">Токен</string>
     <string name="send_tx_id_format">ID транзакції: %1$s</string>

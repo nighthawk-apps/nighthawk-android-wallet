@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">వీడియో కాల్ చేస్తోంది…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">వాలెట్ సింక్ మాక్ ప్లేస్‌హోల్డర్ చైన్ స్థితిని డౌన్‌లోడ్ చేస్తున్నప్పుడు దాదాపు <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ఖాళీ స్థలం కావాలి; ప్రూనింగ్ వచ్చాక సాధారణ ఇన్‌స్టాల్‌లు చాలా తక్కువే వాడతాయి. స్థలం అందుబాటులో ఉండే వరకు సింక్ ఆగి ఉంటుంది.</string>
+    <string name="not_enough_space_description">DarkFi వాలెట్ సింక్ చైన్ స్థితిని డౌన్‌లోడ్ చేస్తున్నప్పుడు దాదాపు <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ఖాళీ స్థలం కావాలి. స్థలం అందుబాటులో ఉండే వరకు సింక్ ఆగి ఉంటుంది.</string>
     <string name="ns_address_book">చిరునామా పుస్తకం</string>
     <string name="ns_address_book_empty">ఈ పరికరంలో సేవ్ చేసిన చిరునామాలు లేవు.</string>
     <string name="ns_address_book_label_hint">లేబుల్ (ఈ పరికరం మాత్రమే)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">కనెక్ట్ అయిన పీర్లు లేవు</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">మారుపేరు</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">స్థానిక ప్రదర్శన పేరు</string>
     <string name="ns_chat_local_display_name_hint">ఈ ఫోన్‌లో మాత్రమే</string>
     <string name="ns_chat_menu_public_key">బహిరంగ కీ</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">చెల్లని DRK చిరునామా స్కాన్ అయింది.</string>
     <string name="send_amount_label">మొత్తం</string>
     <string name="send_body_unavailable">ఈ బిల్డ్‌లో ఈ పరికర ప్రాసెసర్ కోసం వాలెట్ లైబ్రరీ లేదు, కాబట్టి పంపడం ఆఫ్.</string>
+    <string name="send_clear_recipient_content_description">స్వీకర్త చిరునామాను క్లియర్ చేయండి</string>
     <string name="send_fee_unknown">తెలియదు</string>
     <string name="send_insufficient_balance" formatted="true">తగినంత బ్యాలెన్స్ లేదు. ఈ బదిలీకి సుమారు %1$s (మొత్తం + ఫీజు) కావాలి, కానీ మీ దగ్గర %2$s మాత్రమే అందుబాటులో ఉంది. కొనసాగించడానికి మరిన్ని నిధులు జోడించండి.</string>
     <string name="send_max">గరిష్ఠం</string>
     <string name="send_omr_default_hint">UnifOMR v4 ఆన్‌లో ఉంది, కాబట్టి ఈ బదిలీలోని ప్రతి కనిపించే అవుట్‌పుట్ అనుకూల సర్వర్‌లో UnifOMR v4 ఉపయోగించే గ్రహీతల కోసం ఒక సూచనను కలిగి ఉంటుంది.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ఐచ్ఛికం)</string>
     <string name="send_recipient_label">స్వీకర్త చిరునామా</string>
+    <string name="send_scan_recipient_qr_content_description">స్వీకర్త QR కోడ్‌ను స్కాన్ చేయండి</string>
     <string name="send_scheduled_fee_label">నిర్ణీత ఫీజు (స్థిరం)</string>
     <string name="send_token_label">టోకెన్</string>
     <string name="send_trial_default_hint">డిఫాల్ట్ కాంపాక్ట్-బ్లాక్ ట్రయల్ డిక్రిప్షన్. బదిలీలు పూర్తిగా షీల్డ్‌గా ఉంటాయి; DarkFi, Moonshine, Nighthawk వాలెట్‌లన్నీ వాటిని కనుగొనగలవు.</string>

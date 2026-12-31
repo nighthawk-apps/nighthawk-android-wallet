@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">दृश्याह्वानं क्रियते…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">कोषसमन्वय-अनुकृतिः स्थानधारि-शृङ्खलास्थितिम् अवनयति चेत् प्रायः <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB रिक्तस्थानम् अपेक्ष्यते; नियमितसंस्थापनानि कर्तनस्य आगमने बहु न्यूनं प्रयुञ्जते। यावत् स्थानं नोपलभ्यते तावत् समन्वयः विरामितः तिष्ठति।</string>
+    <string name="not_enough_space_description">DarkFi कोषसमन्वयः शृङ्खलास्थितिम् अवनयति चेत् प्रायः <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB रिक्तस्थानम् अपेक्ष्यते। यावत् स्थानं नोपलभ्यते तावत् समन्वयः विरामितः तिष्ठति।</string>
     <string name="ns_address_book">सङ्केतपुस्तकम्</string>
     <string name="ns_address_book_empty">अस्मिन् उपकरणे रक्षिताः सङ्केताः न सन्ति।</string>
     <string name="ns_address_book_label_hint">नामाङ्कः (केवलम् एतत् उपकरणम्)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">सम्बद्धाः समकक्षाः न सन्ति</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">उपनाम</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">स्थानीयप्रदर्शननाम</string>
     <string name="ns_chat_local_display_name_hint">केवलम् अस्मिन् दूरभाषे</string>
     <string name="ns_chat_menu_public_key">सार्वजनिक कुंजी</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">अवैधः DRK-सङ्केतः क्रमवीक्षितः।</string>
     <string name="send_amount_label">राशिः</string>
     <string name="send_body_unavailable">अस्मिन् निर्माणे अस्य यन्त्रस्य संसाधकस्य कोषपुस्तकालयः नास्ति; अतः प्रेषणं निष्क्रियम्।</string>
+    <string name="send_clear_recipient_content_description">प्राप्तृसङ्केतं मार्जयतु</string>
     <string name="send_fee_unknown">अज्ञातम्</string>
     <string name="send_insufficient_balance" formatted="true">शेषम् अपर्याप्तम्। एतद् हस्तान्तरणं प्रायः %1$s (राशिः + शुल्कम्) अपेक्षते, परं केवलं %2$s उपलब्धम्। अनुवर्तितुम् अधिकं धनं योजयतु।</string>
     <string name="send_max">अधिकतमम्</string>
     <string name="send_omr_default_hint">UnifOMR v4 सक्रियम् अस्ति, अतः अस्य हस्तान्तरणस्य प्रत्येकं दृश्यमानं निर्गमं सुसङ्गते सर्वरे UnifOMR v4 प्रयुञ्जतेभ्यः प्राप्तेभ्यः सङ्केतं वहति।</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ऐच्छिकम्)</string>
     <string name="send_recipient_label">प्राप्तृसङ्केतः</string>
+    <string name="send_scan_recipient_qr_content_description">प्राप्तुः QR सङ्केतं पठतु</string>
     <string name="send_scheduled_fee_label">निर्धारितं शुल्कम् (स्थिरम्)</string>
     <string name="send_token_label">टोकनम्</string>
     <string name="send_trial_default_hint">पूर्वनिर्धारितं सङ्क्षिप्तखण्ड-परीक्षणविकूटनम्। हस्तान्तरणानि पूर्णतया आच्छादितानि तिष्ठन्ति, सर्वैः DarkFi, Moonshine, Nighthawk-कोषैः आविष्करणीयानि च।</string>

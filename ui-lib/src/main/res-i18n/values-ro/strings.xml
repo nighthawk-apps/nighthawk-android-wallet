@@ -279,7 +279,7 @@
     <string name="nh_call_outgoing_video">Se apelează video…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">Ai nevoie de aproximativ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB de spațiu liber cât timp simularea sincronizării portofelului descarcă o stare de lanț provizorie; instalările obișnuite folosesc mult mai puțin după ce pruning-ul va fi disponibil. Sincronizarea rămâne în pauză până când există spațiu.</string>
+    <string name="not_enough_space_description">Ai nevoie de aproximativ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB de spațiu liber cât timp sincronizarea portofelului DarkFi descarcă starea lanțului. Sincronizarea rămâne în pauză până când există spațiu.</string>
     <string name="ns_address_book">Agendă</string>
     <string name="ns_address_book_empty">Nicio adresă salvată pe acest dispozitiv.</string>
     <string name="ns_address_book_label_hint">Etichetă (doar pe acest dispozitiv)</string>
@@ -451,6 +451,7 @@
     <string name="ns_chat_hud_peers_empty">Niciun peer conectat</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">Pseudonim</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Nume afișat local</string>
     <string name="ns_chat_local_display_name_hint">Doar pe acest telefon</string>
     <string name="ns_chat_menu_public_key">Cheie publică</string>
@@ -862,12 +863,14 @@
     <string name="scan_validation_invalid_address">S-a scanat o adresă DRK nevalidă.</string>
     <string name="send_amount_label">Sumă</string>
     <string name="send_body_unavailable">Această versiune nu include biblioteca portofelului pentru procesorul acestui dispozitiv, așa că trimiterea este oprită.</string>
+    <string name="send_clear_recipient_content_description">Șterge adresa destinatarului</string>
     <string name="send_fee_unknown">necunoscut</string>
     <string name="send_insufficient_balance" formatted="true">Sold insuficient. Acest transfer necesită aproximativ %1$s (sumă + comision), dar ai disponibili doar %2$s. Adaugă fonduri ca să continui.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR v4 este activat, așa că fiecare ieșire vizibilă din acest transfer include un indiciu pentru destinatarii care folosesc UnifOMR v4 pe un server compatibil.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (opțional)</string>
     <string name="send_recipient_label">Adresă destinatar</string>
+    <string name="send_scan_recipient_qr_content_description">Scanează codul QR al destinatarului</string>
     <string name="send_scheduled_fee_label">Comision programat (fix)</string>
     <string name="send_token_label">Token</string>
     <string name="send_trial_default_hint">Decriptare de încercare implicită pe blocuri compacte. Transferurile rămân complet protejate și pot fi descoperite de toate portofelele DarkFi, Moonshine și Nighthawk.</string>

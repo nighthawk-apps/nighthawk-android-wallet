@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">Видеообаждане…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">Нужно е приблизително <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB свободно място, докато пробната синхронизация на портфейла изтегля примерно състояние на веригата; обичайните инсталации ползват много по-малко, след като изрязването влезе в сила. Синхронизацията остава на пауза, докато има свободно място.</string>
+    <string name="not_enough_space_description">Нужно е приблизително <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB свободно място, докато синхронизацията на портфейла DarkFi изтегля състоянието на веригата. Синхронизацията остава на пауза, докато има свободно място.</string>
     <string name="ns_address_book">Адресна книга</string>
     <string name="ns_address_book_empty">Няма запазени адреси на това устройство.</string>
     <string name="ns_address_book_label_hint">Етикет (само на това устройство)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">Няма свързани пиъри</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">Прякор</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Локално име за показване</string>
     <string name="ns_chat_local_display_name_hint">Само на този телефон</string>
     <string name="ns_chat_menu_public_key">Публичен ключ</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">Сканираният DRK адрес е невалиден.</string>
     <string name="send_amount_label">Сума</string>
     <string name="send_body_unavailable">Тази версия не включва библиотеката на портфейла за процесора на това устройство, затова изпращането е изключено.</string>
+    <string name="send_clear_recipient_content_description">Изчисти адреса на получателя</string>
     <string name="send_fee_unknown">неизвестно</string>
     <string name="send_insufficient_balance" formatted="true">Недостатъчен баланс. За този превод са нужни около %1$s (сума + такса), а налични са само %2$s. Добави още средства, за да продължиш.</string>
     <string name="send_max">МАКС</string>
     <string name="send_omr_default_hint">UnifOMR v4 е включен, така че всеки видим изход в този превод носи следа за получатели, използващи UnifOMR v4 на съвместим сървър.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (по избор)</string>
     <string name="send_recipient_label">Адрес на получателя</string>
+    <string name="send_scan_recipient_qr_content_description">Сканирай QR кода на получателя</string>
     <string name="send_scheduled_fee_label">Планирана такса (фиксирана)</string>
     <string name="send_token_label">Токен</string>
     <string name="send_trial_default_hint">Стандартно пробно декриптиране на компактни блокове. Преводите остават напълно защитени и могат да се открият от всички портфейли DarkFi, Moonshine и Nighthawk.</string>

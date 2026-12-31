@@ -279,7 +279,7 @@
     <string name="nh_call_outgoing_video">Videoopkald…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">Du skal bruge ca. <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ledig plads, mens tegnebogens synk-mock henter pladsholder-kædetilstand; almindelige installationer bruger langt mindre, når beskæring er på plads. Synkroniseringen forbliver på pause, indtil der er plads.</string>
+    <string name="not_enough_space_description">Du skal bruge ca. <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ledig plads, mens DarkFi-tegnebogens synkronisering henter kædetilstand. Synkroniseringen forbliver på pause, indtil der er plads.</string>
     <string name="ns_address_book">Adressebog</string>
     <string name="ns_address_book_empty">Ingen gemte adresser på denne enhed.</string>
     <string name="ns_address_book_label_hint">Etiket (kun denne enhed)</string>
@@ -451,6 +451,7 @@
     <string name="ns_chat_hud_peers_empty">Ingen forbundne peers</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">Kaldenavn</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Lokalt visningsnavn</string>
     <string name="ns_chat_local_display_name_hint">Kun på denne telefon</string>
     <string name="ns_chat_menu_public_key">Offentlig nøgle</string>
@@ -862,12 +863,14 @@
     <string name="scan_validation_invalid_address">Ugyldig DRK-adresse scannet.</string>
     <string name="send_amount_label">Beløb</string>
     <string name="send_body_unavailable">Denne udgave indeholder ikke tegnebogsbiblioteket til enhedens processor, så afsendelse er slået fra.</string>
+    <string name="send_clear_recipient_content_description">Ryd modtageradresse</string>
     <string name="send_fee_unknown">ukendt</string>
     <string name="send_insufficient_balance" formatted="true">Utilstrækkelig saldo. Denne overførsel kræver ca. %1$s (beløb + gebyr), men du har kun %2$s til rådighed. Tilføj flere midler for at fortsætte.</string>
     <string name="send_max">MAKS</string>
     <string name="send_omr_default_hint">UnifOMR v4 er slået til, så hvert synligt output i denne overførsel indeholder et spor til modtagere, der bruger UnifOMR v4 på en kompatibel server.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (tilvalg)</string>
     <string name="send_recipient_label">Modtageradresse</string>
+    <string name="send_scan_recipient_qr_content_description">Scan modtagerens QR-kode</string>
     <string name="send_scheduled_fee_label">Planlagt gebyr (fast)</string>
     <string name="send_token_label">Token</string>
     <string name="send_trial_default_hint">Standard prøvedekryptering af kompakte blokke. Overførsler forbliver fuldt afskærmede, og alle DarkFi-, Moonshine- og Nighthawk-tegnebøger kan finde dem.</string>

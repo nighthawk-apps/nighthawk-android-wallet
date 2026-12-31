@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">ਵੀਡੀਓ ਕਾਲ ਹੋ ਰਹੀ ਹੈ…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">ਵਾਲਿਟ ਸਿੰਕ ਮੌਕ ਪਲੇਸਹੋਲਡਰ ਚੇਨ ਸਥਿਤੀ ਡਾਊਨਲੋਡ ਕਰਦਿਆਂ ਲਗਭਗ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ਖਾਲੀ ਥਾਂ ਚਾਹੀਦੀ ਹੈ; ਪਰੂਨਿੰਗ ਆਉਣ ਤੋਂ ਬਾਅਦ ਆਮ ਇੰਸਟਾਲ ਬਹੁਤ ਘੱਟ ਵਰਤਦੇ ਹਨ। ਥਾਂ ਮਿਲਣ ਤੱਕ ਸਿੰਕ ਰੁਕੀ ਰਹਿੰਦੀ ਹੈ।</string>
+    <string name="not_enough_space_description">DarkFi ਵਾਲਿਟ ਸਿੰਕ ਚੇਨ ਸਥਿਤੀ ਡਾਊਨਲੋਡ ਕਰਦਿਆਂ ਲਗਭਗ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ਖਾਲੀ ਥਾਂ ਚਾਹੀਦੀ ਹੈ। ਥਾਂ ਮਿਲਣ ਤੱਕ ਸਿੰਕ ਰੁਕੀ ਰਹਿੰਦੀ ਹੈ।</string>
     <string name="ns_address_book">ਪਤਾ ਪੁਸਤਕ</string>
     <string name="ns_address_book_empty">ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ ਕੋਈ ਸੰਭਾਲਿਆ ਹੋਇਆ ਪਤਾ ਨਹੀਂ।</string>
     <string name="ns_address_book_label_hint">ਲੇਬਲ (ਸਿਰਫ਼ ਇਸ ਡਿਵਾਈਸ ਉੱਤੇ)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">ਕੋਈ ਜੁੜਿਆ ਪੀਅਰ ਨਹੀਂ</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">ਉਪਨਾਮ</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">ਸਥਾਨਕ ਡਿਸਪਲੇ ਨਾਮ</string>
     <string name="ns_chat_local_display_name_hint">ਸਿਰਫ਼ ਇਸ ਫ਼ੋਨ ਉੱਤੇ</string>
     <string name="ns_chat_menu_public_key">ਜਨਤਕ ਕੁੰਜੀ</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">ਸਕੈਨ ਕੀਤਾ DRK ਪਤਾ ਅਵੈਧ ਹੈ।</string>
     <string name="send_amount_label">ਰਕਮ</string>
     <string name="send_body_unavailable">ਇਸ ਬਿਲਡ ਵਿੱਚ ਇਸ ਡਿਵਾਈਸ ਦੇ ਪ੍ਰੋਸੈਸਰ ਲਈ ਵਾਲਿਟ ਲਾਇਬ੍ਰੇਰੀ ਨਹੀਂ, ਇਸ ਲਈ ਭੇਜਣਾ ਬੰਦ ਹੈ।</string>
+    <string name="send_clear_recipient_content_description">ਪ੍ਰਾਪਤਕਰਤਾ ਦਾ ਪਤਾ ਸਾਫ਼ ਕਰੋ</string>
     <string name="send_fee_unknown">ਅਣਜਾਣ</string>
     <string name="send_insufficient_balance" formatted="true">ਬੈਲੰਸ ਕਾਫ਼ੀ ਨਹੀਂ। ਇਸ ਟ੍ਰਾਂਸਫਰ ਲਈ ਲਗਭਗ %1$s (ਰਕਮ + ਫ਼ੀਸ) ਚਾਹੀਦੀ ਹੈ, ਪਰ ਤੁਹਾਡੇ ਕੋਲ ਸਿਰਫ਼ %2$s ਉਪਲਬਧ ਹੈ। ਜਾਰੀ ਰੱਖਣ ਲਈ ਹੋਰ ਫੰਡ ਜੋੜੋ।</string>
     <string name="send_max">ਅਧਿਕਤਮ</string>
     <string name="send_omr_default_hint">UnifOMR v4 ਚਾਲੂ ਹੈ, ਇਸ ਲਈ ਇਸ ਟ੍ਰਾਂਸਫਰ ਦੇ ਹਰ ਦਿਸਦੇ ਆਉਟਪੁੱਟ ਵਿੱਚ ਇੱਕ ਅਨੁਕੂਲ ਸਰਵਰ ਉੱਤੇ UnifOMR v4 ਵਰਤਣ ਵਾਲੇ ਪ੍ਰਾਪਤਕਰਤਾਵਾਂ ਲਈ ਇੱਕ ਸੰਕੇਤ ਹੁੰਦਾ ਹੈ।</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ਚੋਣਵਾਂ)</string>
     <string name="send_recipient_label">ਪ੍ਰਾਪਤਕਰਤਾ ਦਾ ਪਤਾ</string>
+    <string name="send_scan_recipient_qr_content_description">ਪ੍ਰਾਪਤਕਰਤਾ ਦਾ QR ਕੋਡ ਸਕੈਨ ਕਰੋ</string>
     <string name="send_scheduled_fee_label">ਤਹਿ ਫ਼ੀਸ (ਸਥਿਰ)</string>
     <string name="send_token_label">ਟੋਕਨ</string>
     <string name="send_trial_default_hint">ਡਿਫਾਲਟ ਕੰਪੈਕਟ-ਬਲਾਕ ਟ੍ਰਾਇਲ ਡਿਕ੍ਰਿਪਸ਼ਨ। ਟ੍ਰਾਂਸਫਰ ਪੂਰੀ ਤਰ੍ਹਾਂ ਸ਼ੀਲਡ ਰਹਿੰਦੇ ਹਨ ਅਤੇ ਸਾਰੇ DarkFi, Moonshine ਅਤੇ Nighthawk ਵਾਲਿਟ ਇਹਨਾਂ ਨੂੰ ਲੱਭ ਸਕਦੇ ਹਨ।</string>

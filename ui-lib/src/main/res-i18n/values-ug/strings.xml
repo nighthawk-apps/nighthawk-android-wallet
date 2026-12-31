@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">سىنلىق چاقىرىۋاتىدۇ…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">ھەميان ماسقەدەم تەقلىدى ئورۇنباسار زەنجىر ھالىتىنى چۈشۈرگەندە تەخمىنەن <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB بوش ئورۇن كېرەك؛ ئادەتتىكى ئورنىتىش قىسقارتىش كەلگەندىن كېيىن بۇنىڭدىن خېلى ئاز ئىشلىتىدۇ. بوش ئورۇن بولغۇچە ماسقەدەم توختاپ تۇرىدۇ.</string>
+    <string name="not_enough_space_description">DarkFi ھەميان ماسقەدىمى زەنجىر ھالىتىنى چۈشۈرگەندە تەخمىنەن <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB بوش ئورۇن كېرەك. بوش ئورۇن بولغۇچە ماسقەدەم توختاپ تۇرىدۇ.</string>
     <string name="ns_address_book">ئادرېس دەپتىرى</string>
     <string name="ns_address_book_empty">بۇ ئۈسكۈنىدە ساقلانغان ئادرېس يوق.</string>
     <string name="ns_address_book_label_hint">بەلگە (پەقەت مۇشۇ ئۈسكۈنىدە)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">ئۇلانغان قوشنا يوق</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">تەخەللۇس</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">يەرلىك كۆرسىتىش نامى</string>
     <string name="ns_chat_local_display_name_hint">پەقەت مۇشۇ تېلېفوندا</string>
     <string name="ns_chat_menu_public_key">ئاممىۋى ئاچقۇچ</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">سايىلەنگەن DRK ئادرېسى ئىناۋەتسىز.</string>
     <string name="send_amount_label">سومما</string>
     <string name="send_body_unavailable">بۇ نەشر بۇ ئۈسكۈنىنىڭ بىر تەرەپ قىلغۇچىسى ئۈچۈن ھەميان كۇتۇپخانىسىنى ئۆز ئىچىگە ئالمىغان، شۇڭا ئەۋەتىش تاقاق.</string>
+    <string name="send_clear_recipient_content_description">تاپشۇرۇۋالغۇچى ئادرېسىنى تازىلاش</string>
     <string name="send_fee_unknown">نامەلۇم</string>
     <string name="send_insufficient_balance" formatted="true">قالدۇق يېتىشمەيدۇ. بۇ يۆتكەشكە تەخمىنەن %1$s (سومما + ھەق) كېرەك، ئەمما سىزدە %2$s بار. داۋاملاشتۇرۇش ئۈچۈن يەنە مەبلەغ قوشۇڭ.</string>
     <string name="send_max">ئەڭ يۇقىرى</string>
     <string name="send_omr_default_hint">UnifOMR v4 ئوچۇق، شۇڭا بۇ يۆتكەشتىكى ھەر بىر كۆرۈنىدىغان چىقىش ماس كېلىدىغان مۇلازىمېتىردا UnifOMR v4 ئىشلىتىدىغان تاپشۇرۇۋالغۇچىلار ئۈچۈن بىر يىپ ئۇچىنى ئۆز ئىچىگە ئالىدۇ.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (تاللاشچان)</string>
     <string name="send_recipient_label">تاپشۇرۇۋالغۇچى ئادرېسى</string>
+    <string name="send_scan_recipient_qr_content_description">تاپشۇرۇۋالغۇچىنىڭ QR كودىنى سايىلەش</string>
     <string name="send_scheduled_fee_label">پىلانلانغان ھەق (مۇقىم)</string>
     <string name="send_token_label">توكەن</string>
     <string name="send_trial_default_hint">سۈكۈتتىكى ئىخچام بۆلەك سىناق يېشىشى. يۆتكەش تولۇق قوغدالغان بولۇپ، DarkFi، Moonshine ۋە Nighthawk ھەميانلىرىنىڭ ھەممىسى بايقىيالايدۇ.</string>

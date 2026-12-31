@@ -1898,7 +1898,7 @@ private fun CompactConnectionStatusBlock(
         ) {
             ChatConnectionStatusIndicator(ircState = connectionState, size = 8.dp)
             Text(
-                text = "IRC: ${chatConnectionLabel(connectionState)}",
+                text = stringResource(R.string.ns_chat_irc_status, chatConnectionLabel(connectionState)),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,

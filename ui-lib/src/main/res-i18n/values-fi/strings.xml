@@ -279,7 +279,7 @@
     <string name="nh_call_outgoing_video">Soitetaan videopuhelua…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">Tarvitset noin <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> Gt vapaata tilaa, kun lompakon synkronoinnin simulaatio lataa väliaikaista ketjun tilaa. Tavalliset asennukset vievät paljon vähemmän, kun karsinta tulee käyttöön. Synkronointi pysyy tauolla, kunnes tilaa on vapaana.</string>
+    <string name="not_enough_space_description">Tarvitset noin <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> Gt vapaata tilaa, kun DarkFi-lompakon synkronointi lataa ketjun tilaa. Synkronointi pysyy tauolla, kunnes tilaa on vapaana.</string>
     <string name="ns_address_book">Osoitekirja</string>
     <string name="ns_address_book_empty">Tällä laitteella ei ole tallennettuja osoitteita.</string>
     <string name="ns_address_book_label_hint">Nimike (vain tällä laitteella)</string>
@@ -451,6 +451,7 @@
     <string name="ns_chat_hud_peers_empty">Ei yhdistettyjä vertaisia</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">Nimimerkki</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Paikallinen näyttönimi</string>
     <string name="ns_chat_local_display_name_hint">Vain tällä puhelimella</string>
     <string name="ns_chat_menu_public_key">Julkinen avain</string>
@@ -862,12 +863,14 @@
     <string name="scan_validation_invalid_address">Skannattu DRK-osoite on virheellinen.</string>
     <string name="send_amount_label">Summa</string>
     <string name="send_body_unavailable">Tässä koontiversiossa ei ole lompakkokirjastoa tämän laitteen suorittimelle, joten lähettäminen on pois käytöstä.</string>
+    <string name="send_clear_recipient_content_description">Tyhjennä saajan osoite</string>
     <string name="send_fee_unknown">tuntematon</string>
     <string name="send_insufficient_balance" formatted="true">Saldo ei riitä. Tämä siirto tarvitsee noin %1$s (summa + palkkio), mutta käytettävissä on vain %2$s. Lisää varoja jatkaaksesi.</string>
     <string name="send_max">KAIKKI</string>
     <string name="send_omr_default_hint">UnifOMR v4 on käytössä, joten jokainen tämän siirron näkyvä tuloste sisältää vihjeen vastaanottajille, jotka käyttävät UnifOMR v4:ää yhteensopivalla palvelimella.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (valinnainen)</string>
     <string name="send_recipient_label">Saajan osoite</string>
+    <string name="send_scan_recipient_qr_content_description">Skannaa saajan QR-koodi</string>
     <string name="send_scheduled_fee_label">Ajastettu palkkio (kiinteä)</string>
     <string name="send_token_label">Tokeni</string>
     <string name="send_trial_default_hint">Oletusarvoinen tiivistelohkojen kokeilupurku. Siirrot pysyvät täysin suojattuina ja kaikkien DarkFi-, Moonshine- ja Nighthawk-lompakoiden löydettävissä.</string>

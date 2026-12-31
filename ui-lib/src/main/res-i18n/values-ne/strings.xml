@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">भिडियो कल गर्दै…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">वालेट सिङ्क मकले प्लेसहोल्डर चेन अवस्था डाउनलोड गर्दा करिब <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB खाली ठाउँ चाहिन्छ; प्रुनिङ आएपछि सामान्य स्थापनामा धेरै कम लाग्छ। ठाउँ उपलब्ध नभएसम्म सिङ्क रोकिएको रहन्छ।</string>
+    <string name="not_enough_space_description">DarkFi वालेट सिङ्कले चेन अवस्था डाउनलोड गर्दा करिब <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB खाली ठाउँ चाहिन्छ। ठाउँ उपलब्ध नभएसम्म सिङ्क रोकिएको रहन्छ।</string>
     <string name="ns_address_book">ठेगाना पुस्तिका</string>
     <string name="ns_address_book_empty">यो यन्त्रमा कुनै सुरक्षित ठेगाना छैन।</string>
     <string name="ns_address_book_label_hint">लेबल (यो यन्त्रमा मात्र)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">जोडिएका पियर छैनन्</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">निकनेम</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">स्थानीय देखाउने नाम</string>
     <string name="ns_chat_local_display_name_hint">यो फोनमा मात्र</string>
     <string name="ns_chat_menu_public_key">सार्वजनिक कुञ्जी</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">स्क्यान भएको DRK ठेगाना अमान्य छ।</string>
     <string name="send_amount_label">रकम</string>
     <string name="send_body_unavailable">यो बिल्डमा यो उपकरणको प्रोसेसरका लागि वालेट लाइब्रेरी छैन, त्यसैले पठाउने बन्द छ।</string>
+    <string name="send_clear_recipient_content_description">प्राप्तकर्ताको ठेगाना खाली गर्नुहोस्</string>
     <string name="send_fee_unknown">अज्ञात</string>
     <string name="send_insufficient_balance" formatted="true">मौज्दात अपर्याप्त छ। यो स्थानान्तरणलाई करिब %1$s (रकम + शुल्क) चाहिन्छ, तर तपाईंसँग %2$s मात्र उपलब्ध छ। जारी राख्न थप रकम थप्नुहोस्।</string>
     <string name="send_max">अधिकतम</string>
     <string name="send_omr_default_hint">UnifOMR v4 चालु छ, त्यसैले यो ट्रान्सफरको प्रत्येक देखिने आउटपुटमा मिल्दो सर्भरमा UnifOMR v4 प्रयोग गर्ने प्रापकहरूका लागि एक सङ्केत रहन्छ।</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ऐच्छिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ताको ठेगाना</string>
+    <string name="send_scan_recipient_qr_content_description">प्राप्तकर्ताको QR कोड स्क्यान गर्नुहोस्</string>
     <string name="send_scheduled_fee_label">निर्धारित शुल्क (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
     <string name="send_trial_default_hint">पूर्वनिर्धारित कम्प्याक्ट-ब्लक ट्रायल डिक्रिप्सन। स्थानान्तरण पूर्ण रूपमा शिल्डेड रहन्छ र सबै DarkFi, Moonshine र Nighthawk वालेटले पत्ता लगाउन सक्छन्।</string>
