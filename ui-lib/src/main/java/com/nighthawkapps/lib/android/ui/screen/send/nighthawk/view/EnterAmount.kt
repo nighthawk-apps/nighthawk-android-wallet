@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -36,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTokenBalance
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.common.WeightedScrollColumn
 import com.nighthawkapps.lib.android.ui.common.customColors
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
@@ -68,109 +67,108 @@ fun EnterAmount(
             Modifier
                 .fillMaxSize()
                 .padding(horizontal = WalletTheme.dimens.spacingDefault)
-                .padding(vertical = dimensionResource(id = R.dimen.screen_standard_margin))
-                .verticalScroll(rememberScrollState()),
+                .padding(vertical = dimensionResource(id = R.dimen.screen_standard_margin)),
     ) {
-        NighthawkTopBar(
-            onLeadingClick = onBack,
-            leading = NighthawkTopBarLeading.Back,
-            title = stringResource(id = R.string.ns_send_money),
-        )
-        TitleLarge(
-            text = stringResource(id = R.string.ns_choose_send),
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-        )
-        Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingSmall))
-        BodyMedium(
-            text = spendableBalanceLabel,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.align(Alignment.CenterHorizontally),
-            color = WalletTheme.colors.secondaryTitleText,
-        )
-        Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingLarge))
+        WeightedScrollColumn {
+            NighthawkTopBar(
+                onLeadingClick = onBack,
+                leading = NighthawkTopBarLeading.Back,
+                title = stringResource(id = R.string.ns_send_money),
+            )
+            TitleLarge(
+                text = stringResource(id = R.string.ns_choose_send),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            )
+            Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingSmall))
+            BodyMedium(
+                text = spendableBalanceLabel,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+                color = WalletTheme.colors.secondaryTitleText,
+            )
+            Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingLarge))
 
-        if (tokenBalances.isNotEmpty()) {
-            val selectedLabel =
-                tokenBalances.firstOrNull { it.tokenId == selectedTokenId }?.displayName
-                    ?: selectedTokenId.orEmpty().ifEmpty { "DRK" }
-            ExposedDropdownMenuBox(
-                expanded = tokenMenuExpanded,
-                onExpandedChange = { tokenMenuExpanded = it },
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                OutlinedTextField(
-                    value = selectedLabel,
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier =
-                        Modifier
-                            .fillMaxWidth()
-                            .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
-                    label = { Text(stringResource(R.string.send_token_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = tokenMenuExpanded) },
-                    colors = TextFieldDefaults.customColors(),
-                )
-                ExposedDropdownMenu(
+            if (tokenBalances.isNotEmpty()) {
+                val selectedLabel =
+                    tokenBalances.firstOrNull { it.tokenId == selectedTokenId }?.displayName
+                        ?: selectedTokenId.orEmpty().ifEmpty { "DRK" }
+                ExposedDropdownMenuBox(
                     expanded = tokenMenuExpanded,
-                    onDismissRequest = { tokenMenuExpanded = false },
+                    onExpandedChange = { tokenMenuExpanded = it },
+                    modifier = Modifier.fillMaxWidth(),
                 ) {
-                    tokenBalances.forEach { token ->
-                        DropdownMenuItem(
-                            text = {
-                                Text(
-                                    "${token.displayName} (${DarkfiAmountFormatter.formatAtomic(token.balanceAtomic)})",
-                                )
-                            },
-                            onClick = {
-                                onTokenSelected(token.tokenId)
-                                tokenMenuExpanded = false
-                            },
-                        )
-                    }
-                }
-            }
-            Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingDefault))
-        }
-
-        OutlinedTextField(
-            value = amountText,
-            onValueChange = onAmountChanged,
-            modifier = Modifier.fillMaxWidth(),
-            label = { Text(stringResource(R.string.send_amount_label)) },
-            trailingIcon =
-                onMaxAmount?.let { onMax ->
-                    {
-                        TextButton(onClick = onMax) {
-                            Text(
-                                text = stringResource(R.string.send_max),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.primary,
+                    OutlinedTextField(
+                        value = selectedLabel,
+                        onValueChange = {},
+                        readOnly = true,
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable),
+                        label = { Text(stringResource(R.string.send_token_label)) },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = tokenMenuExpanded) },
+                        colors = TextFieldDefaults.customColors(),
+                    )
+                    ExposedDropdownMenu(
+                        expanded = tokenMenuExpanded,
+                        onDismissRequest = { tokenMenuExpanded = false },
+                    ) {
+                        tokenBalances.forEach { token ->
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        "${token.displayName} (${DarkfiAmountFormatter.formatAtomic(token.balanceAtomic)})",
+                                    )
+                                },
+                                onClick = {
+                                    onTokenSelected(token.tokenId)
+                                    tokenMenuExpanded = false
+                                },
                             )
                         }
                     }
-                },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-            colors = TextFieldDefaults.customColors(),
-        )
+                }
+                Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingDefault))
+            }
 
-        errorMessage?.let { msg ->
-            Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingSmall))
-            BodyMedium(text = msg, color = MaterialTheme.colorScheme.error)
+            OutlinedTextField(
+                value = amountText,
+                onValueChange = onAmountChanged,
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.send_amount_label)) },
+                trailingIcon =
+                    onMaxAmount?.let { onMax ->
+                        {
+                            TextButton(onClick = onMax) {
+                                Text(
+                                    text = stringResource(R.string.send_max),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                colors = TextFieldDefaults.customColors(),
+            )
+
+            errorMessage?.let { msg ->
+                Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingSmall))
+                BodyMedium(text = msg, color = MaterialTheme.colorScheme.error)
+            }
+
+            Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingLarge))
+            BodyMedium(
+                text = stringResource(id = R.string.ns_scan_payment_request_text),
+                color = WalletTheme.colors.secondaryTitleText,
+                modifier =
+                    Modifier
+                        .align(Alignment.CenterHorizontally)
+                        .clickable(onClick = onScanPaymentRequest),
+            )
         }
-
-        Spacer(modifier = Modifier.height(WalletTheme.dimens.spacingLarge))
-        BodyMedium(
-            text = stringResource(id = R.string.ns_scan_payment_request_text),
-            color = WalletTheme.colors.secondaryTitleText,
-            modifier =
-                Modifier
-                    .align(Alignment.CenterHorizontally)
-                    .clickable(onClick = onScanPaymentRequest),
-        )
-
-        Spacer(modifier = Modifier.weight(1f))
         PrimaryButton(
             onClick = onContinue,
             text = stringResource(id = R.string.ns_continue).uppercase(),

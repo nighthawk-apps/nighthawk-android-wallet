@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -28,6 +26,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.TextUnitType
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.common.WeightedScrollColumn
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
@@ -58,25 +57,25 @@ fun AboutView(
                 .fillMaxSize()
                 .padding(horizontal = WalletTheme.dimens.spacingDefault)
                 .padding(vertical = dimensionResource(id = R.dimen.screen_standard_margin))
-                .verticalScroll(rememberScrollState())
     ) {
-        NighthawkTopBar(
-            onLeadingClick = onBack,
-            leading = NighthawkTopBarLeading.Back,
-            title = stringResource(id = R.string.ns_about),
-            leadingContentDescription = stringResource(R.string.about_back_content_description),
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        NighthawkAppsCredit()
-        Spacer(modifier = Modifier.height(16.dp))
-        BodyMedium(text = stringResource(id = R.string.ns_about_message))
-        Spacer(modifier = Modifier.height(24.dp))
-        Reference(
-            text = stringResource(id = R.string.ns_view_source),
-            style = TextStyle(fontSize = TextUnit(12f, TextUnitType.Sp), textDecoration = TextDecoration.Underline),
-            onClick = onViewSource
-        )
-        Spacer(modifier = Modifier.weight(1f))
+        WeightedScrollColumn {
+            NighthawkTopBar(
+                onLeadingClick = onBack,
+                leading = NighthawkTopBarLeading.Back,
+                title = stringResource(id = R.string.ns_about),
+                leadingContentDescription = stringResource(R.string.about_back_content_description),
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            NighthawkAppsCredit()
+            Spacer(modifier = Modifier.height(16.dp))
+            BodyMedium(text = stringResource(id = R.string.ns_about_message))
+            Spacer(modifier = Modifier.height(24.dp))
+            Reference(
+                text = stringResource(id = R.string.ns_view_source),
+                style = TextStyle(fontSize = TextUnit(12f, TextUnitType.Sp), textDecoration = TextDecoration.Underline),
+                onClick = onViewSource
+            )
+        }
         PrimaryButton(
             onClick = onViewLicence,
             text = stringResource(id = R.string.ns_view_licences).uppercase(),

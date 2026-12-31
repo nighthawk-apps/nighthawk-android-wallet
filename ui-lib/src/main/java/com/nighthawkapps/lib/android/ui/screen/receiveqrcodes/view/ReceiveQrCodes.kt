@@ -14,9 +14,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.sizeIn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +35,7 @@ import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.BrightenScreen
 import com.nighthawkapps.lib.android.ui.common.DisableScreenTimeout
+import com.nighthawkapps.lib.android.ui.common.WeightedScrollColumn
 import com.nighthawkapps.lib.android.ui.common.setPlainText
 import com.nighthawkapps.lib.android.ui.design.component.BodyMedium
 import com.nighthawkapps.lib.android.ui.design.component.BodySmall
@@ -164,21 +163,21 @@ fun QrAddressCardUi(
             Modifier
                 .padding(16.dp)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
     ) {
-        QrCode(
-            data = qrAddressPagerItem.body,
-            size = DEFAULT_QR_CODE_SIZE,
-            modifier = Modifier.align(Alignment.CenterHorizontally)
-        )
-        Spacer(modifier = Modifier.height(18.dp))
-        BodyMedium(
-            text = qrAddressPagerItem.title,
-            color = WalletTheme.colors.secondaryTitleText
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        BodySmall(text = qrAddressPagerItem.body)
-        Spacer(modifier = Modifier.weight(1f))
+        WeightedScrollColumn {
+            QrCode(
+                data = qrAddressPagerItem.body,
+                size = DEFAULT_QR_CODE_SIZE,
+                modifier = Modifier.align(Alignment.CenterHorizontally)
+            )
+            Spacer(modifier = Modifier.height(18.dp))
+            BodyMedium(
+                text = qrAddressPagerItem.title,
+                color = WalletTheme.colors.secondaryTitleText
+            )
+            Spacer(modifier = Modifier.height(10.dp))
+            BodySmall(text = qrAddressPagerItem.body)
+        }
         PrimaryButton(
             onClick = { onCopyAddress(qrAddressPagerItem.body) },
             text = qrAddressPagerItem.buttonText.uppercase(),

@@ -129,11 +129,12 @@ internal fun ChatNewDmSheet(
     val peerNhId = parsedCard?.nhId
     val resolvedPeerKey = parsedCard?.publicKeyBase58?.takeIf { it.isNotBlank() }
     val canStart =
-        !busy &&
-            label.trim().isNotEmpty() &&
-            !label.trim().startsWith("#") &&
-            resolvedPeerKey != null &&
-            cardError == null
+        canStartNewDm(
+            busy = busy,
+            label = label,
+            card = parsedCard,
+            cardErrorPresent = cardError != null,
+        )
 
     if (showPasteConfirm) {
         AlertDialog(
@@ -340,21 +341,29 @@ internal fun ChatNewDmSheet(
             Button(
                 enabled = canStart,
                 onClick = {
-                    val peerKey = resolvedPeerKey ?: return@Button
-                    val card = parsedCard
+                    val fields = newDmSaveFieldsOrNull(parsedCard)
+                    if (fields == null) {
+                        Toast
+                            .makeText(
+                                context,
+                                R.string.ns_chat_dm_added_failed,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        return@Button
+                    }
                     busy = true
                     scope.launch {
                         val result =
                             controller.addDmContact(
                                 contactLabel = label.trim(),
-                                theirPublicBase58 = peerKey,
+                                theirPublicBase58 = fields.publicKeyBase58,
                                 generateMySecret = mySecret.isBlank(),
                                 mySecretBase58 = mySecret.ifBlank { null },
-                                pqPublicB64 = card.pqPublicB64,
-                                nhId = card.nhId,
-                                dmEpoch = card.dmEpoch,
-                                capabilities = card.capabilities,
-                                signatureVerified = card.signatureVerified,
+                                pqPublicB64 = fields.pqPublicB64,
+                                nhId = fields.nhId,
+                                dmEpoch = fields.dmEpoch,
+                                capabilities = fields.capabilities,
+                                signatureVerified = fields.signatureVerified,
                             )
                         busy = false
                         withContext(Dispatchers.Main) {
