@@ -2,11 +2,14 @@ package com.nighthawkapps.lib.android.ui.screen.onboarding.nighthawk.view
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.widthIn
@@ -71,85 +74,13 @@ fun GetStarted(
         var isBackupWarningDialogShowing by remember {
             mutableStateOf(false)
         }
-        Box {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                if (LocalSketch.current == null) {
-                    Spacer(modifier = Modifier.fillMaxSize(0.1f))
-                } else {
-                    // The street shows above the words, never under them.
-                    Spacer(modifier = Modifier.weight(STREET_SHARE))
-                }
-                Column(
-                    modifier = Modifier.weight(1f).then(sheetOverStreet()),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    // Scrolls on small screens and large fonts; the buttons below stay in view.
-                    Column(
-                        modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        TitleMedium(
-                            text = stringResource(id = R.string.ns_get_started),
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.text_margin)))
-                        BodyMedium(
-                            text = stringResource(id = R.string.ns_landing_text),
-                            modifier = Modifier.fillMaxWidth(0.7f),
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(32.dp))
-                        BodySmall(
-                            text = stringResource(id = R.string.ns_landing_footer),
-                            modifier = Modifier.fillMaxWidth(0.7f),
-                            textAlign = TextAlign.Center
-                        )
-                        Spacer(modifier = Modifier.height(32.dp))
-                        routeNotice()
-                    }
-                    if (isCreatingWallet) {
-                        BodySmall(
-                            text = stringResource(id = R.string.ns_create_wallet_fetching_birthday),
-                            modifier = Modifier.fillMaxWidth(0.8f).padding(bottom = 8.dp),
-                            textAlign = TextAlign.Center
-                        )
-                    } else if (createWalletError != null) {
-                        BodySmall(
-                            text = createWalletError,
-                            color = MaterialTheme.colorScheme.error,
-                            modifier = Modifier.fillMaxWidth(0.8f).padding(bottom = 8.dp),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                    PrimaryButton(
-                        onClick = onCreateWallet,
-                        text = stringResource(id = R.string.ns_create_wallet).uppercase(),
-                        modifier =
-                            Modifier.sizeIn(
-                                minWidth = dimensionResource(id = R.dimen.restore_button_min_width),
-                                minHeight = dimensionResource(id = R.dimen.button_height)
-                            ),
-                        enabled = !isCreatingWallet,
-                    )
-                    if (LocalSketch.current != null) Spacer(modifier = Modifier.height(8.dp))
-                    TertiaryButton(
-                        onClick = {
-                            isBackupWarningDialogShowing = true
-                        },
-                        text = stringResource(id = R.string.ns_restore_from_backup).uppercase(),
-                        modifier =
-                            Modifier.sizeIn(
-                                minWidth = dimensionResource(id = R.dimen.restore_button_min_width),
-                                minHeight = dimensionResource(id = R.dimen.button_height)
-                            )
-                    )
-                }
-                Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.screen_bottom_margin)))
-            }
-        }
+        GetStartedSheet(
+            onCreateWallet = onCreateWallet,
+            onRestoreRequest = { isBackupWarningDialogShowing = true },
+            createWalletError = createWalletError,
+            isCreatingWallet = isCreatingWallet,
+            routeNotice = routeNotice,
+        )
 
         if (isBackupWarningDialogShowing) {
             Box(
@@ -192,10 +123,9 @@ fun GetStarted(
                             },
                             text = stringResource(id = R.string.ns_restore_dialog_primary_action).uppercase(),
                             modifier =
-                                Modifier.sizeIn(
-                                    minWidth = dimensionResource(id = R.dimen.restore_button_min_width),
-                                    minHeight = dimensionResource(id = R.dimen.button_height)
-                                )
+                                Modifier
+                                    .fillMaxWidth()
+                                    .sizeIn(minHeight = dimensionResource(id = R.dimen.button_height))
                         )
                         TertiaryButton(
                             onClick = {
@@ -203,15 +133,135 @@ fun GetStarted(
                             },
                             text = stringResource(id = R.string.ns_cancel).uppercase(),
                             modifier =
-                                Modifier.sizeIn(
-                                    minWidth = dimensionResource(id = R.dimen.restore_button_min_width),
-                                    minHeight = dimensionResource(id = R.dimen.button_height)
-                                )
+                                Modifier
+                                    .fillMaxWidth()
+                                    .sizeIn(minHeight = dimensionResource(id = R.dimen.button_height))
                         )
                     }
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun GetStartedSheet(
+    onCreateWallet: () -> Unit,
+    onRestoreRequest: () -> Unit,
+    createWalletError: String?,
+    isCreatingWallet: Boolean,
+    routeNotice: @Composable () -> Unit,
+) {
+    Column(
+        modifier = Modifier.fillMaxSize(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        if (LocalSketch.current == null) {
+            Spacer(modifier = Modifier.fillMaxHeight(TOP_GAP_SHARE))
+        } else {
+            // The street shows above the words, never under them.
+            Spacer(modifier = Modifier.fillMaxHeight(STREET_SHARE / (STREET_SHARE + 1f)))
+        }
+        // Weight stays on this sheet, outside the scroll. The words and both
+        // buttons share one scroll so large type is never clipped behind a button.
+        BoxWithConstraints(
+            modifier =
+                Modifier
+                    .weight(1f)
+                    .then(sheetOverStreet())
+        ) {
+            Column(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = maxHeight)
+                        .verticalScroll(rememberScrollState())
+                        .padding(bottom = dimensionResource(id = R.dimen.screen_bottom_margin)),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.SpaceBetween
+            ) {
+                GetStartedCopy(
+                    createWalletError = createWalletError,
+                    isCreatingWallet = isCreatingWallet,
+                    routeNotice = routeNotice,
+                )
+                GetStartedActions(
+                    onCreateWallet = onCreateWallet,
+                    onRestoreRequest = onRestoreRequest,
+                    isCreatingWallet = isCreatingWallet,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun GetStartedCopy(
+    createWalletError: String?,
+    isCreatingWallet: Boolean,
+    routeNotice: @Composable () -> Unit,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        TitleMedium(
+            text = stringResource(id = R.string.ns_get_started),
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(dimensionResource(id = R.dimen.text_margin)))
+        BodyMedium(
+            text = stringResource(id = R.string.ns_landing_text),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(32.dp))
+        BodySmall(
+            text = stringResource(id = R.string.ns_landing_footer),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(32.dp))
+        routeNotice()
+        if (isCreatingWallet) {
+            BodySmall(
+                text = stringResource(id = R.string.ns_create_wallet_fetching_birthday),
+                modifier = Modifier.fillMaxWidth(0.8f).padding(bottom = 8.dp),
+                textAlign = TextAlign.Center
+            )
+        } else if (createWalletError != null) {
+            BodySmall(
+                text = createWalletError,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.fillMaxWidth(0.8f).padding(bottom = 8.dp),
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+}
+
+@Composable
+private fun GetStartedActions(
+    onCreateWallet: () -> Unit,
+    onRestoreRequest: () -> Unit,
+    isCreatingWallet: Boolean,
+) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        PrimaryButton(
+            onClick = onCreateWallet,
+            text = stringResource(id = R.string.ns_create_wallet).uppercase(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .sizeIn(minHeight = dimensionResource(id = R.dimen.button_height)),
+            enabled = !isCreatingWallet,
+        )
+        if (LocalSketch.current != null) Spacer(modifier = Modifier.height(8.dp))
+        TertiaryButton(
+            onClick = onRestoreRequest,
+            text = stringResource(id = R.string.ns_restore_from_backup).uppercase(),
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .sizeIn(minHeight = dimensionResource(id = R.dimen.button_height))
+        )
     }
 }
 
@@ -233,4 +283,5 @@ private fun sheetOverStreet(): Modifier {
 
 /** How much of the screen the drawing keeps above the words, next to their one part. */
 private const val STREET_SHARE = 0.5f
+private const val TOP_GAP_SHARE = 0.1f
 private val SHEET_WIDTH = 560.dp

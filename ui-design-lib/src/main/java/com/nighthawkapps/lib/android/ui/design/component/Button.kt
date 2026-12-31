@@ -76,6 +76,7 @@ fun PrimaryButton(
         Text(
             style = MaterialTheme.typography.bodyMedium,
             text = text,
+            textAlign = TextAlign.Center,
         )
     }
 }
@@ -164,6 +165,7 @@ fun TertiaryButton(
         Text(
             style = MaterialTheme.typography.bodyMedium,
             text = text,
+            textAlign = TextAlign.Center,
         )
     }
 }
