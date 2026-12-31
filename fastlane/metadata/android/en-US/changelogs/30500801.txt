@@ -1,0 +1,1 @@
+Pins blackhawk 0.4.15 for the Nighthawk 3.5.01 release train, keeping Android in lockstep with iOS 3.5.01, Desktop 3.5.1, Moonshine 3.5.1, and lightwalletd 0.3.29.
