@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">ವೀಡಿಯೊ ಕರೆ ಮಾಡುತ್ತಿದೆ…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">ವಾಲೆಟ್ ಸಿಂಕ್ ಮಾಕ್ ಪ್ಲೇಸ್‌ಹೋಲ್ಡರ್ ಚೈನ್ ಸ್ಥಿತಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುವಾಗ ಸುಮಾರು <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ಖಾಲಿ ಜಾಗ ಬೇಕು; ಪ್ರೂನಿಂಗ್ ಬಂದ ನಂತರ ಸಾಮಾನ್ಯ ಸ್ಥಾಪನೆಗಳು ಬಹಳ ಕಡಿಮೆ ಬಳಸುತ್ತವೆ. ಜಾಗ ಲಭ್ಯವಾಗುವವರೆಗೆ ಸಿಂಕ್ ವಿರಾಮದಲ್ಲಿರುತ್ತದೆ.</string>
+    <string name="not_enough_space_description">DarkFi ವಾಲೆಟ್ ಸಿಂಕ್ ಚೈನ್ ಸ್ಥಿತಿಯನ್ನು ಡೌನ್‌ಲೋಡ್ ಮಾಡುವಾಗ ಸುಮಾರು <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ಖಾಲಿ ಜಾಗ ಬೇಕು. ಜಾಗ ಲಭ್ಯವಾಗುವವರೆಗೆ ಸಿಂಕ್ ವಿರಾಮದಲ್ಲಿರುತ್ತದೆ.</string>
     <string name="ns_address_book">ವಿಳಾಸ ಪುಸ್ತಕ</string>
     <string name="ns_address_book_empty">ಈ ಸಾಧನದಲ್ಲಿ ಉಳಿಸಿದ ವಿಳಾಸಗಳಿಲ್ಲ.</string>
     <string name="ns_address_book_label_hint">ಲೇಬಲ್ (ಈ ಸಾಧನದಲ್ಲಿ ಮಾತ್ರ)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">ಸಂಪರ್ಕಿತ ಪೀರ್‌ಗಳಿಲ್ಲ</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">ಅಡ್ಡಹೆಸರು</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">ಸ್ಥಳೀಯ ಪ್ರದರ್ಶನ ಹೆಸರು</string>
     <string name="ns_chat_local_display_name_hint">ಈ ಫೋನ್‌ನಲ್ಲಿ ಮಾತ್ರ</string>
     <string name="ns_chat_menu_public_key">ಸಾರ್ವಜನಿಕ ಕೀ</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">ಅಮಾನ್ಯ DRK ವಿಳಾಸ ಸ್ಕ್ಯಾನ್ ಆಗಿದೆ.</string>
     <string name="send_amount_label">ಮೊತ್ತ</string>
     <string name="send_body_unavailable">ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಈ ಸಾಧನದ ಪ್ರೊಸೆಸರ್‌ಗಾಗಿ ವಾಲೆಟ್ ಲೈಬ್ರರಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಕಳುಹಿಸುವಿಕೆ ಆಫ್ ಆಗಿದೆ.</string>
+    <string name="send_clear_recipient_content_description">ಸ್ವೀಕರಿಸುವವರ ವಿಳಾಸವನ್ನು ತೆರವುಗೊಳಿಸಿ</string>
     <string name="send_fee_unknown">ಅಜ್ಞಾತ</string>
     <string name="send_insufficient_balance" formatted="true">ಸಾಕಷ್ಟು ಶೇಷವಿಲ್ಲ. ಈ ವರ್ಗಾವಣೆಗೆ ಸುಮಾರು %1$s (ಮೊತ್ತ + ಶುಲ್ಕ) ಬೇಕು, ಆದರೆ ನಿಮ್ಮ ಬಳಿ %2$s ಮಾತ್ರ ಲಭ್ಯ. ಮುಂದುವರಿಸಲು ಇನ್ನಷ್ಟು ಹಣ ಸೇರಿಸಿ.</string>
     <string name="send_max">ಗರಿಷ್ಠ</string>
     <string name="send_omr_default_hint">UnifOMR v4 ಆನ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ಈ ವರ್ಗಾವಣೆಯ ಪ್ರತಿಯೊಂದು ಗೋಚರ ಔಟ್‌ಪುಟ್ ಹೊಂದಾಣಿಕೆಯ ಸರ್ವರ್‌ನಲ್ಲಿ UnifOMR v4 ಬಳಸುವ ಸ್ವೀಕೃತದಾರರಿಗೆ ಒಂದು ಸುಳಿವನ್ನು ಹೊಂದಿರುತ್ತದೆ.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ಆಯ್ಕೆಮಾಡಬಹುದಾದದ್ದು)</string>
     <string name="send_recipient_label">ಸ್ವೀಕರಿಸುವವರ ವಿಳಾಸ</string>
+    <string name="send_scan_recipient_qr_content_description">ಸ್ವೀಕರಿಸುವವರ QR ಕೋಡ್ ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
     <string name="send_scheduled_fee_label">ನಿಗದಿತ ಶುಲ್ಕ (ಸ್ಥಿರ)</string>
     <string name="send_token_label">ಟೋಕನ್</string>
     <string name="send_trial_default_hint">ಪೂರ್ವನಿಯೋಜಿತ ಕಾಂಪ್ಯಾಕ್ಟ್-ಬ್ಲಾಕ್ ಟ್ರಯಲ್ ಡೀಕ್ರಿಪ್ಶನ್. ವರ್ಗಾವಣೆಗಳು ಸಂಪೂರ್ಣ ಶೀಲ್ಡ್ ಆಗಿರುತ್ತವೆ ಮತ್ತು ಎಲ್ಲಾ DarkFi, Moonshine ಮತ್ತು Nighthawk ವಾಲೆಟ್‌ಗಳು ಅವನ್ನು ಕಂಡುಹಿಡಿಯಬಹುದು.</string>

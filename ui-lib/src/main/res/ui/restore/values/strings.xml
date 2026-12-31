@@ -429,6 +429,7 @@
     <string name="ns_chat_transport_direct">Direct (TCP+TLS seeds)</string>
     <string name="ns_chat_transport_tor">Tor (.onion seeds)</string>
     <string name="ns_chat_connection_line">%1$s · %2$s</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_state_disconnected">Disconnected</string>
     <string name="ns_chat_state_connecting">Connecting</string>
     <string name="ns_chat_state_connected_direct">Connected (direct)</string>

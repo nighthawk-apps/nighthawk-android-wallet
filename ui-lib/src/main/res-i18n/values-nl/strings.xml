@@ -98,7 +98,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Meer</string>
     <string name="nighthawk_topbar_back">Terug</string>
     <string name="nighthawk_topbar_close">Sluiten</string>
-    <string name="not_enough_space_description">Je hebt ongeveer <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB vrije ruimte nodig terwijl de gesimuleerde walletsync tijdelijke ketengegevens downloadt; gewone installaties gebruiken veel minder zodra pruning beschikbaar is. Synchronisatie blijft gepauzeerd tot er ruimte is.</string>
+    <string name="not_enough_space_description">Je hebt ongeveer <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB vrije ruimte nodig terwijl DarkFi-walletsync ketengegevens downloadt. Synchronisatie blijft gepauzeerd tot er ruimte is.</string>
     <string name="not_enough_space_title">Niet genoeg ruimte!</string>
     <string name="notification_permission_dialog_desc">Om meldingen te kunnen tonen hebben we toestemming voor meldingen nodig.\nSta meldingen toe via Instellingen</string>
     <string name="notification_permission_dialog_title">Melding</string>
@@ -222,6 +222,7 @@
     <string name="ns_chat_hud_peers_empty">Geen verbonden peers</string>
     <string name="ns_chat_hud_title">Netwerk</string>
     <string name="ns_chat_irc_nick">Bijnaam</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Lokale weergavenaam</string>
     <string name="ns_chat_local_display_name_hint">Alleen op deze telefoon</string>
     <string name="ns_chat_mesh_always_on">Altijd aan</string>
@@ -542,12 +543,14 @@
     <string name="seed_title">Mijn geheime zin</string>
     <string name="send_amount_label">Bedrag</string>
     <string name="send_body_unavailable">De native walletbibliotheek is niet geladen voor de ABI van dit apparaat. Bouw jniLibs opnieuw of gebruik een arm64-emulator.</string>
+    <string name="send_clear_recipient_content_description">Adres van ontvanger wissen</string>
     <string name="send_fee_unknown">onbekend</string>
     <string name="send_insufficient_balance" formatted="true">Ontoereikend saldo. Deze overboeking heeft ongeveer %1$s nodig (bedrag + kosten), maar je hebt maar %2$s beschikbaar. Voeg tegoed toe om door te gaan.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR v4 staat aan, dus elke zichtbare uitvoer in deze overdracht bevat een aanwijzing voor ontvangers die UnifOMR v4 op een compatibele server gebruiken.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (optioneel)</string>
     <string name="send_recipient_label">Adres van ontvanger</string>
+    <string name="send_scan_recipient_qr_content_description">QR-code van ontvanger scannen</string>
     <string name="send_scheduled_fee_label">Geplande kosten (vast)</string>
     <string name="send_token_label">Token</string>
     <string name="send_tx_id_format">Transactie-id: %1$s</string>

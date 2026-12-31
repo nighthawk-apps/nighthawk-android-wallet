@@ -98,7 +98,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">और</string>
     <string name="nighthawk_topbar_back">वापस</string>
     <string name="nighthawk_topbar_close">बंद करें</string>
-    <string name="not_enough_space_description">लगभग <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB खाली जगह चाहिए, जब वॉलेट सिंक मॉक प्लेसहोल्डर चेन-स्टेट डाउनलोड करता है; प्रूनिंग आ जाने पर सामान्य इंस्टॉल बहुत कम जगह लेते हैं। जगह मिलने तक सिंक रुका रहता है।</string>
+    <string name="not_enough_space_description">लगभग <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB खाली जगह चाहिए, जब DarkFi वॉलेट सिंक चेन-स्टेट डाउनलोड करता है। जगह मिलने तक सिंक रुका रहता है।</string>
     <string name="not_enough_space_title">जगह कम है!</string>
     <string name="notification_permission_dialog_desc">कोई भी सूचना दिखाने के लिए सूचनाओं की अनुमति चाहिए।\nसेटिंग्स से सूचनाओं की अनुमति दें</string>
     <string name="notification_permission_dialog_title">चेतावनी</string>
@@ -222,6 +222,7 @@
     <string name="ns_chat_hud_peers_empty">कोई जुड़ा पीयर नहीं</string>
     <string name="ns_chat_hud_title">नेटवर्क</string>
     <string name="ns_chat_irc_nick">निकनेम</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">स्थानीय दिखने वाला नाम</string>
     <string name="ns_chat_local_display_name_hint">केवल इस फ़ोन पर</string>
     <string name="ns_chat_mesh_always_on">हमेशा-चालू पावर</string>
@@ -542,12 +543,14 @@
     <string name="seed_title">मेरा गुप्त वाक्यांश</string>
     <string name="send_amount_label">राशि</string>
     <string name="send_body_unavailable">इस डिवाइस ABI के लिए नेटिव वॉलेट लाइब्रेरी लोड नहीं है। jniLibs फिर बनाएँ या arm64 एमुलेटर इस्तेमाल करें।</string>
+    <string name="send_clear_recipient_content_description">प्राप्तकर्ता का पता साफ़ करें</string>
     <string name="send_fee_unknown">अज्ञात</string>
     <string name="send_insufficient_balance" formatted="true">बैलेंस कम है। इस ट्रांसफ़र के लिए लगभग %1$s चाहिए (राशि + शुल्क), लेकिन आपके पास केवल %2$s उपलब्ध है। जारी रखने के लिए और धन जोड़ें।</string>
     <string name="send_max">अधिकतम</string>
     <string name="send_omr_default_hint">UnifOMR v4 चालू है, इसलिए इस ट्रांसफ़र का हर दृश्यमान आउटपुट एक संगत सर्वर पर UnifOMR v4 का उपयोग करने वाले प्राप्तकर्ताओं के लिए एक संकेत रखता है।</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (वैकल्पिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ता का पता</string>
+    <string name="send_scan_recipient_qr_content_description">प्राप्तकर्ता का QR कोड स्कैन करें</string>
     <string name="send_scheduled_fee_label">निर्धारित शुल्क (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
     <string name="send_tx_id_format">लेनदेन आईडी: %1$s</string>

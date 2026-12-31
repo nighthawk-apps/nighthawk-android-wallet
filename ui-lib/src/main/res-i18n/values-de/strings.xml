@@ -98,7 +98,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Mehr</string>
     <string name="nighthawk_topbar_back">Zurück</string>
     <string name="nighthawk_topbar_close">Schließen</string>
-    <string name="not_enough_space_description">Du brauchst ungefähr <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB freien Speicher, während die Wallet-Synchronisierung einen Platzhalter für den Chain-Status herunterlädt; übliche Installationen brauchen deutlich weniger, sobald das Pruning eingeführt ist. Die Synchronisierung bleibt pausiert, bis Speicher frei ist.</string>
+    <string name="not_enough_space_description">Du brauchst ungefähr <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB freien Speicher, während die DarkFi-Wallet-Synchronisierung den Chain-Status herunterlädt. Die Synchronisierung bleibt pausiert, bis Speicher frei ist.</string>
     <string name="not_enough_space_title">Nicht genug Speicherplatz!</string>
     <string name="notification_permission_dialog_desc">Zum Anzeigen von Benachrichtigungen brauchen wir die Berechtigung für Benachrichtigungen.\nBitte erlaube sie in den Einstellungen.</string>
     <string name="notification_permission_dialog_title">Hinweis</string>
@@ -222,6 +222,7 @@
     <string name="ns_chat_hud_peers_empty">Keine verbundenen Peers</string>
     <string name="ns_chat_hud_title">Netzwerk</string>
     <string name="ns_chat_irc_nick">Nickname</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Lokaler Anzeigename</string>
     <string name="ns_chat_local_display_name_hint">Nur auf diesem Telefon</string>
     <string name="ns_chat_mesh_always_on">Dauerbetrieb</string>
@@ -542,12 +543,14 @@
     <string name="seed_title">Meine geheime Phrase</string>
     <string name="send_amount_label">Betrag</string>
     <string name="send_body_unavailable">Die native Wallet-Bibliothek ist für diese Geräte-ABI nicht geladen. Baue jniLibs neu oder nutze einen arm64-Emulator.</string>
+    <string name="send_clear_recipient_content_description">Empfängeradresse leeren</string>
     <string name="send_fee_unknown">unbekannt</string>
     <string name="send_insufficient_balance" formatted="true">Guthaben reicht nicht aus. Diese Überweisung braucht etwa %1$s (Betrag + Gebühr), verfügbar sind nur %2$s. Füge weiteres Guthaben hinzu, um fortzufahren.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR v4 ist aktiviert, sodass jede sichtbare Ausgabe dieser Überweisung einen Hinweis für Empfänger enthält, die UnifOMR v4 auf einem kompatiblen Server nutzen.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (optional)</string>
     <string name="send_recipient_label">Empfängeradresse</string>
+    <string name="send_scan_recipient_qr_content_description">QR-Code des Empfängers scannen</string>
     <string name="send_scheduled_fee_label">Geplante Gebühr (fest)</string>
     <string name="send_token_label">Token</string>
     <string name="send_tx_id_format">Transaktions-ID: %1$s</string>

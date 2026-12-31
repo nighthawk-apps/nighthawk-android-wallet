@@ -98,7 +98,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Více</string>
     <string name="nighthawk_topbar_back">Zpět</string>
     <string name="nighthawk_topbar_close">Zavřít</string>
-    <string name="not_enough_space_description">Než simulace synchronizace peněženky stáhne zástupný stav řetězce, potřebujete přibližně <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB volného místa. Běžné instalace po zavedení prořezávání spotřebují mnohem méně. Synchronizace zůstane pozastavená, dokud nebude místo k dispozici.</string>
+    <string name="not_enough_space_description">Než synchronizace peněženky DarkFi stáhne stav řetězce, potřebujete přibližně <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB volného místa. Synchronizace zůstane pozastavená, dokud nebude místo k dispozici.</string>
     <string name="not_enough_space_title">Nedostatek místa!</string>
     <string name="notification_permission_dialog_desc">Aby šlo zobrazit jakékoli oznámení, je potřeba oprávnění Oznámení.\nV Nastavení prosím povolte oprávnění Oznámení</string>
     <string name="notification_permission_dialog_title">Upozornění</string>
@@ -222,6 +222,7 @@
     <string name="ns_chat_hud_peers_empty">Žádné připojené uzly</string>
     <string name="ns_chat_hud_title">Síť</string>
     <string name="ns_chat_irc_nick">Přezdívka</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Místní zobrazované jméno</string>
     <string name="ns_chat_local_display_name_hint">Jen na tomto telefonu</string>
     <string name="ns_chat_mesh_always_on">Nepřetržitý provoz</string>
@@ -542,12 +543,14 @@
     <string name="seed_title">Moje tajná fráze</string>
     <string name="send_amount_label">Částka</string>
     <string name="send_body_unavailable">Nativní knihovna peněženky není pro ABI tohoto zařízení načtená. Znovu sestavte jniLibs, nebo použijte emulátor arm64.</string>
+    <string name="send_clear_recipient_content_description">Vymazat adresu příjemce</string>
     <string name="send_fee_unknown">neznámý</string>
     <string name="send_insufficient_balance" formatted="true">Nedostatečný zůstatek. Tento převod potřebuje asi %1$s (částka + poplatek), ale k dispozici máte jen %2$s. Doplňte prostředky a pokračujte.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR v4 je zapnuto, takže každý viditelný výstup tohoto převodu nese nápovědu pro příjemce používající UnifOMR v4 na kompatibilním serveru.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (volitelné)</string>
     <string name="send_recipient_label">Adresa příjemce</string>
+    <string name="send_scan_recipient_qr_content_description">Naskenovat QR kód příjemce</string>
     <string name="send_scheduled_fee_label">Naplánovaný poplatek (pevný)</string>
     <string name="send_token_label">Token</string>
     <string name="send_tx_id_format">ID transakce: %1$s</string>

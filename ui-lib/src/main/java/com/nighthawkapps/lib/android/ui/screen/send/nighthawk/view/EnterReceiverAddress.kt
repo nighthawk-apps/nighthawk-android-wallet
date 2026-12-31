@@ -1,6 +1,5 @@
 package com.nighthawkapps.lib.android.ui.screen.send.nighthawk.view
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -14,6 +13,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -123,19 +123,22 @@ fun EnterReceiverAddress(
             },
             trailingIcon = {
                 if (receiverAddress.isNotBlank()) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.clickable { onValueChanged("") }
-                    )
+                    IconButton(onClick = { onValueChanged("") }) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = stringResource(id = R.string.send_clear_recipient_content_description),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 } else {
-                    Icon(
-                        painter = painterResource(id = sketchIcon(R.drawable.ic_qr_scan)),
-                        contentDescription = "",
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.clickable { onScan() }
-                    )
+                    IconButton(onClick = onScan) {
+                        Icon(
+                            painter = painterResource(id = sketchIcon(R.drawable.ic_qr_scan)),
+                            contentDescription =
+                                stringResource(id = R.string.send_scan_recipient_qr_content_description),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             },
             colors = TextFieldDefaults.customColors(),

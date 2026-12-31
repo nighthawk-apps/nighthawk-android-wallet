@@ -111,7 +111,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Lainnya</string>
     <string name="nighthawk_topbar_back">Kembali</string>
     <string name="nighthawk_topbar_close">Tutup</string>
-    <string name="not_enough_space_description">Anda perlu sekitar %1$s GB ruang kosong saat simulasi sinkronisasi dompet mengunduh status rantai sementara; pemasangan biasa memakai jauh lebih sedikit setelah pemangkasan tersedia. Sinkronisasi tetap dijeda sampai ada ruang.</string>
+    <string name="not_enough_space_description">Anda perlu sekitar %1$s GB ruang kosong saat sinkronisasi dompet DarkFi mengunduh status rantai. Sinkronisasi tetap dijeda sampai ada ruang.</string>
     <string name="not_enough_space_title">Ruang tidak cukup!</string>
     <string name="notification_permission_dialog_desc">Untuk menampilkan notifikasi, izin Notifikasi diperlukan.\nDari Pengaturan, izinkan izin Notifikasi</string>
     <string name="notification_permission_dialog_title">Peringatan</string>
@@ -235,6 +235,7 @@
     <string name="ns_chat_hud_peers_empty">Tidak ada peer terhubung</string>
     <string name="ns_chat_hud_title">Jaringan</string>
     <string name="ns_chat_irc_nick">Nama panggilan</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Nama tampilan lokal</string>
     <string name="ns_chat_local_display_name_hint">Hanya di ponsel ini</string>
     <string name="ns_chat_mesh_always_on">Daya selalu menyala</string>
@@ -558,12 +559,14 @@
     <string name="seed_title">Frasa rahasia saya</string>
     <string name="send_amount_label">Jumlah</string>
     <string name="send_body_unavailable">Pustaka dompet native tidak dimuat untuk ABI perangkat ini. Bangun ulang jniLibs atau gunakan emulator arm64.</string>
+    <string name="send_clear_recipient_content_description">Bersihkan alamat penerima</string>
     <string name="send_fee_unknown">tidak diketahui</string>
     <string name="send_insufficient_balance">Saldo tidak cukup. Transfer ini butuh sekitar %1$s (jumlah + biaya), tetapi yang tersedia hanya %2$s. Tambah dana untuk melanjutkan.</string>
     <string name="send_max">MAKS</string>
     <string name="send_omr_default_hint">UnifOMR v4 aktif, sehingga setiap keluaran yang terlihat dalam transfer ini membawa petunjuk bagi penerima yang menggunakan UnifOMR v4 di server yang kompatibel.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (opsional)</string>
     <string name="send_recipient_label">Alamat penerima</string>
+    <string name="send_scan_recipient_qr_content_description">Pindai kode QR penerima</string>
     <string name="send_scheduled_fee_label">Biaya terjadwal (tetap)</string>
     <string name="send_token_label">Token</string>
     <string name="send_tx_id_format">ID transaksi: %1$s</string>

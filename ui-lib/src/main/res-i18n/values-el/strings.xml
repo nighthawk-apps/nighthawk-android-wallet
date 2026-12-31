@@ -279,7 +279,7 @@
     <string name="nh_call_outgoing_video">Βιντεοκλήση…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">Χρειάζεστε περίπου <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ελεύθερου χώρου όσο η προσομοίωση συγχρονισμού του πορτοφολιού κατεβάζει εικονική κατάσταση αλυσίδας. Οι συνηθισμένες εγκαταστάσεις χρησιμοποιούν πολύ λιγότερο μόλις προστεθεί το κλάδεμα. Ο συγχρονισμός παραμένει σε παύση μέχρι να υπάρχει διαθέσιμος χώρος.</string>
+    <string name="not_enough_space_description">Χρειάζεστε περίπου <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ελεύθερου χώρου όσο ο συγχρονισμός του πορτοφολιού DarkFi κατεβάζει την κατάσταση της αλυσίδας. Ο συγχρονισμός παραμένει σε παύση μέχρι να υπάρχει διαθέσιμος χώρος.</string>
     <string name="ns_address_book">Βιβλίο διευθύνσεων</string>
     <string name="ns_address_book_empty">Δεν υπάρχουν αποθηκευμένες διευθύνσεις σε αυτή τη συσκευή.</string>
     <string name="ns_address_book_label_hint">Ετικέτα (μόνο σε αυτή τη συσκευή)</string>
@@ -451,6 +451,7 @@
     <string name="ns_chat_hud_peers_empty">Δεν υπάρχουν συνδεδεμένοι ομότιμοι</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">Ψευδώνυμο</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Τοπικό εμφανιζόμενο όνομα</string>
     <string name="ns_chat_local_display_name_hint">Μόνο σε αυτό το τηλέφωνο</string>
     <string name="ns_chat_menu_public_key">Δημόσιο κλειδί</string>
@@ -862,12 +863,14 @@
     <string name="scan_validation_invalid_address">Σαρώθηκε μη έγκυρη διεύθυνση DRK.</string>
     <string name="send_amount_label">Ποσό</string>
     <string name="send_body_unavailable">Αυτή η έκδοση δεν περιλαμβάνει τη βιβλιοθήκη πορτοφολιού για τον επεξεργαστή αυτής της συσκευής, οπότε η αποστολή είναι απενεργοποιημένη.</string>
+    <string name="send_clear_recipient_content_description">Εκκαθάριση διεύθυνσης παραλήπτη</string>
     <string name="send_fee_unknown">άγνωστο</string>
     <string name="send_insufficient_balance" formatted="true">Ανεπαρκές υπόλοιπο. Αυτή η μεταφορά χρειάζεται περίπου %1$s (ποσό + προμήθεια), αλλά διαθέσιμα είναι μόνο %2$s. Προσθέστε χρήματα για να συνεχίσετε.</string>
     <string name="send_max">ΜΕΓ</string>
     <string name="send_omr_default_hint">Το UnifOMR v4 είναι ενεργό, οπότε κάθε ορατή έξοδος αυτής της μεταφοράς περιέχει ένα στοιχείο για παραλήπτες που χρησιμοποιούν UnifOMR v4 σε συμβατό διακομιστή.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (προαιρετικό)</string>
     <string name="send_recipient_label">Διεύθυνση παραλήπτη</string>
+    <string name="send_scan_recipient_qr_content_description">Σάρωση QR κωδικού παραλήπτη</string>
     <string name="send_scheduled_fee_label">Προγραμματισμένη προμήθεια (σταθερή)</string>
     <string name="send_token_label">Διακριτικό</string>
     <string name="send_trial_default_hint">Προεπιλεγμένη δοκιμαστική αποκρυπτογράφηση συμπαγών μπλοκ. Οι μεταφορές παραμένουν πλήρως θωρακισμένες και ανιχνεύσιμες από όλα τα πορτοφόλια DarkFi, Moonshine και Nighthawk.</string>

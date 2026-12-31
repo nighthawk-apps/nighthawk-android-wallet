@@ -319,6 +319,7 @@
     <string name="ns_chat_mesh_permission_denied">Per la chat nelle vicinanze serve l\'autorizzazione Bluetooth. Attivala nelle impostazioni di sistema se la richiesta non compare.</string>
     <string name="ns_chat_mesh_open_settings">Apri Impostazioni</string>
     <string name="ns_chat_irc_nick">Nickname</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_socks_host">Host SOCKS</string>
     <string name="ns_chat_socks_port">Porta SOCKS</string>
     <string name="ns_chat_apply_reconnect">Applica e riconnetti</string>
@@ -544,8 +545,10 @@
     <string name="seed_body">Queste parole rappresentano i tuoi fondi e la sicurezza usata per proteggerli.</string>
     <string name="seed_copy">Copia negli appunti</string>
     <string name="send_body_unavailable">La libreria nativa del portafoglio non è caricata per l\'ABI di questo dispositivo. Ricompila jniLibs oppure usa un emulatore arm64.</string>
+    <string name="send_clear_recipient_content_description">Cancella indirizzo del destinatario</string>
     <string name="send_scheduled_fee_label">Commissione programmata (fissa)</string>
     <string name="send_recipient_label">Indirizzo del destinatario</string>
+    <string name="send_scan_recipient_qr_content_description">Scansiona il codice QR del destinatario</string>
     <string name="send_token_label">Token</string>
     <string name="send_amount_label">Importo</string>
     <string name="send_max">MAX</string>
@@ -578,7 +581,7 @@
     <string name="wallet_address_hide">Nascondi indirizzo</string>
     <string name="wallet_address_clipboard_tag">Indirizzo del portafoglio DRK</string>
     <string name="not_enough_space_title">Spazio insufficiente!</string>
-    <string name="not_enough_space_description">Ti servono circa <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB di spazio libero mentre la simulazione di sincronizzazione del portafoglio scarica uno stato della catena segnaposto; le installazioni normali ne usano molto meno quando arriverà il pruning. La sincronizzazione resta in pausa finché non c\'è spazio disponibile.</string>
+    <string name="not_enough_space_description">Ti servono circa <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB di spazio libero mentre la sincronizzazione del portafoglio DarkFi scarica lo stato della catena. La sincronizzazione resta in pausa finché non c\'è spazio disponibile.</string>
     <string name="space_required_to_continue"><xliff:g example="300" id="required_megabytes">~%1$s</xliff:g> MB necessari per continuare</string>
     <string name="darkirc_fg_channel_name">Rete DarkIRC</string>
     <string name="ns_chat_private_message_lockscreen">Nuovo messaggio privato</string>

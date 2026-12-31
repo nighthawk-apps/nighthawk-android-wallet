@@ -98,7 +98,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Plus</string>
     <string name="nighthawk_topbar_back">Retour</string>
     <string name="nighthawk_topbar_close">Fermer</string>
-    <string name="not_enough_space_description">Vous avez besoin d\'environ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> Go d\'espace libre pendant que la simulation de synchronisation du portefeuille télécharge un état de chaîne fictif ; les installations courantes en utilisent bien moins une fois l\'élagage en place. La synchronisation reste en pause tant que l\'espace est insuffisant.</string>
+    <string name="not_enough_space_description">Vous avez besoin d\'environ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> Go d\'espace libre pendant que la synchronisation du portefeuille DarkFi télécharge l\'état de la chaîne. La synchronisation reste en pause tant que l\'espace est insuffisant.</string>
     <string name="not_enough_space_title">Espace insuffisant !</string>
     <string name="notification_permission_dialog_desc">Pour afficher une notification, l\'autorisation Notifications est nécessaire.\nDans les paramètres, veuillez autoriser les notifications</string>
     <string name="notification_permission_dialog_title">Alerte</string>
@@ -222,6 +222,7 @@
     <string name="ns_chat_hud_peers_empty">Aucun pair connecté</string>
     <string name="ns_chat_hud_title">Réseau</string>
     <string name="ns_chat_irc_nick">Pseudo</string>
+    <string name="ns_chat_irc_status">IRC : %1$s</string>
     <string name="ns_chat_local_display_name">Nom d\'affichage local</string>
     <string name="ns_chat_local_display_name_hint">Uniquement sur ce téléphone</string>
     <string name="ns_chat_mesh_always_on">Rester actif</string>
@@ -542,12 +543,14 @@
     <string name="seed_title">Ma phrase secrète</string>
     <string name="send_amount_label">Montant</string>
     <string name="send_body_unavailable">La bibliothèque native du portefeuille n\'est pas chargée pour l\'ABI de cet appareil. Recompilez les jniLibs ou utilisez un émulateur arm64.</string>
+    <string name="send_clear_recipient_content_description">Effacer l\'adresse du destinataire</string>
     <string name="send_fee_unknown">inconnu</string>
     <string name="send_insufficient_balance" formatted="true">Solde insuffisant. Ce transfert nécessite environ %1$s (montant + frais), mais vous n\'avez que %2$s disponibles. Ajoutez des fonds pour continuer.</string>
     <string name="send_max">MAX</string>
     <string name="send_omr_default_hint">UnifOMR v4 est activé : chaque sortie visible de ce transfert contient un indice pour les destinataires utilisant UnifOMR v4 sur un serveur compatible.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (optionnel)</string>
     <string name="send_recipient_label">Adresse du destinataire</string>
+    <string name="send_scan_recipient_qr_content_description">Scanner le code QR du destinataire</string>
     <string name="send_scheduled_fee_label">Frais prévus (fixes)</string>
     <string name="send_token_label">Jeton</string>
     <string name="send_tx_id_format">ID de transaction : %1$s</string>

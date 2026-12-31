@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">ভিডিও কল করা হচ্ছে…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">প্লেসহোল্ডার চেইন স্টেট নামানোর সময় ওয়ালেট সিঙ্ক মকের জন্য প্রায় <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB খালি জায়গা লাগে; প্রুনিং এলে সাধারণ ইনস্টলে অনেক কম লাগে। জায়গা না পাওয়া পর্যন্ত সিঙ্ক থেমে থাকে।</string>
+    <string name="not_enough_space_description">DarkFi ওয়ালেট সিঙ্ক চেইন স্টেট নামানোর সময় প্রায় <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB খালি জায়গা লাগে। জায়গা না পাওয়া পর্যন্ত সিঙ্ক থেমে থাকে।</string>
     <string name="ns_address_book">ঠিকানাবই</string>
     <string name="ns_address_book_empty">এই ডিভাইসে কোনো সংরক্ষিত ঠিকানা নেই।</string>
     <string name="ns_address_book_label_hint">লেবেল (শুধু এই ডিভাইসে)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">কোনো সংযুক্ত পিয়ার নেই</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">নিকনেম</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">স্থানীয় প্রদর্শন নাম</string>
     <string name="ns_chat_local_display_name_hint">শুধু এই ফোনে</string>
     <string name="ns_chat_menu_public_key">পাবলিক কী</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">অবৈধ DRK ঠিকানা স্ক্যান হয়েছে।</string>
     <string name="send_amount_label">পরিমাণ</string>
     <string name="send_body_unavailable">এই বিল্ডে এই ডিভাইসের প্রসেসরের ওয়ালেট লাইব্রেরি নেই, তাই পাঠানো বন্ধ।</string>
+    <string name="send_clear_recipient_content_description">প্রাপকের ঠিকানা মুছুন</string>
     <string name="send_fee_unknown">অজানা</string>
     <string name="send_insufficient_balance" formatted="true">ব্যালেন্স যথেষ্ট নয়। এই স্থানান্তরে প্রায় %1$s লাগে (পরিমাণ + ফি), আপনার কাছে আছে %2$s। চালিয়ে যেতে আরও টাকা যোগ করুন।</string>
     <string name="send_max">সর্বোচ্চ</string>
     <string name="send_omr_default_hint">UnifOMR v4 চালু আছে, তাই এই ট্রান্সফারের প্রতিটি দৃশ্যমান আউটপুটে একটি সামঞ্জস্যপূর্ণ সার্ভারে UnifOMR v4 ব্যবহারকারী প্রাপকদের জন্য একটি সূত্র থাকে।</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ঐচ্ছিক)</string>
     <string name="send_recipient_label">প্রাপকের ঠিকানা</string>
+    <string name="send_scan_recipient_qr_content_description">প্রাপকের QR কোড স্ক্যান করুন</string>
     <string name="send_scheduled_fee_label">নির্ধারিত ফি (স্থির)</string>
     <string name="send_token_label">টোকেন</string>
     <string name="send_trial_default_hint">ডিফল্ট কমপ্যাক্ট-ব্লক ট্রায়াল ডিক্রিপশন। স্থানান্তর সম্পূর্ণ শিল্ডেড থাকে এবং সব DarkFi, Moonshine ও Nighthawk ওয়ালেট সেগুলো খুঁজে পায়।</string>

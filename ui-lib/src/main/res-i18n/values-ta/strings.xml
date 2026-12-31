@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">வீடியோ அழைக்கிறது…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">வாலட் ஒத்திசைவு மாதிரி இடப்பதிவு சங்கிலி நிலையைப் பதிவிறக்கும்போது சுமார் <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB காலி இடம் தேவை; pruning வந்ததும் வழக்கமான நிறுவல்கள் மிகக் குறைந்த இடத்தையே பயன்படுத்தும். இடம் கிடைக்கும் வரை ஒத்திசைவு இடைநிறுத்தத்தில் இருக்கும்.</string>
+    <string name="not_enough_space_description">DarkFi வாலட் ஒத்திசைவு சங்கிலி நிலையைப் பதிவிறக்கும்போது சுமார் <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB காலி இடம் தேவை. இடம் கிடைக்கும் வரை ஒத்திசைவு இடைநிறுத்தத்தில் இருக்கும்.</string>
     <string name="ns_address_book">முகவரிப் புத்தகம்</string>
     <string name="ns_address_book_empty">இந்தச் சாதனத்தில் சேமித்த முகவரிகள் இல்லை.</string>
     <string name="ns_address_book_label_hint">லேபிள் (இந்தச் சாதனத்தில் மட்டும்)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">இணைந்த பியர்கள் இல்லை</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">புனைப்பெயர்</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">உள்ளூர் காட்சிப் பெயர்</string>
     <string name="ns_chat_local_display_name_hint">இந்தத் தொலைபேசியில் மட்டும்</string>
     <string name="ns_chat_menu_public_key">பொது விசை</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">வருடப்பட்ட DRK முகவரி தவறானது.</string>
     <string name="send_amount_label">தொகை</string>
     <string name="send_body_unavailable">இந்த பில்டில் இந்தச் சாதனத்தின் ப்ராசஸருக்கான வாலட் லைப்ரரி இல்லை, அதனால் அனுப்புதல் அணைந்துள்ளது.</string>
+    <string name="send_clear_recipient_content_description">பெறுநர் முகவரியை அழி</string>
     <string name="send_fee_unknown">தெரியாதது</string>
     <string name="send_insufficient_balance" formatted="true">இருப்பு போதாது. இந்தப் பரிமாற்றத்திற்கு சுமார் %1$s (தொகை + கட்டணம்) தேவை, ஆனால் கிடைப்பது %2$s மட்டுமே. தொடர மேலும் நிதி சேர்க்கவும்.</string>
     <string name="send_max">அதிகபட்சம்</string>
     <string name="send_omr_default_hint">UnifOMR v4 இயக்கத்தில் உள்ளது, எனவே இந்தப் பரிமாற்றத்தின் ஒவ்வொரு காணக்கூடிய வெளியீட்டிலும் இணக்கமான சேவையகத்தில் UnifOMR v4 ஐப் பயன்படுத்தும் பெறுநர்களுக்கான ஒரு குறிப்பு இருக்கும்.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (விருப்பத் தேர்வு)</string>
     <string name="send_recipient_label">பெறுநர் முகவரி</string>
+    <string name="send_scan_recipient_qr_content_description">பெறுநரின் QR குறியீட்டை ஸ்கேன் செய்</string>
     <string name="send_scheduled_fee_label">திட்டமிட்ட கட்டணம் (நிலையானது)</string>
     <string name="send_token_label">டோக்கன்</string>
     <string name="send_trial_default_hint">இயல்பு சுருக்க-பிளாக் சோதனை மறைவிலக்கம். பரிமாற்றங்கள் முழுமையாக மறைக்கப்பட்டிருக்கும்; DarkFi, Moonshine, Nighthawk வாலட்டுகள் அனைத்தாலும் கண்டறியப்படும்.</string>

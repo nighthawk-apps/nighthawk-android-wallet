@@ -3,6 +3,8 @@
     <string name="send_body_unavailable">This build does not include the wallet library for this device\'s processor, so sending is off.</string>
     <string name="send_scheduled_fee_label">Scheduled fee (fixed)</string>
     <string name="send_recipient_label">Recipient address</string>
+    <string name="send_clear_recipient_content_description">Clear recipient address</string>
+    <string name="send_scan_recipient_qr_content_description">Scan recipient QR code</string>
     <string name="send_token_label">Token</string>
     <string name="send_amount_label">Amount</string>
     <string name="send_max">MAX</string>

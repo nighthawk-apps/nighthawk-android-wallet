@@ -111,7 +111,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">المزيد</string>
     <string name="nighthawk_topbar_back">رجوع</string>
     <string name="nighthawk_topbar_close">إغلاق</string>
-    <string name="not_enough_space_description">تحتاج إلى نحو ‎%1$s غيغابايت من المساحة الحرة بينما تنزّل محاكاة مزامنة المحفظة حالة سلسلة مؤقتة؛ وتستهلك التثبيتات المعتادة أقل من ذلك بكثير بعد توفر التقليم. تبقى المزامنة متوقفة حتى تتوفر المساحة.</string>
+    <string name="not_enough_space_description">تحتاج إلى نحو ‎%1$s غيغابايت من المساحة الحرة بينما تنزّل مزامنة محفظة DarkFi حالة السلسلة. تبقى المزامنة متوقفة حتى تتوفر المساحة.</string>
     <string name="not_enough_space_title">المساحة غير كافية!</string>
     <string name="notification_permission_dialog_desc">لنشر أي إشعار نحتاج إلى منح إذن الإشعارات.\nمن الإعدادات، اسمح بإذن الإشعارات</string>
     <string name="notification_permission_dialog_title">تنبيه</string>
@@ -235,6 +235,7 @@
     <string name="ns_chat_hud_peers_empty">لا أقران متصلين</string>
     <string name="ns_chat_hud_title">الشبكة</string>
     <string name="ns_chat_irc_nick">الاسم المستعار</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">اسم العرض المحلي</string>
     <string name="ns_chat_local_display_name_hint">على هذا الهاتف فقط</string>
     <string name="ns_chat_mesh_always_on">تشغيل دائم</string>
@@ -558,12 +559,14 @@
     <string name="seed_title">عبارتي السرية</string>
     <string name="send_amount_label">المبلغ</string>
     <string name="send_body_unavailable">مكتبة المحفظة الأصلية غير محمّلة لمعمارية هذا الجهاز. أعد بناء jniLibs أو استخدم محاكي arm64.</string>
+    <string name="send_clear_recipient_content_description">مسح عنوان المستلم</string>
     <string name="send_fee_unknown">غير معروف</string>
     <string name="send_insufficient_balance">الرصيد غير كافٍ. يحتاج هذا التحويل إلى نحو ‎%1$s (المبلغ + الرسوم)، بينما المتاح لديك ‎%2$s فقط. أضف المزيد للمتابعة.</string>
     <string name="send_max">الحد الأقصى</string>
     <string name="send_omr_default_hint">تم تفعيل UnifOMR v4، لذا يحمل كل مخرج مرئي في هذا التحويل تلميحاً للمستلمين الذين يستخدمون UnifOMR v4 على خادم متوافق.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (اختياري)</string>
     <string name="send_recipient_label">عنوان المستلم</string>
+    <string name="send_scan_recipient_qr_content_description">مسح رمز QR للمستلم</string>
     <string name="send_scheduled_fee_label">الرسوم المجدولة (ثابتة)</string>
     <string name="send_token_label">الرمز</string>
     <string name="send_tx_id_format">معرّف المعاملة: ‎%1$s</string>

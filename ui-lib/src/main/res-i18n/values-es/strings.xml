@@ -111,7 +111,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">Más</string>
     <string name="nighthawk_topbar_back">Volver</string>
     <string name="nighthawk_topbar_close">Cerrar</string>
-    <string name="not_enough_space_description">Necesitas unos %1$s GB libres mientras la simulación de sincronización de la cartera descarga un estado de cadena de relleno; las instalaciones normales usan mucho menos cuando llegue la poda. La sincronización sigue en pausa hasta que haya espacio.</string>
+    <string name="not_enough_space_description">Necesitas unos %1$s GB libres mientras la sincronización de la cartera DarkFi descarga el estado de la cadena. La sincronización sigue en pausa hasta que haya espacio.</string>
     <string name="not_enough_space_title">¡No hay espacio suficiente!</string>
     <string name="notification_permission_dialog_desc">Para publicar cualquier notificación tenemos que disponer del permiso de notificaciones.\nEn Ajustes, permite el permiso de notificaciones</string>
     <string name="notification_permission_dialog_title">Alerta</string>
@@ -235,6 +235,7 @@
     <string name="ns_chat_hud_peers_empty">No hay pares conectados</string>
     <string name="ns_chat_hud_title">Red</string>
     <string name="ns_chat_irc_nick">Apodo</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Nombre visible local</string>
     <string name="ns_chat_local_display_name_hint">Solo en este móvil</string>
     <string name="ns_chat_mesh_always_on">Energía siempre activa</string>
@@ -558,12 +559,14 @@
     <string name="seed_title">Mi frase secreta</string>
     <string name="send_amount_label">Importe</string>
     <string name="send_body_unavailable">La biblioteca nativa de la cartera no está cargada para la ABI de este dispositivo. Vuelve a compilar jniLibs o usa un emulador arm64.</string>
+    <string name="send_clear_recipient_content_description">Borrar dirección del destinatario</string>
     <string name="send_fee_unknown">desconocido</string>
     <string name="send_insufficient_balance">Saldo insuficiente. Esta transferencia necesita unos %1$s (importe + comisión) y solo tienes %2$s disponibles. Añade más fondos para continuar.</string>
     <string name="send_max">MÁX</string>
     <string name="send_omr_default_hint">UnifOMR v4 está activado, por lo que cada salida visible de esta transferencia incluye una pista para destinatarios que usan UnifOMR v4 en un servidor compatible.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (opcional)</string>
     <string name="send_recipient_label">Dirección del destinatario</string>
+    <string name="send_scan_recipient_qr_content_description">Escanear el código QR del destinatario</string>
     <string name="send_scheduled_fee_label">Comisión programada (fija)</string>
     <string name="send_token_label">Token</string>
     <string name="send_tx_id_format">ID de la transacción: %1$s</string>

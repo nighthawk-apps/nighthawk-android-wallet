@@ -111,7 +111,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">更多</string>
     <string name="nighthawk_topbar_back">返回</string>
     <string name="nighthawk_topbar_close">关闭</string>
-    <string name="not_enough_space_description">钱包同步在模拟下载占位链状态时，大约需要 %1$s GB 可用空间；修剪落地后，常规安装占用会少得多。空间可用之前，同步保持暂停。</string>
+    <string name="not_enough_space_description">DarkFi 钱包同步下载链状态时，大约需要 %1$s GB 可用空间。空间可用之前，同步保持暂停。</string>
     <string name="not_enough_space_title">空间不足！</string>
     <string name="notification_permission_dialog_desc">发送通知需要通知权限。\n请在设置中允许通知权限</string>
     <string name="notification_permission_dialog_title">警告</string>
@@ -235,6 +235,7 @@
     <string name="ns_chat_hud_peers_empty">没有已连接的节点</string>
     <string name="ns_chat_hud_title">网络</string>
     <string name="ns_chat_irc_nick">昵称</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">本地显示名</string>
     <string name="ns_chat_local_display_name_hint">仅在这部手机上</string>
     <string name="ns_chat_mesh_always_on">后台常驻</string>
@@ -558,12 +559,14 @@
     <string name="seed_title">我的秘密短语</string>
     <string name="send_amount_label">金额</string>
     <string name="send_body_unavailable">此设备 ABI 未加载原生钱包库。请重新构建 jniLibs，或使用 arm64 模拟器。</string>
+    <string name="send_clear_recipient_content_description">清除收款地址</string>
     <string name="send_fee_unknown">未知</string>
     <string name="send_insufficient_balance">余额不足。这笔转账大约需要 %1$s（金额 + 手续费），但可用余额只有 %2$s。请补充资金后再继续。</string>
     <string name="send_max">最大</string>
     <string name="send_omr_default_hint">UnifOMR v4 已开启，因此本次转账的每个可见输出都携带一个线索，供在兼容服务器上使用 UnifOMR v4 的收款方识别。</string>
     <string name="send_omr_scheme_label">UnifOMR v4（可选启用）</string>
     <string name="send_recipient_label">收款地址</string>
+    <string name="send_scan_recipient_qr_content_description">扫描收款二维码</string>
     <string name="send_scheduled_fee_label">预定手续费（固定）</string>
     <string name="send_token_label">代币</string>
     <string name="send_tx_id_format">交易 id：%1$s</string>

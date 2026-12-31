@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">Hringi með mynd…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">Þú þarft um <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB af lausu plássi á meðan gervissamstilling veskisins sækir gervistöðu keðjunnar; venjulegar uppsetningar nota mun minna þegar klipping kemur. Samstilling helst í bið þar til pláss er laust.</string>
+    <string name="not_enough_space_description">Þú þarft um <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB af lausu plássi á meðan DarkFi veskissamstilling sækir stöðu keðjunnar. Samstilling helst í bið þar til pláss er laust.</string>
     <string name="ns_address_book">Vistfangabók</string>
     <string name="ns_address_book_empty">Engin vistuð vistföng á þessu tæki.</string>
     <string name="ns_address_book_label_hint">Merki (aðeins á þessu tæki)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">Engir tengdir jafningjar</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">Gælunafn</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">Staðbundið birtingarnafn</string>
     <string name="ns_chat_local_display_name_hint">Aðeins á þessum síma</string>
     <string name="ns_chat_menu_public_key">Opinber lykill</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">Ógilt DRK-vistfang skannað.</string>
     <string name="send_amount_label">Upphæð</string>
     <string name="send_body_unavailable">Þessi útgáfa inniheldur ekki forritasafn veskisins fyrir örgjörva þessa tækis, svo slökkt er á sendingu.</string>
+    <string name="send_clear_recipient_content_description">Hreinsa vistfang viðtakanda</string>
     <string name="send_fee_unknown">óþekkt</string>
     <string name="send_insufficient_balance" formatted="true">Of lítil innistæða. Þessi færsla þarf um %1$s (upphæð + gjald) en þú átt aðeins %2$s tiltækt. Bættu við fjármunum til að halda áfram.</string>
     <string name="send_max">HÁMARK</string>
     <string name="send_omr_default_hint">Kveikt er á UnifOMR v4, þannig að sérhvert sýnilegt úttak í þessari millifærslu inniheldur vísbendingu fyrir viðtakendur sem nota UnifOMR v4 á samhæfum netþjóni.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (valfrjálst)</string>
     <string name="send_recipient_label">Vistfang viðtakanda</string>
+    <string name="send_scan_recipient_qr_content_description">Skanna QR-kóða viðtakanda</string>
     <string name="send_scheduled_fee_label">Tímasett gjald (fast)</string>
     <string name="send_token_label">Tákn</string>
     <string name="send_trial_default_hint">Sjálfgefin prufuafkóðun þjappaðra blokka. Færslur haldast að fullu skjaldarðar og öll DarkFi-, Moonshine- og Nighthawk-veski geta fundið þær.</string>

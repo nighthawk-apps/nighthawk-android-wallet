@@ -279,7 +279,7 @@
     <string name="nh_call_outgoing_video">מתקשר בווידאו…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">נדרשים בערך <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB פנויים בזמן שהדמיית סנכרון הארנק מורידה מצב שרשרת זמני. התקנות רגילות ישתמשו בהרבה פחות כשהגיזום יתווסף. הסנכרון נשאר מושהה עד שיהיה מקום.</string>
+    <string name="not_enough_space_description">נדרשים בערך <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB פנויים בזמן שסנכרון ארנק DarkFi מוריד את מצב השרשרת. הסנכרון נשאר מושהה עד שיהיה מקום.</string>
     <string name="ns_address_book">ספר כתובות</string>
     <string name="ns_address_book_empty">אין כתובות שמורות במכשיר הזה.</string>
     <string name="ns_address_book_label_hint">תווית (במכשיר הזה בלבד)</string>
@@ -451,6 +451,7 @@
     <string name="ns_chat_hud_peers_empty">אין עמיתים מחוברים</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">כינוי</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">שם תצוגה מקומי</string>
     <string name="ns_chat_local_display_name_hint">רק בטלפון הזה</string>
     <string name="ns_chat_menu_public_key">מפתח ציבורי</string>
@@ -862,12 +863,14 @@
     <string name="scan_validation_invalid_address">כתובת ה-DRK שנסרקה אינה תקינה.</string>
     <string name="send_amount_label">סכום</string>
     <string name="send_body_unavailable">הגרסה הזו לא כוללת את ספריית הארנק למעבד של המכשיר, ולכן השליחה כבויה.</string>
+    <string name="send_clear_recipient_content_description">נקה כתובת נמען</string>
     <string name="send_fee_unknown">לא ידוע</string>
     <string name="send_insufficient_balance" formatted="true">אין מספיק יתרה. ההעברה הזו צריכה בערך %1$s (סכום + עמלה), אבל יש לך רק %2$s זמין. הוסף כספים כדי להמשיך.</string>
     <string name="send_max">מקס</string>
     <string name="send_omr_default_hint">UnifOMR v4 מופעל, כך שכל פלט גלוי בהעברה זו נושא רמז עבור נמענים המשתמשים ב-UnifOMR v4 בשרת תואם.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (אופציונלי)</string>
     <string name="send_recipient_label">כתובת נמען</string>
+    <string name="send_scan_recipient_qr_content_description">סרוק קוד QR של הנמען</string>
     <string name="send_scheduled_fee_label">עמלה מתוזמנת (קבועה)</string>
     <string name="send_token_label">אסימון</string>
     <string name="send_trial_default_hint">פענוח בניסוי של בלוקים דחוסים, כברירת מחדל. ההעברות נשארות מוגנות במלואן וניתנות לגילוי בכל ארנקי DarkFi, Moonshine ו-Nighthawk.</string>

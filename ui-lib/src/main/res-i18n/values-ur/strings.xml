@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">ویڈیو کال ہو رہی ہے…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">والیٹ سنک ماک کے پلیس ہولڈر چین اسٹیٹ ڈاؤن لوڈ کے دوران تقریباً <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB خالی جگہ چاہیے؛ پروننگ آنے کے بعد معمول کی انسٹالز بہت کم استعمال کرتی ہیں۔ جگہ دستیاب ہونے تک سنک رکا رہتا ہے۔</string>
+    <string name="not_enough_space_description">DarkFi والیٹ سنک کے چین اسٹیٹ ڈاؤن لوڈ کے دوران تقریباً <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB خالی جگہ چاہیے۔ جگہ دستیاب ہونے تک سنک رکا رہتا ہے۔</string>
     <string name="ns_address_book">ایڈریس بک</string>
     <string name="ns_address_book_empty">اس آلے پر کوئی محفوظ پتہ نہیں۔</string>
     <string name="ns_address_book_label_hint">لیبل (صرف یہ آلہ)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">کوئی منسلک پیر نہیں</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">نک نیم</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">مقامی ظاہری نام</string>
     <string name="ns_chat_local_display_name_hint">صرف اس فون پر</string>
     <string name="ns_chat_menu_public_key">عوامی کلید</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">اسکین شدہ DRK پتہ درست نہیں۔</string>
     <string name="send_amount_label">رقم</string>
     <string name="send_body_unavailable">اس بلڈ میں اس آلے کے پروسیسر کے لیے والیٹ لائبریری شامل نہیں، اس لیے بھیجنا بند ہے۔</string>
+    <string name="send_clear_recipient_content_description">وصول کنندہ کا پتہ صاف کریں</string>
     <string name="send_fee_unknown">نامعلوم</string>
     <string name="send_insufficient_balance" formatted="true">بیلنس ناکافی ہے۔ اس منتقلی کے لیے تقریباً %1$s درکار ہے (رقم + فیس) مگر آپ کے پاس صرف %2$s دستیاب ہے۔ جاری رکھنے کے لیے مزید فنڈز شامل کریں۔</string>
     <string name="send_max">زیادہ سے زیادہ</string>
     <string name="send_omr_default_hint">UnifOMR v4 فعال ہے، اس لیے اس منتقلی کا ہر نظر آنے والا آؤٹ پٹ ہم آہنگ سرور پر UnifOMR v4 استعمال کرنے والے وصول کنندگان کے لیے ایک اشارہ رکھتا ہے۔</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (اختیاری)</string>
     <string name="send_recipient_label">وصول کنندہ کا پتہ</string>
+    <string name="send_scan_recipient_qr_content_description">وصول کنندہ کا QR کوڈ اسکین کریں</string>
     <string name="send_scheduled_fee_label">شیڈول فیس (مقرر)</string>
     <string name="send_token_label">ٹوکن</string>
     <string name="send_trial_default_hint">طے شدہ کمپیکٹ بلاک ٹرائل ڈیکرپشن۔ منتقلیاں مکمل شیلڈڈ رہتی ہیں اور تمام DarkFi، Moonshine اور Nighthawk والیٹس انہیں پا سکتے ہیں۔</string>

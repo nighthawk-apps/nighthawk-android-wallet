@@ -111,7 +111,7 @@
     <string name="new_wallet_toolbar_more_button_content_description">その他</string>
     <string name="nighthawk_topbar_back">戻る</string>
     <string name="nighthawk_topbar_close">閉じる</string>
-    <string name="not_enough_space_description">ウォレット同期の試行が仮のチェーン状態を取り込む間、およそ %1$s GB の空きが必要です。プルーニングが入れば、通常はずっと少なくて済みます。空きができるまで、同期は止まったままです。</string>
+    <string name="not_enough_space_description">DarkFi ウォレット同期がチェーン状態を取り込む間、およそ %1$s GB の空きが必要です。空きができるまで、同期は止まったままです。</string>
     <string name="not_enough_space_title">空き容量が足りません！</string>
     <string name="notification_permission_dialog_desc">通知を出すには、通知の権限が必要です。\n設定から通知を許可してください</string>
     <string name="notification_permission_dialog_title">警告</string>
@@ -235,6 +235,7 @@
     <string name="ns_chat_hud_peers_empty">接続中のピアはありません</string>
     <string name="ns_chat_hud_title">ネットワーク</string>
     <string name="ns_chat_irc_nick">ニックネーム</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">この端末での表示名</string>
     <string name="ns_chat_local_display_name_hint">このスマホのみ</string>
     <string name="ns_chat_mesh_always_on">常時稼働</string>
@@ -558,12 +559,14 @@
     <string name="seed_title">自分のシークレットフレーズ</string>
     <string name="send_amount_label">金額</string>
     <string name="send_body_unavailable">この端末の ABI 用のネイティブウォレットライブラリが読み込まれていません。jniLibs を再ビルドするか、arm64 のエミュレーターを使ってください。</string>
+    <string name="send_clear_recipient_content_description">受取アドレスをクリア</string>
     <string name="send_fee_unknown">不明</string>
     <string name="send_insufficient_balance">残高が足りません。この送金には約 %1$s（金額と手数料）が必要ですが、使えるのは %2$s です。続けるには資金を追加してください。</string>
     <string name="send_max">最大</string>
     <string name="send_omr_default_hint">UnifOMR v4 が有効なため、この送金の表示可能な各出力には、互換サーバーで UnifOMR v4 を使用する受取人向けのヒントが含まれます。</string>
     <string name="send_omr_scheme_label">UnifOMR v4（オプトイン）</string>
     <string name="send_recipient_label">受取アドレス</string>
+    <string name="send_scan_recipient_qr_content_description">受取人のQRコードをスキャン</string>
     <string name="send_scheduled_fee_label">予定手数料（固定）</string>
     <string name="send_token_label">トークン</string>
     <string name="send_tx_id_format">トランザクションID: %1$s</string>

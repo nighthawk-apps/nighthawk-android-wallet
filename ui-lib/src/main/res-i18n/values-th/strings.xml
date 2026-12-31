@@ -279,7 +279,7 @@
     <string name="nh_call_outgoing_video">กำลังโทรวิดีโอ…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">ต้องมีพื้นที่ว่างประมาณ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ขณะที่ตัวจำลองการซิงค์กระเป๋าดึงสถานะเชนตัวแทน การติดตั้งทั่วไปจะใช้น้อยกว่ามากเมื่อมีระบบตัดแต่งข้อมูล การซิงค์จะหยุดไว้จนกว่าจะมีพื้นที่ว่าง</string>
+    <string name="not_enough_space_description">ต้องมีพื้นที่ว่างประมาณ <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB ขณะที่การซิงค์กระเป๋า DarkFi ดาวน์โหลดสถานะเชน การซิงค์จะหยุดไว้จนกว่าจะมีพื้นที่ว่าง</string>
     <string name="ns_address_book">สมุดที่อยู่</string>
     <string name="ns_address_book_empty">ยังไม่มีที่อยู่ที่บันทึกในอุปกรณ์นี้</string>
     <string name="ns_address_book_label_hint">ป้ายกำกับ (เฉพาะอุปกรณ์นี้)</string>
@@ -451,6 +451,7 @@
     <string name="ns_chat_hud_peers_empty">ไม่มีเพียร์ที่เชื่อมต่อ</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">ชื่อเล่น</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">ชื่อที่แสดงในเครื่อง</string>
     <string name="ns_chat_local_display_name_hint">เฉพาะโทรศัพท์นี้</string>
     <string name="ns_chat_menu_public_key">กุญแจสาธารณะ</string>
@@ -862,12 +863,14 @@
     <string name="scan_validation_invalid_address">ที่อยู่ DRK ที่สแกนไม่ถูกต้อง</string>
     <string name="send_amount_label">จำนวน</string>
     <string name="send_body_unavailable">บิลด์นี้ไม่มีไลบรารีกระเป๋าสำหรับโปรเซสเซอร์ของอุปกรณ์นี้ จึงส่งไม่ได้</string>
+    <string name="send_clear_recipient_content_description">ล้างที่อยู่ผู้รับ</string>
     <string name="send_fee_unknown">ไม่ทราบ</string>
     <string name="send_insufficient_balance" formatted="true">ยอดเงินไม่พอ การโอนนี้ต้องใช้ประมาณ %1$s (จำนวน + ค่าธรรมเนียม) แต่มีที่ใช้ได้เพียง %2$s เติมเงินเพิ่มเพื่อดำเนินการต่อ</string>
     <string name="send_max">สูงสุด</string>
     <string name="send_omr_default_hint">เปิดใช้ UnifOMR v4 อยู่ ดังนั้นเอาต์พุตที่มองเห็นได้แต่ละรายการในการโอนนี้จึงมีคำใบ้สำหรับผู้รับที่ใช้ UnifOMR v4 บนเซิร์ฟเวอร์ที่รองรับ</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (เลือกเปิดเอง)</string>
     <string name="send_recipient_label">ที่อยู่ผู้รับ</string>
+    <string name="send_scan_recipient_qr_content_description">สแกน QR ของผู้รับ</string>
     <string name="send_scheduled_fee_label">ค่าธรรมเนียมที่กำหนด (คงที่)</string>
     <string name="send_token_label">โทเคน</string>
     <string name="send_trial_default_hint">การถอดรหัสทดลองของคอมแพ็กต์บล็อกตามค่าเริ่มต้น การโอนยังคงถูกปกปิดเต็มที่ และกระเป๋า DarkFi, Moonshine และ Nighthawk ทั้งหมดค้นพบได้</string>

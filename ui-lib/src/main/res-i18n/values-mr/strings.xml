@@ -281,7 +281,7 @@
     <string name="nh_call_outgoing_video">व्हिडिओ कॉल होत आहे…</string>
     <string name="nighthawk_topbar_back">Back</string>
     <string name="nighthawk_topbar_close">Close</string>
-    <string name="not_enough_space_description">वॉलेट सिंक मॉक प्लेसहोल्डर चेन स्टेट डाउनलोड करत असताना सुमारे <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB मोकळी जागा लागते; प्रूनिंग आल्यावर नेहमीच्या इंस्टॉलना खूपच कमी लागते. जागा उपलब्ध होईपर्यंत सिंक थांबलेला राहतो.</string>
+    <string name="not_enough_space_description">DarkFi वॉलेट सिंक चेन स्टेट डाउनलोड करत असताना सुमारे <xliff:g example="1" id="required_gigabytes">%1$s</xliff:g> GB मोकळी जागा लागते. जागा उपलब्ध होईपर्यंत सिंक थांबलेला राहतो.</string>
     <string name="ns_address_book">पत्ता पुस्तिका</string>
     <string name="ns_address_book_empty">या डिव्हाइसवर जतन केलेले पत्ते नाहीत.</string>
     <string name="ns_address_book_label_hint">लेबल (फक्त हे डिव्हाइस)</string>
@@ -453,6 +453,7 @@
     <string name="ns_chat_hud_peers_empty">जोडलेले पीअर नाहीत</string>
     <string name="ns_chat_hud_title">Network</string>
     <string name="ns_chat_irc_nick">टोपणनाव</string>
+    <string name="ns_chat_irc_status">IRC: %1$s</string>
     <string name="ns_chat_local_display_name">स्थानिक प्रदर्शन नाव</string>
     <string name="ns_chat_local_display_name_hint">फक्त या फोनवर</string>
     <string name="ns_chat_menu_public_key">सार्वजनिक की</string>
@@ -864,12 +865,14 @@
     <string name="scan_validation_invalid_address">स्कॅन केलेला DRK पत्ता अवैध आहे.</string>
     <string name="send_amount_label">रक्कम</string>
     <string name="send_body_unavailable">या बिल्डमध्ये या डिव्हाइसच्या प्रोसेसरसाठी वॉलेट लायब्ररी नाही, त्यामुळे पाठवणे बंद आहे.</string>
+    <string name="send_clear_recipient_content_description">प्राप्तकर्ता पत्ता साफ करा</string>
     <string name="send_fee_unknown">अज्ञात</string>
     <string name="send_insufficient_balance" formatted="true">अपुरी शिल्लक. या ट्रान्सफरसाठी सुमारे %1$s (रक्कम + फी) लागते, पण उपलब्ध फक्त %2$s आहे. पुढे जाण्यासाठी अधिक निधी जोडा.</string>
     <string name="send_max">कमाल</string>
     <string name="send_omr_default_hint">UnifOMR v4 सुरू आहे, त्यामुळे या ट्रान्सफरमधील प्रत्येक दृश्यमान आउटपुटमध्ये सुसंगत सर्व्हरवर UnifOMR v4 वापरणाऱ्या प्राप्तकर्त्यांसाठी एक संकेत असतो.</string>
     <string name="send_omr_scheme_label">UnifOMR v4 (ऐच्छिक)</string>
     <string name="send_recipient_label">प्राप्तकर्ता पत्ता</string>
+    <string name="send_scan_recipient_qr_content_description">प्राप्तकर्त्याचा QR कोड स्कॅन करा</string>
     <string name="send_scheduled_fee_label">शेड्यूल फी (निश्चित)</string>
     <string name="send_token_label">टोकन</string>
     <string name="send_trial_default_hint">डीफॉल्ट कॉम्पॅक्ट-ब्लॉक ट्रायल डिक्रिप्शन. ट्रान्सफर पूर्णपणे शील्डेड राहतात आणि सर्व DarkFi, Moonshine आणि Nighthawk वॉलेटना सापडतात.</string>
