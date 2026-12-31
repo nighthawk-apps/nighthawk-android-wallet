@@ -80,24 +80,30 @@ class FormColumnLayoutTest {
  */
 internal fun hasWeightInsideVerticallyScrollingColumn(source: String): Boolean {
     var searchFrom = 0
-    while (true) {
+    var found = false
+    var done = false
+    while (!found && !done) {
         val columnAt = source.indexOf("Column(", searchFrom)
-        if (columnAt < 0) {
-            return false
-        }
-        val openParen = columnAt + "Column".length
-        val closeParen = matchingCloser(source, openParen, '(', ')') ?: return false
-        val header = source.substring(openParen, closeParen)
-        val braceAt = source.indexOf('{', closeParen)
-        if (header.contains("verticalScroll") && braceAt >= 0) {
-            val closeBrace = matchingCloser(source, braceAt, '{', '}') ?: return false
-            val body = source.substring(braceAt, closeBrace)
-            if (body.contains(".weight(")) {
-                return true
+        val openParen = if (columnAt >= 0) columnAt + 6 else -1
+        val closeParen = if (openParen >= 0) matchingCloser(source, openParen, '(', ')') else null
+        if (closeParen == null) {
+            done = true
+        } else {
+            val header = source.substring(openParen, closeParen)
+            val braceAt = source.indexOf('{', closeParen)
+            val closeBrace =
+                if (header.contains("verticalScroll") && braceAt >= 0) {
+                    matchingCloser(source, braceAt, '{', '}')
+                } else {
+                    null
+                }
+            if (closeBrace != null && source.substring(braceAt, closeBrace).contains(".weight(")) {
+                found = true
             }
+            searchFrom = columnAt + 1
         }
-        searchFrom = columnAt + 1
     }
+    return found
 }
 
 private fun matchingCloser(
@@ -109,7 +115,10 @@ private fun matchingCloser(
     var depth = 0
     for (i in openAt until source.length) {
         when (source[i]) {
-            open -> depth++
+            open -> {
+                depth++
+            }
+
             close -> {
                 depth--
                 if (depth == 0) {

@@ -117,9 +117,8 @@ fun EnterAmount(
                         tokenBalances.forEach { token ->
                             DropdownMenuItem(
                                 text = {
-                                    Text(
-                                        "${token.displayName} (${DarkfiAmountFormatter.formatAtomic(token.balanceAtomic)})",
-                                    )
+                                    val balance = DarkfiAmountFormatter.formatAtomic(token.balanceAtomic)
+                                    Text("${token.displayName} ($balance)")
                                 },
                                 onClick = {
                                     onTokenSelected(token.tokenId)
