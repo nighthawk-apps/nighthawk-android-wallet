@@ -192,6 +192,10 @@ class DarkfiChatController internal constructor(
     private var readJob: Job? = null
     private val headlessOwnership = HeadlessDaemonOwnership()
     private var restartJob: Job? = null
+
+    // Guarded by connectLaunchLock; only an explicit stop invalidates a pending restart.
+    private var stopGeneration: Long = 0
+
     private val callSignalSendMutex = Mutex()
     private val outboxDrainLock = Any()
 
@@ -751,8 +755,9 @@ class DarkfiChatController internal constructor(
         _outboundSlots.value = OutboundPeerSlots.resolve(json, resolvedPhase, running)
     }
 
-    suspend fun restartDaemon(): Boolean =
-        withContext(Dispatchers.IO) {
+    suspend fun restartDaemon(): Boolean {
+        val generation = synchronized(connectLaunchLock) { stopGeneration }
+        return withContext(Dispatchers.IO) {
             headlessOwnership.claimedByOtherCaller()
             runCatching {
                 nativeGateway.configure(
@@ -760,16 +765,34 @@ class DarkfiChatController internal constructor(
                     preferences.darkircFastMode,
                 )
             }
-            stopAndAwait()
+            // A stop that landed while this restart was starting must not stop a newer connection.
+            val stoppedForRestart =
+                synchronized(connectLaunchLock) {
+                    if (generation != stopGeneration) {
+                        false
+                    } else {
+                        stopDaemon()
+                        true
+                    }
+                }
+            if (!stoppedForRestart) return@withContext false
+            awaitDaemonNotRunning()
             // Under the launch lock and as the connect job, so a stop() can cancel it.
+            val restart = currentCoroutineContext()
             val launched =
                 synchronized(connectLaunchLock) {
-                    connectJob?.takeIf { it.isActive }
-                        ?: scope.launch(ioDispatcher) { runNativeDarkircSequence() }.also { connectJob = it }
-                }
+                    restart.ensureActive()
+                    if (generation != stopGeneration) {
+                        null
+                    } else {
+                        connectJob?.takeIf { it.isActive }
+                            ?: scope.launch(ioDispatcher) { runNativeDarkircSequence() }.also { connectJob = it }
+                    }
+                } ?: return@withContext false
             launched.join()
             runCatching { nativeGateway.status() in setOf("running", "starting") }.getOrDefault(false)
         }
+    }
 
     suspend fun configureAndMaybeRestart(
         dagsCount: Int,
@@ -849,24 +872,36 @@ class DarkfiChatController internal constructor(
 
     /** [restartIfNetworkChanged] without claiming the daemon, for the connect path itself. */
     private fun restartForNetworkChange() {
+        // Captured before the state reads, so a stop that lands before the lock is visible below.
+        val generation = synchronized(connectLaunchLock) { stopGeneration }
         _useTorForChat.value = preferences.useTorForChat
         val wanted = wantedRoute()
         val route = activeRoute
         // A connect that still waits for its proxy would otherwise start on the old network.
         val inUse = connectJob?.isActive == true || nativeGateway.status() in setOf("running", "starting")
         val stays = route == null || route == wanted || directFallbackMatches(wanted.transport)
-        if (!inUse || stays) {
-            connectOrRetry(allowTransportRestart = false)
-            return
-        }
-        Twig.info { "DarkIRC: app network changed (${route?.transport} -> ${wanted.transport}), restarting daemon" }
         synchronized(connectLaunchLock) {
-            if (restartJob?.isActive == true) return
-            restartJob =
-                scope.launch(Dispatchers.IO) {
-                    stopAndAwait()
-                    connectOrRetry(allowTransportRestart = true)
+            // A stop that landed after the capture above must not reconnect or restart.
+            if (generation == stopGeneration) {
+                if (!inUse || stays) {
+                    connectOrRetry(allowTransportRestart = false)
+                } else {
+                    Twig.info { "DarkIRC: app network changed (${route?.transport} -> ${wanted.transport}), restarting daemon" }
+                    if (restartJob?.isActive != true) {
+                        val restartGeneration = generation
+                        restartJob =
+                            scope.launch(Dispatchers.IO) {
+                                if (!stopDaemonForRestart(restartGeneration, coroutineContext.job)) return@launch
+                                awaitDaemonNotRunning()
+                                // Cancellation is cooperative: check it atomically with launching the new connection.
+                                synchronized(connectLaunchLock) {
+                                    coroutineContext.ensureActive()
+                                    connectOrRetry(allowTransportRestart = true)
+                                }
+                            }
+                    }
                 }
+            }
         }
     }
 
@@ -876,14 +911,22 @@ class DarkfiChatController internal constructor(
 
     /** The user accepts that the chat servers see their IP address, for chat only and until it stops. */
     fun continueWithoutNym() {
+        // Captured before the offer is consumed, so a stop before the lock is visible below.
+        val generation = synchronized(connectLaunchLock) { stopGeneration }
         if (preferences.disableDirectConnection || !_canContinueWithoutNym.compareAndSet(true, false)) return
         synchronized(connectLaunchLock) {
+            if (generation != stopGeneration) return
             restartJob?.cancel()
+            val restartGeneration = generation
             restartJob =
                 scope.launch(Dispatchers.IO) {
-                    stopAndAwait()
-                    chatSessionDirectFallback = true
-                    connectOrRetry(allowTransportRestart = false)
+                    if (!stopDaemonForRestart(restartGeneration, coroutineContext.job)) return@launch
+                    awaitDaemonNotRunning()
+                    synchronized(connectLaunchLock) {
+                        coroutineContext.ensureActive()
+                        chatSessionDirectFallback = true
+                        connectOrRetry(allowTransportRestart = false)
+                    }
                 }
         }
     }
@@ -947,6 +990,7 @@ class DarkfiChatController internal constructor(
     /** Stops chat until the next connect: also a restart that is under way, and the resends. */
     fun stop() {
         synchronized(connectLaunchLock) {
+            stopGeneration++
             restartJob?.cancel()
             restartJob = null
             resendTicker?.cancel()
@@ -976,6 +1020,27 @@ class DarkfiChatController internal constructor(
             }
             DarkircDaemonService.stop(app)
         }
+    }
+
+    /**
+     * Stops the daemon for a restart, unless [stop] already ran or this restart was cancelled.
+     * The check and the stop share [connectLaunchLock], so a connection started after that stop
+     * is not stopped by the restart that the stop cancelled.
+     */
+    private fun stopDaemonForRestart(
+        generation: Long,
+        restart: Job,
+    ): Boolean {
+        val stopped =
+            synchronized(connectLaunchLock) {
+                if (!restart.isActive || generation != stopGeneration) {
+                    false
+                } else {
+                    stopDaemon()
+                    true
+                }
+            }
+        return stopped
     }
 
     /**
