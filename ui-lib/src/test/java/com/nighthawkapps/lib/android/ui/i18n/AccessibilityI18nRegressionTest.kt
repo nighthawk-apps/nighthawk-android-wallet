@@ -24,7 +24,7 @@ class AccessibilityI18nRegressionTest {
         assertTrue(
             "clear and scan actions need a 48dp target",
             source.contains("IconButton") ||
-                source.contains("minWidth = 48.dp") && source.contains("minHeight = 48.dp"),
+                (source.contains("minWidth = 48.dp") && source.contains("minHeight = 48.dp")),
         )
 
         val sendStrings = parse(File(mainRoot, "res/ui/send/values/strings.xml"))
