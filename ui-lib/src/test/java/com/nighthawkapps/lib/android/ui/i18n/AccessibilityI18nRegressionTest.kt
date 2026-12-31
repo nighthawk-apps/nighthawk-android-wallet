@@ -98,8 +98,7 @@ class AccessibilityI18nRegressionTest {
                 .filter(File::isDirectory)
                 .flatMap { root ->
                     root.walkTopDown().filter { it.name == "strings.xml" }.toList()
-                }
-                .mapNotNull { file ->
+                }.mapNotNull { file ->
                     parse(file)["not_enough_space_description"]?.let { file to it }
                 }
         assertTrue("found ${copies.size} low-storage warning copies", copies.size >= 37)
