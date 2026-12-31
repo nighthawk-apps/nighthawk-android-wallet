@@ -196,6 +196,9 @@ class DarkfiChatController internal constructor(
     // Guarded by connectLaunchLock; only an explicit stop invalidates a pending restart.
     private var stopGeneration: Long = 0
 
+    // Guarded by connectLaunchLock. Refreshes a daemon that is already running, off the lock.
+    private var refreshJob: Job? = null
+
     private val callSignalSendMutex = Mutex()
     private val outboxDrainLock = Any()
 
@@ -363,11 +366,17 @@ class DarkfiChatController internal constructor(
     }
 
     private fun maybeNudgeStalledPeers() {
+        nudgeStalledPeersIfCurrent { true }
+    }
+
+    /** [stillCurrent] runs under [connectLaunchLock] right before the nudge, which can block. */
+    private fun nudgeStalledPeersIfCurrent(stillCurrent: () -> Boolean) {
         val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
         if (status != "running" && status != "starting") return
         val phase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("stopped")
         if (phase != "waiting_for_peers") return
-        runCatching { darkircNudgePeers() }
+        if (!synchronized(connectLaunchLock) { stillCurrent() }) return
+        runCatching { nativeGateway.nudgePeers() }
             .onFailure { Twig.warn(it) { "darkircNudgePeers failed" } }
     }
 
@@ -415,6 +424,8 @@ class DarkfiChatController internal constructor(
         // Daemon already up: keep the existing EventGraph subscription, but
         // always refresh UI connection state (previously we returned while the
         // Compose screen still showed Disconnected after process reuse).
+        // Captured before the status read, so a stop that lands after it is visible to the refresh.
+        val generation = synchronized(connectLaunchLock) { stopGeneration }
         val status = nativeGateway.status()
         if (status == "running" || status == "starting") {
             val wanted = chatTransportFor(SessionTransport.effective(preferences))
@@ -427,21 +438,7 @@ class DarkfiChatController internal constructor(
             }
             val transport = activeRoute?.transport ?: wanted
             val connectedState = connectedStateFor(transport)
-            if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
-                DarkircDaemonService.start(app)
-            }
-            scope.launch(Dispatchers.IO) {
-                DarkircCryptoManager.syncContactsToNative(app)
-            }
-            maybeNudgeStalledPeers()
-            ensureReadJob(connectedState)
-            if (readJob?.isActive == true) {
-                scope.launch(Dispatchers.IO) {
-                    val currentStatus = runCatching { nativeGateway.status() }.getOrDefault(status)
-                    val currentPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("starting")
-                    applyDarkircPhaseToUi(connectedState, currentPhase, currentStatus)
-                }
-            }
+            refreshRunningDaemon(generation, status, connectedState)
             return
         }
 
@@ -464,6 +461,56 @@ class DarkfiChatController internal constructor(
                         runNativeDarkircSequence()
                     }
             }
+        }
+    }
+
+    /**
+     * The daemon is already running: raise the foreground service, nudge stalled peers and keep
+     * the read job alive, off [connectLaunchLock]. Callers such as a network change reach this
+     * while holding that lock, and [stop] must not wait for the nudge or the service start.
+     * Each step rechecks [generation] and this job under the lock, so a refresh that [stop]
+     * cancelled does nothing afterwards.
+     */
+    private fun refreshRunningDaemon(
+        generation: Long,
+        status: String,
+        connectedState: DarkfiChatConnectionState,
+    ) {
+        val refresh =
+            scope.launch(ioDispatcher) {
+                val job = coroutineContext.job
+
+                fun stillCurrent(): Boolean = job.isActive && generation == stopGeneration
+
+                fun whileCurrent(effect: () -> Unit): Boolean =
+                    synchronized(connectLaunchLock) {
+                        if (!stillCurrent()) return false
+                        effect()
+                        true
+                    }
+                if (!raiseServiceForRefresh(::stillCurrent)) return@launch
+                scope.launch(Dispatchers.IO) {
+                    DarkircCryptoManager.syncContactsToNative(app)
+                }
+                nudgeStalledPeersIfCurrent(::stillCurrent)
+                if (!whileCurrent { ensureReadJob(connectedState) }) return@launch
+                if (readJob?.isActive == true) {
+                    scope.launch(Dispatchers.IO) {
+                        val currentStatus = runCatching { nativeGateway.status() }.getOrDefault(status)
+                        val currentPhase = runCatching { nativeGateway.connectionPhase() }.getOrDefault("starting")
+                        synchronized(connectLaunchLock) {
+                            if (stillCurrent()) applyDarkircPhaseToUi(connectedState, currentPhase, currentStatus)
+                        }
+                    }
+                }
+            }
+        synchronized(connectLaunchLock) {
+            if (generation != stopGeneration) {
+                refresh.cancel()
+                return
+            }
+            refreshJob?.cancel()
+            refreshJob = refresh
         }
     }
 
@@ -505,7 +552,12 @@ class DarkfiChatController internal constructor(
             // Poll fine-grained phase so UI stays on Connecting until peers + DAG sync.
             // The connected posture must reflect the transport actually in use
             // so the UI's network indicator is honest.
-            ensureReadJob(connectedStateFor(transport))
+            // The foreground service starts off the lock, so a stop can land while it starts.
+            val connect = currentCoroutineContext().job
+            synchronized(connectLaunchLock) {
+                connect.ensureActive()
+                ensureReadJob(connectedStateFor(transport))
+            }
         } catch (e: CancellationException) {
             // Whoever ended this connect has set the state already.
             throw e
@@ -582,11 +634,16 @@ class DarkfiChatController internal constructor(
                 socksPort = socksPort.toUShort(),
                 callback = daemonEvents(),
             )
-            // Raise FGS while chat is active in foreground so Android does not suspend P2P sockets.
-            if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
-                DarkircDaemonService.start(app)
-            }
             _embeddedNodeStatus.value = EmbeddedDarkircNodeStatus.Starting
+        }
+        // Raise FGS while chat is active in foreground so Android does not suspend P2P sockets.
+        // Outside the lock, so stop() does not wait for the service start.
+        if (preferences.runEmbeddedDarkirc && isAppInForeground()) {
+            DarkircDaemonService.start(app)
+            synchronized(connectLaunchLock) {
+                // A newer connection may have raised the service again; only undo it if chat is still stopped.
+                if (!connect.isActive && chatIsStopped()) DarkircDaemonService.stop(app)
+            }
         }
     }
 
@@ -639,6 +696,7 @@ class DarkfiChatController internal constructor(
             .ensureSocksReady(app)
     }
 
+    /** Caller holds [connectLaunchLock], so a stop cannot land between its check and this launch. */
     private fun ensureReadJob(connectedState: DarkfiChatConnectionState) {
         if (readJob?.isActive == true) return
         readJob =
@@ -883,8 +941,10 @@ class DarkfiChatController internal constructor(
         synchronized(connectLaunchLock) {
             // A stop that landed after the capture above must not reconnect or restart.
             if (generation == stopGeneration) {
-                if (!inUse || stays) {
-                    connectOrRetry(allowTransportRestart = false)
+                if (!inUse) {
+                    launchConnectJob()
+                } else if (stays) {
+                    refreshRunningDaemonIfRunning(generation)
                 } else {
                     Twig.info { "DarkIRC: app network changed (${route?.transport} -> ${wanted.transport}), restarting daemon" }
                     if (restartJob?.isActive != true) {
@@ -896,7 +956,7 @@ class DarkfiChatController internal constructor(
                                 // Cancellation is cooperative: check it atomically with launching the new connection.
                                 synchronized(connectLaunchLock) {
                                     coroutineContext.ensureActive()
-                                    connectOrRetry(allowTransportRestart = true)
+                                    launchConnectJob()
                                 }
                             }
                     }
@@ -925,10 +985,89 @@ class DarkfiChatController internal constructor(
                     synchronized(connectLaunchLock) {
                         coroutineContext.ensureActive()
                         chatSessionDirectFallback = true
-                        connectOrRetry(allowTransportRestart = false)
+                        launchConnectJob()
                     }
                 }
         }
+    }
+
+    /** Caller holds [connectLaunchLock]. True when no connection is starting or running. */
+    private fun chatIsStopped(): Boolean =
+        connectJob?.isActive != true &&
+            runCatching { nativeGateway.status() }.getOrDefault("not_running") !in setOf("running", "starting")
+
+    /**
+     * Raises the foreground service for a refresh, off [connectLaunchLock], so [stop] does not wait
+     * for it. Returns false when the refresh is no longer current and nothing else was done.
+     */
+    private fun raiseServiceForRefresh(stillCurrent: () -> Boolean): Boolean {
+        val raiseService =
+            synchronized(connectLaunchLock) {
+                stillCurrent() && preferences.runEmbeddedDarkirc && isAppInForeground()
+            }
+        if (raiseService) {
+            DarkircDaemonService.start(app)
+            // stop() stops the service under the lock; undo a start that raced past it.
+            synchronized(connectLaunchLock) {
+                // A newer connection may have raised the service again; only undo it if chat is still stopped.
+                if (!stillCurrent() && chatIsStopped()) DarkircDaemonService.stop(app)
+            }
+            return true
+        }
+        return synchronized(connectLaunchLock) { stillCurrent() }
+    }
+
+    /**
+     * Starts the connect job unless one is running. Callers hold [connectLaunchLock] and have
+     * already checked the stop generation and cancellation, so this only registers the job:
+     * the status read and a stop of a failed daemon run inside the job, not under the lock.
+     */
+    private fun launchConnectJob() {
+        if (!preferences.runEmbeddedDarkirc) {
+            stop()
+            return
+        }
+        if (connectJob?.isActive == true) return
+        connectJob =
+            scope.launch(ioDispatcher) {
+                val connect = coroutineContext.job
+                val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+                // If daemon is in a failed or stuck state, fully stop and drain before
+                // restarting so the next start_darkirc is clean.
+                if (status == "failed" || status == "stopping") {
+                    // Under the lock, so this cannot stop a connection started after a later stop().
+                    synchronized(connectLaunchLock) {
+                        if (connect.isActive && connectJob === connect) {
+                            try {
+                                nativeGateway.stop()
+                            } catch (_: Exception) {
+                            }
+                        }
+                    }
+                }
+                runNativeDarkircSequence()
+            }
+    }
+
+    /**
+     * [refreshRunningDaemon] for a network change that keeps its route. The daemon may have
+     * stopped since the network change read its status, and then this connects instead.
+     */
+    private fun refreshRunningDaemonIfRunning(generation: Long) {
+        refreshJob?.cancel()
+        refreshJob =
+            scope.launch(ioDispatcher) {
+                val job = coroutineContext.job
+                val status = runCatching { nativeGateway.status() }.getOrDefault("not_running")
+                if (status == "running" || status == "starting") {
+                    val wanted = chatTransportFor(SessionTransport.effective(preferences))
+                    refreshRunningDaemon(generation, status, connectedStateFor(activeRoute?.transport ?: wanted))
+                } else {
+                    synchronized(connectLaunchLock) {
+                        if (job.isActive && generation == stopGeneration) launchConnectJob()
+                    }
+                }
+            }
     }
 
     private fun shouldMoveTo(wanted: DarkircTransport): Boolean =
@@ -993,6 +1132,8 @@ class DarkfiChatController internal constructor(
             stopGeneration++
             restartJob?.cancel()
             restartJob = null
+            refreshJob?.cancel()
+            refreshJob = null
             resendTicker?.cancel()
             resendTicker = null
             stopDaemon()
@@ -1050,7 +1191,7 @@ class DarkfiChatController internal constructor(
      * [connectOrRetry] runs.
      */
     suspend fun stopAndAwait(timeoutMs: Long = 5_000) {
-        // Not stop(): a restart calls this, and must not cancel itself.
+        // Not stop(): this waits for the daemon to stop without counting as an explicit stop.
         stopDaemon()
         awaitDaemonNotRunning(timeoutMs)
     }
@@ -2029,6 +2170,8 @@ internal interface DarkircNativeGateway {
     fun stop() = stopDarkirc()
 
     fun status(): String = darkircStatus()
+
+    fun nudgePeers() = darkircNudgePeers()
 
     fun connectionPhase(): String = darkircConnectionPhase()
 
