@@ -117,6 +117,7 @@
     <string name="ns_restore_dialog_primary_action">Procedi</string>
     <string name="ns_restore_dialog_body">Importa solo una frase seed generata all\'inizio da Nighthawk. Gli altri portafogli funzionano in modo diverso e il saldo delle tue transazioni potrebbe essere riportato in modo inesatto.</string>
     <string name="ns_wallet">Portafoglio</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_connecting">Connessione</string>
     <string name="ns_enhancing">Miglioramento</string>
     <string name="ns_preparing_scan">Preparazione della scansione</string>

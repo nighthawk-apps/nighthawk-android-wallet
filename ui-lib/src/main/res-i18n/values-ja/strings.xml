@@ -511,6 +511,7 @@
     <string name="ns_view_license">OSS ライセンス</string>
     <string name="ns_view_source">ソースを見る</string>
     <string name="ns_wallet">ウォレット</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">受け取る</string>
     <string name="ns_wallet_action_request">請求</string>
     <string name="ns_wallet_action_send">送る</string>
@@ -609,7 +610,7 @@
     <string name="theme_variant_midnight_detail">より深い基調に、バイオレットのアクセント。</string>
     <string name="theme_variant_paper">ペーパー</string>
     <string name="theme_variant_paper_detail">紙に色鉛筆。</string>
-    <string name="theme_variant_stealth">ステルス</string>
+    <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">月明かりのニュートラルに、スレートのアクセント。Nighthawk の標準ダークテーマです。</string>
     <string name="transaction_id_copied">トランザクションIDをクリップボードにコピーしました。</string>
     <string name="verify_pin_code">PIN を確認</string>

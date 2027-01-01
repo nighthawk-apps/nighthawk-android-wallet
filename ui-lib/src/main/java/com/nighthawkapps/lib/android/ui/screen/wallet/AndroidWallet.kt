@@ -37,6 +37,7 @@ import com.nighthawkapps.lib.android.sdk.wallet.DarkfiTransactionOverview
 import com.nighthawkapps.lib.android.sdk.wallet.isNoticeTransactionId
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
+import com.nighthawkapps.lib.android.ui.common.isDarkfiTestnetBuild
 import com.nighthawkapps.lib.android.ui.common.removeTrailingZero
 import com.nighthawkapps.lib.android.ui.common.setPlainText
 import com.nighthawkapps.lib.android.ui.common.showMessage
@@ -111,6 +112,7 @@ internal fun WrapWallet(
     val clipboardManager = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
     val context = LocalContext.current
+    val showTestnetBadge = remember(context) { isDarkfiTestnetBuild(context) }
     var meshOn by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val prefs = StandardPreferenceSingleton.getInstance(context.applicationContext)
@@ -241,6 +243,7 @@ internal fun WrapWallet(
                         onRequestMoney = onRequestMoney,
                         sendDisabled = isSendDisabled(walletSnapshot.status),
                         onSwitchToTrialDecryption = { settingsViewModel.setUnifomrV4Enabled(false) },
+                        showTestnetBadge = showTestnetBadge,
                     )
                 }
                 if (expanded) {

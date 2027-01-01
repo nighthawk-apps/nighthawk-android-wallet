@@ -511,6 +511,7 @@
     <string name="ns_view_license">Licenças de código aberto</string>
     <string name="ns_view_source">Ver código-fonte</string>
     <string name="ns_wallet">Carteira</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">Receber</string>
     <string name="ns_wallet_action_request">Solicitar</string>
     <string name="ns_wallet_action_send">Enviar</string>

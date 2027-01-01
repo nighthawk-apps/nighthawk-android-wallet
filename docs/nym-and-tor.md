@@ -10,6 +10,16 @@ Settings → Network picks one route for the wallet, chat and fiat prices togeth
 
 Both clients run inside the app, in Blackhawk. No separate Tor or Nym app is needed.
 
+## Why mobile defaults to Nym and Desktop defaults to Tor
+
+Android and iOS default to **Nym**. Desktop defaults to **Tor**. Both apps still let you pick Nym, Tor, or Direct in Settings → Network.
+
+Nym's free mixnet quota is sized for the smaller, bursty traffic of a phone wallet: lightwalletd sync, broadcasts, DarkIRC chat, and fiat quotes. That mixnet path is the mobile default because a phone is often on a network the user does not control, and cover traffic plus a five-hop mix hides more of that pattern than a Tor circuit alone.
+
+Desktop keeps Tor as the default for two reasons. A desktop session stays up longer and moves more wallet, chat, and (when used) mining traffic than a phone, so it would burn through Nym's free quota. Desktop also needs `.onion` DarkIRC seeds and `.onion` servers more often, and Nym cannot reach `.onion` addresses.
+
+The defaults are independent. Switching either app in Settings does not change the other. A `.onion` endpoint still requires Tor on every client.
+
 ## Behaviour
 
 - The switch is made in one step: the wallet, chat and price requests move to the new route together, and nothing uses the old one afterwards.

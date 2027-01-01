@@ -495,6 +495,7 @@
     <string name="ns_view_license">Лицензии OSS</string>
     <string name="ns_view_source">Исходный код</string>
     <string name="ns_wallet">Кошелёк</string>
+    <string name="ns_wallet_testnet_badge">Тестовая сеть</string>
     <string name="ns_wallet_action_receive">Получить</string>
     <string name="ns_wallet_action_request">Запросить</string>
     <string name="ns_wallet_action_send">Отправить</string>

@@ -495,6 +495,7 @@
     <string name="ns_view_license">OSS लाइसेंस</string>
     <string name="ns_view_source">सोर्स देखें</string>
     <string name="ns_wallet">वॉलेट</string>
+    <string name="ns_wallet_testnet_badge">टेस्टनेट</string>
     <string name="ns_wallet_action_receive">प्राप्त करें</string>
     <string name="ns_wallet_action_request">अनुरोध</string>
     <string name="ns_wallet_action_send">भेजें</string>
@@ -593,7 +594,7 @@
     <string name="theme_variant_midnight_detail">बैंगनी एक्सेंट के साथ और गहरा आधार।</string>
     <string name="theme_variant_paper">कागज़</string>
     <string name="theme_variant_paper_detail">काग़ज़ पर रंगीन पेंसिल।</string>
-    <string name="theme_variant_stealth">स्टेल्थ</string>
+    <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">स्लेट एक्सेंट के साथ चाँदनी तटस्थ रंग — Nighthawk की मानक गहरी थीम।</string>
     <string name="transaction_id_copied">लेनदेन आईडी क्लिपबोर्ड पर कॉपी हो गई।</string>
     <string name="verify_pin_code">PIN कोड सत्यापित करें</string>

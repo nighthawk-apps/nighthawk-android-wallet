@@ -50,7 +50,11 @@ object StandardPreferenceKeys {
 
     val PREFERRED_LOGO = StringPreferenceDefault(PreferenceKey("preferred_logo"), "0")
 
-    /** Stored theme. Blank follows the system: Cyberpunk when dark, Paper when light. */
+    /**
+     * Stored theme. Blank follows the system: Cyberpunk when dark, Paper when light.
+     * Canonical dark value is `stealth_default` (user-facing name Stealth). Legacy
+     * `stealth` and `dark` still load and are migrated on startup.
+     */
     val APP_THEME_VARIANT = StringPreferenceDefault(PreferenceKey("app_theme_variant"), "")
 
     /** Bottom tab opened on cold start. Blank or unknown stays Chat. */

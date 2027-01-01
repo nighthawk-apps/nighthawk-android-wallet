@@ -10,7 +10,7 @@ Index for the Nighthawk Android wallet. The version, pins and defaults are in th
 | [readme-extended.md](readme-extended.md) | Privacy design, native builds, TLS pinning, sync modes, call privacy, known issues |
 | [security-threat-model.md](security-threat-model.md) | What is protected, how, and what is left |
 | [nighthawk-mesh.md](nighthawk-mesh.md) | Encrypted DarkIRC over Bluetooth |
-| [nym-and-tor.md](nym-and-tor.md) | How traffic goes through Nym, Tor or a direct connection |
+| [nym-and-tor.md](nym-and-tor.md) | How traffic goes through Nym, Tor or a direct connection, and why mobile defaults to Nym while Desktop defaults to Tor |
 | [UnifOMR v4 spec](https://github.com/nighthawk-apps/darkfi-lightwalletd/blob/main/docs/unifomr-v4.md) | Opt-in private detection (kept with the server) |
 
 ## Code

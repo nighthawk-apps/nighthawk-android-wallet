@@ -46,12 +46,18 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     application: Application
 ) : AndroidViewModel(application) {
+    init {
+        viewModelScope.launch {
+            migrateLegacyThemePreference()
+        }
+    }
+
     /**
      * A flow of whether background sync is enabled
      */
     val isBackgroundSyncEnabled: StateFlow<Boolean?> =
         flow {
-            val preferenceProvider = StandardPreferenceSingleton.getInstance(application)
+            val preferenceProvider = StandardPreferenceSingleton.getInstance(getApplication<Application>())
             emitAll(StandardPreferenceKeys.IS_BACKGROUND_SYNC_ENABLED.observe(preferenceProvider))
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(ANDROID_STATE_FLOW_TIMEOUT.inWholeMilliseconds), null)
 
@@ -68,7 +74,7 @@ class HomeViewModel(
 
     val appThemeVariant: StateFlow<AppThemeVariant> =
         flow {
-            val prefs = StandardPreferenceSingleton.getInstance(application)
+            val prefs = StandardPreferenceSingleton.getInstance(getApplication<Application>())
             emitAll(
                 combine(
                     StandardPreferenceKeys.APP_THEME_VARIANT.observe(prefs),
@@ -85,7 +91,7 @@ class HomeViewModel(
     /** Cold-start bottom tab; defaults to Chat until preferences load. */
     val bottomNavStartRoute: StateFlow<String> =
         flow {
-            val prefs = StandardPreferenceSingleton.getInstance(application)
+            val prefs = StandardPreferenceSingleton.getInstance(getApplication<Application>())
             emit(DefaultHomeTab.startRoute(StandardPreferenceKeys.APP_DEFAULT_HOME_TAB.getValue(prefs)))
         }.stateIn(
             viewModelScope,
@@ -227,6 +233,15 @@ class HomeViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val preference = EncryptedPreferenceSingleton.getInstance(application)
             EncryptedPreferenceKeys.IS_FIAT_CURRENCY_PREFERRED.putValue(preference, isFiatCurrencyPreferredOverNative)
+        }
+    }
+
+    private suspend fun migrateLegacyThemePreference() {
+        val prefs = StandardPreferenceSingleton.getInstance(getApplication<Application>())
+        val stored = StandardPreferenceKeys.APP_THEME_VARIANT.getValue(prefs)
+        val migrated = AppThemeVariant.migrateStorage(stored)
+        if (migrated != stored) {
+            StandardPreferenceKeys.APP_THEME_VARIANT.putValue(prefs, migrated)
         }
     }
 

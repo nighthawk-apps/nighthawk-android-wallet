@@ -495,6 +495,7 @@
     <string name="ns_view_license">OSS-licenties</string>
     <string name="ns_view_source">Bron bekijken</string>
     <string name="ns_wallet">Wallet</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">Ontvangen</string>
     <string name="ns_wallet_action_request">Aanvragen</string>
     <string name="ns_wallet_action_send">Verzenden</string>

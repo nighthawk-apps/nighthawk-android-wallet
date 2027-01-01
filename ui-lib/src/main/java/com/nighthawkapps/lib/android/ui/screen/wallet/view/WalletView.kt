@@ -42,6 +42,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.dimensionResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -79,9 +80,11 @@ import com.nighthawkapps.lib.android.ui.screen.home.model.WalletDisplayValues
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.screen.home.model.spendableBalanceAtomic
 import com.nighthawkapps.lib.android.ui.screen.transactionhistory.view.TransactionOverviewHistoryRow
+import com.nighthawkapps.lib.android.ui.screen.wallet.WalletTag
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceDisplayValues
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceUIModel
 import com.nighthawkapps.lib.android.ui.screen.wallet.model.BalanceViewType
+import com.nighthawkapps.lib.android.ui.screen.wallet.model.WalletHomeAction
 import com.nighthawkapps.lib.android.ui.sketch.ShowSketchScene
 import com.nighthawkapps.lib.android.ui.sketch.SketchScene
 import com.nighthawkapps.lib.android.ui.sketch.sketchIcon
@@ -109,6 +112,7 @@ fun WalletPreview() {
                 onSendMoney = {},
                 onReceiveMoney = {},
                 onRequestMoney = {},
+                showTestnetBadge = true,
             )
         }
     }
@@ -163,6 +167,7 @@ fun WalletView(
     onRequestMoney: () -> Unit = {},
     sendDisabled: Boolean = false,
     onSwitchToTrialDecryption: () -> Unit = {},
+    showTestnetBadge: Boolean = false,
 ) {
     ShowSketchScene(SketchScene.FAINT_STREET)
     Column(
@@ -177,6 +182,7 @@ fun WalletView(
                 )
     ) {
         var isBalancePrivateMode by remember { mutableStateOf(true) }
+        WalletHomeHeader(showTestnetBadge = showTestnetBadge)
         // Reorg recovery banner — shown when chain reorganization is detected
         androidx.compose.animation.AnimatedVisibility(
             visible = daemonStatus == DarkfiDaemonStatus.ReorgRecovery,
@@ -521,6 +527,42 @@ fun WalletView(
 }
 
 @Composable
+private fun WalletHomeHeader(showTestnetBadge: Boolean) {
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = 8.dp, end = 56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        TitleMedium(text = stringResource(id = R.string.ns_wallet))
+        if (showTestnetBadge) {
+            WalletTestnetBadge()
+        }
+    }
+}
+
+/** Subtle muted/accent pill matching Desktop wallet-chrome, testnet builds only. */
+@Composable
+private fun WalletTestnetBadge() {
+    val shape = RoundedCornerShape(percent = 50)
+    val accent = WalletTheme.colors.reference
+    BodySmall(
+        text = stringResource(id = R.string.ns_wallet_testnet_badge),
+        color = accent,
+        modifier =
+            Modifier
+                .testTag(WalletTag.TESTNET_BADGE)
+                .border(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant,
+                    shape = shape,
+                ).padding(horizontal = 10.dp, vertical = 4.dp),
+    )
+}
+
+@Composable
 private fun WalletActionRow(
     sendDisabled: Boolean,
     onReceiveMoney: () -> Unit,
@@ -534,24 +576,34 @@ private fun WalletActionRow(
                 .padding(bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        WalletActionButton(
-            text = stringResource(id = R.string.ns_wallet_action_request),
-            onClick = onRequestMoney,
-            modifier = Modifier.weight(1f),
-        )
-        WalletActionButton(
-            text = stringResource(id = R.string.ns_wallet_action_receive),
-            onClick = onReceiveMoney,
-            modifier = Modifier.weight(1f),
-        )
-        WalletActionButton(
-            text = stringResource(id = R.string.ns_wallet_action_send),
-            enabled = !sendDisabled,
-            onClick = onSendMoney,
-            modifier = Modifier.weight(1f),
-        )
+        WalletHomeAction.ORDER.forEach { action ->
+            WalletActionButton(
+                text = stringResource(id = action.labelRes()),
+                enabled = action != WalletHomeAction.SEND || !sendDisabled,
+                onClick = action.clickHandler(onSendMoney, onReceiveMoney, onRequestMoney),
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
+
+private fun WalletHomeAction.labelRes(): Int =
+    when (this) {
+        WalletHomeAction.SEND -> R.string.ns_wallet_action_send
+        WalletHomeAction.RECEIVE -> R.string.ns_wallet_action_receive
+        WalletHomeAction.REQUEST -> R.string.ns_wallet_action_request
+    }
+
+private fun WalletHomeAction.clickHandler(
+    onSendMoney: () -> Unit,
+    onReceiveMoney: () -> Unit,
+    onRequestMoney: () -> Unit,
+): () -> Unit =
+    when (this) {
+        WalletHomeAction.SEND -> onSendMoney
+        WalletHomeAction.RECEIVE -> onReceiveMoney
+        WalletHomeAction.REQUEST -> onRequestMoney
+    }
 
 /** The icons above the balance are pictures with a fixed color, so a drawn theme gives them its own. */
 @Composable
