@@ -506,6 +506,7 @@
     <string name="ns_view_license">Lisensi OSS</string>
     <string name="ns_view_source">Lihat Sumber</string>
     <string name="ns_wallet">Dompet</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">Terima</string>
     <string name="ns_wallet_action_request">Minta</string>
     <string name="ns_wallet_action_send">Kirim</string>

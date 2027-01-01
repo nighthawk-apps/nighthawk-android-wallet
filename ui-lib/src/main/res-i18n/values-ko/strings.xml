@@ -506,6 +506,7 @@
     <string name="ns_view_license">OSS 라이선스</string>
     <string name="ns_view_source">소스 보기</string>
     <string name="ns_wallet">지갑</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">받기</string>
     <string name="ns_wallet_action_request">요청</string>
     <string name="ns_wallet_action_send">보내기</string>
@@ -603,7 +604,7 @@
     <string name="theme_variant_midnight_detail">더 깊은 바탕에 바이올렛 포인트.</string>
     <string name="theme_variant_paper">페이퍼</string>
     <string name="theme_variant_paper_detail">종이 위에 색연필로 그렸습니다.</string>
-    <string name="theme_variant_stealth">스텔스</string>
+    <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">달빛 뉴트럴에 슬레이트 포인트. Nighthawk 기본 다크 테마입니다.</string>
     <string name="transaction_id_copied">거래 ID를 클립보드에 복사했습니다.</string>
     <string name="verify_pin_code">PIN 확인</string>

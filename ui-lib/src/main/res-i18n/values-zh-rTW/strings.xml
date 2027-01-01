@@ -506,6 +506,7 @@
     <string name="ns_view_license">開源許可</string>
     <string name="ns_view_source">檢視原始碼</string>
     <string name="ns_wallet">錢包</string>
+    <string name="ns_wallet_testnet_badge">測試網</string>
     <string name="ns_wallet_action_receive">接收</string>
     <string name="ns_wallet_action_request">請求</string>
     <string name="ns_wallet_action_send">傳送</string>

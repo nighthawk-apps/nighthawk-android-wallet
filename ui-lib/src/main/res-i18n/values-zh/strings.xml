@@ -506,6 +506,7 @@
     <string name="ns_view_license">开源许可</string>
     <string name="ns_view_source">查看源代码</string>
     <string name="ns_wallet">钱包</string>
+    <string name="ns_wallet_testnet_badge">测试网</string>
     <string name="ns_wallet_action_receive">接收</string>
     <string name="ns_wallet_action_request">请求</string>
     <string name="ns_wallet_action_send">发送</string>

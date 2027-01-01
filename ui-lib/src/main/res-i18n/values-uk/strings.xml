@@ -490,6 +490,7 @@
     <string name="ns_view_license">Ліцензії OSS</string>
     <string name="ns_view_source">Вихідний код</string>
     <string name="ns_wallet">Гаманець</string>
+    <string name="ns_wallet_testnet_badge">Тестова мережа</string>
     <string name="ns_wallet_action_receive">Отримати</string>
     <string name="ns_wallet_action_request">Запросити</string>
     <string name="ns_wallet_action_send">Надіслати</string>

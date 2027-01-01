@@ -506,6 +506,7 @@
     <string name="ns_view_license">تراخيص البرمجيات مفتوحة المصدر</string>
     <string name="ns_view_source">عرض المصدر</string>
     <string name="ns_wallet">المحفظة</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">استلام</string>
     <string name="ns_wallet_action_request">طلب</string>
     <string name="ns_wallet_action_send">إرسال</string>
@@ -603,7 +604,7 @@
     <string name="theme_variant_midnight_detail">قاعدة أعمق مع لمسة بنفسجية.</string>
     <string name="theme_variant_paper">ورقي</string>
     <string name="theme_variant_paper_detail">قلم ألوان على ورق.</string>
-    <string name="theme_variant_stealth">التخفي</string>
+    <string name="theme_variant_stealth">Stealth</string>
     <string name="theme_variant_stealth_detail">درجات محايدة قمرية مع لمسة رمادية أردوازية — سمة Nighthawk الداكنة القياسية.</string>
     <string name="transaction_id_copied">تم نسخ معرّف المعاملة إلى الحافظة.</string>
     <string name="verify_pin_code">التحقق من رمز PIN</string>

@@ -506,6 +506,7 @@
     <string name="ns_view_license">Licencias OSS</string>
     <string name="ns_view_source">Ver el código fuente</string>
     <string name="ns_wallet">Cartera</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_wallet_action_receive">Recibir</string>
     <string name="ns_wallet_action_request">Solicitar</string>
     <string name="ns_wallet_action_send">Enviar</string>

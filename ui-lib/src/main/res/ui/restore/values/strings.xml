@@ -61,6 +61,7 @@
 
     <!-- Wallet Screen -->
     <string name="ns_wallet">Wallet</string>
+    <string name="ns_wallet_testnet_badge">Testnet</string>
     <string name="ns_connecting">Connecting…</string>
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>

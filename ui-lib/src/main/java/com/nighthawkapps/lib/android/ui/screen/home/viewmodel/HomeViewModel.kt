@@ -46,6 +46,12 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     application: Application
 ) : AndroidViewModel(application) {
+    init {
+        viewModelScope.launch {
+            migrateLegacyThemePreference()
+        }
+    }
+
     /**
      * A flow of whether background sync is enabled
      */
@@ -227,6 +233,15 @@ class HomeViewModel(
         viewModelScope.launch(Dispatchers.IO) {
             val preference = EncryptedPreferenceSingleton.getInstance(application)
             EncryptedPreferenceKeys.IS_FIAT_CURRENCY_PREFERRED.putValue(preference, isFiatCurrencyPreferredOverNative)
+        }
+    }
+
+    private suspend fun migrateLegacyThemePreference() {
+        val prefs = StandardPreferenceSingleton.getInstance(application)
+        val stored = StandardPreferenceKeys.APP_THEME_VARIANT.getValue(prefs)
+        val migrated = AppThemeVariant.migrateStorage(stored)
+        if (migrated != stored) {
+            StandardPreferenceKeys.APP_THEME_VARIANT.putValue(prefs, migrated)
         }
     }
 
