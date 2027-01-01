@@ -37,7 +37,7 @@ class AccessibilityI18nRegressionTest {
         val englishClear = "Clear recipient address"
         val englishScan = "Scan recipient QR code"
         val localeFiles = localeStringFiles()
-        assertEquals(36, localeFiles.size)
+        assertEquals(37, localeFiles.size)
 
         val missingOrEnglish =
             localeFiles.flatMap { file ->
@@ -76,7 +76,7 @@ class AccessibilityI18nRegressionTest {
         assertEquals("IRC: %1\$s", chatStrings["ns_chat_irc_status"])
 
         val localeFiles = localeStringFiles()
-        assertEquals(36, localeFiles.size)
+        assertEquals(37, localeFiles.size)
         val missingIrcStatus =
             localeFiles.mapNotNull { file ->
                 val value = parse(file)["ns_chat_irc_status"]

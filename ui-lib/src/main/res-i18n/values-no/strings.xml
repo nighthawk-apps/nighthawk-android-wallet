@@ -146,7 +146,7 @@
     <string name="pin_code_setup_done">Pin code set up successfully!</string>
     <string name="ns_security_text">Set/Change Pin Code &amp; Biometric</string>
     <string name="set_change_pin_code">Set/Change Nighthawk Pin Code</string>
-    <string name="biometric_backup_phrase_title">Authenticate to proceed</string>
+    <string name="biometric_backup_phrase_title">Autentiser for å fortsette</string>
     <string name="enable_face_id_touch_id">Enable Face ID/Touch ID</string>
     <string name="dialog_bio_metric_not_enabled_title">Face ID Touch ID Error</string>
     <string name="dialog_bio_metric_not_enabled_message">Couldn\'t enable this option. It seems that Face ID or Touch ID is not enabled on your mobile device.</string>

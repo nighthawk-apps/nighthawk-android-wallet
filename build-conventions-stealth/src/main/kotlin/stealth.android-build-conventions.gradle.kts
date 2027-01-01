@@ -45,6 +45,7 @@ private val stealthAndroidLocaleFilters =
         "uk",
         "ur",
         "zh",
+        "zh-rTW",
     )
 
 /** Desugaring is enabled in stealth below; AGP expects this artifact on [Configuration] coreLibraryDesugaring. */
