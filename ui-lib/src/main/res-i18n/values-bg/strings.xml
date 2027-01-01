@@ -1009,4 +1009,13 @@
     <string name="chat_payment_notice_claimed_tx">Транзакция, посочена от изпращача (непотвърдена)</string>
     <string name="chat_payment_notice_unreadable">Нечетимо известие за плащане</string>
     <string name="chat_receipt_unverified_badge">Непотвърден статус в чата</string>
+    <string name="wallet_recovery_title">Портфейлът не може да се отвори</string>
+    <string name="wallet_recovery_body">Паролата на базата данни на портфейла на този телефон не може да се прочете. Нищо не е изтрито. Можете да запазите старите файлове и да започнете с нова база данни от фразата си за възстановяване.</string>
+    <string name="wallet_recovery_failed">Започването отначало не успя. Старите данни на портфейла все още са на този телефон. Освободете място и опитайте отново.</string>
+    <string name="wallet_recovery_continue">Започни отначало…</string>
+    <string name="wallet_recovery_confirm_title">Да се започне с нова база данни?</string>
+    <string name="wallet_recovery_confirm_body">Старата база данни първо се архивира на този телефон. Балансът се връща след ново сканиране, което може да отнеме време. Ключовете за DAO и токени не са във фразата за възстановяване: остават в архива и липсват в новия портфейл. Изчистването на данните на приложението или деинсталирането изтрива архива.</string>
+    <string name="wallet_recovery_confirm">Архивирай и започни отначало</string>
+    <string name="chat_share_clue_key_failed">Личният ключ за плащане не можа да се сподели.</string>
+    <string name="chat_payment_notice_send_failed">Плащането е излъчено, но известието за плащане не можа да се изпрати.</string>
 </resources>

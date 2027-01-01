@@ -1026,4 +1026,13 @@
     <string name="chat_payment_notice_claimed_tx">发送方声称的交易（未验证）</string>
     <string name="chat_payment_notice_unreadable">无法读取的付款通知</string>
     <string name="chat_receipt_unverified_badge">未验证的聊天状态</string>
+    <string name="wallet_recovery_title">无法打开钱包</string>
+    <string name="wallet_recovery_body">无法读取这部手机上钱包数据库的密码。没有删除任何内容。你可以保留旧文件，并用恢复短语以新数据库重新开始。</string>
+    <string name="wallet_recovery_failed">重新开始没有成功。旧的钱包数据仍在这部手机上。请腾出一些存储空间，然后重试。</string>
+    <string name="wallet_recovery_continue">重新开始…</string>
+    <string name="wallet_recovery_confirm_title">要以新数据库开始吗？</string>
+    <string name="wallet_recovery_confirm_body">旧数据库会先在这部手机上归档。余额会在重新扫描后恢复，这可能需要一些时间。DAO 和代币密钥不在恢复短语中：它们留在归档里，新钱包中不会有这些密钥。清除应用数据或卸载应用会删除该归档。</string>
+    <string name="wallet_recovery_confirm">归档并重新开始</string>
+    <string name="chat_share_clue_key_failed">无法分享私密收款密钥。</string>
+    <string name="chat_payment_notice_send_failed">付款已广播，但无法发送付款通知。</string>
 </resources>

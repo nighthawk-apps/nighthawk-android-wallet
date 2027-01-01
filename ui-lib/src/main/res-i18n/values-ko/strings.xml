@@ -1026,4 +1026,13 @@
     <string name="chat_payment_notice_claimed_tx">보낸 사람이 주장한 거래 (미검증)</string>
     <string name="chat_payment_notice_unreadable">읽을 수 없는 결제 알림</string>
     <string name="chat_receipt_unverified_badge">미검증 채팅 상태</string>
+    <string name="wallet_recovery_title">지갑을 열 수 없습니다</string>
+    <string name="wallet_recovery_body">이 휴대전화의 지갑 데이터베이스 비밀번호를 읽을 수 없습니다. 삭제된 항목은 없습니다. 이전 파일을 유지한 채 복구 문구로 새 데이터베이스를 시작할 수 있습니다.</string>
+    <string name="wallet_recovery_failed">다시 시작하지 못했습니다. 이전 지갑 데이터는 아직 이 휴대전화에 있습니다. 저장 공간을 확보한 뒤 다시 시도하세요.</string>
+    <string name="wallet_recovery_continue">다시 시작…</string>
+    <string name="wallet_recovery_confirm_title">새 데이터베이스로 시작할까요?</string>
+    <string name="wallet_recovery_confirm_body">이전 데이터베이스는 먼저 이 휴대전화에 보관됩니다. 잔액은 새 스캔 후에 돌아오며 시간이 걸릴 수 있습니다. DAO 및 토큰 키는 복구 문구에 없습니다. 보관본에 남고 새 지갑에는 없습니다. 앱 데이터를 지우거나 앱을 삭제하면 보관본이 삭제됩니다.</string>
+    <string name="wallet_recovery_confirm">보관한 뒤 다시 시작</string>
+    <string name="chat_share_clue_key_failed">개인 결제 키를 공유하지 못했습니다.</string>
+    <string name="chat_payment_notice_send_failed">결제는 전송되었지만 결제 알림을 보내지 못했습니다.</string>
 </resources>

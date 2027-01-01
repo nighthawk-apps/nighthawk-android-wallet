@@ -506,7 +506,6 @@
     <string name="ns_view_license">開源許可</string>
     <string name="ns_view_source">檢視原始碼</string>
     <string name="ns_wallet">錢包</string>
-    <string name="ns_wallet_testnet_badge">測試網</string>
     <string name="ns_wallet_action_receive">接收</string>
     <string name="ns_wallet_action_request">請求</string>
     <string name="ns_wallet_action_send">傳送</string>
@@ -1020,4 +1019,14 @@
     <string name="chat_payment_notice_claimed_tx">傳送方聲稱的交易（未驗證）</string>
     <string name="chat_payment_notice_unreadable">無法讀取的付款通知</string>
     <string name="chat_receipt_unverified_badge">未驗證的聊天狀態</string>
+    <string name="wallet_recovery_title">無法開啟錢包</string>
+    <string name="wallet_recovery_body">無法讀取這支手機上錢包資料庫的密碼。沒有刪除任何內容。你可以保留舊檔案，並用恢復短語以新資料庫重新開始。</string>
+    <string name="wallet_recovery_failed">重新開始沒有成功。舊的錢包資料仍在這支手機上。請清出一些儲存空間，然後再試一次。</string>
+    <string name="wallet_recovery_continue">重新開始…</string>
+    <string name="wallet_recovery_confirm_title">要以新資料庫開始嗎？</string>
+    <string name="wallet_recovery_confirm_body">舊資料庫會先在這支手機上封存。餘額會在重新掃描後恢復，這可能需要一些時間。DAO 與代幣金鑰不在恢復短語中：它們留在封存裡，新錢包不會有這些金鑰。清除應用程式資料或解除安裝會刪除該封存。</string>
+    <string name="wallet_recovery_confirm">封存並重新開始</string>
+    <string name="chat_share_clue_key_failed">無法分享私密收款金鑰。</string>
+    <string name="chat_payment_notice_send_failed">付款已廣播，但無法傳送付款通知。</string>
+    <string name="ns_wallet_testnet_badge">測試網</string>
 </resources>

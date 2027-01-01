@@ -1009,4 +1009,13 @@
     <string name="chat_payment_notice_claimed_tx">Færsla tilgreind af sendanda (óstaðfest)</string>
     <string name="chat_payment_notice_unreadable">Ólæsileg greiðslutilkynning</string>
     <string name="chat_receipt_unverified_badge">Óstaðfest spjallstaða</string>
+    <string name="wallet_recovery_title">Ekki er hægt að opna veskið</string>
+    <string name="wallet_recovery_body">Ekki er hægt að lesa lykilorð veskisgagnagrunnsins í þessum síma. Engu hefur verið eytt. Þú getur haldið gömlu skránum og byrjað með nýjan gagnagrunn út frá endurheimtarsetningunni.</string>
+    <string name="wallet_recovery_failed">Ekki tókst að byrja upp á nýtt. Gömlu veskisgögnin eru enn í þessum síma. Losaðu um geymslupláss og reyndu aftur.</string>
+    <string name="wallet_recovery_continue">Byrja upp á nýtt…</string>
+    <string name="wallet_recovery_confirm_title">Byrja með nýjan gagnagrunn?</string>
+    <string name="wallet_recovery_confirm_body">Gamli gagnagrunnurinn er fyrst settur í geymslu í þessum síma. Inneignin kemur aftur eftir nýja skönnun, sem getur tekið smástund. DAO- og tóka lyklar eru ekki í endurheimtarsetningunni: þeir eru áfram í safninu og vantar í nýja veskið. Ef gögnum forritsins er eytt eða það fjarlægt, eyðist safnið.</string>
+    <string name="wallet_recovery_confirm">Setja í geymslu og byrja upp á nýtt</string>
+    <string name="chat_share_clue_key_failed">Ekki tókst að deila einkagreiðslulyklinum.</string>
+    <string name="chat_payment_notice_send_failed">Greiðslan var send út, en ekki tókst að senda greiðslutilkynninguna.</string>
 </resources>

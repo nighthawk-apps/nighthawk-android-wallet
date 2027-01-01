@@ -1009,4 +1009,13 @@
     <string name="chat_payment_notice_claimed_tx">ਭੇਜਣ ਵਾਲੇ ਵੱਲੋਂ ਦੱਸਿਆ ਲੈਣ-ਦੇਣ (ਅਪ੍ਰਮਾਣਿਤ)</string>
     <string name="chat_payment_notice_unreadable">ਨਾ-ਪੜ੍ਹਨਯੋਗ ਭੁਗਤਾਨ ਸੂਚਨਾ</string>
     <string name="chat_receipt_unverified_badge">ਅਪ੍ਰਮਾਣਿਤ ਚੈਟ ਸਥਿਤੀ</string>
+    <string name="wallet_recovery_title">ਵਾਲਿਟ ਨਹੀਂ ਖੋਲ੍ਹਿਆ ਜਾ ਸਕਦਾ</string>
+    <string name="wallet_recovery_body">ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਵਾਲਿਟ ਡਾਟਾਬੇਸ ਦਾ ਪਾਸਵਰਡ ਨਹੀਂ ਪੜ੍ਹਿਆ ਜਾ ਸਕਦਾ। ਕੁਝ ਵੀ ਮਿਟਾਇਆ ਨਹੀਂ ਗਿਆ। ਤੁਸੀਂ ਪੁਰਾਣੀਆਂ ਫ਼ਾਈਲਾਂ ਰੱਖ ਸਕਦੇ ਹੋ ਅਤੇ ਆਪਣੇ ਰਿਕਵਰੀ ਵਾਕੰਸ਼ ਤੋਂ ਨਵੇਂ ਡਾਟਾਬੇਸ ਨਾਲ ਸ਼ੁਰੂ ਕਰ ਸਕਦੇ ਹੋ।</string>
+    <string name="wallet_recovery_failed">ਮੁੜ ਸ਼ੁਰੂ ਕਰਨਾ ਕਾਮਯਾਬ ਨਹੀਂ ਹੋਇਆ। ਤੁਹਾਡਾ ਪੁਰਾਣਾ ਵਾਲਿਟ ਡਾਟਾ ਅਜੇ ਵੀ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਹੈ। ਕੁਝ ਸਟੋਰੇਜ ਖਾਲੀ ਕਰੋ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
+    <string name="wallet_recovery_continue">ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ…</string>
+    <string name="wallet_recovery_confirm_title">ਨਵੇਂ ਡਾਟਾਬੇਸ ਨਾਲ ਸ਼ੁਰੂ ਕਰਨਾ ਹੈ?</string>
+    <string name="wallet_recovery_confirm_body">ਪੁਰਾਣਾ ਡਾਟਾਬੇਸ ਪਹਿਲਾਂ ਇਸ ਫ਼ੋਨ ਉੱਤੇ ਸੰਭਾਲਿਆ ਜਾਂਦਾ ਹੈ। ਨਵੀਂ ਸਕੈਨ ਤੋਂ ਬਾਅਦ ਬਕਾਇਆ ਵਾਪਸ ਆਉਂਦਾ ਹੈ, ਇਸ ਵਿੱਚ ਕੁਝ ਸਮਾਂ ਲੱਗ ਸਕਦਾ ਹੈ। DAO ਅਤੇ ਟੋਕਨ ਕੁੰਜੀਆਂ ਤੁਹਾਡੇ ਰਿਕਵਰੀ ਵਾਕੰਸ਼ ਵਿੱਚ ਨਹੀਂ ਹਨ: ਉਹ ਸੰਭਾਲ ਵਿੱਚ ਰਹਿੰਦੀਆਂ ਹਨ ਅਤੇ ਨਵੇਂ ਵਾਲਿਟ ਵਿੱਚ ਨਹੀਂ ਹੁੰਦੀਆਂ। ਐਪ ਦਾ ਡਾਟਾ ਸਾਫ਼ ਕਰਨ ਜਾਂ ਇਸਨੂੰ ਅਣਇੰਸਟਾਲ ਕਰਨ ਨਾਲ ਸੰਭਾਲ ਮਿਟ ਜਾਂਦੀ ਹੈ।</string>
+    <string name="wallet_recovery_confirm">ਸੰਭਾਲੋ ਅਤੇ ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ</string>
+    <string name="chat_share_clue_key_failed">ਨਿੱਜੀ ਪੇ ਕੀ ਸਾਂਝੀ ਨਹੀਂ ਕੀਤੀ ਜਾ ਸਕੀ।</string>
+    <string name="chat_payment_notice_send_failed">ਭੁਗਤਾਨ ਪ੍ਰਸਾਰਿਤ ਹੋ ਗਿਆ, ਪਰ ਭੁਗਤਾਨ ਨੋਟਿਸ ਨਹੀਂ ਭੇਜਿਆ ਜਾ ਸਕਿਆ।</string>
 </resources>

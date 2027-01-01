@@ -1032,4 +1032,13 @@
     <string name="chat_payment_notice_claimed_tx">Transakce uvedená odesílatelem (neověřeno)</string>
     <string name="chat_payment_notice_unreadable">Nečitelné oznámení o platbě</string>
     <string name="chat_receipt_unverified_badge">Neověřený stav v chatu</string>
+    <string name="wallet_recovery_title">Peněženku nelze otevřít</string>
+    <string name="wallet_recovery_body">Heslo databáze peněženky v tomto telefonu nelze přečíst. Nic nebylo smazáno. Staré soubory můžete ponechat a začít s novou databází z obnovovací fráze.</string>
+    <string name="wallet_recovery_failed">Začít znovu se nepodařilo. Stará data peněženky jsou v tomto telefonu stále uložená. Uvolněte místo a zkuste to znovu.</string>
+    <string name="wallet_recovery_continue">Začít znovu…</string>
+    <string name="wallet_recovery_confirm_title">Začít s novou databází?</string>
+    <string name="wallet_recovery_confirm_body">Stará databáze se nejprve archivuje v tomto telefonu. Zůstatek se vrátí po novém skenu, což může chvíli trvat. Klíče DAO a tokenů nejsou v obnovovací frázi: zůstanou v archivu a v nové peněžence chybí. Vymazání dat aplikace nebo její odinstalace archiv smaže.</string>
+    <string name="wallet_recovery_confirm">Archivovat a začít znovu</string>
+    <string name="chat_share_clue_key_failed">Soukromý platební klíč se nepodařilo sdílet.</string>
+    <string name="chat_payment_notice_send_failed">Platba byla odeslána do sítě, ale oznámení o platbě se nepodařilo odeslat.</string>
 </resources>

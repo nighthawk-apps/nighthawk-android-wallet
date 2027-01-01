@@ -1007,4 +1007,13 @@
     <string name="chat_payment_notice_claimed_tx">ธุรกรรมที่ผู้ส่งระบุ (ยังไม่ยืนยัน)</string>
     <string name="chat_payment_notice_unreadable">แจ้งเตือนการชำระเงินอ่านไม่ได้</string>
     <string name="chat_receipt_unverified_badge">สถานะแชทที่ยังไม่ยืนยัน</string>
+    <string name="wallet_recovery_title">เปิดกระเป๋าเงินไม่ได้</string>
+    <string name="wallet_recovery_body">อ่านรหัสผ่านของฐานข้อมูลกระเป๋าเงินในโทรศัพท์เครื่องนี้ไม่ได้ ไม่มีอะไรถูกลบ คุณเก็บไฟล์เก่าไว้ แล้วเริ่มด้วยฐานข้อมูลใหม่จากวลีกู้คืนได้</string>
+    <string name="wallet_recovery_failed">เริ่มใหม่ไม่สำเร็จ ข้อมูลกระเป๋าเงินเก่ายังอยู่ในโทรศัพท์เครื่องนี้ โปรดเพิ่มพื้นที่ว่าง แล้วลองอีกครั้ง</string>
+    <string name="wallet_recovery_continue">เริ่มใหม่…</string>
+    <string name="wallet_recovery_confirm_title">เริ่มด้วยฐานข้อมูลใหม่หรือไม่</string>
+    <string name="wallet_recovery_confirm_body">ฐานข้อมูลเก่าจะถูกเก็บถาวรในโทรศัพท์เครื่องนี้ก่อน ยอดคงเหลือจะกลับมาหลังสแกนใหม่ ซึ่งอาจใช้เวลาสักพัก คีย์ DAO และโทเค็นไม่อยู่ในวลีกู้คืน คีย์เหล่านั้นอยู่ในที่เก็บถาวรและจะไม่มีในกระเป๋าเงินใหม่ การล้างข้อมูลแอปหรือถอนการติดตั้งจะลบที่เก็บถาวร</string>
+    <string name="wallet_recovery_confirm">เก็บถาวรแล้วเริ่มใหม่</string>
+    <string name="chat_share_clue_key_failed">แชร์คีย์การชำระเงินส่วนตัวไม่ได้</string>
+    <string name="chat_payment_notice_send_failed">การชำระเงินถูกกระจายแล้ว แต่ส่งการแจ้งเตือนการชำระเงินไม่ได้</string>
 </resources>

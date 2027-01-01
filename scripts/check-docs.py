@@ -50,7 +50,7 @@ BLACKHAWK = gitlink("third_party/blackhawk")
 
 # (what, the value from the code, a pattern whose first group must equal it)
 FACTS = [
-    ("version", VERSION, r"^\*\*(\d+\.\d+\.\d+)\*\* \("),
+    ("version", VERSION, r"^\*\*(?:Source version: )?(\d+\.\d+\.\d+)\*\* \("),
     ("version", VERSION, r"Android[^|\n]*\| `(\d+\.\d+\.\d+)`"),
     ("version", VERSION, r"`WALLET_VERSION_NAME` \| `([^`]+)`"),
     ("version code", CODE, r"`?WALLET_VERSION_CODE`?(?:=| \| `)(\d+)"),

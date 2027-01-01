@@ -1007,4 +1007,13 @@
     <string name="chat_payment_notice_claimed_tx">Transaktion angivet af afsender (ubekræftet)</string>
     <string name="chat_payment_notice_unreadable">Ulæselig betalingsnotifikation</string>
     <string name="chat_receipt_unverified_badge">Ubekræftet chatstatus</string>
+    <string name="wallet_recovery_title">Tegnebogen kan ikke åbnes</string>
+    <string name="wallet_recovery_body">Adgangskoden til tegnebogens database på denne telefon kan ikke læses. Intet er slettet. Du kan beholde de gamle filer og starte med en ny database ud fra din gendannelsessætning.</string>
+    <string name="wallet_recovery_failed">Det lykkedes ikke at starte forfra. Dine gamle tegnebogsdata ligger stadig på denne telefon. Frigør lagerplads, og prøv igen.</string>
+    <string name="wallet_recovery_continue">Start forfra…</string>
+    <string name="wallet_recovery_confirm_title">Starte med en ny database?</string>
+    <string name="wallet_recovery_confirm_body">Den gamle database arkiveres først på denne telefon. Saldoen kommer tilbage efter en ny scanning, hvilket kan tage et stykke tid. DAO- og tokennøgler ligger ikke i gendannelsessætningen: de bliver i arkivet og mangler i den nye tegnebog. Hvis du rydder appens data eller afinstallerer den, slettes arkivet.</string>
+    <string name="wallet_recovery_confirm">Arkivér og start forfra</string>
+    <string name="chat_share_clue_key_failed">Den private betalingsnøgle kunne ikke deles.</string>
+    <string name="chat_payment_notice_send_failed">Betalingen blev udsendt, men betalingsbeskeden kunne ikke sendes.</string>
 </resources>

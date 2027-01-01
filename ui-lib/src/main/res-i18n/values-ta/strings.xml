@@ -1009,4 +1009,13 @@
     <string name="chat_payment_notice_claimed_tx">அனுப்புநர் குறிப்பிட்ட பரிவர்த்தனை (சரிபார்க்கப்படாதது)</string>
     <string name="chat_payment_notice_unreadable">படிக்க முடியாத கட்டண அறிவிப்பு</string>
     <string name="chat_receipt_unverified_badge">சரிபார்க்கப்படாத அரட்டை நிலை</string>
+    <string name="wallet_recovery_title">பணப்பையைத் திறக்க முடியவில்லை</string>
+    <string name="wallet_recovery_body">இந்த தொலைபேசியில் உள்ள பணப்பை தரவுத்தளத்தின் கடவுச்சொல்லைப் படிக்க முடியவில்லை. எதுவும் நீக்கப்படவில்லை. பழைய கோப்புகளை வைத்துக்கொண்டு, மீட்பு சொற்றொடரிலிருந்து புதிய தரவுத்தளத்துடன் தொடங்கலாம்.</string>
+    <string name="wallet_recovery_failed">மீண்டும் தொடங்குவது வேலை செய்யவில்லை. பழைய பணப்பை தரவு இன்னும் இந்த தொலைபேசியில் உள்ளது. சிறிது சேமிப்பிடத்தை காலி செய்து மீண்டும் முயலவும்.</string>
+    <string name="wallet_recovery_continue">மீண்டும் தொடங்கு…</string>
+    <string name="wallet_recovery_confirm_title">புதிய தரவுத்தளத்துடன் தொடங்கவா?</string>
+    <string name="wallet_recovery_confirm_body">பழைய தரவுத்தளம் முதலில் இந்த தொலைபேசியில் காப்பகப்படுத்தப்படும். புதிய ஸ்கேனுக்குப் பிறகு இருப்பு திரும்பும்; இதற்கு சிறிது நேரம் ஆகலாம். DAO மற்றும் டோக்கன் விசைகள் மீட்பு சொற்றொடரில் இல்லை: அவை காப்பகத்தில் இருக்கும், புதிய பணப்பையில் இருக்காது. செயலியின் தரவை அழித்தாலோ நீக்கினாலோ காப்பகம் நீக்கப்படும்.</string>
+    <string name="wallet_recovery_confirm">காப்பகப்படுத்தி மீண்டும் தொடங்கு</string>
+    <string name="chat_share_clue_key_failed">தனிப்பட்ட கட்டண விசையைப் பகிர முடியவில்லை.</string>
+    <string name="chat_payment_notice_send_failed">கட்டணம் ஒளிபரப்பப்பட்டது, ஆனால் கட்டண அறிவிப்பை அனுப்ப முடியவில்லை.</string>
 </resources>

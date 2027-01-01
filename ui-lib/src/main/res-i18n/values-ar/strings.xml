@@ -1026,4 +1026,13 @@
     <string name="chat_payment_notice_claimed_tx">المعاملة المذكورة من المرسل (غير محققة)</string>
     <string name="chat_payment_notice_unreadable">إشعار دفعة غير قابل للقراءة</string>
     <string name="chat_receipt_unverified_badge">حالة دردشة غير محققة</string>
+    <string name="wallet_recovery_title">لا يمكن فتح المحفظة</string>
+    <string name="wallet_recovery_body">لا يمكن قراءة كلمة مرور قاعدة بيانات المحفظة على هذا الهاتف. لم يُحذف أي شيء. يمكنك الإبقاء على الملفات القديمة والبدء بقاعدة بيانات جديدة من عبارة الاسترداد.</string>
+    <string name="wallet_recovery_failed">لم تنجح إعادة البدء. بيانات محفظتك القديمة ما زالت على هذا الهاتف. وفّر بعض مساحة التخزين ثم حاول مرة أخرى.</string>
+    <string name="wallet_recovery_continue">البدء من جديد…</string>
+    <string name="wallet_recovery_confirm_title">البدء بقاعدة بيانات جديدة؟</string>
+    <string name="wallet_recovery_confirm_body">تُؤرشف قاعدة البيانات القديمة على هذا الهاتف أولاً. يعود رصيدك بعد مسح جديد، وقد يستغرق ذلك بعض الوقت. مفاتيح DAO والرموز ليست في عبارة الاسترداد: تبقى في الأرشيف ولن تكون في المحفظة الجديدة. مسح بيانات التطبيق أو إلغاء تثبيته يحذف الأرشيف.</string>
+    <string name="wallet_recovery_confirm">أرشفة والبدء من جديد</string>
+    <string name="chat_share_clue_key_failed">تعذّرت مشاركة مفتاح الدفع الخاص.</string>
+    <string name="chat_payment_notice_send_failed">بُثّت الدفعة، لكن تعذّر إرسال إشعار الدفع.</string>
 </resources>

@@ -1007,4 +1007,13 @@
     <string name="chat_payment_notice_claimed_tx">עסקה שנטענה על ידי השולח (לא מאומתת)</string>
     <string name="chat_payment_notice_unreadable">הודעת תשלום לא קריאה</string>
     <string name="chat_receipt_unverified_badge">סטטוס צ\'אט לא מאומת</string>
+    <string name="wallet_recovery_title">לא ניתן לפתוח את הארנק</string>
+    <string name="wallet_recovery_body">לא ניתן לקרוא את סיסמת מסד הנתונים של הארנק בטלפון הזה. שום דבר לא נמחק. אפשר לשמור את הקבצים הישנים ולהתחיל עם מסד נתונים חדש מביטוי השחזור.</string>
+    <string name="wallet_recovery_failed">ההתחלה מחדש לא הצליחה. נתוני הארנק הישנים עדיין בטלפון הזה. פנו מקום אחסון ונסו שוב.</string>
+    <string name="wallet_recovery_continue">להתחיל מחדש…</string>
+    <string name="wallet_recovery_confirm_title">להתחיל עם מסד נתונים חדש?</string>
+    <string name="wallet_recovery_confirm_body">מסד הנתונים הישן נשמר תחילה בארכיון בטלפון הזה. היתרה חוזרת אחרי סריקה חדשה, וזה יכול לקחת זמן. מפתחות DAO ואסימונים אינם בביטוי השחזור: הם נשארים בארכיון וחסרים בארנק החדש. ניקוי נתוני האפליקציה או הסרתה מוחק את הארכיון.</string>
+    <string name="wallet_recovery_confirm">לארכב ולהתחיל מחדש</string>
+    <string name="chat_share_clue_key_failed">לא ניתן לשתף את מפתח התשלום הפרטי.</string>
+    <string name="chat_payment_notice_send_failed">התשלום שודר, אבל לא ניתן היה לשלוח את הודעת התשלום.</string>
 </resources>

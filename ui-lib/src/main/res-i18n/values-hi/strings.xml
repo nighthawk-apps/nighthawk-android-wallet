@@ -1026,4 +1026,13 @@
     <string name="chat_payment_notice_claimed_tx">प्रेषक द्वारा दावा किया गया लेन-देन (असत्यापित)</string>
     <string name="chat_payment_notice_unreadable">अपठनीय भुगतान सूचना</string>
     <string name="chat_receipt_unverified_badge">असत्यापित चैट स्थिति</string>
+    <string name="wallet_recovery_title">वॉलेट नहीं खोला जा सकता</string>
+    <string name="wallet_recovery_body">इस फ़ोन पर वॉलेट डेटाबेस का पासवर्ड पढ़ा नहीं जा सकता। कुछ भी हटाया नहीं गया है। आप पुरानी फ़ाइलें रख सकते हैं और अपनी रिकवरी फ़्रेज़ से नए डेटाबेस के साथ शुरू कर सकते हैं।</string>
+    <string name="wallet_recovery_failed">फिर से शुरू करना काम नहीं आया। आपका पुराना वॉलेट डेटा अभी भी इस फ़ोन पर है। कुछ स्टोरेज खाली करें, फिर दोबारा कोशिश करें।</string>
+    <string name="wallet_recovery_continue">फिर से शुरू करें…</string>
+    <string name="wallet_recovery_confirm_title">नए डेटाबेस के साथ शुरू करें?</string>
+    <string name="wallet_recovery_confirm_body">पुराना डेटाबेस पहले इस फ़ोन पर संग्रहित किया जाता है। नई स्कैन के बाद बैलेंस वापस आता है, इसमें कुछ समय लग सकता है। DAO और टोकन कुंजियाँ आपकी रिकवरी फ़्रेज़ में नहीं हैं: वे संग्रह में रहती हैं और नए वॉलेट में नहीं होतीं। ऐप का डेटा साफ़ करने या उसे अनइंस्टॉल करने से संग्रह मिट जाता है।</string>
+    <string name="wallet_recovery_confirm">संग्रहित करें और फिर से शुरू करें</string>
+    <string name="chat_share_clue_key_failed">निजी भुगतान कुंजी साझा नहीं की जा सकी।</string>
+    <string name="chat_payment_notice_send_failed">भुगतान प्रसारित हो गया, लेकिन भुगतान सूचना नहीं भेजी जा सकी।</string>
 </resources>

@@ -1009,4 +1009,13 @@
     <string name="chat_payment_notice_claimed_tx">पाठवणाऱ्याने दावा केलेला व्यवहार (असत्यापित)</string>
     <string name="chat_payment_notice_unreadable">न वाचता येणारी देयक सूचना</string>
     <string name="chat_receipt_unverified_badge">असत्यापित चॅट स्थिती</string>
+    <string name="wallet_recovery_title">वॉलेट उघडता येत नाही</string>
+    <string name="wallet_recovery_body">या फोनवरील वॉलेट डेटाबेसचा पासवर्ड वाचता येत नाही. काहीही हटवलेले नाही. तुम्ही जुने फाइल ठेवू शकता आणि तुमच्या पुनर्प्राप्ती वाक्यांशातून नवीन डेटाबेससह सुरू करू शकता.</string>
+    <string name="wallet_recovery_failed">पुन्हा सुरू करणे जमले नाही. तुमचा जुना वॉलेट डेटा अजूनही या फोनवर आहे. थोडी स्टोरेज मोकळी करा, नंतर पुन्हा प्रयत्न करा.</string>
+    <string name="wallet_recovery_continue">पुन्हा सुरू करा…</string>
+    <string name="wallet_recovery_confirm_title">नवीन डेटाबेससह सुरू करायचे?</string>
+    <string name="wallet_recovery_confirm_body">जुना डेटाबेस प्रथम या फोनवर संग्रहित केला जातो. नवीन स्कॅननंतर शिल्लक परत येते, यासाठी थोडा वेळ लागू शकतो. DAO आणि टोकन की तुमच्या पुनर्प्राप्ती वाक्यांशात नाहीत: त्या संग्रहात राहतात आणि नवीन वॉलेटमध्ये नसतात. अॅपचा डेटा साफ केल्यास किंवा अॅप काढून टाकल्यास संग्रह हटतो.</string>
+    <string name="wallet_recovery_confirm">संग्रहित करा आणि पुन्हा सुरू करा</string>
+    <string name="chat_share_clue_key_failed">खाजगी पे की शेअर करता आली नाही.</string>
+    <string name="chat_payment_notice_send_failed">पेमेंट प्रसारित झाले, पण पेमेंट सूचना पाठवता आली नाही.</string>
 </resources>
