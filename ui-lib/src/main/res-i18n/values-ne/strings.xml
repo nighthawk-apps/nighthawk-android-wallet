@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">प्रेषकले दाबी गरेको कारोबार (अप्रमाणित)</string>
     <string name="chat_payment_notice_unreadable">नपढिने भुक्तानी सूचना</string>
     <string name="chat_receipt_unverified_badge">अप्रमाणित च्याट स्थिति</string>
+    <string name="wallet_recovery_title">वालेट खोल्न सकिँदैन</string>
+    <string name="wallet_recovery_body">यो फोनमा वालेट डाटाबेसको पासवर्ड पढ्न सकिँदैन। केही पनि मेटिएको छैन। तपाईं पुराना फाइल राख्न सक्नुहुन्छ र आफ्नो रिकभरी वाक्यांशबाट नयाँ डाटाबेस सुरु गर्न सक्नुहुन्छ।</string>
+    <string name="wallet_recovery_failed">फेरि सुरु गर्न सकिएन। तपाईंको पुरानो वालेट डाटा अझै यो फोनमा छ। केही भण्डारण खाली गर्नुहोस्, त्यसपछि फेरि प्रयास गर्नुहोस्।</string>
+    <string name="wallet_recovery_continue">फेरि सुरु गर्नुहोस्…</string>
+    <string name="wallet_recovery_confirm_title">नयाँ डाटाबेसबाट सुरु गर्ने?</string>
+    <string name="wallet_recovery_confirm_body">पुरानो डाटाबेस पहिले यो फोनमा अभिलेख गरिन्छ। नयाँ स्क्यानपछि मौज्दात फर्कन्छ, यसमा केही समय लाग्न सक्छ। DAO र टोकन कुञ्जी तपाईंको रिकभरी वाक्यांशमा हुँदैनन्: ती अभिलेखमा रहन्छन् र नयाँ वालेटमा हुँदैनन्। एपको डाटा मेटाए वा एप हटाए अभिलेख मेटिन्छ।</string>
+    <string name="wallet_recovery_confirm">अभिलेख गरेर फेरि सुरु गर्नुहोस्</string>
+    <string name="chat_share_clue_key_failed">निजी पे की साझा गर्न सकिएन।</string>
+    <string name="chat_payment_notice_send_failed">भुक्तानी प्रसारण भयो, तर भुक्तानी सूचना पठाउन सकिएन।</string>
 </resources>

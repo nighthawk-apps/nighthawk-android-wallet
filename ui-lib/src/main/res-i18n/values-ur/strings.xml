@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">بھیجنے والے کا بتایا گیا لین دین (غیر تصدیق شدہ)</string>
     <string name="chat_payment_notice_unreadable">ناقابلِ مطالعہ ادائیگی کی اطلاع</string>
     <string name="chat_receipt_unverified_badge">غیر تصدیق شدہ چیٹ اسٹیٹس</string>
+    <string name="wallet_recovery_title">والیٹ نہیں کھل سکتا</string>
+    <string name="wallet_recovery_body">اس فون پر والیٹ ڈیٹابیس کا پاس ورڈ نہیں پڑھا جا سکتا۔ کچھ بھی حذف نہیں ہوا۔ آپ پرانی فائلیں رکھ سکتے ہیں اور اپنی بازیابی کی عبارت سے نئے ڈیٹابیس کے ساتھ شروع کر سکتے ہیں۔</string>
+    <string name="wallet_recovery_failed">دوبارہ شروع کرنا کامیاب نہیں ہوا۔ آپ کا پرانا والیٹ ڈیٹا اب بھی اس فون پر ہے۔ کچھ اسٹوریج خالی کریں، پھر دوبارہ کوشش کریں۔</string>
+    <string name="wallet_recovery_continue">دوبارہ شروع کریں…</string>
+    <string name="wallet_recovery_confirm_title">نئے ڈیٹابیس کے ساتھ شروع کریں؟</string>
+    <string name="wallet_recovery_confirm_body">پرانا ڈیٹابیس پہلے اس فون پر محفوظ کیا جاتا ہے۔ نئے اسکین کے بعد بیلنس واپس آتا ہے، اس میں کچھ وقت لگ سکتا ہے۔ DAO اور ٹوکن کیز آپ کی بازیابی کی عبارت میں نہیں ہیں: وہ محفوظ دستاویز میں رہتی ہیں اور نئے والیٹ میں نہیں ہوتیں۔ ایپ کا ڈیٹا صاف کرنے یا اسے ان انسٹال کرنے سے محفوظ دستاویز حذف ہو جاتی ہے۔</string>
+    <string name="wallet_recovery_confirm">محفوظ کریں اور دوبارہ شروع کریں</string>
+    <string name="chat_share_clue_key_failed">نجی ادائیگی کی کلید شیئر نہیں ہو سکی۔</string>
+    <string name="chat_payment_notice_send_failed">ادائیگی نشر ہو گئی، لیکن ادائیگی کا نوٹس نہیں بھیجا جا سکا۔</string>
 </resources>

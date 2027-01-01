@@ -1000,4 +1000,13 @@
     <string name="chat_payment_notice_claimed_tx">Tranzacție declarată de expeditor (neverificată)</string>
     <string name="chat_payment_notice_unreadable">Notificare de plată ilizibilă</string>
     <string name="chat_receipt_unverified_badge">Stare chat neverificată</string>
+    <string name="wallet_recovery_title">Portofelul nu poate fi deschis</string>
+    <string name="wallet_recovery_body">Parola bazei de date a portofelului de pe acest telefon nu poate fi citită. Nimic nu a fost șters. Poți păstra fișierele vechi și poți începe cu o bază de date nouă din fraza de recuperare.</string>
+    <string name="wallet_recovery_failed">Repornirea nu a reușit. Datele vechi ale portofelului sunt încă pe acest telefon. Eliberează puțin spațiu de stocare, apoi încearcă din nou.</string>
+    <string name="wallet_recovery_continue">Începe din nou…</string>
+    <string name="wallet_recovery_confirm_title">Începi cu o bază de date nouă?</string>
+    <string name="wallet_recovery_confirm_body">Baza de date veche este mai întâi arhivată pe acest telefon. Soldul revine după o scanare nouă, ceea ce poate dura. Cheile DAO și de token nu sunt în fraza de recuperare: rămân în arhivă și lipsesc din portofelul nou. Ștergerea datelor aplicației sau dezinstalarea ei șterge arhiva.</string>
+    <string name="wallet_recovery_confirm">Arhivează și începe din nou</string>
+    <string name="chat_share_clue_key_failed">Cheia privată de plată nu a putut fi distribuită.</string>
+    <string name="chat_payment_notice_send_failed">Plata a fost transmisă, dar notificarea de plată nu a putut fi trimisă.</string>
 </resources>

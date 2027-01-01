@@ -813,6 +813,7 @@
     <string name="chat_share_clue_key_note">Sharing this key lets this contact send UnifOMR v4 payments to this address without looking it up, and links your chat identity to that payment address.</string>
     <string name="chat_share_clue_key_queued">Private pay key queued for delivery.</string>
     <string name="chat_share_clue_key_already_shared">This contact already has your current private pay key.</string>
+    <string name="chat_share_clue_key_failed">Could not share the private pay key.</string>
     <string name="chat_payment_notice_incoming">Payment notice</string>
     <string name="chat_payment_notice_outgoing">Payment sent</string>
     <string name="chat_payment_notice_sent">Sent — awaiting confirmation</string>
@@ -822,5 +823,6 @@
     <string name="chat_payment_notice_expired">Expired — not found on-chain</string>
     <string name="chat_payment_notice_claimed_tx">Sender-claimed transaction (unverified)</string>
     <string name="chat_payment_notice_unreadable">Unreadable payment notice</string>
+    <string name="chat_payment_notice_send_failed">The payment was broadcast, but the payment notice could not be sent.</string>
     <string name="chat_receipt_unverified_badge">Unverified chat status</string>
 </resources>

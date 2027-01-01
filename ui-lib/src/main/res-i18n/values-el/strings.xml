@@ -1000,4 +1000,13 @@
     <string name="chat_payment_notice_claimed_tx">Συναλλαγή που δήλωσε ο αποστολέας (μη επαληθευμένη)</string>
     <string name="chat_payment_notice_unreadable">Μη αναγνώσιμη ειδοποίηση πληρωμής</string>
     <string name="chat_receipt_unverified_badge">Μη επαληθευμένη κατάσταση συνομιλίας</string>
+    <string name="wallet_recovery_title">Το πορτοφόλι δεν μπορεί να ανοίξει</string>
+    <string name="wallet_recovery_body">Δεν είναι δυνατή η ανάγνωση του κωδικού της βάσης δεδομένων του πορτοφολιού σε αυτό το τηλέφωνο. Δεν διαγράφηκε τίποτα. Μπορείτε να κρατήσετε τα παλιά αρχεία και να ξεκινήσετε με νέα βάση δεδομένων από τη φράση ανάκτησης.</string>
+    <string name="wallet_recovery_failed">Η επανεκκίνηση δεν πέτυχε. Τα παλιά δεδομένα του πορτοφολιού εξακολουθούν να βρίσκονται σε αυτό το τηλέφωνο. Ελευθερώστε χώρο αποθήκευσης και δοκιμάστε ξανά.</string>
+    <string name="wallet_recovery_continue">Έναρξη από την αρχή…</string>
+    <string name="wallet_recovery_confirm_title">Έναρξη με νέα βάση δεδομένων;</string>
+    <string name="wallet_recovery_confirm_body">Η παλιά βάση δεδομένων αρχειοθετείται πρώτα σε αυτό το τηλέφωνο. Το υπόλοιπο επανέρχεται με νέα σάρωση, που μπορεί να πάρει λίγη ώρα. Τα κλειδιά DAO και token δεν περιλαμβάνονται στη φράση ανάκτησης: μένουν στο αρχείο και λείπουν από το νέο πορτοφόλι. Η εκκαθάριση των δεδομένων της εφαρμογής ή η απεγκατάσταση διαγράφει το αρχείο.</string>
+    <string name="wallet_recovery_confirm">Αρχειοθέτηση και έναρξη από την αρχή</string>
+    <string name="chat_share_clue_key_failed">Δεν ήταν δυνατή η κοινοποίηση του ιδιωτικού κλειδιού πληρωμής.</string>
+    <string name="chat_payment_notice_send_failed">Η πληρωμή μεταδόθηκε, αλλά η ειδοποίηση πληρωμής δεν στάλθηκε.</string>
 </resources>

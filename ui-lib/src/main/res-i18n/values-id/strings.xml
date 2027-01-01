@@ -1019,4 +1019,13 @@
     <string name="chat_payment_notice_claimed_tx">Transaksi yang diklaim pengirim (belum diverifikasi)</string>
     <string name="chat_payment_notice_unreadable">Pemberitahuan pembayaran tidak terbaca</string>
     <string name="chat_receipt_unverified_badge">Status obrolan belum diverifikasi</string>
+    <string name="wallet_recovery_title">Dompet tidak dapat dibuka</string>
+    <string name="wallet_recovery_body">Kata sandi basis data dompet di ponsel ini tidak dapat dibaca. Tidak ada yang dihapus. Anda dapat menyimpan berkas lama dan memulai dengan basis data baru dari frasa pemulihan.</string>
+    <string name="wallet_recovery_failed">Memulai ulang tidak berhasil. Data dompet lama masih ada di ponsel ini. Kosongkan sebagian penyimpanan, lalu coba lagi.</string>
+    <string name="wallet_recovery_continue">Mulai ulang…</string>
+    <string name="wallet_recovery_confirm_title">Mulai dengan basis data baru?</string>
+    <string name="wallet_recovery_confirm_body">Basis data lama diarsipkan dulu di ponsel ini. Saldo kembali setelah pemindaian baru, yang bisa memakan waktu. Kunci DAO dan token tidak ada di frasa pemulihan: kunci itu tetap di arsip dan tidak ada di dompet baru. Menghapus data aplikasi atau mencopot pemasangannya akan menghapus arsip.</string>
+    <string name="wallet_recovery_confirm">Arsipkan dan mulai ulang</string>
+    <string name="chat_share_clue_key_failed">Kunci bayar pribadi tidak dapat dibagikan.</string>
+    <string name="chat_payment_notice_send_failed">Pembayaran sudah disiarkan, tetapi pemberitahuan pembayaran tidak dapat dikirim.</string>
 </resources>

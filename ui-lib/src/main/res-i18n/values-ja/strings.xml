@@ -1019,4 +1019,13 @@
     <string name="chat_payment_notice_claimed_tx">送信者が申告したトランザクション（未検証）</string>
     <string name="chat_payment_notice_unreadable">読み取れない支払い通知</string>
     <string name="chat_receipt_unverified_badge">未検証のチャット状態</string>
+    <string name="wallet_recovery_title">ウォレットを開けません</string>
+    <string name="wallet_recovery_body">この端末のウォレットデータベースのパスワードを読み取れません。何も削除されていません。古いファイルを残したまま、リカバリーフレーズから新しいデータベースでやり直せます。</string>
+    <string name="wallet_recovery_failed">やり直しに失敗しました。古いウォレットデータはこの端末に残っています。空き容量を確保してから、もう一度試してください。</string>
+    <string name="wallet_recovery_continue">やり直す…</string>
+    <string name="wallet_recovery_confirm_title">新しいデータベースで始めますか？</string>
+    <string name="wallet_recovery_confirm_body">古いデータベースはまずこの端末に保管されます。残高は再スキャン後に戻りますが、時間がかかることがあります。DAO とトークンの鍵はリカバリーフレーズに含まれません。保管庫に残り、新しいウォレットにはありません。アプリのデータを消去するかアンインストールすると、保管庫は削除されます。</string>
+    <string name="wallet_recovery_confirm">保管してやり直す</string>
+    <string name="chat_share_clue_key_failed">プライベート支払い鍵を共有できませんでした。</string>
+    <string name="chat_payment_notice_send_failed">支払いは送信されましたが、支払い通知を送れませんでした。</string>
 </resources>

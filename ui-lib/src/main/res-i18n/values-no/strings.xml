@@ -1000,4 +1000,13 @@
     <string name="chat_payment_notice_claimed_tx">Transaksjon oppgitt av avsender (ubekreftet)</string>
     <string name="chat_payment_notice_unreadable">Uleselig betalingsvarsel</string>
     <string name="chat_receipt_unverified_badge">Ubekreftet chatstatus</string>
+    <string name="wallet_recovery_title">Lommeboken kan ikke åpnes</string>
+    <string name="wallet_recovery_body">Passordet til lommebokdatabasen på denne telefonen kan ikke leses. Ingenting er slettet. Du kan beholde de gamle filene og starte med en ny database fra gjenopprettingsfrasen.</string>
+    <string name="wallet_recovery_failed">Å starte på nytt virket ikke. De gamle lommebokdataene ligger fortsatt på denne telefonen. Frigjør litt lagringsplass, og prøv igjen.</string>
+    <string name="wallet_recovery_continue">Start på nytt…</string>
+    <string name="wallet_recovery_confirm_title">Starte med en ny database?</string>
+    <string name="wallet_recovery_confirm_body">Den gamle databasen arkiveres først på denne telefonen. Saldoen kommer tilbake etter en ny skanning, og det kan ta litt tid. DAO- og tokennøkler ligger ikke i gjenopprettingsfrasen: de blir i arkivet og mangler i den nye lommeboken. Hvis du tømmer appdataene eller avinstallerer appen, slettes arkivet.</string>
+    <string name="wallet_recovery_confirm">Arkiver og start på nytt</string>
+    <string name="chat_share_clue_key_failed">Kunne ikke dele den private betalingsnøkkelen.</string>
+    <string name="chat_payment_notice_send_failed">Betalingen ble kringkastet, men betalingsvarselet kunne ikke sendes.</string>
 </resources>

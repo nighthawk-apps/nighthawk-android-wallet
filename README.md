@@ -20,7 +20,7 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 ## Download
 
-- **GitHub APK (testnet):** [`v3.5.01`](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases/tag/v3.5.01) (`nighthawk-testnet-3.5.01.apk`).
+- **GitHub APK (testnet):** [`nighthawk-testnet-3.5.00.apk`](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases/download/v3.5.00/nighthawk-testnet-3.5.00.apk).
 - **F-Droid (testnet):** `com.nighthawkwallet.android.testnet` / flavor `darkfitestnet` ([`docs/fdroid.md`](docs/fdroid.md)). Recipe version `3.5.01`. Unsigned local APK via `FDROID_BUILD=1 bundle exec fastlane fdroid`. The GitHub APK and an F-Droid build use different signatures.
 - **Google Play:** Listing pending finalization.
 

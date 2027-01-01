@@ -1019,4 +1019,13 @@
     <string name="chat_payment_notice_claimed_tx">Vom Absender genannte Transaktion (unbestätigt)</string>
     <string name="chat_payment_notice_unreadable">Unlesbarer Zahlungshinweis</string>
     <string name="chat_receipt_unverified_badge">Unbestätigter Chat-Status</string>
+    <string name="wallet_recovery_title">Wallet kann nicht geöffnet werden</string>
+    <string name="wallet_recovery_body">Das Passwort der Wallet-Datenbank auf diesem Telefon kann nicht gelesen werden. Es wurde nichts gelöscht. Du kannst die alten Dateien behalten und mit einer neuen Datenbank aus deiner Wiederherstellungsphrase starten.</string>
+    <string name="wallet_recovery_failed">Der Neustart hat nicht geklappt. Deine alten Wallet-Daten sind noch auf diesem Telefon. Schaffe etwas Speicherplatz und versuche es erneut.</string>
+    <string name="wallet_recovery_continue">Neu starten…</string>
+    <string name="wallet_recovery_confirm_title">Mit einer neuen Datenbank starten?</string>
+    <string name="wallet_recovery_confirm_body">Die alte Datenbank wird zuerst auf diesem Telefon archiviert. Dein Guthaben kommt nach einem neuen Scan zurück, das kann eine Weile dauern. DAO- und Token-Schlüssel stehen nicht in deiner Wiederherstellungsphrase: Sie bleiben im Archiv und fehlen in der neuen Wallet. Wenn du die App-Daten löschst oder die App deinstallierst, wird das Archiv gelöscht.</string>
+    <string name="wallet_recovery_confirm">Archivieren und neu starten</string>
+    <string name="chat_share_clue_key_failed">Der private Zahlungsschlüssel konnte nicht geteilt werden.</string>
+    <string name="chat_payment_notice_send_failed">Die Zahlung wurde gesendet, aber der Zahlungshinweis konnte nicht gesendet werden.</string>
 </resources>

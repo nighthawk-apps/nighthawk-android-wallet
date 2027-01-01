@@ -70,6 +70,15 @@ class StringResourcesTest {
                 "chat_share_clue_key_note",
                 "chat_share_clue_key_queued",
                 "chat_share_clue_key_already_shared",
+                "chat_share_clue_key_failed",
+                "chat_payment_notice_send_failed",
+                "wallet_recovery_title",
+                "wallet_recovery_body",
+                "wallet_recovery_failed",
+                "wallet_recovery_continue",
+                "wallet_recovery_confirm_title",
+                "wallet_recovery_confirm_body",
+                "wallet_recovery_confirm",
                 "chat_payment_notice_incoming",
                 "chat_payment_notice_outgoing",
                 "chat_payment_notice_sent",
@@ -87,12 +96,49 @@ class StringResourcesTest {
             }
         assertEquals(emptyList<String>(), removedHits)
         val localeFiles = strings.filterKeys { it.parentFile?.name != "values" }
-        assertEquals(36, localeFiles.size)
+        assertEquals(37, localeFiles.size)
         val missingHits =
             localeFiles.flatMap { (file, entries) ->
                 required.filter { it !in entries }.map { "${file.parentFile?.name}/$it" }
             }
         assertEquals(emptyList<String>(), missingHits)
+    }
+
+    @Test
+    fun walletRecoveryStringsAreTranslatedInEveryLocale() {
+        val english =
+            parse(
+                listOf(File("src/main"), File("ui-lib/src/main"))
+                    .first(File::isDirectory)
+                    .resolve("res/ui/common/values/daemon_strings.xml"),
+            )
+        val keys =
+            listOf(
+                "wallet_recovery_title",
+                "wallet_recovery_body",
+                "wallet_recovery_failed",
+                "wallet_recovery_continue",
+                "wallet_recovery_confirm_title",
+                "wallet_recovery_confirm_body",
+                "wallet_recovery_confirm",
+            )
+        val localeFiles = strings.filterKeys { it.parentFile?.name != "values" }
+        assertEquals(37, localeFiles.size)
+        val missingOrEnglish =
+            localeFiles.flatMap { (file, entries) ->
+                keys.mapNotNull { key ->
+                    val value = entries[key]
+                    val englishValue = english[key]
+                    when {
+                        value.isNullOrBlank() -> "${file.parentFile?.name}/$key missing"
+                        value == englishValue -> "${file.parentFile?.name}/$key still English: $value"
+                        else -> null
+                    }
+                }
+            }
+        assertEquals(emptyList<String>(), missingOrEnglish)
+        val traditional = strings.entries.first { it.key.parentFile?.name == "values-zh-rTW" }.value
+        assertEquals("無法開啟錢包", traditional["wallet_recovery_title"])
     }
 
     private fun specifiers(text: String): List<String> =

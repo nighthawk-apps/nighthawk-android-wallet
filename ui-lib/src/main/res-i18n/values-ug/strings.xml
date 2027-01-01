@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">ئەۋەتكۈچى دېگەن پۇل يۆتكەش (دەلىللەنمىگەن)</string>
     <string name="chat_payment_notice_unreadable">ئوقۇغىلى بولمايدىغان پۇل تۆلەش ئۇقتۇرۇشى</string>
     <string name="chat_receipt_unverified_badge">دەلىللەنمىگەن پاراڭ ھالىتى</string>
+    <string name="wallet_recovery_title">ھەمياننى ئاچقىلى بولمايدۇ</string>
+    <string name="wallet_recovery_body">بۇ تېلېفوندىكى ھەميان سانلىق مەلۇمات ئامبىرىنىڭ پارولىنى ئوقۇغىلى بولمايدۇ. ھېچنېمە ئۆچۈرۈلمىدى. كونا ھۆججەتلەرنى ساقلاپ، ئەسلىگە كەلتۈرۈش ئىبارىسىدىن يېڭى سانلىق مەلۇمات ئامبىرى بىلەن باشلىيالايسىز.</string>
+    <string name="wallet_recovery_failed">قايتا باشلاش ئىشلىمىدى. كونا ھەميان سانلىق مەلۇماتلىرىڭىز يەنىلا بۇ تېلېفوندا. بىرئاز ساقلاش بوشلۇقىنى بوشىتىپ، ئاندىن قايتا سىناڭ.</string>
+    <string name="wallet_recovery_continue">قايتا باشلاش…</string>
+    <string name="wallet_recovery_confirm_title">يېڭى سانلىق مەلۇمات ئامبىرى بىلەن باشلامسىز؟</string>
+    <string name="wallet_recovery_confirm_body">كونا سانلىق مەلۇمات ئامبىرى ئالدى بىلەن بۇ تېلېفوندا ئارخىپلىنىدۇ. قالدۇق يېڭى سىكاننېرلاشتىن كېيىن قايتىدۇ، بۇ بىرئاز ۋاقىت ئېلىشى مۇمكىن. DAO ۋە بەلگە ئاچقۇچلىرى ئەسلىگە كەلتۈرۈش ئىبارىسىدە يوق: ئۇلار ئارخىپتا قالىدۇ ۋە يېڭى ھەمياندا بولمايدۇ. ئەپ سانلىق مەلۇماتىنى تازىلاش ياكى ئۆچۈرۈش ئارخىپنى ئۆچۈرىدۇ.</string>
+    <string name="wallet_recovery_confirm">ئارخىپلاپ قايتا باشلاش</string>
+    <string name="chat_share_clue_key_failed">شەخسىي پۇل تۆلەش ئاچقۇچىنى ھەمبەھىرلىگىلى بولمىدى.</string>
+    <string name="chat_payment_notice_send_failed">پۇل تۆلەش تارقىتىلدى، ئەمما پۇل تۆلەش ئۇقتۇرۇشىنى ئەۋەتكىلى بولمىدى.</string>
 </resources>

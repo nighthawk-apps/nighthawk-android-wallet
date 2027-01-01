@@ -1000,4 +1000,13 @@
     <string name="chat_payment_notice_claimed_tx">Lähettäjän ilmoittama tapahtuma (vahvistamaton)</string>
     <string name="chat_payment_notice_unreadable">Lukukelvoton maksuilmoitus</string>
     <string name="chat_receipt_unverified_badge">Vahvistamaton chat-tila</string>
+    <string name="wallet_recovery_title">Lompakkoa ei voi avata</string>
+    <string name="wallet_recovery_body">Tämän puhelimen lompakkotietokannan salasanaa ei voi lukea. Mitään ei ole poistettu. Voit säilyttää vanhat tiedostot ja aloittaa uudella tietokannalla palautuslauseestasi.</string>
+    <string name="wallet_recovery_failed">Aloittaminen alusta ei onnistunut. Vanhat lompakkotiedot ovat yhä tässä puhelimessa. Vapauta tallennustilaa ja yritä uudelleen.</string>
+    <string name="wallet_recovery_continue">Aloita alusta…</string>
+    <string name="wallet_recovery_confirm_title">Aloitetaanko uudella tietokannalla?</string>
+    <string name="wallet_recovery_confirm_body">Vanha tietokanta arkistoidaan ensin tähän puhelimeen. Saldo palaa uuden skannauksen jälkeen, mikä voi kestää hetken. DAO- ja token-avaimet eivät ole palautuslauseessa: ne jäävät arkistoon ja puuttuvat uudesta lompakosta. Sovelluksen tietojen tyhjentäminen tai asennuksen poistaminen poistaa arkiston.</string>
+    <string name="wallet_recovery_confirm">Arkistoi ja aloita alusta</string>
+    <string name="chat_share_clue_key_failed">Yksityistä maksuavainta ei voitu jakaa.</string>
+    <string name="chat_payment_notice_send_failed">Maksu lähetettiin verkkoon, mutta maksuilmoitusta ei voitu lähettää.</string>
 </resources>

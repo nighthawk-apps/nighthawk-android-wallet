@@ -38,6 +38,7 @@ import com.nighthawkapps.lib.android.ui.common.authenticate
 import com.nighthawkapps.lib.android.ui.common.typedDecimal
 import com.nighthawkapps.lib.android.ui.design.sketch.LocalSketch
 import com.nighthawkapps.lib.android.ui.screen.chat.LocalDarkfiChatController
+import com.nighthawkapps.lib.android.ui.screen.chat.NativeUserError
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.pin.view.AuthenticatePin
@@ -191,7 +192,12 @@ private fun NighthawkSendFlow(
                         } else {
                             Twig.warn { "Payment notice failed after broadcast: ${result.message}" }
                         }
-                        Toast.makeText(activity, result.message, Toast.LENGTH_SHORT).show()
+                        Toast
+                            .makeText(
+                                activity,
+                                NativeUserError.paymentNoticeFailed(),
+                                Toast.LENGTH_SHORT,
+                            ).show()
                     }
                 }
             } else {

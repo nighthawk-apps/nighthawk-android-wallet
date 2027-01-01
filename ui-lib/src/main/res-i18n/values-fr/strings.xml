@@ -1019,4 +1019,13 @@
     <string name="chat_payment_notice_claimed_tx">Transaction déclarée par l\'expéditeur (non vérifiée)</string>
     <string name="chat_payment_notice_unreadable">Avis de paiement illisible</string>
     <string name="chat_receipt_unverified_badge">Statut de chat non vérifié</string>
+    <string name="wallet_recovery_title">Le portefeuille ne peut pas être ouvert</string>
+    <string name="wallet_recovery_body">Le mot de passe de la base de données du portefeuille sur ce téléphone ne peut pas être lu. Rien n’a été supprimé. Vous pouvez conserver les anciens fichiers et commencer avec une nouvelle base de données à partir de votre phrase de récupération.</string>
+    <string name="wallet_recovery_failed">Le redémarrage a échoué. Les anciennes données du portefeuille sont toujours sur ce téléphone. Libérez de l’espace, puis réessayez.</string>
+    <string name="wallet_recovery_continue">Recommencer…</string>
+    <string name="wallet_recovery_confirm_title">Commencer avec une nouvelle base de données ?</string>
+    <string name="wallet_recovery_confirm_body">L’ancienne base de données est d’abord archivée sur ce téléphone. Le solde revient après un nouveau scan, ce qui peut prendre un moment. Les clés DAO et de jetons ne figurent pas dans votre phrase de récupération : elles restent dans l’archive et manquent dans le nouveau portefeuille. Effacer les données de l’application ou la désinstaller supprime l’archive.</string>
+    <string name="wallet_recovery_confirm">Archiver et recommencer</string>
+    <string name="chat_share_clue_key_failed">Impossible de partager la clé privée de paiement.</string>
+    <string name="chat_payment_notice_send_failed">Le paiement a été diffusé, mais l’avis de paiement n’a pas pu être envoyé.</string>
 </resources>

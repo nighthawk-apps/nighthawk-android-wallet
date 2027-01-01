@@ -1019,4 +1019,13 @@
     <string name="chat_payment_notice_claimed_tx">Transação informada pelo remetente (não verificada)</string>
     <string name="chat_payment_notice_unreadable">Aviso de pagamento ilegível</string>
     <string name="chat_receipt_unverified_badge">Status de chat não verificado</string>
+    <string name="wallet_recovery_title">Não é possível abrir a carteira</string>
+    <string name="wallet_recovery_body">Não é possível ler a senha do banco de dados da carteira neste telefone. Nada foi excluído. Você pode manter os arquivos antigos e começar com um banco de dados novo a partir da frase de recuperação.</string>
+    <string name="wallet_recovery_failed">Não foi possível recomeçar. Os dados antigos da carteira ainda estão neste telefone. Libere um pouco de espaço e tente de novo.</string>
+    <string name="wallet_recovery_continue">Recomeçar…</string>
+    <string name="wallet_recovery_confirm_title">Começar com um banco de dados novo?</string>
+    <string name="wallet_recovery_confirm_body">O banco de dados antigo é arquivado primeiro neste telefone. O saldo volta com uma nova varredura, o que pode levar um tempo. As chaves de DAO e de tokens não estão na frase de recuperação: elas ficam no arquivo e faltam na carteira nova. Limpar os dados do app ou desinstalá-lo exclui o arquivo.</string>
+    <string name="wallet_recovery_confirm">Arquivar e recomeçar</string>
+    <string name="chat_share_clue_key_failed">Não foi possível compartilhar a chave privada de pagamento.</string>
+    <string name="chat_payment_notice_send_failed">O pagamento foi transmitido, mas não foi possível enviar o aviso de pagamento.</string>
 </resources>

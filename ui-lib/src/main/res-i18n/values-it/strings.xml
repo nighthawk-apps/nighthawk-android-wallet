@@ -1019,4 +1019,13 @@
     <string name="chat_payment_notice_claimed_tx">Transazione dichiarata dal mittente (non verificata)</string>
     <string name="chat_payment_notice_unreadable">Avviso di pagamento illeggibile</string>
     <string name="chat_receipt_unverified_badge">Stato chat non verificato</string>
+    <string name="wallet_recovery_title">Impossibile aprire il portafoglio</string>
+    <string name="wallet_recovery_body">Impossibile leggere la password del database del portafoglio su questo telefono. Non è stato eliminato nulla. Puoi conservare i file precedenti e iniziare con un nuovo database dalla frase di recupero.</string>
+    <string name="wallet_recovery_failed">Ricominciare non è riuscito. I vecchi dati del portafoglio sono ancora su questo telefono. Libera un po’ di spazio e riprova.</string>
+    <string name="wallet_recovery_continue">Ricomincia…</string>
+    <string name="wallet_recovery_confirm_title">Iniziare con un nuovo database?</string>
+    <string name="wallet_recovery_confirm_body">Il vecchio database viene prima archiviato su questo telefono. Il saldo torna con una nuova scansione, che può richiedere un po’ di tempo. Le chiavi DAO e dei token non sono nella frase di recupero: restano nell’archivio e mancano nel nuovo portafoglio. Cancellare i dati dell’app o disinstallarla elimina l’archivio.</string>
+    <string name="wallet_recovery_confirm">Archivia e ricomincia</string>
+    <string name="chat_share_clue_key_failed">Impossibile condividere la chiave privata di pagamento.</string>
+    <string name="chat_payment_notice_send_failed">Il pagamento è stato trasmesso, ma non è stato possibile inviare l’avviso di pagamento.</string>
 </resources>

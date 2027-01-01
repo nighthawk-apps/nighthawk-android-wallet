@@ -543,7 +543,7 @@ private fun ChatScreen(
                     }
 
                     is DarkfiTransferResult.Failure -> {
-                        result.message
+                        context.getString(NativeUserError.clueKeyShareFailed())
                     }
 
                     null -> {

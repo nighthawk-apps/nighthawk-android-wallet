@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">ಕಳುಹಿಸುವವರು ಹೇಳಿದ ವಹಿವಾಟು (ಪರಿಶೀಲಿಸಿಲ್ಲ)</string>
     <string name="chat_payment_notice_unreadable">ಓದಲಾಗದ ಪಾವತಿ ಸೂಚನೆ</string>
     <string name="chat_receipt_unverified_badge">ಪರಿಶೀಲಿಸದ ಚಾಟ್ ಸ್ಥಿತಿ</string>
+    <string name="wallet_recovery_title">ವಾಲೆಟ್ ತೆರೆಯಲು ಸಾಧ್ಯವಿಲ್ಲ</string>
+    <string name="wallet_recovery_body">ಈ ಫೋನ್‌ನಲ್ಲಿರುವ ವಾಲೆಟ್ ಡೇಟಾಬೇಸ್‌ನ ಪಾಸ್‌ವರ್ಡ್ ಓದಲು ಸಾಧ್ಯವಿಲ್ಲ. ಏನನ್ನೂ ಅಳಿಸಲಾಗಿಲ್ಲ. ನೀವು ಹಳೆಯ ಫೈಲ್‌ಗಳನ್ನು ಉಳಿಸಿಕೊಂಡು ನಿಮ್ಮ ಮರುಪಡೆಯುವಿಕೆ ಪದಗುಚ್ಛದಿಂದ ಹೊಸ ಡೇಟಾಬೇಸ್‌ನೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸಬಹುದು.</string>
+    <string name="wallet_recovery_failed">ಮತ್ತೆ ಪ್ರಾರಂಭಿಸುವುದು ಯಶಸ್ವಿಯಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಹಳೆಯ ವಾಲೆಟ್ ಡೇಟಾ ಇನ್ನೂ ಈ ಫೋನ್‌ನಲ್ಲಿದೆ. ಸ್ವಲ್ಪ ಸಂಗ್ರಹಣೆಯನ್ನು ಖಾಲಿ ಮಾಡಿ, ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
+    <string name="wallet_recovery_continue">ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ…</string>
+    <string name="wallet_recovery_confirm_title">ಹೊಸ ಡೇಟಾಬೇಸ್‌ನೊಂದಿಗೆ ಪ್ರಾರಂಭಿಸುವುದೇ?</string>
+    <string name="wallet_recovery_confirm_body">ಹಳೆಯ ಡೇಟಾಬೇಸ್ ಅನ್ನು ಮೊದಲು ಈ ಫೋನ್‌ನಲ್ಲಿ ಆರ್ಕೈವ್ ಮಾಡಲಾಗುತ್ತದೆ. ಹೊಸ ಸ್ಕ್ಯಾನ್ ನಂತರ ಬಾಕಿ ಹಿಂತಿರುಗುತ್ತದೆ, ಇದಕ್ಕೆ ಸ್ವಲ್ಪ ಸಮಯ ಬೇಕಾಗಬಹುದು. DAO ಮತ್ತು ಟೋಕನ್ ಕೀಗಳು ನಿಮ್ಮ ಮರುಪಡೆಯುವಿಕೆ ಪದಗುಚ್ಛದಲ್ಲಿ ಇಲ್ಲ: ಅವು ಆರ್ಕೈವ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತವೆ ಮತ್ತು ಹೊಸ ವಾಲೆಟ್‌ನಲ್ಲಿ ಇರುವುದಿಲ್ಲ. ಅಪ್ಲಿಕೇಶನ್ ಡೇಟಾವನ್ನು ಅಳಿಸಿದರೆ ಅಥವಾ ಅನ್‌ಇನ್‌ಸ್ಟಾಲ್ ಮಾಡಿದರೆ ಆರ್ಕೈವ್ ಅಳಿಸಲಾಗುತ್ತದೆ.</string>
+    <string name="wallet_recovery_confirm">ಆರ್ಕೈವ್ ಮಾಡಿ ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ</string>
+    <string name="chat_share_clue_key_failed">ಖಾಸಗಿ ಪೇ ಕೀ ಹಂಚಿಕೊಳ್ಳಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
+    <string name="chat_payment_notice_send_failed">ಪಾವತಿ ಪ್ರಸಾರವಾಗಿದೆ, ಆದರೆ ಪಾವತಿ ಸೂಚನೆಯನ್ನು ಕಳುಹಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.</string>
 </resources>

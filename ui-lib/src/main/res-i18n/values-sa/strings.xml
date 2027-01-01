@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">प्रेषकेण कथितः व्यवहारः (अप्रमाणितः)</string>
     <string name="chat_payment_notice_unreadable">अपठनीया भुगतानसूचना</string>
     <string name="chat_receipt_unverified_badge">अप्रमाणितसंवादस्थितिः</string>
+    <string name="wallet_recovery_title">कोषः उद्घाटयितुं न शक्यते</string>
+    <string name="wallet_recovery_body">अस्मिन् दूरवाण्यां कोषस्य दत्तांशकोशस्य कूटशब्दः पठितुं न शक्यते। किमपि न लुप्तम्। पुरातनसञ्चिकाः रक्षितुं शक्यन्ते, पुनःप्राप्तिवाक्यात् नूतनदत्तांशकोशेन आरम्भः कर्तुं शक्यते।</string>
+    <string name="wallet_recovery_failed">पुनरारम्भः न सफलः। पुरातनं कोषदत्तांशम् अद्यापि अस्मिन् दूरवाण्याम् अस्ति। किञ्चित् सञ्चयस्थानं रिक्तं कृत्वा पुनः प्रयतस्व।</string>
+    <string name="wallet_recovery_continue">पुनः आरभस्व…</string>
+    <string name="wallet_recovery_confirm_title">नूतनदत्तांशकोशेन आरम्भः करणीयः?</string>
+    <string name="wallet_recovery_confirm_body">पुरातनः दत्तांशकोशः प्रथमम् अस्मिन् दूरवाण्यां सङ्गृहीतः भवति। नूतनपरीक्षणानन्तरं शेषः प्रत्यागच्छति, तस्मै किञ्चित् कालः लगति। DAO तथा टोकन् कुञ्जिकाः पुनःप्राप्तिवाक्ये न सन्ति: ताः सङ्ग्रहे तिष्ठन्ति, नूतनकोषे न सन्ति। अनुप्रयोगदत्तांशस्य मार्जनं अथवा निष्कासनं सङ्ग्रहं लुम्पति।</string>
+    <string name="wallet_recovery_confirm">सङ्गृह्य पुनः आरभस्व</string>
+    <string name="chat_share_clue_key_failed">निजीभुगतानकुञ्जिका विभक्तुं न शक्या।</string>
+    <string name="chat_payment_notice_send_failed">भुगतानं प्रसारितम्, किन्तु भुगतानसूचना प्रेषयितुं न शक्या।</string>
 </resources>

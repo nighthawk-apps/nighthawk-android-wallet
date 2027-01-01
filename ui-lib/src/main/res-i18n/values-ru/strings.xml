@@ -1025,4 +1025,13 @@
     <string name="chat_payment_notice_claimed_tx">Транзакция, указанная отправителем (не проверена)</string>
     <string name="chat_payment_notice_unreadable">Нечитаемое уведомление о платеже</string>
     <string name="chat_receipt_unverified_badge">Непроверенный статус в чате</string>
+    <string name="wallet_recovery_title">Кошелёк нельзя открыть</string>
+    <string name="wallet_recovery_body">Пароль базы данных кошелька на этом телефоне прочитать нельзя. Ничего не удалено. Можно сохранить старые файлы и начать с новой базой данных по фразе восстановления.</string>
+    <string name="wallet_recovery_failed">Начать заново не удалось. Старые данные кошелька всё ещё на этом телефоне. Освободите место и попробуйте снова.</string>
+    <string name="wallet_recovery_continue">Начать заново…</string>
+    <string name="wallet_recovery_confirm_title">Начать с новой базой данных?</string>
+    <string name="wallet_recovery_confirm_body">Старая база данных сначала архивируется на этом телефоне. Баланс вернётся после нового сканирования, это может занять время. Ключи DAO и токенов не входят во фразу восстановления: они остаются в архиве и отсутствуют в новом кошельке. Очистка данных приложения или его удаление стирает архив.</string>
+    <string name="wallet_recovery_confirm">Архивировать и начать заново</string>
+    <string name="chat_share_clue_key_failed">Не удалось поделиться личным платёжным ключом.</string>
+    <string name="chat_payment_notice_send_failed">Платёж отправлен в сеть, но уведомление о платеже отправить не удалось.</string>
 </resources>

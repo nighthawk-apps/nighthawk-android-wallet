@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">పంపినవారు పేర్కొన్న లావాదేవీ (ధృవీకరించబడనిది)</string>
     <string name="chat_payment_notice_unreadable">చదవలేని చెల్లింపు సూచన</string>
     <string name="chat_receipt_unverified_badge">ధృవీకరించబడని చాట్ స్థితి</string>
+    <string name="wallet_recovery_title">వాలెట్ తెరవలేము</string>
+    <string name="wallet_recovery_body">ఈ ఫోన్‌లోని వాలెట్ డేటాబేస్ పాస్‌వర్డ్ చదవలేము. ఏదీ తొలగించబడలేదు. మీరు పాత ఫైల్‌లను ఉంచుకుని, మీ రికవరీ పదబంధం నుంచి కొత్త డేటాబేస్‌తో ప్రారంభించవచ్చు.</string>
+    <string name="wallet_recovery_failed">మళ్లీ ప్రారంభించడం పని చేయలేదు. మీ పాత వాలెట్ డేటా ఇంకా ఈ ఫోన్‌లో ఉంది. కొంత నిల్వను ఖాళీ చేసి మళ్లీ ప్రయత్నించండి.</string>
+    <string name="wallet_recovery_continue">మళ్లీ ప్రారంభించండి…</string>
+    <string name="wallet_recovery_confirm_title">కొత్త డేటాబేస్‌తో ప్రారంభించాలా?</string>
+    <string name="wallet_recovery_confirm_body">పాత డేటాబేస్ ముందుగా ఈ ఫోన్‌లో ఆర్కైవ్ చేయబడుతుంది. కొత్త స్కాన్ తర్వాత బ్యాలెన్స్ తిరిగి వస్తుంది, దీనికి కొంత సమయం పట్టవచ్చు. DAO మరియు టోకెన్ కీలు మీ రికవరీ పదబంధంలో లేవు: అవి ఆర్కైవ్‌లో ఉంటాయి మరియు కొత్త వాలెట్‌లో ఉండవు. యాప్ డేటాను క్లియర్ చేయడం లేదా అన్‌ఇన్‌స్టాల్ చేయడం ఆర్కైవ్‌ను తొలగిస్తుంది.</string>
+    <string name="wallet_recovery_confirm">ఆర్కైవ్ చేసి మళ్లీ ప్రారంభించండి</string>
+    <string name="chat_share_clue_key_failed">ప్రైవేట్ పే కీని భాగస్వామ్యం చేయలేకపోయాము.</string>
+    <string name="chat_payment_notice_send_failed">చెల్లింపు ప్రసారం అయింది, కానీ చెల్లింపు నోటీసును పంపలేకపోయాము.</string>
 </resources>

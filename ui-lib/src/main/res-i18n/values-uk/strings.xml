@@ -1025,4 +1025,13 @@
     <string name="chat_payment_notice_claimed_tx">Транзакція, указана відправником (неперевірена)</string>
     <string name="chat_payment_notice_unreadable">Нечитабельне сповіщення про платіж</string>
     <string name="chat_receipt_unverified_badge">Неперевірений статус чату</string>
+    <string name="wallet_recovery_title">Гаманець не вдається відкрити</string>
+    <string name="wallet_recovery_body">Пароль бази даних гаманця на цьому телефоні прочитати неможливо. Нічого не видалено. Можна зберегти старі файли й почати з новою базою даних із фрази відновлення.</string>
+    <string name="wallet_recovery_failed">Почати спочатку не вдалося. Старі дані гаманця досі на цьому телефоні. Звільніть місце й спробуйте ще раз.</string>
+    <string name="wallet_recovery_continue">Почати спочатку…</string>
+    <string name="wallet_recovery_confirm_title">Почати з новою базою даних?</string>
+    <string name="wallet_recovery_confirm_body">Стару базу даних спочатку архівовано на цьому телефоні. Баланс повернеться після нового сканування, це може зайняти час. Ключі DAO і токенів не входять до фрази відновлення: вони лишаються в архіві й відсутні в новому гаманці. Очищення даних програми або її видалення стирає архів.</string>
+    <string name="wallet_recovery_confirm">Архівувати й почати спочатку</string>
+    <string name="chat_share_clue_key_failed">Не вдалося поділитися приватним платіжним ключем.</string>
+    <string name="chat_payment_notice_send_failed">Платіж надіслано в мережу, але сповіщення про платіж надіслати не вдалося.</string>
 </resources>

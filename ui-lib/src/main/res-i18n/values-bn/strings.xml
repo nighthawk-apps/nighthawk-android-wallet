@@ -1002,4 +1002,13 @@
     <string name="chat_payment_notice_claimed_tx">প্রেরকের দাবি করা লেনদেন (অযাচাইকৃত)</string>
     <string name="chat_payment_notice_unreadable">অপাঠ্য পেমেন্ট বিজ্ঞপ্তি</string>
     <string name="chat_receipt_unverified_badge">অযাচাইকৃত চ্যাট অবস্থা</string>
+    <string name="wallet_recovery_title">ওয়ালেট খোলা যাচ্ছে না</string>
+    <string name="wallet_recovery_body">এই ফোনের ওয়ালেট ডেটাবেসের পাসওয়ার্ড পড়া যাচ্ছে না। কিছুই মুছে ফেলা হয়নি। আপনি পুরনো ফাইল রেখে পুনরুদ্ধার বাক্যাংশ থেকে নতুন ডেটাবেস দিয়ে শুরু করতে পারেন।</string>
+    <string name="wallet_recovery_failed">আবার শুরু করা যায়নি। আপনার পুরনো ওয়ালেট ডেটা এখনও এই ফোনে আছে। কিছু স্টোরেজ খালি করে আবার চেষ্টা করুন।</string>
+    <string name="wallet_recovery_continue">আবার শুরু করুন…</string>
+    <string name="wallet_recovery_confirm_title">নতুন ডেটাবেস দিয়ে শুরু করবেন?</string>
+    <string name="wallet_recovery_confirm_body">পুরনো ডেটাবেস প্রথমে এই ফোনে সংরক্ষণাগারে রাখা হয়। নতুন স্ক্যানের পর ব্যালেন্স ফিরে আসে, এতে কিছু সময় লাগতে পারে। DAO ও টোকেন কী পুনরুদ্ধার বাক্যাংশে নেই: সেগুলো সংরক্ষণাগারে থাকে এবং নতুন ওয়ালেটে থাকে না। অ্যাপের ডেটা মুছলে বা অ্যাপ আনইনস্টল করলে সংরক্ষণাগার মুছে যায়।</string>
+    <string name="wallet_recovery_confirm">সংরক্ষণ করে আবার শুরু করুন</string>
+    <string name="chat_share_clue_key_failed">ব্যক্তিগত পে কী শেয়ার করা যায়নি।</string>
+    <string name="chat_payment_notice_send_failed">পেমেন্ট ব্রডকাস্ট হয়েছে, কিন্তু পেমেন্ট নোটিশ পাঠানো যায়নি।</string>
 </resources>

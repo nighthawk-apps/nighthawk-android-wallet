@@ -50,6 +50,9 @@ class ChatPaymentTest {
             )
         assertNotNull(receipt)
         assertEquals("tx2", receipt?.txId)
+        assertEquals("2.5", receipt?.amount)
+        assertEquals("drk1recipient", receipt?.address)
+        assertEquals("hi", receipt?.memo)
     }
 
     @Test
