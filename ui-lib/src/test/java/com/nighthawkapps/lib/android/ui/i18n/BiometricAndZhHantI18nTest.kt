@@ -40,6 +40,38 @@ class BiometricAndZhHantI18nTest {
     }
 
     @Test
+    fun noLocaleShipsEnglishBiometricSettingsCopy() {
+        val defaultStrings = parse(File(mainRoot, "res/ui/restore/values/strings.xml"))
+        val localeFiles = localeStringFiles()
+        assertEquals(37, localeFiles.size)
+
+        val missingOrEnglish =
+            localeFiles.flatMap { file ->
+                val strings = parse(file)
+                val locale = file.parentFile?.name
+                BIOMETRIC_TRANSLATED_KEYS.mapNotNull { key ->
+                    val english = defaultStrings[key]
+                    val value = strings[key]
+                    when {
+                        english.isNullOrBlank() -> "values/$key missing from default strings"
+                        value.isNullOrBlank() -> "$locale/$key missing"
+                        value == english -> "$locale/$key still English: $value"
+                        else -> null
+                    }
+                }
+            }
+        assertEquals(emptyList<String>(), missingOrEnglish)
+
+        val bulgarian = parse(File(mainRoot, "res-i18n/values-bg/strings.xml"))
+        assertEquals("Включване на Face ID/Touch ID", bulgarian["enable_face_id_touch_id"])
+        assertEquals("Задаване/промяна на PIN код и биометрия", bulgarian["ns_security_text"])
+        val urdu = parse(File(mainRoot, "res-i18n/values-ur/strings.xml"))
+        assertEquals("Face ID/Touch ID فعال کریں", urdu["enable_face_id_touch_id"])
+        val german = parse(File(mainRoot, "res-i18n/values-de/strings.xml"))
+        assertEquals("Face ID/Touch ID aktivieren", german["enable_face_id_touch_id"])
+    }
+
+    @Test
     fun traditionalChinesePackExistsWithTraditionalCopy() {
         val pack = zhHantPack()
         assertTrue("zh-Hant pack missing under res-i18n", pack.isFile)
@@ -48,6 +80,9 @@ class BiometricAndZhHantI18nTest {
         val traditional = parse(pack)
         assertEquals(simplified.keys, traditional.keys)
         assertEquals("請驗證以繼續", traditional["biometric_backup_phrase_title"])
+        assertEquals("設定/更改 PIN 碼和生物識別", traditional["ns_security_text"])
+        assertEquals("啟用面容 ID/觸控 ID", traditional["enable_face_id_touch_id"])
+        assertEquals("面容 ID 觸控 ID 錯誤", traditional["dialog_bio_metric_not_enabled_title"])
         assertEquals("啟動標籤頁", traditional["default_home_tab_section_title"])
         assertEquals("賽博龐克", traditional["theme_variant_cyberpunk"])
         assertEquals("設定", traditional["ns_settings"])
@@ -64,7 +99,17 @@ class BiometricAndZhHantI18nTest {
         assertEquals(emptyList<String>(), simplifiedChars)
 
         val simplifiedPhrases =
-            listOf("请验证以继续", "启动标签页", "赛博朋克", "设置", "钱包", "网络隐私", "高级")
+            listOf(
+                "请验证以继续",
+                "设置/更改 PIN 码和生物识别",
+                "启用面容 ID/触控 ID",
+                "启动标签页",
+                "赛博朋克",
+                "设置",
+                "钱包",
+                "网络隐私",
+                "高级",
+            )
         val leftoverPhrases =
             traditional.flatMap { (key, value) ->
                 simplifiedPhrases.filter(value::contains).map { phrase -> "$key still Simplified: $phrase" }
@@ -105,6 +150,25 @@ class BiometricAndZhHantI18nTest {
     }
 
     private companion object {
+        val BIOMETRIC_TRANSLATED_KEYS =
+            listOf(
+                "biometric_backup_phrase_title",
+                "dialog_bio_metric_not_enabled_message",
+                "dialog_bio_metric_not_enabled_title",
+                "enable_face_id_touch_id",
+                "ns_bio_auth_failed",
+                "ns_bio_canceled",
+                "ns_bio_failed_code",
+                "ns_bio_lockout",
+                "ns_bio_lockout_permanent",
+                "ns_bio_negative",
+                "ns_bio_no_space",
+                "ns_bio_timeout",
+                "ns_bio_unavailable",
+                "ns_bio_user_canceled",
+                "ns_bio_vendor",
+                "ns_security_text",
+            )
         val SIMPLIFIED_ONLY =
             listOf(
                 "与",
