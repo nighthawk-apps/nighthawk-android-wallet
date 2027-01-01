@@ -158,6 +158,47 @@ class StringResourcesTest {
         assertTrue(conventions.readText().contains("localeFilters += stealthAndroidLocaleFilters"))
     }
 
+    @Test
+    fun everyTranslationPackIsKeptByTheLocaleFilter() {
+        val conventions =
+            listOf(
+                File("../build-conventions-stealth/src/main/kotlin/stealth.android-build-conventions.gradle.kts"),
+                File("build-conventions-stealth/src/main/kotlin/stealth.android-build-conventions.gradle.kts"),
+            ).first(File::isFile)
+        val filters =
+            Regex("\"([^\"]+)\"")
+                .findAll(
+                    conventions
+                        .readText()
+                        .substringAfter("stealthAndroidLocaleFilters =")
+                        .substringBefore(")"),
+                ).map { it.groupValues[1] }
+                .toSet()
+        val packs =
+            listOf(File("src/main/res-i18n"), File("ui-lib/src/main/res-i18n"))
+                .first(File::isDirectory)
+                .listFiles()
+                .orEmpty()
+                .filter { it.isDirectory && it.name.startsWith("values-") }
+        assertTrue(packs.map { it.name }.containsAll(listOf("values-pt-rBR", "values-zh-rCN", "values-zh-rTW")))
+        val dropped =
+            packs.filter { pack ->
+                pack.name.removePrefix("values-") !in filters
+            }
+        // aapt2 drops every language pack that is missing from localeFilters.
+        assertEquals(emptyList<String>(), dropped.map { it.name })
+        for (pack in packs) {
+            val translated =
+                pack
+                    .listFiles()
+                    .orEmpty()
+                    .filter { it.extension == "xml" }
+                    .map(::parse)
+            assertTrue(pack.name, translated.any { it["wallet_recovery_title"].isNullOrBlank().not() })
+        }
+        assertTrue(conventions.readText().contains("localeFilters += stealthAndroidLocaleFilters"))
+    }
+
     private fun specifiers(text: String): List<String> =
         SPECIFIER
             .findAll(text)

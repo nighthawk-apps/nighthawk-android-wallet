@@ -35,6 +35,7 @@ private val stealthAndroidLocaleFilters =
         "no",
         "pa",
         "pt",
+        "pt-rBR",
         "ro",
         "ru",
         "sa",
@@ -45,6 +46,7 @@ private val stealthAndroidLocaleFilters =
         "uk",
         "ur",
         "zh",
+        "zh-rCN",
         "zh-rTW",
     )
 
