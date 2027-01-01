@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -22,11 +23,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.nighthawkapps.lib.android.sdk.chat.DarkfiChatController
+import com.nighthawkapps.lib.android.sdk.chat.NhidBridge
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCliKeygen
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircContactCryptoConfig
 import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircCryptoManager
+import com.nighthawkapps.lib.android.sdk.chat.darkirc.DarkircDmPubkeyParser
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.common.SecureScreen
 import com.nighthawkapps.lib.android.ui.common.setSensitivePlainText
@@ -191,9 +196,18 @@ private fun AddContactDialog(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var nick by remember { mutableStateOf("") }
+    var autofilledNick by remember { mutableStateOf<String?>(null) }
     var theirPublic by remember { mutableStateOf("") }
     var mySecret by remember { mutableStateOf("") }
     var myPublic by remember { mutableStateOf("") }
+    val parsedCard =
+        remember(theirPublic) {
+            if (theirPublic.isBlank()) null else DarkircDmPubkeyParser.parseCard(theirPublic)
+        }
+    val cardError =
+        remember(theirPublic) {
+            if (theirPublic.isBlank()) null else NhidBridge.diagnoseCardError(theirPublic)
+        }
 
     MaterialAlertDialog(
         onDismissRequest = onDismiss,
@@ -202,7 +216,10 @@ private fun AddContactDialog(
             Column {
                 OutlinedTextField(
                     value = nick,
-                    onValueChange = { nick = it },
+                    onValueChange = { edited ->
+                        nick = edited
+                        autofilledNick = null
+                    },
                     label = { Text(stringResource(R.string.ns_chat_e2e_contact_nick)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
@@ -210,10 +227,55 @@ private fun AddContactDialog(
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
                     value = theirPublic,
-                    onValueChange = { theirPublic = it },
+                    onValueChange = { raw ->
+                        theirPublic = raw
+                        val parsedNick = DarkircDmPubkeyParser.parseCard(raw)?.nick
+                        val previousNick = nick
+                        val nextNick =
+                            nickAfterContactCardChange(previousNick, autofilledNick, parsedNick)
+                        nick = nextNick
+                        autofilledNick =
+                            autofilledNickAfterContactCardChange(
+                                previousNick,
+                                autofilledNick,
+                                nextNick,
+                                parsedNick,
+                            )
+                    },
                     label = { Text(stringResource(R.string.ns_chat_e2e_contact_their_public)) },
                     modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
+                    singleLine = false,
+                    maxLines = 4,
+                    isError = cardError != null,
+                    supportingText = {
+                        when {
+                            cardError != null -> {
+                                Text(
+                                    text = stringResource(cardError.resId),
+                                    color = MaterialTheme.colorScheme.error,
+                                )
+                            }
+
+                            parsedCard != null -> {
+                                Text(
+                                    text =
+                                        stringResource(
+                                            if (parsedCard.signatureVerified) {
+                                                R.string.ns_chat_card_signature_verified
+                                            } else {
+                                                R.string.ns_chat_card_unsigned
+                                            },
+                                        ),
+                                    color =
+                                        if (parsedCard.signatureVerified) {
+                                            MaterialTheme.colorScheme.primary
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                )
+                            }
+                        }
+                    },
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 OutlinedTextField(
@@ -222,6 +284,12 @@ private fun AddContactDialog(
                     label = { Text(stringResource(R.string.ns_chat_e2e_contact_my_secret)) },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
+                    visualTransformation = PasswordVisualTransformation(),
+                    keyboardOptions =
+                        KeyboardOptions(
+                            keyboardType = KeyboardType.Password,
+                            autoCorrectEnabled = false,
+                        ),
                 )
                 TextButton(
                     onClick = {

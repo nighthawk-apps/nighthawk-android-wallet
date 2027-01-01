@@ -54,6 +54,7 @@ import com.nighthawkapps.lib.android.ui.design.component.ListHeader
 import com.nighthawkapps.lib.android.ui.design.component.ListItem
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
 import com.nighthawkapps.lib.android.ui.screen.address.WalletAddressesTag
+import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 
 @Preview("WalletAddresses")
 @Composable
@@ -136,7 +137,7 @@ private fun WalletDetailAddresses(
             )
 
             Column(Modifier.fillMaxWidth()) {
-                val defaultAddress = walletAddresses.privateAddresses.firstOrNull().orEmpty()
+                val defaultAddress = walletAddresses.receiveAddress()
                 if (defaultAddress.isNotEmpty()) {
                     ExpandableRow(
                         title = stringResource(R.string.ns_private_address),

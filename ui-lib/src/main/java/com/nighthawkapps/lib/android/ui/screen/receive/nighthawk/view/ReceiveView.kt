@@ -33,7 +33,8 @@ fun ReceiveViewPreview() {
             ReceiveView(
                 onBack = {},
                 onCopyPrivateAddress = {},
-                onShowQrCode = {}
+                onShowQrCode = {},
+                onGenerateNewAddress = {},
             )
         }
     }
@@ -44,6 +45,7 @@ fun ReceiveView(
     onBack: () -> Unit,
     onShowQrCode: () -> Unit,
     onCopyPrivateAddress: () -> Unit,
+    onGenerateNewAddress: () -> Unit = {},
 ) {
     Column(
         modifier =
@@ -88,6 +90,15 @@ fun ReceiveView(
                 Modifier
                     .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
                     .clickable { onCopyPrivateAddress() }
+        )
+        SettingsListItem(
+            iconRes = R.drawable.ic_icon_scan_qr,
+            title = stringResource(id = R.string.ns_generate_new_address),
+            desc = stringResource(id = R.string.ns_generate_new_address_text),
+            modifier =
+                Modifier
+                    .heightIn(min = dimensionResource(id = R.dimen.setting_list_item_min_height))
+                    .clickable { onGenerateNewAddress() }
         )
     }
 }

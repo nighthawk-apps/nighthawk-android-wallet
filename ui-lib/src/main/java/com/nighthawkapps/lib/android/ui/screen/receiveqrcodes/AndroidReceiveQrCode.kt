@@ -27,6 +27,7 @@ fun WrapReceiveQrCodes(
         ReceiveQrCodes(
             walletAddresses = walletAddresses,
             onBack = onBack,
+            onGenerateNewAddress = { walletViewModel.generateNewAddress() },
         )
     }
 }

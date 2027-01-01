@@ -48,6 +48,7 @@ import com.nighthawkapps.lib.android.ui.design.component.OutlinedTextField
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.component.TitleLarge
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
+import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.receive.util.AndroidQrCodeImageGenerator
 import com.nighthawkapps.lib.android.ui.screen.receive.util.JvmQrCodeGenerator
@@ -58,7 +59,7 @@ import kotlin.math.roundToInt
 internal fun MainActivity.WrapRequest(goBack: () -> Unit) {
     val walletViewModel by viewModels<WalletViewModel>()
     val addresses = walletViewModel.addresses.collectAsStateWithLifecycle().value
-    val address = addresses?.privateAddresses?.firstOrNull().orEmpty()
+    val address = addresses?.receiveAddress().orEmpty()
     RequestMoneyScreen(
         receiveAddress = address,
         onBack = goBack,

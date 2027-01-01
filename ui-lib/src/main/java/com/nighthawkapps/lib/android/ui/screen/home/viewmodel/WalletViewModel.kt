@@ -27,6 +27,8 @@ import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.history.state.TransactionHistorySyncState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.screen.home.model.nextFailedSend
+import com.nighthawkapps.lib.android.ui.screen.home.model.preferredReceiveAddress
+import com.nighthawkapps.lib.android.ui.screen.home.model.withCurrentReceiveAddressFirst
 import com.nighthawkapps.lib.android.ui.screen.home.model.withSeenFailedSend
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
@@ -275,10 +277,41 @@ class WalletViewModel(
             .MutableSharedFlow<Unit>(replay = 1)
             .apply { tryEmit(Unit) }
 
+    /**
+     * Address returned by the last successful [generateNewAddress] for this synchronizer.
+     * Receive lists stay in insertion order, so this is what QR and copy must show.
+     */
+    private val generatedReceiveAddress = MutableStateFlow<GeneratedReceiveAddress?>(null)
+
+    private val persistedReceiveAddress =
+        flow {
+            emitAll(
+                EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.observe(
+                    EncryptedPreferenceSingleton.getInstance(application),
+                ),
+            )
+        }
+
     val addresses: StateFlow<DarkfiWalletAddresses?> =
-        combine(synchronizer, addressRefreshTrigger) { sync, _ ->
+        combine(
+            synchronizer,
+            addressRefreshTrigger,
+            generatedReceiveAddress,
+            persistedReceiveAddress,
+        ) { sync, _, generated, persisted ->
             withContext(Dispatchers.IO) {
-                sync?.walletAddresses()
+                val listed = sync?.walletAddresses() ?: return@withContext null
+                val inMemory =
+                    generated
+                        ?.takeIf { it.synchronizer === sync }
+                        ?.address
+                val preferred =
+                    preferredReceiveAddress(
+                        listed = listed.privateAddresses,
+                        inMemoryGenerated = inMemory,
+                        persisted = persisted,
+                    )
+                listed.withCurrentReceiveAddressFirst(preferred)
             }
         }.stateIn(
             viewModelScope,
@@ -395,9 +428,27 @@ class WalletViewModel(
         walletCoordinator.resetSdk()
     }
 
+    /**
+     * Derive the next receive sub-address and refresh [addresses] so Receive can show it.
+     * The native return value is the new address; list order still starts with the original.
+     * A missing synchronizer or a native failure leaves the previous address list in place.
+     */
     fun generateNewAddress() {
         viewModelScope.launch(Dispatchers.IO) {
-            synchronizer.value?.generateNewAddress()
+            val sync = synchronizer.value ?: return@launch
+            val generated =
+                runCatching { sync.generateNewAddress() }
+                    .onFailure { Twig.warn(it) { "generateNewAddress failed" } }
+                    .getOrNull()
+                    ?.trim()
+                    ?.takeIf { it.isNotEmpty() }
+            if (generated != null) {
+                generatedReceiveAddress.value = GeneratedReceiveAddress(sync, generated)
+                EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.putValue(
+                    EncryptedPreferenceSingleton.getInstance(getApplication()),
+                    generated,
+                )
+            }
             addressRefreshTrigger.tryEmit(Unit)
         }
     }
@@ -406,6 +457,11 @@ class WalletViewModel(
         AppWalletCoordinator.setUserAuthenticated(isUserAuthenticated)
     }
 }
+
+private data class GeneratedReceiveAddress(
+    val synchronizer: DarkfiSynchronizer,
+    val address: String,
+)
 
 sealed class SecretState {
     data object Loading : SecretState()

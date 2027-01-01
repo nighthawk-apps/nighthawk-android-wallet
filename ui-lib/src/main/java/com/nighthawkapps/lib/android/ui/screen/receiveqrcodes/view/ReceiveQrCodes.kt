@@ -44,6 +44,7 @@ import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBar
 import com.nighthawkapps.lib.android.ui.design.component.NighthawkTopBarLeading
 import com.nighthawkapps.lib.android.ui.design.component.PrimaryButton
 import com.nighthawkapps.lib.android.ui.design.theme.WalletTheme
+import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 import com.nighthawkapps.lib.android.ui.screen.receive.util.AndroidQrCodeImageGenerator
 import com.nighthawkapps.lib.android.ui.screen.receive.util.JvmQrCodeGenerator
 import com.nighthawkapps.lib.android.ui.screen.receiveqrcodes.QRAddressPagerItem
@@ -61,6 +62,7 @@ fun ReceiveQrCodesPreview() {
                         privateAddresses = listOf("preview_default_address"),
                     ),
                 onBack = {},
+                onGenerateNewAddress = {},
             )
         }
     }
@@ -86,19 +88,20 @@ fun QrAddressCardPreview() {
 }
 
 private val DEFAULT_QR_CODE_SIZE = 180.dp
-private const val QR_CARD_HEIGHT_PER = 0.8f
+private const val QR_CARD_HEIGHT_PER = 0.68f
 
 @Composable
 fun ReceiveQrCodes(
     walletAddresses: DarkfiWalletAddresses,
     onBack: () -> Unit,
+    onGenerateNewAddress: () -> Unit = {},
 ) {
     Twig.debug { "WalletAddresses $walletAddresses" }
     val clipboard = LocalClipboard.current
     val clipboardScope = rememberCoroutineScope()
     val context = LocalContext.current
     val copiedMessage = stringResource(R.string.ns_copied)
-    val defaultAddress = walletAddresses.privateAddresses.firstOrNull().orEmpty()
+    val defaultAddress = walletAddresses.receiveAddress()
     Column(
         modifier =
             Modifier
@@ -150,6 +153,12 @@ fun ReceiveQrCodes(
                 }
             )
         }
+        Spacer(modifier = Modifier.height(16.dp))
+        PrimaryButton(
+            onClick = onGenerateNewAddress,
+            text = stringResource(id = R.string.ns_generate_new_address),
+            modifier = Modifier.align(Alignment.CenterHorizontally),
+        )
     }
 }
 
