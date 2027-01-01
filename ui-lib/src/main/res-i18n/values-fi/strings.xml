@@ -108,6 +108,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Luo uusi osoite</string>
+    <string name="ns_generate_new_address_done">Uusi osoite luotu</string>
+    <string name="ns_generate_new_address_text">Luo tälle lompakolle uusi vastaanoton alaosoite.</string>
+    <string name="ns_receive_lookahead_limit">Ylimääräisten vastaanotto-osoitteiden raja tuli täyteen. Sen sijaan näytetään olemassa oleva osoite.</string>
+    <string name="ns_receive_addresses_load_failed">Vastaanotto-osoitteita ei voitu ladata. Uutta osoitetta ei luotu. Yritä uudelleen.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +865,7 @@
     <string name="ns_wallet_mesh_chat_only">Lompakko ei ole yhdistetty. Mesh on päällä vain chatia varten.</string>
     <string name="scan_header">Skannaa DRK-maksun QR</string>
     <string name="scan_hint">Skannaa DarkFi-tyylisiä maksu-URI-osoitteita tai QR-koodeina annettuja DRK-osoitteita.</string>
+    <string name="scan_loading">Ladataan lompakkoa…</string>
     <string name="scan_validation_invalid_address">Skannattu DRK-osoite on virheellinen.</string>
     <string name="send_amount_label">Summa</string>
     <string name="send_body_unavailable">Tässä koontiversiossa ei ole lompakkokirjastoa tämän laitteen suorittimelle, joten lähettäminen on pois käytöstä.</string>

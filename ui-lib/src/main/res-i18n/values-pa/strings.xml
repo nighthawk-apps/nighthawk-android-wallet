@@ -110,6 +110,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">ਨਵਾਂ ਪਤਾ ਬਣਾਓ</string>
+    <string name="ns_generate_new_address_done">ਨਵਾਂ ਪਤਾ ਬਣ ਗਿਆ</string>
+    <string name="ns_generate_new_address_text">ਇਸ ਵਾਲਿਟ ਲਈ ਨਵਾਂ ਪ੍ਰਾਪਤੀ ਉਪ-ਪਤਾ ਬਣਾਓ।</string>
+    <string name="ns_receive_lookahead_limit">ਵਾਧੂ ਪ੍ਰਾਪਤੀ ਪਤਿਆਂ ਦੀ ਸੀਮਾ ਪੂਰੀ ਹੋ ਗਈ ਹੈ। ਇਸ ਦੀ ਬਜਾਏ ਮੌਜੂਦਾ ਪਤਾ ਵਿਖਾਇਆ ਜਾ ਰਿਹਾ ਹੈ।</string>
+    <string name="ns_receive_addresses_load_failed">ਪ੍ਰਾਪਤ ਕਰਨ ਵਾਲੇ ਪਤੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਕੋਈ ਨਵਾਂ ਪਤਾ ਨਹੀਂ ਬਣਾਇਆ ਗਿਆ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +867,7 @@
     <string name="ns_wallet_mesh_chat_only">ਵਾਲਿਟ ਡਿਸਕਨੈਕਟ ਹੈ। ਮੈਸ਼ ਸਿਰਫ਼ ਚੈਟ ਲਈ ਚਾਲੂ ਹੈ।</string>
     <string name="scan_header">DRK ਭੁਗਤਾਨ QR ਸਕੈਨ ਕਰੋ</string>
     <string name="scan_hint">QR ਕੋਡ ਵਜੋਂ ਦਿੱਤੇ DarkFi-ਸਟਾਈਲ ਭੁਗਤਾਨ URI ਜਾਂ DRK ਪਤੇ ਸਕੈਨ ਕਰੋ।</string>
+    <string name="scan_loading">ਵਾਲਿਟ ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…</string>
     <string name="scan_validation_invalid_address">ਸਕੈਨ ਕੀਤਾ DRK ਪਤਾ ਅਵੈਧ ਹੈ।</string>
     <string name="send_amount_label">ਰਕਮ</string>
     <string name="send_body_unavailable">ਇਸ ਬਿਲਡ ਵਿੱਚ ਇਸ ਡਿਵਾਈਸ ਦੇ ਪ੍ਰੋਸੈਸਰ ਲਈ ਵਾਲਿਟ ਲਾਇਬ੍ਰੇਰੀ ਨਹੀਂ, ਇਸ ਲਈ ਭੇਜਣਾ ਬੰਦ ਹੈ।</string>

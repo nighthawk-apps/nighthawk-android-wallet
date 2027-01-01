@@ -110,6 +110,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">కొత్త చిరునామాను సృష్టించండి</string>
+    <string name="ns_generate_new_address_done">కొత్త చిరునామా సృష్టించబడింది</string>
+    <string name="ns_generate_new_address_text">ఈ వాలెట్ కోసం కొత్త స్వీకరణ ఉప-చిరునామాను సృష్టించండి.</string>
+    <string name="ns_receive_lookahead_limit">అదనపు స్వీకరణ చిరునామాల పరిమితి చేరుకుంది. బదులుగా ఇప్పటికే ఉన్న చిరునామా చూపబడుతుంది.</string>
+    <string name="ns_receive_addresses_load_failed">స్వీకరించే చిరునామాలను లోడ్ చేయడం సాధ్యపడలేదు. కొత్త చిరునామా ఏదీ సృష్టించబడలేదు. దయచేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +867,7 @@
     <string name="ns_wallet_mesh_chat_only">వాలెట్ డిస్‌కనెక్ట్ అయింది. Mesh చాట్ కోసం మాత్రమే ఆన్.</string>
     <string name="scan_header">DRK చెల్లింపు QR స్కాన్ చేయండి</string>
     <string name="scan_hint">QR కోడ్‌లుగా ఉన్న DarkFi-శైలి చెల్లింపు URIలు లేదా DRK చిరునామాలను స్కాన్ చేయండి.</string>
+    <string name="scan_loading">వాలెట్ లోడ్ అవుతోంది…</string>
     <string name="scan_validation_invalid_address">చెల్లని DRK చిరునామా స్కాన్ అయింది.</string>
     <string name="send_amount_label">మొత్తం</string>
     <string name="send_body_unavailable">ఈ బిల్డ్‌లో ఈ పరికర ప్రాసెసర్ కోసం వాలెట్ లైబ్రరీ లేదు, కాబట్టి పంపడం ఆఫ్.</string>

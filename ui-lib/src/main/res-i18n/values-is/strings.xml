@@ -110,6 +110,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Búa til nýtt vistfang</string>
+    <string name="ns_generate_new_address_done">Nýtt vistfang búið til</string>
+    <string name="ns_generate_new_address_text">Búðu til nýtt móttök undirvistfang fyrir þetta veski.</string>
+    <string name="ns_receive_lookahead_limit">Hámarki aukalegra móttökuvistfanga er náð. Núverandi vistfang er sýnt í staðinn.</string>
+    <string name="ns_receive_addresses_load_failed">Ekki tókst að hlaða móttökuvistföngum. Ekkert nýtt vistfang var búið til. Reyndu aftur.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +867,7 @@
     <string name="ns_wallet_mesh_chat_only">Veski aftengt. Mesh er aðeins virkt fyrir spjall.</string>
     <string name="scan_header">Skanna QR fyrir DRK-greiðslu</string>
     <string name="scan_hint">Skannaðu greiðslu-URI í DarkFi-stíl eða DRK-vistföng sem sýnd eru sem QR-kóðar.</string>
+    <string name="scan_loading">Hleður veski…</string>
     <string name="scan_validation_invalid_address">Ógilt DRK-vistfang skannað.</string>
     <string name="send_amount_label">Upphæð</string>
     <string name="send_body_unavailable">Þessi útgáfa inniheldur ekki forritasafn veskisins fyrir örgjörva þessa tækis, svo slökkt er á sendingu.</string>

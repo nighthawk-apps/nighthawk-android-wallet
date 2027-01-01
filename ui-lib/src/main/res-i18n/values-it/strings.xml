@@ -121,6 +121,11 @@
     <string name="ns_enhancing">Miglioramento</string>
     <string name="ns_preparing_scan">Preparazione della scansione</string>
     <string name="ns_finalizing">Finalizzazione</string>
+    <string name="ns_generate_new_address">Genera nuovo indirizzo</string>
+    <string name="ns_generate_new_address_done">Nuovo indirizzo generato</string>
+    <string name="ns_generate_new_address_text">Crea un nuovo sottoindirizzo di ricezione per questo portafoglio.</string>
+    <string name="ns_receive_lookahead_limit">È stato raggiunto il limite di indirizzi di ricezione extra. Viene mostrato un indirizzo esistente.</string>
+    <string name="ns_receive_addresses_load_failed">Impossibile caricare gli indirizzi di ricezione. Non è stato generato alcun nuovo indirizzo. Riprova.</string>
     <string name="ns_swipe_left">Scorri a sinistra per mostrare i tuoi asset</string>
     <string name="ns_around">circa %s</string>
     <string name="ns_address_kind_confidential">Indirizzo riservato</string>
@@ -532,6 +537,7 @@
     <string name="scan_back_content_description">Indietro</string>
     <string name="scan_preview_content_description">Fotocamera</string>
     <string name="scan_hint">Scansiona URI di pagamento in stile DarkFi o indirizzi DRK mostrati come codici QR.</string>
+    <string name="scan_loading">Caricamento del portafoglio…</string>
     <string name="scan_settings_button">Abilita l\'autorizzazione fotocamera</string>
     <string name="scan_settings_open_failed">Impossibile avviare l\'app Impostazioni.</string>
     <string name="scan_setup_failed">Impossibile avviare lo scanner QR.</string>

@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiWalletAddresses
 import com.nighthawkapps.lib.android.ui.MainActivity
+import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.receive.view.Receive as ReceiveScreen
 
@@ -52,7 +53,7 @@ internal fun WrapReceive(
         // Display loading indicator
     } else {
         ReceiveScreen(
-            depositUriPrimary = walletAddresses.privateAddresses.firstOrNull().orEmpty(),
+            depositUriPrimary = walletAddresses.receiveAddress(),
             onBack = onBack,
             onAddressDetails = onAddressDetails,
         )

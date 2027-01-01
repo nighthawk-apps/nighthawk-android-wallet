@@ -359,6 +359,11 @@
     <string name="ns_fiat_currency">Фиатная валюта</string>
     <string name="ns_fiat_currency_body">Цены в фиатной валюте по умолчанию выключены. Если их включить, они загружаются через ту же сеть, что и кошелёк (Nym или Tor, если вы не выбрали прямое подключение).</string>
     <string name="ns_finalizing">Завершение</string>
+    <string name="ns_generate_new_address">Создать новый адрес</string>
+    <string name="ns_generate_new_address_done">Новый адрес создан</string>
+    <string name="ns_generate_new_address_text">Создайте новый подадрес получения для этого кошелька.</string>
+    <string name="ns_receive_lookahead_limit">Достигнут лимит дополнительных адресов получения. Вместо нового показан существующий адрес.</string>
+    <string name="ns_receive_addresses_load_failed">Не удалось загрузить адреса для получения. Новый адрес не создан. Повторите попытку.</string>
     <string name="ns_get_started">Начать</string>
     <string name="ns_host">Хост</string>
     <string name="ns_landing_footer">Это приложение — свободное ПО. Лицензии перечислены в разделе Настройки &gt; О приложении &gt; Лицензии.</string>
@@ -528,6 +533,7 @@
     <string name="scan_back_content_description">Назад</string>
     <string name="scan_header">Сканировать QR платежа DRK</string>
     <string name="scan_hint">Сканируйте URI платежей в стиле DarkFi или адреса DRK в виде QR-кодов.</string>
+    <string name="scan_loading">Загрузка кошелька…</string>
     <string name="scan_preview_content_description">Камера</string>
     <string name="scan_settings_button">Разрешить камеру</string>
     <string name="scan_settings_open_failed">Не удалось открыть приложение «Настройки».</string>

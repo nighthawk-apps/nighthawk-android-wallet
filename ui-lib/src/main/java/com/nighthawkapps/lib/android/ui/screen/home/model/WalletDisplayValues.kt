@@ -89,9 +89,11 @@ data class WalletDisplayValues(
                 statusText =
                     context.getString(
                         R.string.home_status_error,
-                        it.causeMessage()
-                            ?: it.stackTraceSnippet()
-                            ?: context.getString(R.string.home_status_error_unknown),
+                        WalletErrorUi.userFacingDetail(
+                            error = it,
+                            connectionFallback = context.getString(R.string.home_status_error_connection),
+                            unknownFallback = context.getString(R.string.home_status_error_unknown),
+                        ),
                     )
             }
 

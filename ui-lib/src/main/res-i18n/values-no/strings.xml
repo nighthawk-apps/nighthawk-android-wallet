@@ -108,6 +108,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Generer ny adresse</string>
+    <string name="ns_generate_new_address_done">Ny adresse opprettet</string>
+    <string name="ns_generate_new_address_text">Opprett en ny mottaksunderadresse for denne lommeboken.</string>
+    <string name="ns_receive_lookahead_limit">Grensen for ekstra mottaksadresser er nådd. En eksisterende adresse vises i stedet.</string>
+    <string name="ns_receive_addresses_load_failed">Kunne ikke laste inn mottakeradressene. Ingen ny adresse ble opprettet. Prøv igjen.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +865,7 @@
     <string name="ns_wallet_mesh_chat_only">Lommeboken er frakoblet. Mesh er på, bare for chat.</string>
     <string name="scan_header">Skann en DRK-betalings-QR</string>
     <string name="scan_hint">Skann DarkFi-betalings-URI-er eller DRK-adresser vist som QR-koder.</string>
+    <string name="scan_loading">Laster lommebok…</string>
     <string name="scan_validation_invalid_address">Ugyldig DRK-adresse skannet.</string>
     <string name="send_amount_label">Beløp</string>
     <string name="send_body_unavailable">Denne versjonen har ikke lommebokbiblioteket for denne enhetens prosessor, så sending er av.</string>

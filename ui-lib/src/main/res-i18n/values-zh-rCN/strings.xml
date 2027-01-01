@@ -373,6 +373,11 @@
     <string name="ns_fiat_currency">法币</string>
     <string name="ns_fiat_currency_body">法币价格默认关闭。开启后，会通过与钱包相同的网络获取价格（Nym 或 Tor，除非你选择了直连）。</string>
     <string name="ns_finalizing">正在完成</string>
+    <string name="ns_generate_new_address">生成新地址</string>
+    <string name="ns_generate_new_address_done">已生成新地址</string>
+    <string name="ns_generate_new_address_text">为此钱包创建一个新的收款子地址。</string>
+    <string name="ns_receive_lookahead_limit">额外收款地址已达上限。将改为显示现有地址。</string>
+    <string name="ns_receive_addresses_load_failed">无法加载收款地址。未生成新地址。请重试。</string>
     <string name="ns_get_started">开始使用</string>
     <string name="ns_host">主机</string>
     <string name="ns_landing_footer">本应用是自由软件。许可列在「设置 &gt; 关于 &gt; 许可」中。</string>
@@ -544,6 +549,7 @@
     <string name="scan_back_content_description">返回</string>
     <string name="scan_header">扫描 DRK 付款二维码</string>
     <string name="scan_hint">扫描以二维码显示的 DarkFi 样式付款 URI 或 DRK 地址。</string>
+    <string name="scan_loading">正在加载钱包…</string>
     <string name="scan_preview_content_description">相机</string>
     <string name="scan_settings_button">开启相机权限</string>
     <string name="scan_settings_open_failed">无法打开设置。</string>

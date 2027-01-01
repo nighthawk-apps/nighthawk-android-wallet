@@ -373,6 +373,11 @@
     <string name="ns_fiat_currency">Moeda fiduciária</string>
     <string name="ns_fiat_currency_body">Os preços em moeda fiduciária estão desligados por predefinição. Quando ligados, são obtidos pela mesma rede da carteira (Nym ou Tor, a menos que tenha escolhido Direto).</string>
     <string name="ns_finalizing">Finalizando</string>
+    <string name="ns_generate_new_address">Gerar novo endereço</string>
+    <string name="ns_generate_new_address_done">Novo endereço gerado</string>
+    <string name="ns_generate_new_address_text">Crie um novo subendereço de receção para esta carteira.</string>
+    <string name="ns_receive_lookahead_limit">O limite de endereços extra de receção foi atingido. É mostrado um endereço existente.</string>
+    <string name="ns_receive_addresses_load_failed">Não foi possível carregar os endereços de recebimento. Nenhum endereço novo foi gerado. Tente novamente.</string>
     <string name="ns_get_started">Começar</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Este app é software livre. As licenças estão em Configurações &gt; Sobre &gt; Licenças.</string>
@@ -544,6 +549,7 @@
     <string name="scan_back_content_description">Voltar</string>
     <string name="scan_header">Escanear um QR de pagamento DRK</string>
     <string name="scan_hint">Escaneie URIs de pagamento no estilo DarkFi ou endereços DRK apresentados como QR code.</string>
+    <string name="scan_loading">A carregar a carteira…</string>
     <string name="scan_preview_content_description">Câmera</string>
     <string name="scan_settings_button">Ativar a permissão da câmera</string>
     <string name="scan_settings_open_failed">Não foi possível abrir o app Configurações.</string>

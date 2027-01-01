@@ -303,6 +303,12 @@ class NativeDarkfiSynchronizer internal constructor(
             handle.primaryDepositAddress()
         }
 
+    override fun addressesForGeneration(): List<String> =
+        handle
+            .listAddresses()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+
     override fun generateNewAddress(): String = handle.generateNewAddress()
 
     override fun setUnifomrV4Enabled(enabled: Boolean) {

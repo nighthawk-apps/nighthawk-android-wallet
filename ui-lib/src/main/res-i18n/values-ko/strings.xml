@@ -373,6 +373,11 @@
     <string name="ns_fiat_currency">법정화폐</string>
     <string name="ns_fiat_currency_body">법정화폐 가격은 기본으로 꺼져 있습니다. 켜면 지갑과 같은 네트워크(직접 연결을 선택하지 않았다면 Nym 또는 Tor)로 가격을 가져옵니다.</string>
     <string name="ns_finalizing">마무리 중</string>
+    <string name="ns_generate_new_address">새 주소 생성</string>
+    <string name="ns_generate_new_address_done">새 주소를 생성했습니다</string>
+    <string name="ns_generate_new_address_text">이 지갑의 새 수신 하위 주소를 만듭니다.</string>
+    <string name="ns_receive_lookahead_limit">추가 수신 주소 한도에 도달했습니다. 대신 기존 주소를 표시합니다.</string>
+    <string name="ns_receive_addresses_load_failed">수신 주소를 불러오지 못했습니다. 새 주소가 생성되지 않았습니다. 다시 시도해 주세요.</string>
     <string name="ns_get_started">시작하기</string>
     <string name="ns_host">호스트</string>
     <string name="ns_landing_footer">이 앱은 자유 소프트웨어입니다. 라이선스는 설정 &gt; 정보 &gt; 라이선스에 있습니다.</string>
@@ -544,6 +549,7 @@
     <string name="scan_back_content_description">뒤로</string>
     <string name="scan_header">DRK 결제 QR 스캔</string>
     <string name="scan_hint">QR 코드로 된 DarkFi 형식 결제 URI 또는 DRK 주소를 스캔합니다.</string>
+    <string name="scan_loading">지갑을 불러오는 중…</string>
     <string name="scan_preview_content_description">카메라</string>
     <string name="scan_settings_button">카메라 권한 허용</string>
     <string name="scan_settings_open_failed">설정 앱을 열 수 없습니다.</string>

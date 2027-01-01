@@ -474,13 +474,18 @@ fun WalletView(
             onRequestMoney = onRequestMoney,
         )
 
-        // Bottom Transactions View
-        if (transactionSnapshot.isNotEmpty()) {
-            BodyMedium(
-                text = stringResource(id = R.string.ns_recent_activity),
-                color = WalletTheme.colors.secondaryTitleText
+        // Bottom Transactions View — always reachable, including the empty wallet.
+        BodyMedium(
+            text = stringResource(id = R.string.ns_recent_activity),
+            color = WalletTheme.colors.secondaryTitleText
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        if (transactionSnapshot.isEmpty()) {
+            BodySmall(
+                text = stringResource(id = R.string.history_empty),
+                color = WalletTheme.colors.secondaryTitleText,
             )
-            Spacer(modifier = Modifier.height(4.dp))
+        } else {
             transactionSnapshot.take(2).toImmutableList().forEach { transactionOverview ->
                 TransactionOverviewHistoryRow(
                     transactionOverview = transactionOverview,
@@ -491,22 +496,22 @@ fun WalletView(
                     onItemLongClick = onLongItemClick
                 )
             }
-            Spacer(modifier = Modifier.height(10.dp))
-            Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 40.dp)
-                        .clickable { onViewTransactionHistory() },
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TitleMedium(text = stringResource(id = R.string.ns_view_all_transactions))
-                Icon(
-                    imageVector = ImageVector.vectorResource(id = sketchIcon(R.drawable.ic_arrow_right)),
-                    contentDescription = null
-                )
-            }
+        }
+        Spacer(modifier = Modifier.height(10.dp))
+        Row(
+            modifier =
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 40.dp)
+                    .clickable { onViewTransactionHistory() },
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TitleMedium(text = stringResource(id = R.string.ns_view_all_transactions))
+            Icon(
+                imageVector = ImageVector.vectorResource(id = sketchIcon(R.drawable.ic_arrow_right)),
+                contentDescription = null
+            )
         }
 
         if (isKeepScreenOnWhileSyncing == true && isSyncing(walletSnapshot.status)) {

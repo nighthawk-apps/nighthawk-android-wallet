@@ -359,6 +359,11 @@
     <string name="ns_fiat_currency">फ़िएट मुद्रा</string>
     <string name="ns_fiat_currency_body">फ़िएट कीमतें डिफ़ॉल्ट रूप से बंद हैं। चालू करने पर कीमतें उसी नेटवर्क से आती हैं जिसका वॉलेट उपयोग करता है (Nym या Tor, जब तक आपने सीधा कनेक्शन न चुना हो)।</string>
     <string name="ns_finalizing">अंतिम रूप दिया जा रहा है</string>
+    <string name="ns_generate_new_address">नया पता बनाएँ</string>
+    <string name="ns_generate_new_address_done">नया पता बन गया</string>
+    <string name="ns_generate_new_address_text">इस वॉलेट के लिए एक नया प्राप्ति उप-पता बनाएँ।</string>
+    <string name="ns_receive_lookahead_limit">अतिरिक्त प्राप्ति पतों की सीमा पूरी हो गई है। इसके बजाय एक मौजूदा पता दिखाया जा रहा है।</string>
+    <string name="ns_receive_addresses_load_failed">प्राप्त करने वाले पते लोड नहीं हो सके। कोई नया पता नहीं बनाया गया। कृपया फिर से कोशिश करें।</string>
     <string name="ns_get_started">शुरू करें</string>
     <string name="ns_host">होस्ट</string>
     <string name="ns_landing_footer">यह ऐप मुफ़्त सॉफ़्टवेयर है। लाइसेंस सेटिंग्स &gt; परिचय &gt; लाइसेंस में सूचीबद्ध हैं।</string>
@@ -528,6 +533,7 @@
     <string name="scan_back_content_description">वापस</string>
     <string name="scan_header">DRK भुगतान QR स्कैन करें</string>
     <string name="scan_hint">QR कोड के रूप में दिए DarkFi-शैली भुगतान URI या DRK पते स्कैन करें।</string>
+    <string name="scan_loading">वॉलेट लोड हो रहा है…</string>
     <string name="scan_preview_content_description">कैमरा</string>
     <string name="scan_settings_button">कैमरा अनुमति दें</string>
     <string name="scan_settings_open_failed">सेटिंग्स ऐप नहीं खुल सका।</string>

@@ -373,6 +373,11 @@
     <string name="ns_fiat_currency">Mata Uang Fiat</string>
     <string name="ns_fiat_currency_body">Harga fiat nonaktif secara bawaan. Saat aktif, harga diambil lewat jaringan yang sama dengan dompet (Nym atau Tor, kecuali Anda memilih Langsung).</string>
     <string name="ns_finalizing">Menyelesaikan</string>
+    <string name="ns_generate_new_address">Buat alamat baru</string>
+    <string name="ns_generate_new_address_done">Alamat baru dibuat</string>
+    <string name="ns_generate_new_address_text">Buat subalamat penerima baru untuk dompet ini.</string>
+    <string name="ns_receive_lookahead_limit">Batas alamat penerima tambahan telah tercapai. Alamat yang sudah ada ditampilkan sebagai gantinya.</string>
+    <string name="ns_receive_addresses_load_failed">Alamat penerima tidak dapat dimuat. Tidak ada alamat baru yang dibuat. Silakan coba lagi.</string>
     <string name="ns_get_started">Mulai</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Aplikasi ini perangkat lunak bebas. Lisensi tercantum di Pengaturan &gt; Tentang &gt; Lisensi.</string>
@@ -544,6 +549,7 @@
     <string name="scan_back_content_description">Kembali</string>
     <string name="scan_header">Pindai QR pembayaran DRK</string>
     <string name="scan_hint">Pindai URI pembayaran gaya DarkFi atau alamat DRK yang ditampilkan sebagai kode QR.</string>
+    <string name="scan_loading">Memuat dompet…</string>
     <string name="scan_preview_content_description">Kamera</string>
     <string name="scan_settings_button">Aktifkan izin kamera</string>
     <string name="scan_settings_open_failed">Tidak dapat membuka aplikasi Pengaturan.</string>

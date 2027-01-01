@@ -21,6 +21,12 @@ object EncryptedPreferenceKeys {
     /** Failed sends the user was already told about: transaction hashes, separated by commas. */
     val SEEN_FAILED_SENDS = StringPreferenceDefault(PreferenceKey("seen_failed_sends"), "")
 
+    /**
+     * Latest receive address from Generate new address. Survives process death so
+     * Receive does not fall back to the original insertion-order address.
+     */
+    val CURRENT_RECEIVE_ADDRESS = StringPreferenceDefault(PreferenceKey("current_receive_address"), "")
+
     val SELECTED_SERVER = StringPreferenceDefault(PreferenceKey("selected_server"), "default")
 
     val DARKFI_ENDPOINT_PRESET =

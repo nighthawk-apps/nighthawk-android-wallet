@@ -2,15 +2,20 @@ package com.nighthawkapps.lib.android.ui.screen.scan
 
 import androidx.activity.ComponentActivity
 import androidx.activity.viewModels
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.core.net.toUri
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nighthawkapps.lib.android.global.DeepLinkUtil
 import com.nighthawkapps.lib.android.sdk.wallet.DarkfiAmountFormatter
-import com.nighthawkapps.lib.android.sdk.wallet.isDarkfiAddress
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
@@ -21,11 +26,13 @@ import kotlinx.coroutines.launch
 @Composable
 internal fun MainActivity.WrapScanValidator(
     onScanValid: (address: String, amountDisplay: String?, memo: String?) -> Unit,
+    onScanContactCard: (uri: String) -> Unit,
     goBack: () -> Unit
 ) {
     WrapScan(
         this,
         onScanValid = onScanValid,
+        onScanContactCard = onScanContactCard,
         goBack = goBack
     )
 }
@@ -34,6 +41,7 @@ internal fun MainActivity.WrapScanValidator(
 fun WrapScan(
     activity: ComponentActivity,
     onScanValid: (address: String, amountDisplay: String?, memo: String?) -> Unit,
+    onScanContactCard: (uri: String) -> Unit,
     goBack: () -> Unit
 ) {
     val walletViewModel by activity.viewModels<WalletViewModel>()
@@ -44,24 +52,37 @@ fun WrapScan(
     val scope = rememberCoroutineScope()
 
     if (synchronizer == null) {
-        // Display loading indicator
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center,
+        ) {
+            val loadingLabel = stringResource(R.string.scan_loading)
+            CircularProgressIndicator(
+                modifier = Modifier.semantics { contentDescription = loadingLabel },
+            )
+        }
     } else {
         Scan(
             snackbarHostState = snackbarHostState,
             onBack = goBack,
             onScanned = { result ->
                 scope.launch {
-                    val sendDeepLinkData = DeepLinkUtil.getSendDeepLinkData(result.toUri())
-                    val address = sendDeepLinkData?.address ?: result
-                    val amountDisplay =
-                        sendDeepLinkData?.amount?.let { DarkfiAmountFormatter.formatAtomic(it) }
-                    val memo = sendDeepLinkData?.memo
-                    if (isDarkfiAddress(address)) {
-                        onScanValid(address, amountDisplay, memo)
-                    } else {
-                        snackbarHostState.showSnackbar(
-                            message = activity.getString(R.string.scan_validation_invalid_address)
-                        )
+                    when (val route = ScanQrRoute.classify(result)) {
+                        is ScanQrRoute.ContactCard -> {
+                            onScanContactCard(route.uri)
+                        }
+
+                        is ScanQrRoute.Payment -> {
+                            val amountDisplay =
+                                route.amountAtomic?.let { DarkfiAmountFormatter.formatAtomic(it) }
+                            onScanValid(route.address, amountDisplay, route.memo)
+                        }
+
+                        ScanQrRoute.Invalid -> {
+                            snackbarHostState.showSnackbar(
+                                message = activity.getString(R.string.scan_validation_invalid_address)
+                            )
+                        }
                     }
                 }
             },

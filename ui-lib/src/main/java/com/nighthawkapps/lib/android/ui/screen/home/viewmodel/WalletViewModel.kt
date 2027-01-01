@@ -27,6 +27,9 @@ import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.history.state.TransactionHistorySyncState
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.screen.home.model.nextFailedSend
+import com.nighthawkapps.lib.android.ui.screen.home.model.preferredReceiveAddress
+import com.nighthawkapps.lib.android.ui.screen.home.model.requestReceiveAddress
+import com.nighthawkapps.lib.android.ui.screen.home.model.withCurrentReceiveAddressFirst
 import com.nighthawkapps.lib.android.ui.screen.home.model.withSeenFailedSend
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
@@ -35,9 +38,12 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flatMapLatest
@@ -59,6 +65,13 @@ class WalletViewModel(
     private val walletCoordinator = AppWalletCoordinator.get(application)
 
     private val persistWalletMutex = Mutex()
+
+    private val generateAddressMutex = Mutex()
+
+    private val _generateAddressFeedback =
+        MutableSharedFlow<GenerateAddressFeedback>(extraBufferCapacity = 1)
+    val generateAddressFeedback: SharedFlow<GenerateAddressFeedback> =
+        _generateAddressFeedback.asSharedFlow()
 
     private val _endpointSaveError = MutableStateFlow<String?>(null)
     val endpointSaveError: StateFlow<String?> = _endpointSaveError
@@ -275,10 +288,41 @@ class WalletViewModel(
             .MutableSharedFlow<Unit>(replay = 1)
             .apply { tryEmit(Unit) }
 
+    /**
+     * Address returned by the last successful [generateNewAddress] for this synchronizer.
+     * Receive lists stay in insertion order, so this is what QR and copy must show.
+     */
+    private val generatedReceiveAddress = MutableStateFlow<GeneratedReceiveAddress?>(null)
+
+    private val persistedReceiveAddress =
+        flow {
+            emitAll(
+                EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.observe(
+                    EncryptedPreferenceSingleton.getInstance(application),
+                ),
+            )
+        }
+
     val addresses: StateFlow<DarkfiWalletAddresses?> =
-        combine(synchronizer, addressRefreshTrigger) { sync, _ ->
+        combine(
+            synchronizer,
+            addressRefreshTrigger,
+            generatedReceiveAddress,
+            persistedReceiveAddress,
+        ) { sync, _, generated, persisted ->
             withContext(Dispatchers.IO) {
-                sync?.walletAddresses()
+                val listed = sync?.walletAddresses() ?: return@withContext null
+                val inMemory =
+                    generated
+                        ?.takeIf { it.synchronizer === sync }
+                        ?.address
+                val preferred =
+                    preferredReceiveAddress(
+                        listed = listed.privateAddresses,
+                        inMemoryGenerated = inMemory,
+                        persisted = persisted,
+                    )
+                listed.withCurrentReceiveAddressFirst(preferred)
             }
         }.stateIn(
             viewModelScope,
@@ -395,16 +439,76 @@ class WalletViewModel(
         walletCoordinator.resetSdk()
     }
 
+    /**
+     * Derive the next receive sub-address, or reuse one inside the restore lookahead
+     * window, then refresh [addresses] so Receive can show it. Both generate buttons
+     * share this path. A missing synchronizer or a native failure leaves the previous
+     * address list in place. If the existing addresses cannot be listed, no address
+     * is derived and an error is shown.
+     */
     fun generateNewAddress() {
         viewModelScope.launch(Dispatchers.IO) {
-            synchronizer.value?.generateNewAddress()
-            addressRefreshTrigger.tryEmit(Unit)
+            generateAddressMutex.withLock {
+                val sync = synchronizer.value ?: return@withLock
+                val preferenceProvider =
+                    EncryptedPreferenceSingleton.getInstance(getApplication())
+                val attempt =
+                    sync.requestReceiveAddress(
+                        currentAddress = { listed ->
+                            val persisted =
+                                EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.getValue(preferenceProvider)
+                            val inMemory =
+                                generatedReceiveAddress.value
+                                    ?.takeIf { it.synchronizer === sync }
+                                    ?.address
+                            preferredReceiveAddress(
+                                listed = listed,
+                                inMemoryGenerated = inMemory,
+                                persisted = persisted,
+                            )
+                        },
+                        onFailure = { Twig.warn(it) { "generateNewAddress failed" } },
+                    )
+                if (attempt.listingFailed) {
+                    _generateAddressFeedback.tryEmit(GenerateAddressFeedback.ListingFailed)
+                    return@withLock
+                }
+                val result = attempt.result
+                val generated = result?.address?.trim()?.takeIf { it.isNotEmpty() }
+                if (result != null && generated != null) {
+                    generatedReceiveAddress.value = GeneratedReceiveAddress(sync, generated)
+                    EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.putValue(
+                        preferenceProvider,
+                        generated,
+                    )
+                    val feedback =
+                        if (result.reusedDueToLimit) {
+                            GenerateAddressFeedback.LookaheadLimitReached
+                        } else {
+                            GenerateAddressFeedback.Generated
+                        }
+                    _generateAddressFeedback.tryEmit(feedback)
+                }
+                addressRefreshTrigger.tryEmit(Unit)
+            }
         }
     }
 
     fun updateAuthenticationState(isUserAuthenticated: Boolean) {
         AppWalletCoordinator.setUserAuthenticated(isUserAuthenticated)
     }
+}
+
+private data class GeneratedReceiveAddress(
+    val synchronizer: DarkfiSynchronizer,
+    val address: String,
+)
+
+/** Toast shown after a generate-new-address tap. */
+enum class GenerateAddressFeedback {
+    Generated,
+    LookaheadLimitReached,
+    ListingFailed,
 }
 
 sealed class SecretState {

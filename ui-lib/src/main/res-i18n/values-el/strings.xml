@@ -108,6 +108,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Δημιουργία νέας διεύθυνσης</string>
+    <string name="ns_generate_new_address_done">Δημιουργήθηκε νέα διεύθυνση</string>
+    <string name="ns_generate_new_address_text">Δημιουργήστε μια νέα υποδιεύθυνση λήψης για αυτό το πορτοφόλι.</string>
+    <string name="ns_receive_lookahead_limit">Συμπληρώθηκε το όριο επιπλέον διευθύνσεων λήψης. Εμφανίζεται μια υπάρχουσα διεύθυνση.</string>
+    <string name="ns_receive_addresses_load_failed">Δεν ήταν δυνατή η φόρτωση των διευθύνσεων λήψης. Δεν δημιουργήθηκε νέα διεύθυνση. Δοκιμάστε ξανά.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +865,7 @@
     <string name="ns_wallet_mesh_chat_only">Το πορτοφόλι αποσυνδέθηκε. Το Mesh είναι ενεργό μόνο για συνομιλία.</string>
     <string name="scan_header">Σάρωση QR πληρωμής DRK</string>
     <string name="scan_hint">Σαρώστε URI πληρωμής τύπου DarkFi ή διευθύνσεις DRK σε κωδικό QR.</string>
+    <string name="scan_loading">Φόρτωση πορτοφολιού…</string>
     <string name="scan_validation_invalid_address">Σαρώθηκε μη έγκυρη διεύθυνση DRK.</string>
     <string name="send_amount_label">Ποσό</string>
     <string name="send_body_unavailable">Αυτή η έκδοση δεν περιλαμβάνει τη βιβλιοθήκη πορτοφολιού για τον επεξεργαστή αυτής της συσκευής, οπότε η αποστολή είναι απενεργοποιημένη.</string>

@@ -110,6 +110,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">नवीन पत्ता तयार करा</string>
+    <string name="ns_generate_new_address_done">नवीन पत्ता तयार झाला</string>
+    <string name="ns_generate_new_address_text">या वॉलेटसाठी नवीन प्राप्ती उप-पत्ता तयार करा.</string>
+    <string name="ns_receive_lookahead_limit">अतिरिक्त प्राप्ती पत्त्यांची मर्यादा गाठली आहे. त्याऐवजी विद्यमान पत्ता दाखवला जात आहे.</string>
+    <string name="ns_receive_addresses_load_failed">प्राप्त करण्याचे पत्ते लोड करता आले नाहीत. नवीन पत्ता तयार केला नाही. कृपया पुन्हा प्रयत्न करा.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +867,7 @@
     <string name="ns_wallet_mesh_chat_only">वॉलेट डिस्कनेक्ट झाले. Mesh फक्त चॅटसाठी सुरू आहे.</string>
     <string name="scan_header">DRK पेमेंट QR स्कॅन करा</string>
     <string name="scan_hint">QR कोड म्हणून दिलेले DarkFi-शैलीतील पेमेंट URI किंवा DRK पत्ते स्कॅन करा.</string>
+    <string name="scan_loading">वॉलेट लोड होत आहे…</string>
     <string name="scan_validation_invalid_address">स्कॅन केलेला DRK पत्ता अवैध आहे.</string>
     <string name="send_amount_label">रक्कम</string>
     <string name="send_body_unavailable">या बिल्डमध्ये या डिव्हाइसच्या प्रोसेसरसाठी वॉलेट लायब्ररी नाही, त्यामुळे पाठवणे बंद आहे.</string>

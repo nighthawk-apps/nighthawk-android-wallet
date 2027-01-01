@@ -110,6 +110,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">नूतनं सङ्केतस्थलं जनयतु</string>
+    <string name="ns_generate_new_address_done">नूतनः सङ्केतः उत्पन्नः</string>
+    <string name="ns_generate_new_address_text">अस्य वित्तकोशस्य कृते नूतनं प्राप्ति-उपसङ्केतस्थलं रचयतु।</string>
+    <string name="ns_receive_lookahead_limit">अतिरिक्तप्राप्तिसङ्केतस्थलानां सीमा प्राप्ता। तस्य स्थाने विद्यमानं सङ्केतस्थलं दर्श्यते।</string>
+    <string name="ns_receive_addresses_load_failed">प्राप्तेः सङ्केताः आनेतुं न शक्ताः। नूतनः सङ्केतः न निर्मितः। कृपया पुनः प्रयतताम्।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +867,7 @@
     <string name="ns_wallet_mesh_chat_only">कोषः विच्छिन्नः। Mesh केवलं वार्तार्थं प्रवृत्तम्।</string>
     <string name="scan_header">DRK-देय-QR क्रमवीक्षतु</string>
     <string name="scan_hint">QR-सङ्केतरूपेण प्रस्तुतान् DarkFi-शैलीकान् देय-URI अथवा DRK-सङ्केतान् क्रमवीक्षतु।</string>
+    <string name="scan_loading">वित्तकोशः लोड् भवति…</string>
     <string name="scan_validation_invalid_address">अवैधः DRK-सङ्केतः क्रमवीक्षितः।</string>
     <string name="send_amount_label">राशिः</string>
     <string name="send_body_unavailable">अस्मिन् निर्माणे अस्य यन्त्रस्य संसाधकस्य कोषपुस्तकालयः नास्ति; अतः प्रेषणं निष्क्रियम्।</string>

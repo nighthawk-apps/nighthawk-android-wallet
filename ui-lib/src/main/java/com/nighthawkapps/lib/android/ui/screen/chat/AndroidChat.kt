@@ -148,10 +148,10 @@ import com.nighthawkapps.lib.android.ui.screen.chat.view.ChatPaymentNoticeCard
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationHeader
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DmConversationList
 import com.nighthawkapps.lib.android.ui.screen.chat.view.DrkComposerDialog
+import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkChatColumnsWidth
-import com.nighthawkapps.lib.android.ui.screen.settings.viewmodel.SettingsViewModel
 import com.nighthawkapps.lib.android.ui.sound.NighthawkSounds
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -210,7 +210,6 @@ internal fun MainActivity.AndroidChat(
     }
     val walletViewModel by viewModels<WalletViewModel>()
     val homeViewModel by viewModels<HomeViewModel>()
-    val settingsViewModel by viewModels<SettingsViewModel>()
     val addresses by walletViewModel.addresses.collectAsStateWithLifecycle()
     val snapshot by walletViewModel.walletSnapshot.collectAsStateWithLifecycle()
     val transactions by walletViewModel.transactionSnapshot.collectAsStateWithLifecycle()
@@ -228,7 +227,7 @@ internal fun MainActivity.AndroidChat(
         controller = controller,
         onChatSettings = onChatSettings,
         onPayInvoice = onPayInvoice,
-        receiveAddress = addresses?.privateAddresses?.firstOrNull().orEmpty(),
+        receiveAddress = addresses?.receiveAddress().orEmpty(),
         chainTip = snapshot?.processorInfo?.chainTip ?: 0L,
         syncStatusMessage = snapshot?.syncStatusMessage.orEmpty(),
         pendingThread = pendingThread,
@@ -238,9 +237,7 @@ internal fun MainActivity.AndroidChat(
         resolveNotice = { raw -> synchronizer?.parsePaymentNotice(raw) },
         onShareClueKey = { contact, address -> synchronizer?.shareClueKey(contact, address) },
         onRescanForNotice = {
-            if (DarkfiChatPreferences(applicationContext).unifomrV4Enabled) {
-                settingsViewModel.setUnifomrV4Enabled(false)
-            }
+            // Payment-notice Rescan must keep the user's UnifOMR v4 choice.
             walletViewModel.rescanBlockchain()
             Toast.makeText(this, R.string.dialog_rescan_initiated_title, Toast.LENGTH_SHORT).show()
         },

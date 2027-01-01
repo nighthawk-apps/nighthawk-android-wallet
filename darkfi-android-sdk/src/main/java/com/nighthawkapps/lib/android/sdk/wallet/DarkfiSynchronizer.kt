@@ -70,6 +70,12 @@ interface DarkfiSynchronizer : java.io.Closeable {
 
     fun walletAddresses(): DarkfiWalletAddresses
 
+    /**
+     * Complete list of wallet addresses, used to enforce the HD receive-address limit.
+     * Unlike [walletAddresses], this must throw if the list cannot be read.
+     */
+    fun addressesForGeneration(): List<String> = walletAddresses().privateAddresses
+
     fun generateNewAddress(): String
 
     suspend fun refreshNow()

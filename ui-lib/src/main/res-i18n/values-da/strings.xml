@@ -108,6 +108,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Generer ny adresse</string>
+    <string name="ns_generate_new_address_done">Ny adresse oprettet</string>
+    <string name="ns_generate_new_address_text">Opret en ny modtagelsesunderadresse til denne tegnebog.</string>
+    <string name="ns_receive_lookahead_limit">Grænsen for ekstra modtagelsesadresser er nået. En eksisterende adresse vises i stedet.</string>
+    <string name="ns_receive_addresses_load_failed">Modtageradresserne kunne ikke indlæses. Der blev ikke oprettet en ny adresse. Prøv igen.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +865,7 @@
     <string name="ns_wallet_mesh_chat_only">Tegnebog afbrudt. Mesh er kun til for chat.</string>
     <string name="scan_header">Scan en DRK-betalings-QR</string>
     <string name="scan_hint">Scan betalings-URI\'er i DarkFi-stil eller DRK-adresser vist som QR-koder.</string>
+    <string name="scan_loading">Indlæser tegnebog…</string>
     <string name="scan_validation_invalid_address">Ugyldig DRK-adresse scannet.</string>
     <string name="send_amount_label">Beløb</string>
     <string name="send_body_unavailable">Denne udgave indeholder ikke tegnebogsbiblioteket til enhedens processor, så afsendelse er slået fra.</string>

@@ -450,6 +450,11 @@ internal fun MainActivity.MainNavigation(
                         }
                         navHostController.popBackStackJustOnce(SCAN)
                     },
+                    onScanContactCard = { uri ->
+                        com.nighthawkapps.lib.android.sdk.chat.PendingContactCard.raw = uri
+                        navHostController.popBackStackJustOnce(SCAN)
+                        navHostController.navigateBottomDestination(BottomNavItem.Chat.route)
+                    },
                     goBack = { navHostController.popBackStackJustOnce(SCAN) }
                 )
             }

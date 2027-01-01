@@ -43,6 +43,7 @@ import com.nighthawkapps.lib.android.ui.common.showMessage
 import com.nighthawkapps.lib.android.ui.daemon.DarkfiRestartConnectionDialog
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
+import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.HomeViewModel
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
 import com.nighthawkapps.lib.android.ui.screen.navigation.NighthawkCompanionWidth
@@ -191,7 +192,7 @@ internal fun WrapWallet(
         ).collectAsStateWithLifecycle(emptyList())
         var showRestartDialog by remember { mutableStateOf(false) }
         val addresses by walletViewModel.addresses.collectAsStateWithLifecycle()
-        val receiveAddress = addresses?.privateAddresses?.firstOrNull().orEmpty()
+        val receiveAddress = addresses?.receiveAddress().orEmpty()
         var selectedTransactionId by rememberSaveable { mutableStateOf<String?>(null) }
 
         if (showRestartDialog) {

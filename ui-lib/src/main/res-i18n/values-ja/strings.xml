@@ -373,6 +373,11 @@
     <string name="ns_fiat_currency">法定通貨</string>
     <string name="ns_fiat_currency_body">法定通貨の価格表示は既定でオフです。オンにすると、ウォレットと同じネットワーク（「直接」を選んでいなければ Nym か Tor）で価格を取得します。</string>
     <string name="ns_finalizing">最終処理中</string>
+    <string name="ns_generate_new_address">新しいアドレスを生成</string>
+    <string name="ns_generate_new_address_done">新しいアドレスを生成しました</string>
+    <string name="ns_generate_new_address_text">このウォレット用の新しい受取サブアドレスを作成します。</string>
+    <string name="ns_receive_lookahead_limit">追加の受取アドレス数の上限に達しました。代わりに既存のアドレスを表示します。</string>
+    <string name="ns_receive_addresses_load_failed">受取アドレスを読み込めませんでした。新しいアドレスは生成されていません。もう一度お試しください。</string>
     <string name="ns_get_started">はじめる</string>
     <string name="ns_host">ホスト</string>
     <string name="ns_landing_footer">このアプリはフリーソフトウェアです。ライセンスは 設定 &gt; 概要 &gt; ライセンス にあります。</string>
@@ -544,6 +549,7 @@
     <string name="scan_back_content_description">戻る</string>
     <string name="scan_header">DRK の支払い QR をスキャン</string>
     <string name="scan_hint">QR コードの、DarkFi 形式の支払い URI または DRK アドレスをスキャンします。</string>
+    <string name="scan_loading">ウォレットを読み込み中…</string>
     <string name="scan_preview_content_description">カメラ</string>
     <string name="scan_settings_button">カメラの権限を許可</string>
     <string name="scan_settings_open_failed">設定アプリを開けません。</string>

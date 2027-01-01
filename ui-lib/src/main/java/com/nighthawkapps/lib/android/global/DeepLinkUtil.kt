@@ -21,7 +21,11 @@ object DeepLinkUtil {
         val scheme = uri.scheme?.lowercase() ?: return false
         if (scheme != "nighthawk") return false
         val host = uri.host?.lowercase()
-        return host == "card" || host == "contact" || uri.toString().lowercase().startsWith("nighthawk://card")
+        val raw = uri.toString().lowercase()
+        return host == "card" ||
+            host == "contact" ||
+            raw.startsWith("nighthawk://card") ||
+            raw.startsWith("nighthawk://contact")
     }
 
     fun getSendDeepLinkData(uri: Uri): SendDeepLinkData? {

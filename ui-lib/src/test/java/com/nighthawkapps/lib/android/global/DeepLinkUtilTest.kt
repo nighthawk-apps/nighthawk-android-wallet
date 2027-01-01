@@ -37,6 +37,16 @@ class DeepLinkUtilTest {
         assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("https://example.com?amount=1")))
     }
 
+    /** Scan and OS deep links both treat card and contact URIs as Nighthawk contact cards. */
+    @Test
+    fun isNighthawkCard_acceptsCardAndContactUris() {
+        assertEquals(true, DeepLinkUtil.isNighthawkCard(Uri.parse("nighthawk://card?v=2&k=abc")))
+        assertEquals(true, DeepLinkUtil.isNighthawkCard(Uri.parse("nighthawk://contact?k=abc")))
+        assertEquals(true, DeepLinkUtil.isNighthawkCard(Uri.parse("NIGHTHAWK://CONTACT?k=abc")))
+        assertEquals(false, DeepLinkUtil.isNighthawkCard(Uri.parse("drk:abc")))
+        assertEquals(false, DeepLinkUtil.isNighthawkCard(Uri.parse("https://example.com")))
+    }
+
     @Test
     fun rejectsInvalidAmount() {
         assertNull(DeepLinkUtil.getSendDeepLinkData(Uri.parse("drk:drk_u1abc?amount=-1")))

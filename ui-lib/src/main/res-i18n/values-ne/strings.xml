@@ -110,6 +110,11 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">नयाँ ठेगाना बनाउनुहोस्</string>
+    <string name="ns_generate_new_address_done">नयाँ ठेगाना बन्यो</string>
+    <string name="ns_generate_new_address_text">यो वालेटका लागि नयाँ प्राप्ति उप-ठेगाना बनाउनुहोस्।</string>
+    <string name="ns_receive_lookahead_limit">अतिरिक्त प्राप्ति ठेगानाको सीमा पुग्यो। बरु अवस्थित ठेगाना देखाइँदैछ।</string>
+    <string name="ns_receive_addresses_load_failed">प्राप्त गर्ने ठेगानाहरू लोड गर्न सकिएन। कुनै नयाँ ठेगाना बनाइएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +867,7 @@
     <string name="ns_wallet_mesh_chat_only">वालेट जोडिएको छैन। Mesh च्याटका लागि मात्र चालु छ।</string>
     <string name="scan_header">DRK भुक्तानी QR स्क्यान गर्नुहोस्</string>
     <string name="scan_hint">QR कोडका रूपमा राखिएका DarkFi-शैली भुक्तानी URI वा DRK ठेगाना स्क्यान गर्नुहोस्।</string>
+    <string name="scan_loading">वालेट लोड हुँदैछ…</string>
     <string name="scan_validation_invalid_address">स्क्यान भएको DRK ठेगाना अमान्य छ।</string>
     <string name="send_amount_label">रकम</string>
     <string name="send_body_unavailable">यो बिल्डमा यो उपकरणको प्रोसेसरका लागि वालेट लाइब्रेरी छैन, त्यसैले पठाउने बन्द छ।</string>
