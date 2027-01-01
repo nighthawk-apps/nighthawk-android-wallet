@@ -151,12 +151,12 @@
     <string name="verify_pin_code">Verify pin code</string>
     <string name="set_pin_code_request">Please set the pin code first</string>
     <string name="pin_code_setup_done">Pin code set up successfully!</string>
-    <string name="ns_security_text">Set/Change Pin Code &amp; Biometric</string>
+    <string name="ns_security_text">PIN کوڈ سیٹ/تبدیل کریں اور بایومیٹرک</string>
     <string name="set_change_pin_code">Set/Change Nighthawk Pin Code</string>
-    <string name="biometric_backup_phrase_title">Authenticate to proceed</string>
-    <string name="enable_face_id_touch_id">Enable Face ID/Touch ID</string>
-    <string name="dialog_bio_metric_not_enabled_title">Face ID Touch ID Error</string>
-    <string name="dialog_bio_metric_not_enabled_message">Couldn\'t enable this option. It seems that Face ID or Touch ID is not enabled on your mobile device.</string>
+    <string name="biometric_backup_phrase_title">آگے بڑھنے کے لیے تصدیق کریں</string>
+    <string name="enable_face_id_touch_id">Face ID/Touch ID فعال کریں</string>
+    <string name="dialog_bio_metric_not_enabled_title">Face ID/Touch ID خرابی</string>
+    <string name="dialog_bio_metric_not_enabled_message">یہ اختیار فعال نہیں ہو سکا۔ لگتا ہے آپ کے موبائل پر Face ID یا Touch ID فعال نہیں ہے۔</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
     <string name="ns_about_message">Nighthawk نجی منتقلی، مرموز گفتگو اور DAO کے لیے رازداری پر مرکوز والیٹ ہے۔\n\nچابیاں آپ کے پاس رہتی ہیں۔ والیٹ بناتے وقت بازیافت کے فقرے کا بیک اپ لیں۔\n\nنجی منتقلی اور ٹوکن، مرموز چینل اور براہ راست پیغامات، اور DAO کے اوزار۔ ہم آہنگی اور گفتگو پہلے سے Nym سے گزرتی ہے، Tor ترتیبات میں موجود ہے۔ ایپ ٹیلی میٹری جمع نہیں کرتی۔</string>

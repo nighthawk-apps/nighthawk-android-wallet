@@ -151,12 +151,12 @@
     <string name="verify_pin_code">Verify pin code</string>
     <string name="set_pin_code_request">Please set the pin code first</string>
     <string name="pin_code_setup_done">Pin code set up successfully!</string>
-    <string name="ns_security_text">Set/Change Pin Code &amp; Biometric</string>
+    <string name="ns_security_text">PIN ਕੋਡ ਸੈੱਟ/ਬਦਲੋ ਅਤੇ ਬਾਇਓਮੈਟ੍ਰਿਕਸ</string>
     <string name="set_change_pin_code">Set/Change Nighthawk Pin Code</string>
-    <string name="biometric_backup_phrase_title">Authenticate to proceed</string>
-    <string name="enable_face_id_touch_id">Enable Face ID/Touch ID</string>
-    <string name="dialog_bio_metric_not_enabled_title">Face ID Touch ID Error</string>
-    <string name="dialog_bio_metric_not_enabled_message">Couldn\'t enable this option. It seems that Face ID or Touch ID is not enabled on your mobile device.</string>
+    <string name="biometric_backup_phrase_title">ਅੱਗੇ ਵਧਣ ਲਈ ਪ੍ਰਮਾਣਿਤ ਕਰੋ</string>
+    <string name="enable_face_id_touch_id">Face ID/Touch ID ਚਾਲੂ ਕਰੋ</string>
+    <string name="dialog_bio_metric_not_enabled_title">Face ID/Touch ID ਗਲਤੀ</string>
+    <string name="dialog_bio_metric_not_enabled_message">ਇਹ ਵਿਕਲਪ ਚਾਲੂ ਨਹੀਂ ਹੋ ਸਕਿਆ। ਲੱਗਦਾ ਹੈ ਤੁਹਾਡੇ ਮੋਬਾਈਲ ਉੱਤੇ Face ID ਜਾਂ Touch ID ਚਾਲੂ ਨਹੀਂ ਹੈ।</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
     <string name="ns_about_message">Nighthawk ਨਿੱਜੀ ਟ੍ਰਾਂਸਫਰ, ਇੰਕ੍ਰਿਪਟਡ ਚੈਟ ਅਤੇ DAO ਲਈ ਪਰਦੇਦਾਰੀ-ਕੇਂਦਰਿਤ ਵਾਲਿਟ ਹੈ।\n\nਕੁੰਜੀਆਂ ਤੁਹਾਡੇ ਕੋਲ ਰਹਿੰਦੀਆਂ ਹਨ। ਵਾਲਿਟ ਬਣਾਉਣ ਵੇਲੇ ਰਿਕਵਰੀ ਵਾਕੰਸ਼ ਦਾ ਬੈਕਅੱਪ ਲਓ।\n\nਨਿੱਜੀ ਟ੍ਰਾਂਸਫਰ ਅਤੇ ਟੋਕਨ, ਇੰਕ੍ਰਿਪਟਡ ਚੈਨਲ ਅਤੇ ਸਿੱਧੇ ਸੁਨੇਹੇ, ਅਤੇ DAO ਸੰਦ। ਸਿੰਕ ਅਤੇ ਚੈਟ ਮੂਲ ਰੂਪ ਵਿੱਚ Nym ਰਾਹੀਂ ਜਾਂਦੇ ਹਨ, Tor ਸੈਟਿੰਗਾਂ ਵਿੱਚ ਹੈ। ਐਪ ਟੈਲੀਮੈਟਰੀ ਇਕੱਠੀ ਨਹੀਂ ਕਰਦੀ।</string>

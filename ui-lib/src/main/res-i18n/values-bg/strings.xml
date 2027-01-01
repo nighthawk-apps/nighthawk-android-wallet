@@ -151,12 +151,12 @@
     <string name="verify_pin_code">Verify pin code</string>
     <string name="set_pin_code_request">Please set the pin code first</string>
     <string name="pin_code_setup_done">Pin code set up successfully!</string>
-    <string name="ns_security_text">Set/Change Pin Code &amp; Biometric</string>
+    <string name="ns_security_text">Задаване/промяна на PIN код и биометрия</string>
     <string name="set_change_pin_code">Set/Change Nighthawk Pin Code</string>
-    <string name="biometric_backup_phrase_title">Authenticate to proceed</string>
-    <string name="enable_face_id_touch_id">Enable Face ID/Touch ID</string>
-    <string name="dialog_bio_metric_not_enabled_title">Face ID Touch ID Error</string>
-    <string name="dialog_bio_metric_not_enabled_message">Couldn\'t enable this option. It seems that Face ID or Touch ID is not enabled on your mobile device.</string>
+    <string name="biometric_backup_phrase_title">Удостоверете се, за да продължите</string>
+    <string name="enable_face_id_touch_id">Включване на Face ID/Touch ID</string>
+    <string name="dialog_bio_metric_not_enabled_title">Грешка с Face ID/Touch ID</string>
+    <string name="dialog_bio_metric_not_enabled_message">Тази опция не можа да бъде включена. Изглежда, че Face ID или Touch ID не е включен на устройството ви.</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
     <string name="ns_about_message">Nighthawk е портфейл с акцент върху поверителността за частни преводи, шифрован чат и DAO.\n\nКлючовете са при вас. Запазете фразата за възстановяване, когато създавате портфейл.\n\nЧастни преводи и токени, шифровани канали и директни съобщения, и инструменти за DAO. Синхронизацията и чатът минават през Nym по подразбиране, а Tor е в Настройки. Приложението не събира телеметрия.</string>

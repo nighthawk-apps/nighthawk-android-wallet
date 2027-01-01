@@ -87,7 +87,7 @@ class StringResourcesTest {
             }
         assertEquals(emptyList<String>(), removedHits)
         val localeFiles = strings.filterKeys { it.parentFile?.name != "values" }
-        assertEquals(36, localeFiles.size)
+        assertEquals(37, localeFiles.size)
         val missingHits =
             localeFiles.flatMap { (file, entries) ->
                 required.filter { it !in entries }.map { "${file.parentFile?.name}/$it" }

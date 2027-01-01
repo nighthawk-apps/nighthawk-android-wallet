@@ -149,12 +149,12 @@
     <string name="verify_pin_code">Verify pin code</string>
     <string name="set_pin_code_request">Please set the pin code first</string>
     <string name="pin_code_setup_done">Pin code set up successfully!</string>
-    <string name="ns_security_text">Set/Change Pin Code &amp; Biometric</string>
+    <string name="ns_security_text">Setează/schimbă codul PIN și biometria</string>
     <string name="set_change_pin_code">Set/Change Nighthawk Pin Code</string>
-    <string name="biometric_backup_phrase_title">Authenticate to proceed</string>
-    <string name="enable_face_id_touch_id">Enable Face ID/Touch ID</string>
-    <string name="dialog_bio_metric_not_enabled_title">Face ID Touch ID Error</string>
-    <string name="dialog_bio_metric_not_enabled_message">Couldn\'t enable this option. It seems that Face ID or Touch ID is not enabled on your mobile device.</string>
+    <string name="biometric_backup_phrase_title">Autentificați-vă pentru a continua</string>
+    <string name="enable_face_id_touch_id">Activează Face ID/Touch ID</string>
+    <string name="dialog_bio_metric_not_enabled_title">Eroare Face ID/Touch ID</string>
+    <string name="dialog_bio_metric_not_enabled_message">Această opțiune nu a putut fi activată. Se pare că Face ID sau Touch ID nu este activat pe dispozitivul tău.</string>
     <string name="ns_security_try_again">Please try again</string>
     <string name="ns_about">About</string>
     <string name="ns_about_message">Nighthawk este un portofel axat pe confidențialitate, pentru transferuri private, chat cifrat și DAO-uri.\n\nCheile rămân la tine. Fă o copie a frazei de recuperare când creezi un portofel.\n\nTransferuri și tokenuri private, canale cifrate și mesaje directe, și unelte DAO. Sincronizarea și chatul trec implicit prin Nym, iar Tor este în Setări. Aplicația nu colectează telemetrie.</string>

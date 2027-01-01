@@ -65,7 +65,7 @@ Only the wallet that proposed a payment knows its amount and recipient, so that 
 
 ## Also
 
-Five themes, 36 translations, sharing the installed app with a nearby phone, and alternative launcher icons.
+Five themes, 37 translations, sharing the installed app with a nearby phone, and alternative launcher icons.
 
 ## Not available
 
