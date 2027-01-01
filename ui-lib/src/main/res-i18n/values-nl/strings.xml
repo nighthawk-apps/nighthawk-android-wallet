@@ -363,6 +363,7 @@
     <string name="ns_generate_new_address_done">Nieuw adres gegenereerd</string>
     <string name="ns_generate_new_address_text">Maak een nieuw ontvangstsubadres voor deze wallet.</string>
     <string name="ns_receive_lookahead_limit">De limiet van extra ontvangstadressen is bereikt. In plaats daarvan wordt een bestaand adres getoond.</string>
+    <string name="ns_receive_addresses_load_failed">De ontvangstadressen konden niet worden geladen. Er is geen nieuw adres gegenereerd. Probeer het opnieuw.</string>
     <string name="ns_get_started">Aan de slag</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Deze app is vrije software. Licenties staan onder Instellingen &gt; Over &gt; Licenties.</string>

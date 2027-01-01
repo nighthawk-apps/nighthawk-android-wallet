@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">नयाँ ठेगाना बन्यो</string>
     <string name="ns_generate_new_address_text">यो वालेटका लागि नयाँ प्राप्ति उप-ठेगाना बनाउनुहोस्।</string>
     <string name="ns_receive_lookahead_limit">अतिरिक्त प्राप्ति ठेगानाको सीमा पुग्यो। बरु अवस्थित ठेगाना देखाइँदैछ।</string>
+    <string name="ns_receive_addresses_load_failed">प्राप्त गर्ने ठेगानाहरू लोड गर्न सकिएन। कुनै नयाँ ठेगाना बनाइएन। कृपया फेरि प्रयास गर्नुहोस्।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

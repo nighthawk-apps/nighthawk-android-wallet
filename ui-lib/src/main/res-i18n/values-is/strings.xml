@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">Nýtt vistfang búið til</string>
     <string name="ns_generate_new_address_text">Búðu til nýtt móttök undirvistfang fyrir þetta veski.</string>
     <string name="ns_receive_lookahead_limit">Hámarki aukalegra móttökuvistfanga er náð. Núverandi vistfang er sýnt í staðinn.</string>
+    <string name="ns_receive_addresses_load_failed">Ekki tókst að hlaða móttökuvistföngum. Ekkert nýtt vistfang var búið til. Reyndu aftur.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

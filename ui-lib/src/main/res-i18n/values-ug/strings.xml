@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">يېڭى ئادرېس ھاسىل قىلىندى</string>
     <string name="ns_generate_new_address_text">بۇ ھەميان ئۈچۈن يېڭى تاپشۇرۇۋېلىش تارماق ئادرېسى قۇرۇڭ.</string>
     <string name="ns_receive_lookahead_limit">قوشۇمچە تاپشۇرۇۋېلىش ئادرېس چېكىگە يەتتى. ئورنىغا مەۋجۇت ئادرېس كۆرسىتىلىدۇ.</string>
+    <string name="ns_receive_addresses_load_failed">قوبۇل قىلىش ئادرېسلىرىنى يۈكلىگىلى بولمىدى. يېڭى ئادرېس ھاسىل قىلىنمىدى. قايتا سىناڭ.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

@@ -363,6 +363,7 @@
     <string name="ns_generate_new_address_done">Новый адрес создан</string>
     <string name="ns_generate_new_address_text">Создайте новый подадрес получения для этого кошелька.</string>
     <string name="ns_receive_lookahead_limit">Достигнут лимит дополнительных адресов получения. Вместо нового показан существующий адрес.</string>
+    <string name="ns_receive_addresses_load_failed">Не удалось загрузить адреса для получения. Новый адрес не создан. Повторите попытку.</string>
     <string name="ns_get_started">Начать</string>
     <string name="ns_host">Хост</string>
     <string name="ns_landing_footer">Это приложение — свободное ПО. Лицензии перечислены в разделе Настройки &gt; О приложении &gt; Лицензии.</string>

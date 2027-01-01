@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">Ny adresse opprettet</string>
     <string name="ns_generate_new_address_text">Opprett en ny mottaksunderadresse for denne lommeboken.</string>
     <string name="ns_receive_lookahead_limit">Grensen for ekstra mottaksadresser er nådd. En eksisterende adresse vises i stedet.</string>
+    <string name="ns_receive_addresses_load_failed">Kunne ikke laste inn mottakeradressene. Ingen ny adresse ble opprettet. Prøv igjen.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

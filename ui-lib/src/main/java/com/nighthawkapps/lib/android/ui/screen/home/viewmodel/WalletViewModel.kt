@@ -25,10 +25,10 @@ import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceKeys
 import com.nighthawkapps.lib.android.ui.preference.StandardPreferenceSingleton
 import com.nighthawkapps.lib.android.ui.screen.fiatcurrency.model.FiatCurrency
 import com.nighthawkapps.lib.android.ui.screen.history.state.TransactionHistorySyncState
-import com.nighthawkapps.lib.android.ui.screen.home.model.HdReceiveLookahead
 import com.nighthawkapps.lib.android.ui.screen.home.model.WalletSnapshot
 import com.nighthawkapps.lib.android.ui.screen.home.model.nextFailedSend
 import com.nighthawkapps.lib.android.ui.screen.home.model.preferredReceiveAddress
+import com.nighthawkapps.lib.android.ui.screen.home.model.requestReceiveAddress
 import com.nighthawkapps.lib.android.ui.screen.home.model.withCurrentReceiveAddressFirst
 import com.nighthawkapps.lib.android.ui.screen.home.model.withSeenFailedSend
 import com.nighthawkapps.lib.android.ui.security.WalletPinSecureStore
@@ -443,37 +443,37 @@ class WalletViewModel(
      * Derive the next receive sub-address, or reuse one inside the restore lookahead
      * window, then refresh [addresses] so Receive can show it. Both generate buttons
      * share this path. A missing synchronizer or a native failure leaves the previous
-     * address list in place.
+     * address list in place. If the existing addresses cannot be listed, no address
+     * is derived and an error is shown.
      */
     fun generateNewAddress() {
         viewModelScope.launch(Dispatchers.IO) {
             generateAddressMutex.withLock {
                 val sync = synchronizer.value ?: return@withLock
-                val listed = sync.walletAddresses().privateAddresses
                 val preferenceProvider =
                     EncryptedPreferenceSingleton.getInstance(getApplication())
-                val persisted =
-                    EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.getValue(preferenceProvider)
-                val inMemory =
-                    generatedReceiveAddress.value
-                        ?.takeIf { it.synchronizer === sync }
-                        ?.address
-                val current =
-                    preferredReceiveAddress(
-                        listed = listed,
-                        inMemoryGenerated = inMemory,
-                        persisted = persisted,
+                val attempt =
+                    sync.requestReceiveAddress(
+                        currentAddress = { listed ->
+                            val persisted =
+                                EncryptedPreferenceKeys.CURRENT_RECEIVE_ADDRESS.getValue(preferenceProvider)
+                            val inMemory =
+                                generatedReceiveAddress.value
+                                    ?.takeIf { it.synchronizer === sync }
+                                    ?.address
+                            preferredReceiveAddress(
+                                listed = listed,
+                                inMemoryGenerated = inMemory,
+                                persisted = persisted,
+                            )
+                        },
+                        onFailure = { Twig.warn(it) { "generateNewAddress failed" } },
                     )
-                val result =
-                    runCatching {
-                        HdReceiveLookahead.generateOrReuse(
-                            listed = listed,
-                            primary = listed.firstOrNull(),
-                            current = current,
-                            deriveNewAddress = { sync.generateNewAddress() },
-                        )
-                    }.onFailure { Twig.warn(it) { "generateNewAddress failed" } }
-                        .getOrNull()
+                if (attempt.listingFailed) {
+                    _generateAddressFeedback.tryEmit(GenerateAddressFeedback.ListingFailed)
+                    return@withLock
+                }
+                val result = attempt.result
                 val generated = result?.address?.trim()?.takeIf { it.isNotEmpty() }
                 if (result != null && generated != null) {
                     generatedReceiveAddress.value = GeneratedReceiveAddress(sync, generated)
@@ -508,6 +508,7 @@ private data class GeneratedReceiveAddress(
 enum class GenerateAddressFeedback {
     Generated,
     LookaheadLimitReached,
+    ListingFailed,
 }
 
 sealed class SecretState {

@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">Adresă nouă generată</string>
     <string name="ns_generate_new_address_text">Creează o nouă subadresă de primire pentru acest portofel.</string>
     <string name="ns_receive_lookahead_limit">Limita de adrese suplimentare de primire a fost atinsă. Se afișează o adresă existentă.</string>
+    <string name="ns_receive_addresses_load_failed">Adresele de primire nu au putut fi încărcate. Nu a fost generată nicio adresă nouă. Încearcă din nou.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

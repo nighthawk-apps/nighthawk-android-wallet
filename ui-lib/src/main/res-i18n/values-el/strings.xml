@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">Δημιουργήθηκε νέα διεύθυνση</string>
     <string name="ns_generate_new_address_text">Δημιουργήστε μια νέα υποδιεύθυνση λήψης για αυτό το πορτοφόλι.</string>
     <string name="ns_receive_lookahead_limit">Συμπληρώθηκε το όριο επιπλέον διευθύνσεων λήψης. Εμφανίζεται μια υπάρχουσα διεύθυνση.</string>
+    <string name="ns_receive_addresses_load_failed">Δεν ήταν δυνατή η φόρτωση των διευθύνσεων λήψης. Δεν δημιουργήθηκε νέα διεύθυνση. Δοκιμάστε ξανά.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">ಹೊಸ ವಿಳಾಸ ರಚಿಸಲಾಗಿದೆ</string>
     <string name="ns_generate_new_address_text">ಈ ವ್ಯಾಲೆಟ್‌ಗಾಗಿ ಹೊಸ ಸ್ವೀಕರಣ ಉಪ-ವಿಳಾಸವನ್ನು ರಚಿಸಿ.</string>
     <string name="ns_receive_lookahead_limit">ಹೆಚ್ಚುವರಿ ಸ್ವೀಕರಣ ವಿಳಾಸಗಳ ಮಿತಿ ತಲುಪಿದೆ. ಬದಲಿಗೆ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ವಿಳಾಸವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</string>
+    <string name="ns_receive_addresses_load_failed">ಸ್ವೀಕರಿಸುವ ವಿಳಾಸಗಳನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಯಾವುದೇ ಹೊಸ ವಿಳಾಸವನ್ನು ರಚಿಸಲಾಗಿಲ್ಲ. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

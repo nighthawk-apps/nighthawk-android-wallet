@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">புதிய முகவரி உருவாக்கப்பட்டது</string>
     <string name="ns_generate_new_address_text">இந்தப் பணப்பைக்கு புதிய பெறுதல் துணை முகவரியை உருவாக்கவும்.</string>
     <string name="ns_receive_lookahead_limit">கூடுதல் பெறுதல் முகவரிகளின் வரம்பு எட்டப்பட்டது. அதற்குப் பதிலாக ஏற்கனவே உள்ள முகவரி காட்டப்படுகிறது.</string>
+    <string name="ns_receive_addresses_load_failed">பெறும் முகவரிகளை ஏற்ற முடியவில்லை. புதிய முகவரி எதுவும் உருவாக்கப்படவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

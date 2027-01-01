@@ -23,6 +23,10 @@ internal fun CollectGenerateAddressFeedback(walletViewModel: WalletViewModel) {
                     GenerateAddressFeedback.LookaheadLimitReached -> {
                         R.string.ns_receive_lookahead_limit
                     }
+
+                    GenerateAddressFeedback.ListingFailed -> {
+                        R.string.ns_receive_addresses_load_failed
+                    }
                 }
             Toast.makeText(context, message, Toast.LENGTH_LONG).show()
         }

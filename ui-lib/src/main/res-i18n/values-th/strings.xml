@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">สร้างที่อยู่ใหม่แล้ว</string>
     <string name="ns_generate_new_address_text">สร้างที่อยู่รับย่อยใหม่สำหรับกระเป๋าเงินนี้</string>
     <string name="ns_receive_lookahead_limit">ถึงขีดจำกัดที่อยู่รับเพิ่มแล้ว ระบบจะแสดงที่อยู่ที่มีอยู่แทน</string>
+    <string name="ns_receive_addresses_load_failed">ไม่สามารถโหลดที่อยู่สำหรับรับได้ ยังไม่ได้สร้างที่อยู่ใหม่ โปรดลองอีกครั้ง</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

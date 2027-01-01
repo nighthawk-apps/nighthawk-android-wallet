@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">Нов адрес е генериран</string>
     <string name="ns_generate_new_address_text">Създайте нов подадрес за получаване за този портфейл.</string>
     <string name="ns_receive_lookahead_limit">Достигнат е лимитът на допълнителните адреси за получаване. Вместо това се показва съществуващ адрес.</string>
+    <string name="ns_receive_addresses_load_failed">Адресите за получаване не можаха да бъдат заредени. Не е създаден нов адрес. Моля, опитайте отново.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

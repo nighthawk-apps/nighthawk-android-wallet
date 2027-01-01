@@ -124,9 +124,8 @@ class ReceiveAddressSelectionTest {
             readMain(
                 "java/com/nighthawkapps/lib/android/ui/screen/home/viewmodel/WalletViewModel.kt",
             )
-        assertTrue(source.contains("sync.generateNewAddress()"))
-        assertTrue(source.contains("HdReceiveLookahead.generateOrReuse"))
-        assertTrue(source.contains(".getOrNull()"))
+        assertTrue(source.contains("sync.requestReceiveAddress"))
+        assertTrue(source.contains("GenerateAddressFeedback.ListingFailed"))
         assertTrue(source.contains("withCurrentReceiveAddressFirst"))
         assertTrue(source.contains("GeneratedReceiveAddress(sync, generated)"))
         assertTrue(source.contains("preferredReceiveAddress"))

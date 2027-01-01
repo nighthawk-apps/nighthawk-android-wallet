@@ -377,6 +377,7 @@
     <string name="ns_generate_new_address_done">Novo endereço gerado</string>
     <string name="ns_generate_new_address_text">Crie um novo subendereço de recebimento para esta carteira.</string>
     <string name="ns_receive_lookahead_limit">O limite de endereços extras de recebimento foi atingido. Um endereço existente é mostrado no lugar.</string>
+    <string name="ns_receive_addresses_load_failed">Não foi possível carregar os endereços de recebimento. Nenhum endereço novo foi gerado. Tente novamente.</string>
     <string name="ns_get_started">Começar</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Este app é software livre. As licenças estão em Configurações &gt; Sobre &gt; Licenças.</string>

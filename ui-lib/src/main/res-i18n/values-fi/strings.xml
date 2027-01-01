@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">Uusi osoite luotu</string>
     <string name="ns_generate_new_address_text">Luo tälle lompakolle uusi vastaanoton alaosoite.</string>
     <string name="ns_receive_lookahead_limit">Ylimääräisten vastaanotto-osoitteiden raja tuli täyteen. Sen sijaan näytetään olemassa oleva osoite.</string>
+    <string name="ns_receive_addresses_load_failed">Vastaanotto-osoitteita ei voitu ladata. Uutta osoitetta ei luotu. Yritä uudelleen.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

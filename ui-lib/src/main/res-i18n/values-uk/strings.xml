@@ -363,6 +363,7 @@
     <string name="ns_generate_new_address_done">Нову адресу згенеровано</string>
     <string name="ns_generate_new_address_text">Створіть нову підадресу отримання для цього гаманця.</string>
     <string name="ns_receive_lookahead_limit">Досягнуто ліміт додаткових адрес отримання. Замість нової показано наявну адресу.</string>
+    <string name="ns_receive_addresses_load_failed">Не вдалося завантажити адреси для отримання. Нову адресу не створено. Спробуйте ще раз.</string>
     <string name="ns_get_started">Почати</string>
     <string name="ns_host">Хост</string>
     <string name="ns_landing_footer">Цей застосунок — вільне програмне забезпечення. Ліцензії наведено в розділі Налаштування &gt; Про застосунок &gt; Ліцензії.</string>

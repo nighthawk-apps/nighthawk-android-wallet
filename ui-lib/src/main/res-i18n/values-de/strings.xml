@@ -363,6 +363,7 @@
     <string name="ns_generate_new_address_done">Neue Adresse erzeugt</string>
     <string name="ns_generate_new_address_text">Erzeuge eine neue Empfangs-Unteradresse für diese Wallet.</string>
     <string name="ns_receive_lookahead_limit">Das Limit zusätzlicher Empfangsadressen ist erreicht. Stattdessen wird eine vorhandene Adresse angezeigt.</string>
+    <string name="ns_receive_addresses_load_failed">Empfangsadressen konnten nicht geladen werden. Es wurde keine neue Adresse erzeugt. Bitte versuche es erneut.</string>
     <string name="ns_get_started">Loslegen</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Diese App ist freie Software. Lizenzen stehen unter Einstellungen &gt; Über &gt; Lizenzen.</string>

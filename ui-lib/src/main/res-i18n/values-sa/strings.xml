@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">नूतनः सङ्केतः उत्पन्नः</string>
     <string name="ns_generate_new_address_text">अस्य वित्तकोशस्य कृते नूतनं प्राप्ति-उपसङ्केतस्थलं रचयतु।</string>
     <string name="ns_receive_lookahead_limit">अतिरिक्तप्राप्तिसङ्केतस्थलानां सीमा प्राप्ता। तस्य स्थाने विद्यमानं सङ्केतस्थलं दर्श्यते।</string>
+    <string name="ns_receive_addresses_load_failed">प्राप्तेः सङ्केताः आनेतुं न शक्ताः। नूतनः सङ्केतः न निर्मितः। कृपया पुनः प्रयतताम्।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

@@ -125,6 +125,7 @@
     <string name="ns_generate_new_address_done">Nuovo indirizzo generato</string>
     <string name="ns_generate_new_address_text">Crea un nuovo sottoindirizzo di ricezione per questo portafoglio.</string>
     <string name="ns_receive_lookahead_limit">È stato raggiunto il limite di indirizzi di ricezione extra. Viene mostrato un indirizzo esistente.</string>
+    <string name="ns_receive_addresses_load_failed">Impossibile caricare gli indirizzi di ricezione. Non è stato generato alcun nuovo indirizzo. Riprova.</string>
     <string name="ns_swipe_left">Scorri a sinistra per mostrare i tuoi asset</string>
     <string name="ns_around">circa %s</string>
     <string name="ns_address_kind_confidential">Indirizzo riservato</string>

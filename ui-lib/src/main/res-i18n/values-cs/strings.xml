@@ -363,6 +363,7 @@
     <string name="ns_generate_new_address_done">Nová adresa byla vygenerována</string>
     <string name="ns_generate_new_address_text">Vytvořte pro tuto peněženku novou dílčí adresu pro příjem.</string>
     <string name="ns_receive_lookahead_limit">Byl dosažen limit dalších přijímacích adres. Místo toho se zobrazí existující adresa.</string>
+    <string name="ns_receive_addresses_load_failed">Adresy pro přijímání se nepodařilo načíst. Nová adresa nebyla vytvořena. Zkuste to znovu.</string>
     <string name="ns_get_started">Začít</string>
     <string name="ns_host">Hostitel</string>
     <string name="ns_landing_footer">Tato aplikace je svobodný software. Licence jsou uvedené v Nastavení &gt; O aplikaci &gt; Licence.</string>

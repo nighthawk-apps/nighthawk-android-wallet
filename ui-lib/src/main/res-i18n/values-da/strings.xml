@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">Ny adresse oprettet</string>
     <string name="ns_generate_new_address_text">Opret en ny modtagelsesunderadresse til denne tegnebog.</string>
     <string name="ns_receive_lookahead_limit">Grænsen for ekstra modtagelsesadresser er nået. En eksisterende adresse vises i stedet.</string>
+    <string name="ns_receive_addresses_load_failed">Modtageradresserne kunne ikke indlæses. Der blev ikke oprettet en ny adresse. Prøv igen.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

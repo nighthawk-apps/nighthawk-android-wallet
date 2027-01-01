@@ -377,6 +377,7 @@
     <string name="ns_generate_new_address_done">新しいアドレスを生成しました</string>
     <string name="ns_generate_new_address_text">このウォレット用の新しい受取サブアドレスを作成します。</string>
     <string name="ns_receive_lookahead_limit">追加の受取アドレス数の上限に達しました。代わりに既存のアドレスを表示します。</string>
+    <string name="ns_receive_addresses_load_failed">受取アドレスを読み込めませんでした。新しいアドレスは生成されていません。もう一度お試しください。</string>
     <string name="ns_get_started">はじめる</string>
     <string name="ns_host">ホスト</string>
     <string name="ns_landing_footer">このアプリはフリーソフトウェアです。ライセンスは 設定 &gt; 概要 &gt; ライセンス にあります。</string>

@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">نیا پتہ بن گیا</string>
     <string name="ns_generate_new_address_text">اس والیٹ کے لیے نیا وصولی ذیلی پتہ بنائیں۔</string>
     <string name="ns_receive_lookahead_limit">اضافی وصولی پتوں کی حد پوری ہو گئی ہے۔ اس کے بجائے موجودہ پتہ دکھایا جا رہا ہے۔</string>
+    <string name="ns_receive_addresses_load_failed">وصول کرنے والے پتے لوڈ نہیں ہو سکے۔ کوئی نیا پتہ نہیں بنایا گیا۔ براہ کرم دوبارہ کوشش کریں۔</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

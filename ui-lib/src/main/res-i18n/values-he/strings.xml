@@ -112,6 +112,7 @@
     <string name="ns_generate_new_address_done">נוצרה כתובת חדשה</string>
     <string name="ns_generate_new_address_text">צרו כתובת משנה חדשה לקבלה עבור הארנק הזה.</string>
     <string name="ns_receive_lookahead_limit">הגעתם למגבלת כתובות הקבלה הנוספות. במקום זאת מוצגת כתובת קיימת.</string>
+    <string name="ns_receive_addresses_load_failed">לא ניתן היה לטעון את כתובות הקבלה. לא נוצרה כתובת חדשה. יש לנסות שוב.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>

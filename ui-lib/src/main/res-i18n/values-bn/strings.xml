@@ -114,6 +114,7 @@
     <string name="ns_generate_new_address_done">নতুন ঠিকানা তৈরি হয়েছে</string>
     <string name="ns_generate_new_address_text">এই ওয়ালেটের জন্য একটি নতুন গ্রহণ সাব-ঠিকানা তৈরি করুন।</string>
     <string name="ns_receive_lookahead_limit">অতিরিক্ত গ্রহণ ঠিকানার সীমা পূর্ণ হয়েছে। তার বদলে একটি বিদ্যমান ঠিকানা দেখানো হচ্ছে।</string>
+    <string name="ns_receive_addresses_load_failed">গ্রহণের ঠিকানাগুলো লোড করা যায়নি। কোনো নতুন ঠিকানা তৈরি করা হয়নি। আবার চেষ্টা করুন।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
