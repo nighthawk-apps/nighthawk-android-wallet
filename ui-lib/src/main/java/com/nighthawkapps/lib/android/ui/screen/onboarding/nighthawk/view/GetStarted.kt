@@ -265,14 +265,16 @@ private fun GetStartedActions(
     }
 }
 
-/** In the two drawn themes the words and buttons stand on a sheet of their own, over the drawing. */
+/** Words and buttons stay inset; the two drawn themes also stand them on a sheet over the drawing. */
 @Composable
 private fun sheetOverStreet(): Modifier {
-    val sketch = LocalSketch.current ?: return Modifier
-    return Modifier
-        .padding(horizontal = 16.dp)
-        .widthIn(max = SHEET_WIDTH)
-        .fillMaxWidth()
+    val inset =
+        Modifier
+            .padding(horizontal = 16.dp)
+            .widthIn(max = SHEET_WIDTH)
+            .fillMaxWidth()
+    val sketch = LocalSketch.current ?: return inset
+    return inset
         .sketchBox(
             sketch = sketch,
             line = MaterialTheme.colorScheme.outline,
