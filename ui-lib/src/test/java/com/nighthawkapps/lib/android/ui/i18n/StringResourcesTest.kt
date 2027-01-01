@@ -141,6 +141,23 @@ class StringResourcesTest {
         assertEquals("無法開啟錢包", traditional["wallet_recovery_title"])
     }
 
+    @Test
+    fun traditionalChinesePackIsKeptByTheLocaleFilter() {
+        val conventions =
+            listOf(
+                File("../build-conventions-stealth/src/main/kotlin/stealth.android-build-conventions.gradle.kts"),
+                File("build-conventions-stealth/src/main/kotlin/stealth.android-build-conventions.gradle.kts"),
+            ).first(File::isFile)
+        val filters =
+            conventions
+                .readText()
+                .substringAfter("stealthAndroidLocaleFilters =")
+                .substringBefore(")")
+        // Without zh-rTW in localeFilters, aapt2 drops values-zh-rTW and zh-TW devices show English.
+        assertTrue(filters.contains("zh-rTW"))
+        assertTrue(conventions.readText().contains("localeFilters += stealthAndroidLocaleFilters"))
+    }
+
     private fun specifiers(text: String): List<String> =
         SPECIFIER
             .findAll(text)
