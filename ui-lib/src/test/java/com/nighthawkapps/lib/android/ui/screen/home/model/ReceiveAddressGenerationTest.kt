@@ -137,7 +137,7 @@ class ReceiveAddressGenerationTest {
                 .listFiles()
                 .orEmpty()
                 .filter { it.name.startsWith("values-") }
-        assertEquals(36, locales.size)
+        assertEquals(37, locales.size)
         for (locale in locales) {
             val nodes =
                 DocumentBuilderFactory

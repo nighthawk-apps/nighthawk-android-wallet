@@ -1029,4 +1029,10 @@
     <string name="chat_share_clue_key_failed">無法分享私密收款金鑰。</string>
     <string name="chat_payment_notice_send_failed">付款已廣播，但無法傳送付款通知。</string>
     <string name="ns_wallet_testnet_badge">測試網</string>
+    <string name="ns_generate_new_address">產生新地址</string>
+    <string name="ns_generate_new_address_done">已產生新地址</string>
+    <string name="ns_generate_new_address_text">為此錢包建立新的收款子地址。</string>
+    <string name="ns_receive_addresses_load_failed">無法載入收款地址。未產生新地址。請再試一次。</string>
+    <string name="ns_receive_lookahead_limit">已達到額外收款地址上限，將顯示現有地址。</string>
+    <string name="scan_loading">載入中…</string>
 </resources>
