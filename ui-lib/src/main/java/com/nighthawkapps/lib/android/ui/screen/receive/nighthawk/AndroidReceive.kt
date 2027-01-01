@@ -9,6 +9,7 @@ import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.R
 import com.nighthawkapps.lib.android.ui.screen.home.model.receiveAddress
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
+import com.nighthawkapps.lib.android.ui.screen.receive.CollectGenerateAddressFeedback
 import com.nighthawkapps.lib.android.ui.screen.receive.nighthawk.view.ReceiveView
 
 @Composable
@@ -27,6 +28,7 @@ internal fun WrapReceive(
 ) {
     val walletViewModel by activity.viewModels<WalletViewModel>()
     val walletAddresses = walletViewModel.addresses.collectAsStateWithLifecycle().value
+    CollectGenerateAddressFeedback(walletViewModel)
     ReceiveView(
         onBack = onBack,
         onShowQrCode = onShowQrCode,

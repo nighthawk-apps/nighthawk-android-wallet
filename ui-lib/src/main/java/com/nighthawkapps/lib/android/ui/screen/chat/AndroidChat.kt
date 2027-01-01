@@ -237,9 +237,7 @@ internal fun MainActivity.AndroidChat(
         resolveNotice = { raw -> synchronizer?.parsePaymentNotice(raw) },
         onShareClueKey = { contact, address -> synchronizer?.shareClueKey(contact, address) },
         onRescanForNotice = {
-            val unifomrV4Enabled = DarkfiChatPreferences(applicationContext).unifomrV4Enabled
-            // Rescan must not flip UnifOMR v4; PaymentNoticeRescan keeps the current choice.
-            PaymentNoticeRescan.unifomrV4EnabledAfter(unifomrV4Enabled)
+            // Payment-notice Rescan must keep the user's UnifOMR v4 choice.
             walletViewModel.rescanBlockchain()
             Toast.makeText(this, R.string.dialog_rescan_initiated_title, Toast.LENGTH_SHORT).show()
         },

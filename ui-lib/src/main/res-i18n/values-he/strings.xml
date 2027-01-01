@@ -108,6 +108,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">יצירת כתובת חדשה</string>
+    <string name="ns_generate_new_address_done">נוצרה כתובת חדשה</string>
+    <string name="ns_generate_new_address_text">צרו כתובת משנה חדשה לקבלה עבור הארנק הזה.</string>
+    <string name="ns_receive_lookahead_limit">הגעתם למגבלת כתובות הקבלה הנוספות. במקום זאת מוצגת כתובת קיימת.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +864,7 @@
     <string name="ns_wallet_mesh_chat_only">הארנק מנותק. Mesh פועל לצ׳אט בלבד.</string>
     <string name="scan_header">סרוק QR לתשלום DRK</string>
     <string name="scan_hint">סרוק כתובות URI לתשלום בסגנון DarkFi, או כתובות DRK שמוצגות כקודי QR.</string>
+    <string name="scan_loading">הארנק נטען…</string>
     <string name="scan_validation_invalid_address">כתובת ה-DRK שנסרקה אינה תקינה.</string>
     <string name="send_amount_label">סכום</string>
     <string name="send_body_unavailable">הגרסה הזו לא כוללת את ספריית הארנק למעבד של המכשיר, ולכן השליחה כבויה.</string>

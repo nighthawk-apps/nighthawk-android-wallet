@@ -108,6 +108,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">สร้างที่อยู่ใหม่</string>
+    <string name="ns_generate_new_address_done">สร้างที่อยู่ใหม่แล้ว</string>
+    <string name="ns_generate_new_address_text">สร้างที่อยู่รับย่อยใหม่สำหรับกระเป๋าเงินนี้</string>
+    <string name="ns_receive_lookahead_limit">ถึงขีดจำกัดที่อยู่รับเพิ่มแล้ว ระบบจะแสดงที่อยู่ที่มีอยู่แทน</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +864,7 @@
     <string name="ns_wallet_mesh_chat_only">วอลเล็ตไม่ได้เชื่อมต่อ เปิด Mesh ไว้สำหรับแชทเท่านั้น</string>
     <string name="scan_header">สแกน QR ชำระ DRK</string>
     <string name="scan_hint">สแกน URI การชำระแบบ DarkFi หรือที่อยู่ DRK ที่แสดงเป็นรหัส QR</string>
+    <string name="scan_loading">กำลังโหลดกระเป๋าเงิน…</string>
     <string name="scan_validation_invalid_address">ที่อยู่ DRK ที่สแกนไม่ถูกต้อง</string>
     <string name="send_amount_label">จำนวน</string>
     <string name="send_body_unavailable">บิลด์นี้ไม่มีไลบรารีกระเป๋าสำหรับโปรเซสเซอร์ของอุปกรณ์นี้ จึงส่งไม่ได้</string>

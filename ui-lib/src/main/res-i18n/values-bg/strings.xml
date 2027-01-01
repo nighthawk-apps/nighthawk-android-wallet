@@ -110,6 +110,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Генериране на нов адрес</string>
+    <string name="ns_generate_new_address_done">Нов адрес е генериран</string>
+    <string name="ns_generate_new_address_text">Създайте нов подадрес за получаване за този портфейл.</string>
+    <string name="ns_receive_lookahead_limit">Достигнат е лимитът на допълнителните адреси за получаване. Вместо това се показва съществуващ адрес.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +866,7 @@
     <string name="ns_wallet_mesh_chat_only">Портфейлът няма връзка. Mesh е включен само за чат.</string>
     <string name="scan_header">Сканирай QR за плащане с DRK</string>
     <string name="scan_hint">Сканирай URI за плащане в стил DarkFi или DRK адреси, показани като QR кодове.</string>
+    <string name="scan_loading">Портфейлът се зарежда…</string>
     <string name="scan_validation_invalid_address">Сканираният DRK адрес е невалиден.</string>
     <string name="send_amount_label">Сума</string>
     <string name="send_body_unavailable">Тази версия не включва библиотеката на портфейла за процесора на това устройство, затова изпращането е изключено.</string>

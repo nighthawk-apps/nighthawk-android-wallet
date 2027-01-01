@@ -373,6 +373,10 @@
     <string name="ns_fiat_currency">Moneda fiduciaria</string>
     <string name="ns_fiat_currency_body">Los precios en moneda fiat están desactivados por defecto. Al activarlos, se obtienen por la misma red que la cartera (Nym o Tor, salvo que hayas elegido Directo).</string>
     <string name="ns_finalizing">Finalizando</string>
+    <string name="ns_generate_new_address">Generar nueva dirección</string>
+    <string name="ns_generate_new_address_done">Nueva dirección generada</string>
+    <string name="ns_generate_new_address_text">Crea una nueva subdirección de recepción para esta cartera.</string>
+    <string name="ns_receive_lookahead_limit">Se alcanzó el límite de direcciones de recepción extra. Se muestra una dirección existente.</string>
     <string name="ns_get_started">Empezar</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Esta aplicación es software libre. Las licencias están en Ajustes &gt; Acerca de &gt; Licencias.</string>
@@ -544,6 +548,7 @@
     <string name="scan_back_content_description">Volver</string>
     <string name="scan_header">Escanear un QR de pago de DRK</string>
     <string name="scan_hint">Escanea URI de pago al estilo DarkFi o direcciones DRK mostradas como códigos QR.</string>
+    <string name="scan_loading">Cargando cartera…</string>
     <string name="scan_preview_content_description">Cámara</string>
     <string name="scan_settings_button">Activar el permiso de la cámara</string>
     <string name="scan_settings_open_failed">No se ha podido abrir la aplicación Ajustes.</string>

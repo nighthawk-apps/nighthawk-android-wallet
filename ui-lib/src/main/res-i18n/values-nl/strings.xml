@@ -359,6 +359,10 @@
     <string name="ns_fiat_currency">Fiatvaluta</string>
     <string name="ns_fiat_currency_body">Fiatprijzen staan standaard uit. Als je ze aanzet, worden ze opgehaald via hetzelfde netwerk als de wallet (Nym of Tor, tenzij je Direct hebt gekozen).</string>
     <string name="ns_finalizing">Afronden</string>
+    <string name="ns_generate_new_address">Nieuw adres genereren</string>
+    <string name="ns_generate_new_address_done">Nieuw adres gegenereerd</string>
+    <string name="ns_generate_new_address_text">Maak een nieuw ontvangstsubadres voor deze wallet.</string>
+    <string name="ns_receive_lookahead_limit">De limiet van extra ontvangstadressen is bereikt. In plaats daarvan wordt een bestaand adres getoond.</string>
     <string name="ns_get_started">Aan de slag</string>
     <string name="ns_host">Host</string>
     <string name="ns_landing_footer">Deze app is vrije software. Licenties staan onder Instellingen &gt; Over &gt; Licenties.</string>
@@ -528,6 +532,7 @@
     <string name="scan_back_content_description">Terug</string>
     <string name="scan_header">Scan een DRK-betaal-QR</string>
     <string name="scan_hint">Scan betaal-URI-links in DarkFi-stijl of DRK-adressen die als QR-code worden getoond.</string>
+    <string name="scan_loading">Wallet laden…</string>
     <string name="scan_preview_content_description">Camera</string>
     <string name="scan_settings_button">Cameratoestemming inschakelen</string>
     <string name="scan_settings_open_failed">De app Instellingen kon niet worden geopend.</string>

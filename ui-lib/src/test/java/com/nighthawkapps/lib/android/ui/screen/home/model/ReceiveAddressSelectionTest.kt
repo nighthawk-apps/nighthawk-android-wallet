@@ -125,12 +125,27 @@ class ReceiveAddressSelectionTest {
                 "java/com/nighthawkapps/lib/android/ui/screen/home/viewmodel/WalletViewModel.kt",
             )
         assertTrue(source.contains("sync.generateNewAddress()"))
+        assertTrue(source.contains("HdReceiveLookahead.generateOrReuse"))
         assertTrue(source.contains(".getOrNull()"))
         assertTrue(source.contains("withCurrentReceiveAddressFirst"))
         assertTrue(source.contains("GeneratedReceiveAddress(sync, generated)"))
         assertTrue(source.contains("preferredReceiveAddress"))
         assertTrue(source.contains("CURRENT_RECEIVE_ADDRESS.putValue"))
         assertTrue(source.contains("CURRENT_RECEIVE_ADDRESS.observe"))
+        assertTrue(source.contains("GenerateAddressFeedback.LookaheadLimitReached"))
+    }
+
+    /** Both generate-new-address buttons share WalletViewModel.generateNewAddress. */
+    @Test
+    fun generateButtons_shareCappedGenerateNewAddressPath() {
+        val receive =
+            readMain("java/com/nighthawkapps/lib/android/ui/screen/receive/nighthawk/AndroidReceive.kt")
+        val qr =
+            readMain("java/com/nighthawkapps/lib/android/ui/screen/receiveqrcodes/AndroidReceiveQrCode.kt")
+        assertTrue(receive.contains("walletViewModel.generateNewAddress()"))
+        assertTrue(qr.contains("walletViewModel.generateNewAddress()"))
+        assertTrue(receive.contains("CollectGenerateAddressFeedback"))
+        assertTrue(qr.contains("CollectGenerateAddressFeedback"))
     }
 
     /** Receive QR and copy must read the current receive address, not insertion-order first. */

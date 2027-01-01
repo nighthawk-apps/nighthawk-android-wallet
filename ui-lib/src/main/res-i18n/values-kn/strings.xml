@@ -110,6 +110,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">ಹೊಸ ವಿಳಾಸ ರಚಿಸಿ</string>
+    <string name="ns_generate_new_address_done">ಹೊಸ ವಿಳಾಸ ರಚಿಸಲಾಗಿದೆ</string>
+    <string name="ns_generate_new_address_text">ಈ ವ್ಯಾಲೆಟ್‌ಗಾಗಿ ಹೊಸ ಸ್ವೀಕರಣ ಉಪ-ವಿಳಾಸವನ್ನು ರಚಿಸಿ.</string>
+    <string name="ns_receive_lookahead_limit">ಹೆಚ್ಚುವರಿ ಸ್ವೀಕರಣ ವಿಳಾಸಗಳ ಮಿತಿ ತಲುಪಿದೆ. ಬದಲಿಗೆ ಅಸ್ತಿತ್ವದಲ್ಲಿರುವ ವಿಳಾಸವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +866,7 @@
     <string name="ns_wallet_mesh_chat_only">ವಾಲೆಟ್ ಸಂಪರ್ಕ ಕಡಿದಿದೆ. Mesh ಚಾಟ್‌ಗೆ ಮಾತ್ರ ಆನ್ ಆಗಿದೆ.</string>
     <string name="scan_header">DRK ಪಾವತಿ QR ಸ್ಕ್ಯಾನ್ ಮಾಡಿ</string>
     <string name="scan_hint">QR ಕೋಡ್‌ಗಳಾಗಿ ತೋರಿಸಿದ DarkFi-ಶೈಲಿಯ ಪಾವತಿ URI ಗಳು ಅಥವಾ DRK ವಿಳಾಸಗಳನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ.</string>
+    <string name="scan_loading">ವ್ಯಾಲೆಟ್ ಲೋಡ್ ಆಗುತ್ತಿದೆ…</string>
     <string name="scan_validation_invalid_address">ಅಮಾನ್ಯ DRK ವಿಳಾಸ ಸ್ಕ್ಯಾನ್ ಆಗಿದೆ.</string>
     <string name="send_amount_label">ಮೊತ್ತ</string>
     <string name="send_body_unavailable">ಈ ಬಿಲ್ಡ್‌ನಲ್ಲಿ ಈ ಸಾಧನದ ಪ್ರೊಸೆಸರ್‌ಗಾಗಿ ವಾಲೆಟ್ ಲೈಬ್ರರಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಕಳುಹಿಸುವಿಕೆ ಆಫ್ ಆಗಿದೆ.</string>

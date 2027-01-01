@@ -5,6 +5,8 @@
     <string name="receive_qr_code_content_description">QR code for address</string>
     <string name="receive_see_address_details">See Address Details</string>
     <string name="ns_generate_new_address">Generate new address</string>
+    <string name="ns_generate_new_address_done">New address generated</string>
     <string name="ns_generate_new_address_text">Create a new receive sub-address for this wallet.</string>
+    <string name="ns_receive_lookahead_limit">The limit of extra receive addresses was reached. An existing address is shown instead.</string>
 
 </resources>

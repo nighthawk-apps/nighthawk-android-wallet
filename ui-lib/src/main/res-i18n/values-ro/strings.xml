@@ -108,6 +108,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">Generează o adresă nouă</string>
+    <string name="ns_generate_new_address_done">Adresă nouă generată</string>
+    <string name="ns_generate_new_address_text">Creează o nouă subadresă de primire pentru acest portofel.</string>
+    <string name="ns_receive_lookahead_limit">Limita de adrese suplimentare de primire a fost atinsă. Se afișează o adresă existentă.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -860,6 +864,7 @@
     <string name="ns_wallet_mesh_chat_only">Portofel deconectat. Mesh este activ doar pentru chat.</string>
     <string name="scan_header">Scanează un QR de plată DRK</string>
     <string name="scan_hint">Scanează URI-uri de plată în stil DarkFi sau adrese DRK afișate ca coduri QR.</string>
+    <string name="scan_loading">Se încarcă portofelul…</string>
     <string name="scan_validation_invalid_address">S-a scanat o adresă DRK nevalidă.</string>
     <string name="send_amount_label">Sumă</string>
     <string name="send_body_unavailable">Această versiune nu include biblioteca portofelului pentru procesorul acestui dispozitiv, așa că trimiterea este oprită.</string>

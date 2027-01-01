@@ -110,6 +110,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">يېڭى ئادرېس ھاسىل قىلىش</string>
+    <string name="ns_generate_new_address_done">يېڭى ئادرېس ھاسىل قىلىندى</string>
+    <string name="ns_generate_new_address_text">بۇ ھەميان ئۈچۈن يېڭى تاپشۇرۇۋېلىش تارماق ئادرېسى قۇرۇڭ.</string>
+    <string name="ns_receive_lookahead_limit">قوشۇمچە تاپشۇرۇۋېلىش ئادرېس چېكىگە يەتتى. ئورنىغا مەۋجۇت ئادرېس كۆرسىتىلىدۇ.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +866,7 @@
     <string name="ns_wallet_mesh_chat_only">ھەميان ئۈزۈلدى. Mesh پەقەت سۆھبەت ئۈچۈن ئوچۇق.</string>
     <string name="scan_header">DRK تۆلەم QR نى سايىلەش</string>
     <string name="scan_hint">QR كود شەكلىدىكى DarkFi ئۇسلۇبىدىكى تۆلەم URI ياكى DRK ئادرېسىنى سايىلەڭ.</string>
+    <string name="scan_loading">ھەميان يۈكلىنىۋاتىدۇ…</string>
     <string name="scan_validation_invalid_address">سايىلەنگەن DRK ئادرېسى ئىناۋەتسىز.</string>
     <string name="send_amount_label">سومما</string>
     <string name="send_body_unavailable">بۇ نەشر بۇ ئۈسكۈنىنىڭ بىر تەرەپ قىلغۇچىسى ئۈچۈن ھەميان كۇتۇپخانىسىنى ئۆز ئىچىگە ئالمىغان، شۇڭا ئەۋەتىش تاقاق.</string>

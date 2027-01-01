@@ -110,7 +110,7 @@ class WalletErrorUiTest {
         assertFalse(WalletErrorUi.looksSensitive("Connecting to lightwallet server"))
     }
 
-    /** File paths in exception text stay off the UI. */
+    /** File paths in exception text stay off the UI and are not labeled Disconnected. */
     @Test
     fun userFacingDetail_hidesFilePath() {
         val error =
@@ -118,8 +118,63 @@ class WalletErrorUiTest {
                 IllegalStateException("wallet db missing at /data/user/0/com.nighthawkapps/files/wallet.db"),
             )
         val detail = WalletErrorUi.userFacingDetail(error, connection, unknown)
-        assertEquals(connection, detail)
+        assertEquals(unknown, detail)
         assertFalse(detail.contains("/data/user/0"))
+        assertFalse(detail.contains("Disconnected"))
+        assertFalse(detail.contains("wallet.db"))
+    }
+
+    /** Compressed and bracketed IPv6 endpoints stay off the UI, with or without a port. */
+    @Test
+    fun userFacingDetail_hidesCompressedAndBracketedIpv6() {
+        val causes =
+            listOf(
+                "Failed to connect to [2001:db8::1]:9067",
+                "Failed to connect to [2001:db8::1]",
+                "Failed to connect to 2001:db8::1",
+                "peer [::1]:9067 timed out",
+            )
+        for (cause in causes) {
+            val error = DarkfiWalletError.Processor(IllegalStateException(cause))
+            val detail = WalletErrorUi.userFacingDetail(error, connection, unknown)
+            assertEquals(cause, connection, detail)
+            assertFalse(detail.contains("2001:db8"))
+            assertFalse(detail.contains("::1"))
+            assertTrue(WalletErrorUi.looksSensitive(cause))
+        }
+    }
+
+    /** A bare lightwalletd hostname with no scheme or port stays off the UI. */
+    @Test
+    fun userFacingDetail_hidesBareHostname() {
+        val cause = "Unable to resolve host testnet.lightwalletd.com"
+        val error = DarkfiWalletError.Processor(IllegalStateException(cause))
+        val detail = WalletErrorUi.userFacingDetail(error, connection, unknown)
+        assertEquals(connection, detail)
+        assertFalse(detail.contains("testnet.lightwalletd.com"))
+        assertTrue(WalletErrorUi.looksSensitive("testnet.lightwalletd.com"))
+        assertTrue(WalletErrorUi.looksSensitive(cause))
+    }
+
+    /** Home status must not call a missing wallet file Disconnected. */
+    @Test
+    fun walletDisplayValues_statusTextDoesNotCallFilePathDisconnected() {
+        val pathError =
+            DarkfiWalletError.Setup(
+                IllegalStateException("wallet db missing at /data/user/0/com.nighthawkapps/files/wallet.db"),
+            )
+        val values =
+            WalletDisplayValues.getNextValues(
+                context,
+                WalletSnapshotFixture.new(
+                    status = DarkfiSyncStatus.ERROR,
+                    walletError = pathError,
+                ),
+                updateAvailable = false,
+            )
+        assertFalse(values.statusText.contains("/data/user/0"))
+        assertFalse(values.statusText.contains(context.getString(R.string.home_status_error_connection)))
+        assertTrue(values.statusText.contains(context.getString(R.string.home_status_error_unknown)))
     }
 
     /** Home status must show the real port-mismatch sentence, not Disconnected. */

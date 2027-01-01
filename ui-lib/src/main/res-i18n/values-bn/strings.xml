@@ -110,6 +110,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">নতুন ঠিকানা তৈরি করুন</string>
+    <string name="ns_generate_new_address_done">নতুন ঠিকানা তৈরি হয়েছে</string>
+    <string name="ns_generate_new_address_text">এই ওয়ালেটের জন্য একটি নতুন গ্রহণ সাব-ঠিকানা তৈরি করুন।</string>
+    <string name="ns_receive_lookahead_limit">অতিরিক্ত গ্রহণ ঠিকানার সীমা পূর্ণ হয়েছে। তার বদলে একটি বিদ্যমান ঠিকানা দেখানো হচ্ছে।</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +866,7 @@
     <string name="ns_wallet_mesh_chat_only">ওয়ালেট সংযোগ বিচ্ছিন্ন। Mesh শুধু চ্যাটের জন্য চালু।</string>
     <string name="scan_header">DRK পেমেন্ট QR স্ক্যান করুন</string>
     <string name="scan_hint">QR কোডে দেওয়া DarkFi-ধাঁচের পেমেন্ট URI বা DRK ঠিকানা স্ক্যান করুন।</string>
+    <string name="scan_loading">ওয়ালেট লোড হচ্ছে…</string>
     <string name="scan_validation_invalid_address">অবৈধ DRK ঠিকানা স্ক্যান হয়েছে।</string>
     <string name="send_amount_label">পরিমাণ</string>
     <string name="send_body_unavailable">এই বিল্ডে এই ডিভাইসের প্রসেসরের ওয়ালেট লাইব্রেরি নেই, তাই পাঠানো বন্ধ।</string>

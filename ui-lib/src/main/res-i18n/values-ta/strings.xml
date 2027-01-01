@@ -110,6 +110,10 @@
     <string name="ns_enhancing">Enhancing</string>
     <string name="ns_preparing_scan">Preparing to scan</string>
     <string name="ns_finalizing">Finalizing</string>
+    <string name="ns_generate_new_address">புதிய முகவரியை உருவாக்கு</string>
+    <string name="ns_generate_new_address_done">புதிய முகவரி உருவாக்கப்பட்டது</string>
+    <string name="ns_generate_new_address_text">இந்தப் பணப்பைக்கு புதிய பெறுதல் துணை முகவரியை உருவாக்கவும்.</string>
+    <string name="ns_receive_lookahead_limit">கூடுதல் பெறுதல் முகவரிகளின் வரம்பு எட்டப்பட்டது. அதற்குப் பதிலாக ஏற்கனவே உள்ள முகவரி காட்டப்படுகிறது.</string>
     <string name="ns_swipe_left">Swipe left to show your assets</string>
     <string name="ns_around">around %s</string>
     <string name="ns_recent_activity">Recent activity</string>
@@ -862,6 +866,7 @@
     <string name="ns_wallet_mesh_chat_only">வாலட் துண்டிக்கப்பட்டது. Mesh அரட்டைக்கு மட்டும் இயக்கத்தில் உள்ளது.</string>
     <string name="scan_header">DRK கட்டண QR-ஐ வருடு</string>
     <string name="scan_hint">QR குறியீடுகளாகக் காட்டப்படும் DarkFi பாணி கட்டண URI-கள் அல்லது DRK முகவரிகளை வருடவும்.</string>
+    <string name="scan_loading">பணப்பை ஏற்றப்படுகிறது…</string>
     <string name="scan_validation_invalid_address">வருடப்பட்ட DRK முகவரி தவறானது.</string>
     <string name="send_amount_label">தொகை</string>
     <string name="send_body_unavailable">இந்த பில்டில் இந்தச் சாதனத்தின் ப்ராசஸருக்கான வாலட் லைப்ரரி இல்லை, அதனால் அனுப்புதல் அணைந்துள்ளது.</string>

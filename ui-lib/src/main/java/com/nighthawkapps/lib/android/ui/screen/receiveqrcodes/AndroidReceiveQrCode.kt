@@ -7,6 +7,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nighthawkapps.lib.android.spackle.Twig
 import com.nighthawkapps.lib.android.ui.MainActivity
 import com.nighthawkapps.lib.android.ui.screen.home.viewmodel.WalletViewModel
+import com.nighthawkapps.lib.android.ui.screen.receive.CollectGenerateAddressFeedback
 import com.nighthawkapps.lib.android.ui.screen.receiveqrcodes.view.ReceiveQrCodes
 
 @Composable
@@ -21,6 +22,7 @@ fun WrapReceiveQrCodes(
 ) {
     val walletViewModel by activity.viewModels<WalletViewModel>()
     val walletAddresses = walletViewModel.addresses.collectAsStateWithLifecycle().value
+    CollectGenerateAddressFeedback(walletViewModel)
     if (walletAddresses == null) {
         Twig.debug { "WalletAddress is null" } // We can show loading dialog or error
     } else {

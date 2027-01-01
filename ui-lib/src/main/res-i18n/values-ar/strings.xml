@@ -373,6 +373,10 @@
     <string name="ns_fiat_currency">عملة فيات</string>
     <string name="ns_fiat_currency_body">أسعار العملات متوقفة افتراضيًا. عند تشغيلها تُجلب الأسعار عبر شبكة المحفظة نفسها (Nym أو Tor ما لم تختر الاتصال المباشر).</string>
     <string name="ns_finalizing">جارٍ الإنهاء</string>
+    <string name="ns_generate_new_address">إنشاء عنوان جديد</string>
+    <string name="ns_generate_new_address_done">تم إنشاء عنوان جديد</string>
+    <string name="ns_generate_new_address_text">أنشئ عنوان استلام فرعيًا جديدًا لهذه المحفظة.</string>
+    <string name="ns_receive_lookahead_limit">تم بلوغ حد عناوين الاستلام الإضافية. يُعرض عنوان موجود بدلًا من ذلك.</string>
     <string name="ns_get_started">ابدأ</string>
     <string name="ns_host">المضيف</string>
     <string name="ns_landing_footer">هذا التطبيق برنامج حر. التراخيص مذكورة ضمن الإعدادات &gt; حول &gt; التراخيص.</string>
@@ -544,6 +548,7 @@
     <string name="scan_back_content_description">رجوع</string>
     <string name="scan_header">مسح رمز QR لدفع DRK</string>
     <string name="scan_hint">امسح عناوين URI للدفع بأسلوب DarkFi أو عناوين DRK المعروضة كرموز QR.</string>
+    <string name="scan_loading">جارٍ تحميل المحفظة…</string>
     <string name="scan_preview_content_description">الكاميرا</string>
     <string name="scan_settings_button">تفعيل إذن الكاميرا</string>
     <string name="scan_settings_open_failed">تعذّر فتح تطبيق الإعدادات.</string>

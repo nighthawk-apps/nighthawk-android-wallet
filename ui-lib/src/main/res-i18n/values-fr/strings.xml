@@ -359,6 +359,10 @@
     <string name="ns_fiat_currency">Monnaie fiduciaire</string>
     <string name="ns_fiat_currency_body">Les prix en monnaie fiat sont désactivés par défaut. Une fois activés, ils sont récupérés par le même réseau que le portefeuille (Nym ou Tor, sauf si vous avez choisi Direct).</string>
     <string name="ns_finalizing">Finalisation</string>
+    <string name="ns_generate_new_address">Générer une nouvelle adresse</string>
+    <string name="ns_generate_new_address_done">Nouvelle adresse générée</string>
+    <string name="ns_generate_new_address_text">Créez une nouvelle sous-adresse de réception pour ce portefeuille.</string>
+    <string name="ns_receive_lookahead_limit">La limite d\'adresses de réception supplémentaires est atteinte. Une adresse existante est affichée à la place.</string>
     <string name="ns_get_started">Commencer</string>
     <string name="ns_host">Hôte</string>
     <string name="ns_landing_footer">Cette application est un logiciel libre. Les licences sont indiquées dans Paramètres &gt; À propos &gt; Licences.</string>
@@ -528,6 +532,7 @@
     <string name="scan_back_content_description">Retour</string>
     <string name="scan_header">Scanner un QR de paiement DRK</string>
     <string name="scan_hint">Scannez des URI de paiement de style DarkFi ou des adresses DRK présentées en codes QR.</string>
+    <string name="scan_loading">Chargement du portefeuille…</string>
     <string name="scan_preview_content_description">Appareil photo</string>
     <string name="scan_settings_button">Autoriser l\'appareil photo</string>
     <string name="scan_settings_open_failed">Impossible d\'ouvrir l\'application Paramètres.</string>
