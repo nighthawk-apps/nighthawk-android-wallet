@@ -9,7 +9,7 @@
 | Version props | **`WALLET_VERSION_*`** |
 | F-Droid metadata | **`metadata/com.nighthawkwallet.android.testnet.yml`** |
 | Native ABIs | **64-bit only (`arm64-v8a`, `x86_64`), NDK `30.0.16248370`** (Play 64-bit / 16 KB alignment & F-Droid APK size) |
-| Default server | `https://testnet.lightwalletd.com:443`, pinned to the leaf certificate `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` |
+| Default server | `https://testnet.lightwalletd.com:443`, pinned to the leaf certificate `83d425ec954124cfc9e52e4d81068f63a696c817e591cae7361ef8d07f3513b1` |
 
 This is a **testnet** listing. No Firebase, Crashlytics or other analytics SDK is in any build.
 A future mainnet F-Droid app would use `com.nighthawkwallet.android` / `darkfimainnet`.

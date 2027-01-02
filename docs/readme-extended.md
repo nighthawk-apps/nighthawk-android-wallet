@@ -108,7 +108,7 @@ Calls need a second library: `./scripts/build-blackhawk-rtc-android.sh` builds `
 
 - **UI (`ui-lib` Compose):** Bottom nav **Chat · Wallet · DEX · DAO · Settings** (opens on Chat); Wallet actions **Request · Receive · Send**; themes System (Cyberpunk in dark mode, Paper in light mode), Stealth, Light, Paper, Midnight, Cyberpunk.
 - **SDK (`darkfi-android-sdk`):** `PersistableDarkfiWallet`, `DarkfiSeedPhrase` (22-word), `DarkfiWalletCoordinator`, `DarkfiSynchronizer`.
-- **RPC defaults:** Testnet defaults to `https://testnet.lightwalletd.com:443` (leaf SHA-256 `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2`); mainnet defaults to `http://127.0.0.1:9067`. Network identity is enforced via `GetLightInfo.chain_name`.
+- **RPC defaults:** Testnet defaults to `https://testnet.lightwalletd.com:443` (leaf SHA-256 `83d425ec954124cfc9e52e4d81068f63a696c817e591cae7361ef8d07f3513b1`); mainnet defaults to `http://127.0.0.1:9067`. Network identity is enforced via `GetLightInfo.chain_name`.
 
 | Piece | Role |
 |---|---|

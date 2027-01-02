@@ -47,7 +47,7 @@ class DarkfiTransferInstrumentedTest {
         val birthday = args.getString("e2e_birthday")?.toLongOrNull() ?: 53200L
         val tlsPinHex =
             args.getString("e2e_tls_pin")
-                ?: "929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2"
+                ?: "83d425ec954124cfc9e52e4d81068f63a696c817e591cae7361ef8d07f3513b1"
 
         // AndroidJUnit4 runs on the main thread; UnifOMR + sleeps would ANR/kill
         // the instrumentation process after ~60s. ZK proof gen also overflows

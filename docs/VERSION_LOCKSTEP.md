@@ -18,7 +18,7 @@ These are the versions of 2026-12-31. Every repository builds against the same D
 | Arti | `0.49` |
 | UniFFI | `0.33.0` |
 | Nym (`nym-smolmix`) | 2.0.0 at `5f0dba82d7a4c3d32fb21f78a0e3ddb6320b4ae8` |
-| TLS leaf SHA-256 of `testnet.lightwalletd.com` | `929013608829dd48731021e49e08c09dfe8dbfed1d9022a14d4548799b6b2ff2` (certificate expires 2027-02-01) |
+| TLS leaf SHA-256 of `testnet.lightwalletd.com` | `83d425ec954124cfc9e52e4d81068f63a696c817e591cae7361ef8d07f3513b1` (certificate expires 2027-04-01, 21:24 WITA) |
 
 ## Rules
 
