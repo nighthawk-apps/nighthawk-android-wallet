@@ -4,9 +4,9 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 
 **Latest GitHub release: [3.5.00](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases/tag/v3.5.00)** ([download](#download)).
 
-**Source version: 3.5.01** (`WALLET_VERSION_CODE=30500801`) · `blackhawk` `0.4.15` (proto `4.0.0`) · DarkFi pin `5d4ee050f` · Arti `0.49` · NDK `30.0.16248370` · 64-bit (`arm64-v8a`, `x86_64`).
+**Source version: 3.5.02** (`WALLET_VERSION_CODE=30500802`) · `blackhawk` `0.4.16` (proto `4.0.0`) · DarkFi pin `5d4ee050f` · Arti `0.49` · NDK `30.0.16248370` · 64-bit (`arm64-v8a`, `x86_64`).
 
-**Current status (2027-01-01):** The source on this branch is `3.5.01` (`30500801`). The `v3.5.01` tag exists, but GitHub has no release for `3.5.01`; the latest published GitHub release is `3.5.00`. This train belongs with iOS `3.5.01`, desktop `3.5.1`, Moonshine `3.5.1`, blackhawk `0.4.15`, and lightwalletd `0.3.29`. Update if you have `3.4.00`: its first sync restarted every 20 seconds until connected. On Android 8.1, `3.4.00` cannot be updated in place: write down the recovery phrase, uninstall, install the latest release (`3.5.00`), and restore. DarkFi is still testnet. The DEX tab is a placeholder.
+**Current status (2027-01-02):** The source on this branch is `3.5.02` (`30500802`). This train belongs with iOS `3.5.02`, desktop `3.5.2`, Moonshine `3.5.2`, blackhawk `0.4.16`, and lightwalletd `0.3.29`. Update if you have `3.4.00`: its first sync restarted every 20 seconds until connected. On Android 8.1, `3.4.00` cannot be updated in place: write down the recovery phrase, uninstall, install the latest release (`3.5.00`), and restore. DarkFi is still testnet. The DEX tab is a placeholder.
 
 **Security review (2026-12-29):** a local review checked [OWASP MASVS](https://mas.owasp.org/MASVS/) storage, cryptography, authentication, network, platform, code, and privacy controls, plus a git-history secret scan. This is not an OWASP certification.
 
@@ -23,7 +23,7 @@ Self-custodial, privacy-focussed **DarkFi** wallet, encrypted chat, and DAO tool
 ## Download
 
 - **Latest GitHub APK (testnet):** [`nighthawk-testnet-3.5.00.apk`](https://github.com/nighthawk-apps/nighthawk-android-wallet/releases/download/v3.5.00/nighthawk-testnet-3.5.00.apk).
-- **F-Droid (testnet):** `com.nighthawkwallet.android.testnet` / flavor `darkfitestnet` ([`docs/fdroid.md`](docs/fdroid.md)). Recipe version `3.5.01`. Unsigned local APK via `FDROID_BUILD=1 bundle exec fastlane fdroid`. The GitHub APK and an F-Droid build use different signatures.
+- **F-Droid (testnet):** `com.nighthawkwallet.android.testnet` / flavor `darkfitestnet` ([`docs/fdroid.md`](docs/fdroid.md)). Recipe version `3.5.02`. Unsigned local APK via `FDROID_BUILD=1 bundle exec fastlane fdroid`. The GitHub APK and an F-Droid build use different signatures.
 - **Google Play:** Listing pending finalization.
 
 ## Quick start

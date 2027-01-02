@@ -1,0 +1,1 @@
+Updates the testnet.lightwalletd.com TLS leaf certificate pin after Cloudflare's early renewal, retaining the previous leaf as a backup pin, and pins Blackhawk 0.4.16 in lockstep with Nighthawk iOS 3.5.02, Desktop 3.5.2, and Moonshine 3.5.2.

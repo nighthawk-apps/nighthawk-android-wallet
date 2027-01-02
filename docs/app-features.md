@@ -1,6 +1,6 @@
 # What the Android app does
 
-Everything here is in the app that this branch builds. Current release: **3.5.01** (`30500801`). Newer than 3.4.01: opt-in UnifOMR v4 sync with compact PIR, chat payment notices, DAO votes counted only when they match the vote commitments, confirmed recovery of an unreadable wallet, and atomic key backup. Two editions install side by side: `com.nighthawkwallet.android.testnet` (public testnet) and `com.nighthawkwallet.android` (mainnet flavor, for when DarkFi mainnet exists).
+Everything here is in the app that this branch builds. Current release: **3.5.02** (`30500802`). Newer than 3.4.01: opt-in UnifOMR v4 sync with compact PIR, chat payment notices, DAO votes counted only when they match the vote commitments, confirmed recovery of an unreadable wallet, and atomic key backup. Two editions install side by side: `com.nighthawkwallet.android.testnet` (public testnet) and `com.nighthawkwallet.android` (mainnet flavor, for when DarkFi mainnet exists).
 
 The app opens on **Chat**. The bottom bar is **Chat · Wallet · DEX · DAO · Settings**. On wide and folding screens it becomes a side rail.
 

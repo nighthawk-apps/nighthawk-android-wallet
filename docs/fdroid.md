@@ -43,11 +43,11 @@ Tagging alone does **not** run this repo’s GitHub `Deploy` workflow (that is b
 
 | Field | Value |
 |---|---|
-| `WALLET_VERSION_NAME` | `3.5.01` |
-| `WALLET_VERSION_CODE` | `30500801` |
-| Git tag | `v3.5.01` |
-| What's New | `fastlane/metadata/android/en-US/changelogs/30500801.txt` |
-| Blackhawk on this branch | `0.4.15` (`third_party/blackhawk` at `7526604833ba00121e96383a47e912535b28e3c4`), DarkFi `5d4ee050f` |
+| `WALLET_VERSION_NAME` | `3.5.02` |
+| `WALLET_VERSION_CODE` | `30500802` |
+| Git tag | `v3.5.02` |
+| What's New | `fastlane/metadata/android/en-US/changelogs/30500802.txt` |
+| Blackhawk on this branch | `0.4.16` (`third_party/blackhawk` at `00a00f48b314ebb62a0932354ffe0bbec81f0adb`), DarkFi `5d4ee050f` |
 
 F-Droid builds the tag, and the tag pins its own Blackhawk commit. Between releases this branch can be ahead of it.
 
